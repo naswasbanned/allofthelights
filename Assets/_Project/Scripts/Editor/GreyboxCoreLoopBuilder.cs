@@ -1011,11 +1011,11 @@ namespace AllOfTheLights.Editor
             _matFogCell = CreateOrUpdateCustomMat($"{MatDir}/Mat_HorrorFogCell.mat", fogShader != null ? fogShader : urpLit);
             _matFogCell.SetColor("_DarkCoreColor", ArtPalette.FogBody);
             _matFogCell.SetColor("_RimScatterColor", ArtPalette.FogEdge);
-            _matFogCell.SetFloat("_DensityScale", 3.5f);
-            _matFogCell.SetFloat("_NoiseScale", 0.82f);
-            _matFogCell.SetFloat("_DriftSpeed", 0.22f);
-            _matFogCell.SetFloat("_FlashlightScatter", 0.34f);
-            _matFogCell.SetFloat("_PointLightScatter", 0.42f);
+            _matFogCell.SetFloat("_DensityScale", 4.2f);
+            _matFogCell.SetFloat("_NoiseScale", 0.95f);
+            _matFogCell.SetFloat("_DriftSpeed", 0.24f);
+            _matFogCell.SetFloat("_FlashlightScatter", 0.36f);
+            _matFogCell.SetFloat("_PointLightScatter", 0.72f);
         }
 
         private static Material CreateOrUpdateMat(string path, Shader shader, Color baseColor, float smoothness, float metallic, bool transparent = false, bool enableEmission = false, Texture2D baseMap = null, Vector2? tiling = null, Texture2D emissionMap = null)
