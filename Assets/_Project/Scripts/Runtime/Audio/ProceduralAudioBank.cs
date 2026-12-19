@@ -1,0 +1,238 @@
+using UnityEngine;
+
+namespace AllOfTheLights
+{
+    /// <summary>
+    /// Generates lightweight procedural placeholder SFX at runtime so the greybox core loop
+    /// has immediate spatial horror feedback without requiring external audio assets.
+    /// </summary>
+    public static class ProceduralAudioBank
+    {
+        private const int SampleRate = 22050;
+        private static bool _initialized;
+
+        private static AudioClip _switchOffClip;
+        private static AudioClip _flashlightOnClip;
+        private static AudioClip _flashlightOffClip;
+        private static AudioClip _doorOpenClip;
+        private static AudioClip _doorCloseClip;
+        private static AudioClip _lockedRattleClip;
+        private static AudioClip _footstepClip;
+        private static AudioClip _ventAlarmClip;
+        private static AudioClip _elevatorDingClip;
+        private static AudioClip _elevatorLockedClip;
+        private static AudioClip _elevatorDoorsClip;
+        private static AudioClip _fogLoopClip;
+        private static AudioClip _heartbeatClip;
+        private static AudioClip _doorSeepClip;
+
+        public static AudioClip FogLoopClip { get { EnsureInit(); return _fogLoopClip; } }
+        public static AudioClip HeartbeatClip { get { EnsureInit(); return _heartbeatClip; } }
+
+        private static void EnsureInit()
+        {
+            if (_initialized) return;
+            _initialized = true;
+
+            _switchOffClip = BuildSwitchClip();
+            _flashlightOnClip = BuildClickClip(0.06f, 1650f, 900f);
+            _flashlightOffClip = BuildClickClip(0.055f, 1150f, 620f);
+            _doorOpenClip = BuildDoorClip(true);
+            _doorCloseClip = BuildDoorClip(false);
+            _lockedRattleClip = BuildLockedClip();
+            _footstepClip = BuildFootstepClip();
+            _ventAlarmClip = BuildVentAlarmClip();
+            _elevatorDingClip = BuildElevatorDingClip();
+            _elevatorLockedClip = BuildElevatorLockedClip();
+            _elevatorDoorsClip = BuildElevatorDoorMotorClip();
+            _fogLoopClip = BuildFogLoopClip();
+            _heartbeatClip = BuildHeartbeatClip();
+            _doorSeepClip = BuildDoorSeepClip();
+        }
+
+        public static void PlaySwitchOff(Vector3 pos) => Play3D(_switchOffClip, pos, 0.72f, Random.Range(0.95f, 1.05f), 14f);
+        public static void PlayFlashlightClick(Vector3 pos, bool on) => Play3D(on ? _flashlightOnClip : _flashlightOffClip, pos, 0.5f, 1f, 6f);
+        public static void PlayDoor(Vector3 pos, bool opening) => Play3D(opening ? _doorOpenClip : _doorCloseClip, pos, 0.65f, Random.Range(0.94f, 1.06f), 16f);
+        public static void PlayLockedRattle(Vector3 pos) => Play3D(_lockedRattleClip, pos, 0.6f, Random.Range(0.96f, 1.04f), 12f);
+        public static void PlayFootstep(Vector3 pos, float volume, float pitch) => Play3D(_footstepClip, pos, volume, pitch * Random.Range(0.92f, 1.08f), 10f);
+        public static void PlayVentRelease(Vector3 pos) => Play3D(_ventAlarmClip, pos, 0.9f, 1f, 45f);
+        public static void PlayElevatorDing(Vector3 pos) => Play3D(_elevatorDingClip, pos, 0.85f, 1f, 38f);
+        public static void PlayElevatorLocked(Vector3 pos) => Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
+        public static void PlayElevatorDoors(Vector3 pos) => Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
+        public static void PlayDoorSeep(Vector3 pos) => Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);
+
+        private static void Play3D(AudioClip clip, Vector3 pos, float volume, float pitch, float maxDist)
+        {
+            EnsureInit();
+            if (clip == null) return;
+
+            var go = new GameObject($"SFX_{clip.name}");
+            go.transform.position = pos;
+            var src = go.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.volume = volume;
+            src.pitch = pitch;
+            src.spatialBlend = 0.85f;
+            src.minDistance = 1.5f;
+            src.maxDistance = maxDist;
+            src.rolloffMode = AudioRolloffMode.Logarithmic;
+            src.Play();
+            Object.Destroy(go, clip.length / Mathf.Max(0.1f, pitch) + 0.1f);
+        }
+
+        private static AudioClip CreateClip(string name, float duration, System.Func<float, float, float> sampleFn)
+        {
+            int count = Mathf.Max(1, Mathf.RoundToInt(SampleRate * duration));
+            float[] data = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)SampleRate;
+                float u = i / (float)count;
+                data[i] = Mathf.Clamp(sampleFn(t, u), -1f, 1f);
+            }
+
+            var clip = AudioClip.Create(name, count, 1, SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static float Noise(int seed)
+        {
+            seed = (seed << 13) ^ seed;
+            return 1.0f - ((seed * (seed * seed * 15731 + 789221) + 1376312589) & 0x7fffffff) / 1073741824.0f;
+        }
+
+        private static AudioClip BuildSwitchClip()
+        {
+            return CreateClip("SwitchOff", 0.24f, (t, u) =>
+            {
+                // Sharp mechanical breaker clunk + short electrical power-down buzz
+                float clunk = Mathf.Exp(-t * 55f) * (Mathf.Sin(2f * Mathf.PI * 320f * t) * 0.6f + Noise((int)(t * SampleRate)) * 0.5f);
+                float buzz = t > 0.02f ? Mathf.Exp(-(t - 0.02f) * 18f) * Mathf.Sin(2f * Mathf.PI * (120f - t * 180f) * t) * 0.35f : 0f;
+                return clunk + buzz;
+            });
+        }
+
+        private static AudioClip BuildClickClip(float dur, float f1, float f2)
+        {
+            return CreateClip("Click", dur, (t, u) =>
+            {
+                float env = Mathf.Exp(-t * 95f);
+                float tone = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(f1, f2, u) * t) * 0.55f;
+                float snap = Noise((int)(t * SampleRate) + 17) * 0.45f;
+                return env * (tone + snap);
+            });
+        }
+
+        private static AudioClip BuildDoorClip(bool opening)
+        {
+            return CreateClip(opening ? "DoorOpen" : "DoorClose", 0.38f, (t, u) =>
+            {
+                float latch = Mathf.Exp(-t * 45f) * Noise((int)(t * SampleRate) + 33) * 0.5f;
+                float freq = opening ? Mathf.Lerp(170f, 250f, u) : Mathf.Lerp(210f, 110f, u);
+                float creak = Mathf.Sin(2f * Mathf.PI * freq * t) * Mathf.Sin(Mathf.PI * u) * 0.22f;
+                float thud = (!opening && t > 0.26f)
+                    ? Mathf.Exp(-(t - 0.26f) * 40f) * Mathf.Sin(2f * Mathf.PI * 82f * t) * 0.75f
+                    : 0f;
+                return latch + creak + thud;
+            });
+        }
+
+        private static AudioClip BuildLockedClip()
+        {
+            return CreateClip("LockedRattle", 0.26f, (t, u) =>
+            {
+                float p1 = Mathf.Exp(-t * 50f);
+                float p2 = t > 0.11f ? Mathf.Exp(-(t - 0.11f) * 55f) : 0f;
+                float metal = Mathf.Sin(2f * Mathf.PI * 480f * t) * 0.35f + Noise((int)(t * SampleRate) + 91) * 0.4f;
+                return (p1 + p2 * 0.8f) * metal;
+            });
+        }
+
+        private static AudioClip BuildFootstepClip()
+        {
+            return CreateClip("Footstep", 0.11f, (t, u) =>
+            {
+                float env = Mathf.Exp(-t * 36f);
+                float low = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(115f, 55f, u) * t) * 0.65f;
+                float scuff = Noise((int)(t * SampleRate) + 5) * 0.35f * Mathf.Exp(-t * 55f);
+                return env * (low + scuff);
+            });
+        }
+
+        private static AudioClip BuildVentAlarmClip()
+        {
+            return CreateClip("VentRelease", 2.2f, (t, u) =>
+            {
+                // Heavy breaker slam + ominous low metallic vent groan + rushing pressurized hiss
+                float slam = Mathf.Exp(-t * 14f) * Mathf.Sin(2f * Mathf.PI * 58f * t) * 0.85f;
+                float hissEnv = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, t / 0.25f)) * (1f - u * 0.55f);
+                float hiss = Noise((int)(t * SampleRate) + 409) * 0.34f * hissEnv;
+                float drone = Mathf.Sin(2f * Mathf.PI * 72f * t) * 0.28f * hissEnv
+                            + Mathf.Sin(2f * Mathf.PI * 108f * t) * 0.14f * hissEnv;
+                return slam + hiss + drone;
+            });
+        }
+
+        private static AudioClip BuildElevatorDingClip()
+        {
+            return CreateClip("ElevatorDing", 1.15f, (t, u) =>
+            {
+                float env = Mathf.Exp(-t * 3.6f);
+                float bell = Mathf.Sin(2f * Mathf.PI * 880f * t) * 0.55f
+                           + Mathf.Sin(2f * Mathf.PI * 1760f * t) * 0.22f * Mathf.Exp(-t * 6f);
+                return env * bell;
+            });
+        }
+
+        private static AudioClip BuildElevatorLockedClip()
+        {
+            return CreateClip("ElevatorLocked", 0.28f, (t, u) =>
+            {
+                float gate = (t < 0.10f || (t > 0.14f && t < 0.25f)) ? 1f : 0f;
+                return gate * Mathf.Sin(2f * Mathf.PI * 165f * t) * 0.45f;
+            });
+        }
+
+        private static AudioClip BuildElevatorDoorMotorClip()
+        {
+            return CreateClip("ElevatorDoors", 1.35f, (t, u) =>
+            {
+                float env = Mathf.Sin(Mathf.PI * u);
+                float motor = Mathf.Sin(2f * Mathf.PI * 95f * t) * 0.26f + Noise((int)(t * SampleRate) + 77) * 0.16f;
+                float clunk = t > 1.2f ? Mathf.Exp(-(t - 1.2f) * 40f) * Mathf.Sin(2f * Mathf.PI * 75f * t) * 0.7f : 0f;
+                return env * motor + clunk;
+            });
+        }
+
+        private static AudioClip BuildFogLoopClip()
+        {
+            return CreateClip("FogLoop", 2.0f, (t, u) =>
+            {
+                int idx = (int)(t * SampleRate);
+                float raw = (Noise(idx) + Noise(idx + 1) + Noise(idx + 2)) * 0.33f;
+                float rumble = Mathf.Sin(2f * Mathf.PI * 46f * t) * 0.24f + Mathf.Sin(2f * Mathf.PI * 69f * t) * 0.12f;
+                return raw * 0.22f + rumble;
+            });
+        }
+
+        private static AudioClip BuildHeartbeatClip()
+        {
+            return CreateClip("Heartbeat", 0.75f, (t, u) =>
+            {
+                float b1 = Mathf.Exp(-t * 24f) * Mathf.Sin(2f * Mathf.PI * 52f * t);
+                float b2 = t > 0.18f ? Mathf.Exp(-(t - 0.18f) * 28f) * Mathf.Sin(2f * Mathf.PI * 44f * (t - 0.18f)) * 0.75f : 0f;
+                return (b1 + b2) * 0.8f;
+            });
+        }
+
+        private static AudioClip BuildDoorSeepClip()
+        {
+            return CreateClip("DoorSeep", 0.55f, (t, u) =>
+            {
+                float env = Mathf.Sin(Mathf.PI * u);
+                return env * Noise((int)(t * SampleRate) + 511) * 0.28f;
+            });
+        }
+    }
+}

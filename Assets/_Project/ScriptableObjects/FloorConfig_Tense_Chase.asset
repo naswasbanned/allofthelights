@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e006f10d41ff90e45a508b40491e7f47, type: 3}
+  m_Name: FloorConfig_Tense_Chase
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
+  presetName: Tense_Chase (Secret Floor)
+  description: Relentless flood-fill fog wave requiring smart route planning and
+    closing doors behind you.
+  walkSpeed: 3.5
+  sprintSpeed: 6.3
+  crouchSpeed: 1.9
+  mouseSensitivity: 0.14
+  standHeight: 1.8
+  crouchHeight: 1.05
+  standCameraY: 1.62
+  crouchCameraY: 0.9
+  ambientLitColor: {r: 0.24, g: 0.27, b: 0.34, a: 1}
+  ambientDarkColor: {r: 0.032, g: 0.042, b: 0.062, a: 1}
+  moonlightIntensity: 0.42
+  flashlightIntensity: 36
+  flashlightRange: 22
+  flashlightSpotAngle: 56
+  fogSpreadSpeed: 3.2
+  closedDoorDelaySeconds: 2.2
+  fogDrainSecondsToDeath: 4
+  fogBodyColor: {r: 0.26, g: 0.36, b: 0.39, a: 0.88}
+  fogEdgeColor: {r: 0.46, g: 0.62, b: 0.64, a: 0.95}
+  elevatorDoorCloseDuration: 1.4
+  switchHudRevealSeconds: 2.3
+  spawnMonstersAtStart: 0
+  activeRuleIds: []
