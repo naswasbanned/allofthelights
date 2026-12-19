@@ -46,10 +46,14 @@ namespace AllOfTheLights.Editor
                     issues.Add($"PC_RPAsset shadowNormalBias={rpAsset.shadowNormalBias:F2} > {LightingStandards.MaxPipelineNormalBias:F2} (causes thin-wall leaks!)");
             }
 
-            // 2. Audit open scene lights & structural shadow casters
+            // 2. Audit open scene lights (skip transient __EDITOR_FLOOR_PREVIEW__ objects already audited via prefabs in step 3)
             var sceneLights = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var l in sceneLights)
+            {
+                if (l.transform.root != null && l.transform.root.name == FloorPreviewWindow.PreviewRootName)
+                    continue;
                 AuditLight(l, $"Scene/{l.transform.name}", issues, ref lightsChecked);
+            }
 
             // 3. Audit every floor prefab in PrefabDir
             string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { PrefabDir });
