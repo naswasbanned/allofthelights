@@ -169,12 +169,15 @@ namespace AllOfTheLights
 
         private void HandleCursorToggle()
         {
+            if (!_inputEnabled)
+                return;
+
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 bool shouldLock = Cursor.lockState != CursorLockMode.Locked;
                 LockCursor(shouldLock);
             }
-            else if (_inputEnabled && Cursor.lockState != CursorLockMode.Locked &&
+            else if (Cursor.lockState != CursorLockMode.Locked &&
                      Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
                 LockCursor(true);

@@ -115,6 +115,18 @@ namespace AllOfTheLights
             }
             Instance = this;
 
+#if UNITY_EDITOR
+            // Safety guard: destroy any leftover Editor Floor Preview root before runtime loads floor 0
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go != null && go.name == "__EDITOR_FLOOR_PREVIEW__" && go.transform.parent == null && !UnityEditor.EditorUtility.IsPersistent(go))
+                {
+                    go.SetActive(false);
+                    Destroy(go);
+                }
+            }
+#endif
+
             if (player == null) player = FindFirstObjectByType<PlayerController>();
             if (interactor == null) interactor = FindFirstObjectByType<PlayerInteractor>();
             if (flashlight == null) flashlight = FindFirstObjectByType<FlashlightController>();

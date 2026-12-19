@@ -373,16 +373,14 @@ namespace AllOfTheLights.Editor
 
         private static void DestroyExistingPreviewRoots()
         {
+            // CRITICAL: HideFlags.DontSave moves objects into Unity's unnamed hidden scene (scene.name == ""),
+            // which SceneManager.GetSceneAt(i) NEVER sees! Always scan Resources.FindObjectsOfTypeAll!
             var toDestroy = new List<GameObject>();
-            for (int i = 0; i < SceneManager.sceneCount; i++)
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
             {
-                var scene = SceneManager.GetSceneAt(i);
-                if (!scene.isLoaded) continue;
-                foreach (var go in scene.GetRootGameObjects())
-                {
-                    if (go.name == PreviewRootName)
-                        toDestroy.Add(go);
-                }
+                if (go == null || EditorUtility.IsPersistent(go)) continue;
+                if (go.name == PreviewRootName && go.transform.parent == null)
+                    toDestroy.Add(go);
             }
 
             foreach (var go in toDestroy)
@@ -401,7 +399,7 @@ namespace AllOfTheLights.Editor
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
         {
-            if (state == PlayModeStateChange.ExitingEditMode)
+            if (state == PlayModeStateChange.ExitingEditMode || state == PlayModeStateChange.EnteredPlayMode)
             {
                 // Guarantee zero preview bleed into Play Mode!
                 DestroyExistingPreviewRoots();
@@ -421,8 +419,18 @@ namespace AllOfTheLights.Editor
 
         private static void OnSceneSaving(Scene scene, string path)
         {
-            _suppressRestoreOnSave = GameObject.Find(PreviewRootName) != null;
+            _suppressRestoreOnSave = HasAnyPreviewRoot();
             DestroyExistingPreviewRoots();
+        }
+
+        private static bool HasAnyPreviewRoot()
+        {
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go != null && !EditorUtility.IsPersistent(go) && go.name == PreviewRootName)
+                    return true;
+            }
+            return false;
         }
 
         private static void OnSceneSaved(Scene scene)
