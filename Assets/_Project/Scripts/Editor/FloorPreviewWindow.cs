@@ -100,6 +100,7 @@ namespace AllOfTheLights.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return "SKIP: Exit Play Mode before previewing floors.";
 
+            ExitPrefabStageIfOpen();
             RefreshFloorDefs();
             if (index < 0 || index >= _cachedDefs.Count)
                 return $"ERROR: Floor index {index} out of range (count={_cachedDefs.Count}).";
@@ -114,6 +115,7 @@ namespace AllOfTheLights.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return "SKIP: Exit Play Mode before previewing floors.";
 
+            ExitPrefabStageIfOpen();
             EditorPrefs.SetInt(PrefKeyMode, (int)PreviewMode.StackAll);
             return RebuildPreview(frameCamera);
         }
@@ -123,8 +125,15 @@ namespace AllOfTheLights.Editor
             if (persistNone)
                 EditorPrefs.SetInt(PrefKeyMode, (int)PreviewMode.None);
 
+            ExitPrefabStageIfOpen();
             DestroyExistingPreviewRoots();
             SceneView.RepaintAll();
+        }
+
+        public static void ExitPrefabStageIfOpen()
+        {
+            if (PrefabStageUtility.GetCurrentPrefabStage() != null)
+                StageUtility.GoToMainStage();
         }
 
         public static void SetHideCeilings(bool hide)
@@ -209,10 +218,27 @@ namespace AllOfTheLights.Editor
 
             EditorGUILayout.Space(6f);
             EditorGUILayout.LabelField("Hybrid Floor Previewer", EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox(
-                "Edit Mode: preview any floor or stack the whole building.\n" +
-                "Play Mode & Build: auto-cleared (100% dynamic runtime).",
-                MessageType.Info);
+
+            var activeStage = PrefabStageUtility.GetCurrentPrefabStage();
+            if (activeStage != null)
+            {
+                EditorGUILayout.HelpBox(
+                    $"Currently inside Prefab Edit Mode:\n{Path.GetFileName(activeStage.assetPath)}\n" +
+                    "Preview buttons will automatically return to the main scene.",
+                    MessageType.Warning);
+                GUI.backgroundColor = new Color(1f, 0.85f, 0.45f);
+                if (GUILayout.Button("Exit Prefab Edit Mode (Back to Scene)", GUILayout.Height(30f)))
+                    StageUtility.GoToMainStage();
+                GUI.backgroundColor = Color.white;
+                EditorGUILayout.Space(4f);
+            }
+            else
+            {
+                EditorGUILayout.HelpBox(
+                    "Edit Mode: preview any floor or stack the whole building.\n" +
+                    "Play Mode & Build: auto-cleared (100% dynamic runtime).",
+                    MessageType.Info);
+            }
 
             var mode = (PreviewMode)EditorPrefs.GetInt(PrefKeyMode, (int)PreviewMode.None);
             int activeIndex = EditorPrefs.GetInt(PrefKeyIndex, 0);
@@ -252,7 +278,7 @@ namespace AllOfTheLights.Editor
                 if (GUILayout.Button("Frame", GUILayout.Width(52f), GUILayout.Height(24f)))
                     PreviewSingleByIndex(i, frameCamera: true);
 
-                if (GUILayout.Button("Edit", GUILayout.Width(42f), GUILayout.Height(24f)))
+                if (GUILayout.Button(new GUIContent("Open", "Opens this floor prefab in isolation mode. Click 'Exit Prefab Edit Mode' or '<' in Hierarchy to return."), GUILayout.Width(48f), GUILayout.Height(24f)))
                     AssetDatabase.OpenAsset(def.layoutPrefab);
                 EditorGUILayout.EndHorizontal();
             }
