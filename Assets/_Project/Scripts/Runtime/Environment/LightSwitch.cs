@@ -69,8 +69,8 @@ namespace AllOfTheLights
             {
                 if (_mpb == null) _mpb = new MaterialPropertyBlock();
                 ledRenderer.GetPropertyBlock(_mpb);
-                Color col = _isSwitchedOff ? new Color(0.18f, 0.04f, 0.04f) : new Color(0.2f, 1.0f, 0.45f);
-                Color emit = _isSwitchedOff ? Color.black : new Color(0.25f, 1.8f, 0.55f);
+                Color col = _isSwitchedOff ? ArtPalette.SwitchOffDark : ArtPalette.SignalSafeExit;
+                Color emit = _isSwitchedOff ? ArtPalette.AmbientDarkGround : ArtPalette.SignalSafeExit * 2.2f;
                 _mpb.SetColor(BaseColorId, col);
                 _mpb.SetColor(EmissionColorId, emit);
                 ledRenderer.SetPropertyBlock(_mpb);

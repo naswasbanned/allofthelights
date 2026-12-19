@@ -10,9 +10,9 @@ namespace AllOfTheLights
     {
         [SerializeField] private Renderer signFaceRenderer;
         [SerializeField] private Light signGlowLight;
-        [SerializeField] private Color activeEmission = new Color(0.22f, 2.4f, 0.85f, 1f);
-        [SerializeField] private Color idleEmission = new Color(0.03f, 0.12f, 0.05f, 1f);
-        [SerializeField] private float activeLightIntensity = 3.2f;
+        [SerializeField] private Color activeEmission = ArtPalette.SignalSafeExit * 2.0f;
+        [SerializeField] private Color idleEmission = ArtPalette.SignalSafeExitIdle * 0.45f;
+        [SerializeField] private float activeLightIntensity = 2.4f;
 
         private MaterialPropertyBlock _mpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
@@ -46,7 +46,8 @@ namespace AllOfTheLights
             if (signFaceRenderer != null)
             {
                 signFaceRenderer.GetPropertyBlock(_mpb);
-                _mpb.SetColor(BaseColorId, active ? new Color(0.2f, 0.95f, 0.45f) : new Color(0.08f, 0.14f, 0.1f));
+                // Preserve crisp EXIT sign texture contrast while boosting emission on escape
+                _mpb.SetColor(BaseColorId, active ? ArtPalette.UiTextPrimary : ArtPalette.SignalSafeExitIdle);
                 _mpb.SetColor(EmissionColorId, active ? activeEmission : idleEmission);
                 signFaceRenderer.SetPropertyBlock(_mpb);
             }

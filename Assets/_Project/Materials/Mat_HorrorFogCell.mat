@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Mat_HorrorFogCell
-  m_Shader: {fileID: 4800000, guid: e466b366ff19e974eaf7e3b971643e90, type: 3}
+  m_Shader: {fileID: 4800000, guid: b02dc05334eca054a9cfda3807139148, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,10 +25,15 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _DriftSpeed: 0.45
-    - _NoiseScale: 1.15
+    - _DensityScale: 4.2
+    - _DriftSpeed: 0.24
+    - _FlashlightScatter: 0.36
+    - _NoiseScale: 0.95
+    - _PointLightScatter: 0.72
     m_Colors:
-    - _BodyColor: {r: 0.26, g: 0.36, b: 0.39, a: 0.88}
-    - _EdgeColor: {r: 0.46, g: 0.62, b: 0.64, a: 0.95}
+    - _BodyColor: {r: 0.17254902, g: 0.27058825, b: 0.3019608, a: 0.86}
+    - _DarkCoreColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}
+    - _EdgeColor: {r: 0.32156864, g: 0.47843137, b: 0.5019608, a: 0.94}
+    - _RimScatterColor: {r: 0.08627451, g: 0.12941177, b: 0.14901961, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

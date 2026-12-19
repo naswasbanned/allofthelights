@@ -12,7 +12,7 @@ namespace AllOfTheLights
         [SerializeField] private Renderer warningStripRenderer;
         [SerializeField] private ParticleSystem smokePlume;
         [SerializeField] private float emitForwardOffset = 0.75f;
-        [SerializeField] private Color activeWarningColor = new Color(1.0f, 0.22f, 0.1f, 1f) * 2.8f;
+        [SerializeField] private Color activeWarningColor = ArtPalette.SignalDanger * 2.8f;
 
         private MaterialPropertyBlock _mpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
@@ -90,16 +90,16 @@ namespace AllOfTheLights
             var main = smokePlume.main;
             main.playOnAwake = false;
             main.loop = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 3.4f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.1f, 2.2f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.55f, 1.05f);
-            main.startColor = new Color(0.38f, 0.54f, 0.57f, 0.62f);
-            main.gravityModifier = 0.22f; // Heavy cold fog spills downward out of the vent!
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.8f, 2.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f, 1.9f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.65f, 1.25f);
+            main.startColor = ArtPalette.FogPlumeStart;
+            main.gravityModifier = 0.28f; // Heavy dark smoke spills downward out of the vent!
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 120;
 
             var emission = smokePlume.emission;
-            emission.rateOverTime = 28f;
+            emission.rateOverTime = 34f;
 
             var shape = smokePlume.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
@@ -113,7 +113,7 @@ namespace AllOfTheLights
             colorOverLifetime.enabled = true;
             var grad = new Gradient();
             grad.SetKeys(
-                new[] { new GradientColorKey(new Color(0.46f, 0.64f, 0.66f), 0f), new GradientColorKey(new Color(0.24f, 0.35f, 0.38f), 1f) },
+                new[] { new GradientColorKey(ArtPalette.FogEdge, 0f), new GradientColorKey(ArtPalette.FogBody, 1f) },
                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.62f, 0.15f), new GradientAlphaKey(0.45f, 0.7f), new GradientAlphaKey(0f, 1f) }
             );
             colorOverLifetime.color = grad;

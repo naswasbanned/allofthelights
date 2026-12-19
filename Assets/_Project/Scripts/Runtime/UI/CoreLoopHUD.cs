@@ -87,7 +87,7 @@ namespace AllOfTheLights
             {
                 bool active = !string.IsNullOrEmpty(prompt) && canInteract;
                 _reticle.rectTransform.sizeDelta = active ? new Vector2(8f, 8f) : new Vector2(4f, 4f);
-                _reticle.color = active ? new Color(0.55f, 1f, 0.78f, 0.95f) : new Color(1f, 1f, 1f, 0.65f);
+                _reticle.color = active ? ArtPalette.SignalSafeExit : ArtPalette.UiReticleIdle;
             }
         }
 
@@ -97,8 +97,8 @@ namespace AllOfTheLights
             {
                 _switchCounterText.text = $"{switchedOff} / {total}";
                 _switchCounterText.color = switchedOff >= total
-                    ? new Color(0.95f, 0.42f, 0.36f, 1f)
-                    : new Color(0.92f, 0.94f, 0.96f, 1f);
+                    ? ArtPalette.SignalDanger
+                    : ArtPalette.UiTextPrimary;
             }
 
             if (_switchFadeRoutine != null)
@@ -146,10 +146,8 @@ namespace AllOfTheLights
             float pulse = _currentlyInFog ? (0.16f + 0.12f * Mathf.Sin(Time.time * 7.5f)) : 0f;
             float targetAlpha = Mathf.Clamp01(damage * 0.88f + pulse);
 
-            Color c = Color.Lerp(
-                new Color(0.24f, 0.39f, 0.42f, targetAlpha),
-                new Color(0.05f, 0.09f, 0.11f, targetAlpha),
-                damage * 0.75f);
+            Color c = Color.Lerp(ArtPalette.UiVignetteFogLight, ArtPalette.UiVignetteFogDeep, damage * 0.75f);
+            c.a = targetAlpha;
 
             _fogVignetteImage.color = Color.Lerp(_fogVignetteImage.color, c, Time.deltaTime * 8f);
         }
@@ -187,13 +185,13 @@ namespace AllOfTheLights
             if (phase == FloorPhase.Escaped)
             {
                 _endTitleText.text = "FLOOR CLEARED";
-                _endTitleText.color = new Color(0.45f, 0.96f, 0.68f, 1f);
+                _endTitleText.color = ArtPalette.SignalSafeExit;
                 _endSubtitleText.text = "The elevator doors close just in time.";
             }
             else
             {
                 _endTitleText.text = "CONSUMED BY THE FOG";
-                _endTitleText.color = new Color(0.92f, 0.34f, 0.32f, 1f);
+                _endTitleText.color = ArtPalette.SignalDanger;
                 _endSubtitleText.text = "The darkness inside the building took you.";
             }
 
@@ -225,7 +223,7 @@ namespace AllOfTheLights
             _fogVignetteImage = CreateImage("FogVignette", canvasGo.transform);
             StretchFull(_fogVignetteImage.rectTransform);
             _fogVignetteImage.sprite = CreateVignetteSprite();
-            _fogVignetteImage.color = new Color(0.24f, 0.39f, 0.42f, 0f);
+            _fogVignetteImage.color = new Color(ArtPalette.UiVignetteFogLight.r, ArtPalette.UiVignetteFogLight.g, ArtPalette.UiVignetteFogLight.b, 0f);
             _fogVignetteImage.raycastTarget = false;
 
             // 2. Center Reticle
@@ -233,7 +231,7 @@ namespace AllOfTheLights
             _reticle.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
             _reticle.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             _reticle.rectTransform.sizeDelta = new Vector2(4f, 4f);
-            _reticle.color = new Color(1f, 1f, 1f, 0.65f);
+            _reticle.color = ArtPalette.UiReticleIdle;
             _reticle.raycastTarget = false;
 
             // 3. Interaction Prompt (below reticle)
@@ -242,7 +240,7 @@ namespace AllOfTheLights
             _promptText.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             _promptText.rectTransform.anchoredPosition = new Vector2(0f, -44f);
             _promptText.rectTransform.sizeDelta = new Vector2(680f, 48f);
-            _promptText.color = new Color(0.95f, 0.96f, 0.98f, 0.95f);
+            _promptText.color = ArtPalette.UiTextPrimary;
 
             // 4. Minimal Switch Counter (top-right, hidden until switch flip)
             var counterObj = new GameObject("SwitchCounter", typeof(RectTransform), typeof(CanvasGroup));
@@ -277,7 +275,7 @@ namespace AllOfTheLights
             var hintText = CreateText("HintLabel", hintObj.transform, 22, TextAnchor.MiddleCenter);
             StretchFull(hintText.rectTransform);
             hintText.text = "[F] Flashlight";
-            hintText.color = new Color(0.86f, 0.90f, 0.94f, 0.9f);
+            hintText.color = ArtPalette.UiTextMuted;
 
             // 6. End Screen Overlay (hidden until Escaped / Dead)
             BuildEndScreen(canvasGo.transform);
@@ -288,7 +286,7 @@ namespace AllOfTheLights
             _endScreenRoot = new GameObject("EndScreen", typeof(RectTransform), typeof(Image));
             _endScreenRoot.transform.SetParent(parent, false);
             var bg = _endScreenRoot.GetComponent<Image>();
-            bg.color = new Color(0.03f, 0.04f, 0.05f, 0.84f);
+            bg.color = ArtPalette.UiBackdropEnd;
             StretchFull(bg.rectTransform);
 
             _endTitleText = CreateText("EndTitle", _endScreenRoot.transform, 58, TextAnchor.MiddleCenter);
@@ -303,7 +301,7 @@ namespace AllOfTheLights
             _endSubtitleText.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             _endSubtitleText.rectTransform.anchoredPosition = new Vector2(0f, 52f);
             _endSubtitleText.rectTransform.sizeDelta = new Vector2(900f, 44f);
-            _endSubtitleText.color = new Color(0.78f, 0.82f, 0.86f, 0.95f);
+            _endSubtitleText.color = ArtPalette.UiTextMuted;
 
             _endStatsText = CreateText("EndStats", _endScreenRoot.transform, 24, TextAnchor.MiddleCenter);
             _endStatsText.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
@@ -311,7 +309,7 @@ namespace AllOfTheLights
             _endStatsText.rectTransform.anchoredPosition = new Vector2(0f, -85f);
             _endStatsText.rectTransform.sizeDelta = new Vector2(900f, 220f);
             _endStatsText.lineSpacing = 1.35f;
-            _endStatsText.color = new Color(0.90f, 0.92f, 0.95f, 0.95f);
+            _endStatsText.color = ArtPalette.UiTextPrimary;
 
             _endScreenRoot.SetActive(false);
         }
@@ -331,11 +329,11 @@ namespace AllOfTheLights
             text.font = _font;
             text.fontSize = fontSize;
             text.alignment = alignment;
-            text.color = Color.white;
+            text.color = ArtPalette.UiTextPrimary;
             text.raycastTarget = false;
 
             var shadow = go.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.75f);
+            shadow.effectColor = new Color(ArtPalette.AmbientDarkGround.r, ArtPalette.AmbientDarkGround.g, ArtPalette.AmbientDarkGround.b, 0.82f);
             shadow.effectDistance = new Vector2(1.5f, -1.5f);
             return text;
         }

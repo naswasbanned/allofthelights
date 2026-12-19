@@ -57,8 +57,8 @@ namespace AllOfTheLights
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
 
             buttonRenderer.GetPropertyBlock(_mpb);
-            Color baseCol = _unlocked ? new Color(0.25f, 1f, 0.55f) : new Color(0.75f, 0.16f, 0.14f);
-            Color emitCol = _unlocked ? new Color(0.3f, 2.5f, 0.85f) : new Color(0.9f, 0.12f, 0.1f);
+            Color baseCol = _unlocked ? ArtPalette.SignalSafeExit : ArtPalette.SignalDanger;
+            Color emitCol = _unlocked ? ArtPalette.SignalSafeExit * 2.4f : ArtPalette.SignalDanger * 1.4f;
             _mpb.SetColor(BaseColorId, baseCol);
             _mpb.SetColor(EmissionColorId, emitCol);
             buttonRenderer.SetPropertyBlock(_mpb);

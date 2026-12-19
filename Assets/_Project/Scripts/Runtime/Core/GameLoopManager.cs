@@ -41,7 +41,9 @@ namespace AllOfTheLights
         private int _switchedOffCount;
         private float _elapsedTime;
         private float _escapeStartTime;
-        private Color _targetAmbient;
+        private Color _targetSkyAmbient;
+        private Color _targetEquatorAmbient;
+        private Color _targetGroundAmbient;
 
         public FloorConfigSO Config => floorConfig;
         public FloorPhase CurrentPhase => _phase;
@@ -122,9 +124,13 @@ namespace AllOfTheLights
             fogSystem?.SetConfig(floorConfig);
             elevator?.SetConfig(floorConfig);
 
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            _targetAmbient = floorConfig.ambientLitColor;
-            RenderSettings.ambientLight = _targetAmbient;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            _targetSkyAmbient = floorConfig.ambientLitSky;
+            _targetEquatorAmbient = floorConfig.ambientLitEquator;
+            _targetGroundAmbient = floorConfig.ambientLitGround;
+            RenderSettings.ambientSkyColor = _targetSkyAmbient;
+            RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
+            RenderSettings.ambientGroundColor = _targetGroundAmbient;
 
             for (int i = 0; i < moonlightLights.Count; i++)
             {
@@ -138,7 +144,10 @@ namespace AllOfTheLights
             if (_phase == FloorPhase.Patrol || _phase == FloorPhase.Escape)
             {
                 _elapsedTime += Time.deltaTime;
-                RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, _targetAmbient, Time.deltaTime * 2.5f);
+                float t = Time.deltaTime * 2.5f;
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, _targetSkyAmbient, t);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, _targetEquatorAmbient, t);
+                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, _targetGroundAmbient, t);
             }
 
             HandleRestartInput();
@@ -175,7 +184,9 @@ namespace AllOfTheLights
         {
             if (floorConfig == null || TotalSwitches <= 0) return;
             float progress = Mathf.Clamp01(_switchedOffCount / (float)TotalSwitches);
-            _targetAmbient = Color.Lerp(floorConfig.ambientLitColor, floorConfig.ambientDarkColor, progress);
+            _targetSkyAmbient = Color.Lerp(floorConfig.ambientLitSky, floorConfig.ambientDarkSky, progress);
+            _targetEquatorAmbient = Color.Lerp(floorConfig.ambientLitEquator, floorConfig.ambientDarkEquator, progress);
+            _targetGroundAmbient = Color.Lerp(floorConfig.ambientLitGround, floorConfig.ambientDarkGround, progress);
         }
 
         private void TriggerLastSwitchTurn()

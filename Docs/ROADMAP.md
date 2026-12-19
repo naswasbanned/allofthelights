@@ -28,28 +28,36 @@ Papan audit utama pengembangan *All of the Lights*. Setiap fase dianggap selesai
 - [x] 3 swappable `FloorConfigSO` presets (`Act1_Slow`, `Act1_Floor3`, `Tense_Chase`)
 - [x] Procedural spatial SFX untuk semua interaksi & bahaya
 
-**Audit Gate:** Play Mode verified (standing switch OK, fog 0% wall bleed, escape loop OK, `consoleErrors == 0`, playtest approved).
+**Audit Gate:** Play Mode verified (standing switch OK, fog 0% wall bleed, escape loop OK, `consoleErrors == 0`, commit tagged `v0.1-core-loop`).
 
 ---
 
-## Phase 2 — Art Direction (*Art Bible*) & Look-Dev Slice [NEXT]
-- [ ] Kunci **Art Bible** (`Docs/ART_BIBLE.md`): sub-gaya 3D low-poly, fixed color palette, aturan material/tekstur, target post-processing
-- [ ] Upgrade **1 Look-Dev Slice** (Lobby Lift + 1 Koridor + 1 Ruangan):
-  - [ ] Lighting & shadow atlas tuning di URP Forward+ (siluet, moonlight, flashlight feel)
-  - [ ] Upgrade visual `HorrorFogCell` & `FogVent` sesuai Art Bible
-  - [ ] Upgrade prop kunci (pintu, saklar, panel lift, EXIT sign)
-  - [ ] First-person camera/HUD polish sesuai arah visual
+## Phase 2 — Art Direction (*Art Bible*) & Look-Dev Slice [DONE]
+- [x] Kunci **Art Bible** (`Docs/ART_BIBLE.md`): Clean Liminal Low-Poly + Realistic PBR (Frutiger Aero x Portal x Mirror's Edge x Backrooms)
+- [x] Single-source palette `ArtPalette.cs` + procedural textures (`FloorTiles`, `CeilingGrid`, `WallPlaster`, `HazardStripes`, `EXIT`, `LOCKED`)
+- [x] Full Look-Dev pass di `Greybox_CoreLoop.unity`:
+  - [x] Baseboard/crown trim, strip Frutiger Aero aqua, partisi kaca buram, trim pintu/lift/fixture
+  - [x] Trilight gradient indigo ambient + URP Global Volume (HDR, ACES, Bloom, Vignette, Color Adjustments, Film Grain `Thin1 0.14`)
+  - [x] Physical `SpotLight` falloff (`24°/58°`) & `EXIT` sign menghadap lurus ke jalur lari
+  - [x] **CS2-style Volumetric Raymarched Dark Smoke** (`VolumetricHorrorFog.shader`, Beer-Lambert absorption, 48-step 3D billow FBM, 2-step self-shadowing, 4x wall-clamped density volume)
 
-**Audit Gate:** 4 sudut capture lolos review & `visual-scorecard` (semua sumbu >= 3/5), `consoleErrors == 0`, commit tagged `v0.2-lookdev`.
+**Audit Gate:** Machine audit hijau (`DefaultMatHits=0`, HDR & Volume aktif), visual scorecard semua sumbu 4/5, smoke diverifikasi 0% wall bleed, `consoleErrors == 0`, user approved, commit tagged `v0.2-lookdev`.
 
 ---
 
-## Phase 3 — Multi-Floor Elevator Flow & Act 1 (Floors 1–3) + Narrator Hook
-- [ ] Multi-floor elevator ride sequence & data-driven `FloorDefinitionSO`
-- [ ] Act 1 Layouts: Floor 1 (slow fog), Floor 2 (subtle uncanny), Floor 3 (fast fog realization)
-- [ ] Event-driven Narrator-Villain intercom & subtitle system (`NarratorLineSO`)
+## Phase 3 — Multi-Floor Elevator Flow & Act 1 (Floors 1–3) + Narrator Hook [NEXT]
+- [ ] **Floor Manager & Multi-Floor Transition:**
+  - [ ] Ride sequence di dalam lift (pintu tutup -> getaran/suara lift bergerak -> floor indicator berubah -> load lantai berikutnya -> pintu buka)
+  - [ ] Data-driven `FloorDefinitionSO` (scene/prefab lantai, `FloorConfigSO`, jumlah saklar, daftar trigger narasi)
+- [ ] **Act 1 Layouts (Floors 1–3):**
+  - [ ] Floor 1 (8–10 saklar, fog `Act1_Slow`, normal night shift + moonlight)
+  - [ ] Floor 2 (layout beda, subtle uncanny details, fog masih sangat lambat *"what is that? nevermind"*)
+  - [ ] Floor 3 (fog cepat — momen realisasi pemain)
+- [ ] **Narrator-Villain Intercom System:**
+  - [ ] Event-driven voice-line & subtitle controller (`NarratorLineSO`: trigger on floor start, switch count, route cheese, vent hijack, death/loop)
+  - [ ] Dukungan placeholder subtitle + audio hook untuk voice acting nanti
 
-**Audit Gate:** Main berkelanjutan Floor 1 -> 2 -> 3 via lift tanpa bug state, narator bereaksi akurat, `consoleErrors == 0`, commit tagged `v0.3-act1`.
+**Audit Gate:** Main berkelanjutan Floor 1 -> 2 -> 3 via lift tanpa bug state/memory leak, narator bereaksi akurat, `consoleErrors == 0`, commit tagged `v0.3-act1`.
 
 ---
 

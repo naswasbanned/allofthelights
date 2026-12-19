@@ -13,8 +13,8 @@ namespace AllOfTheLights
         [SerializeField] private string zoneName = "Zone";
         [SerializeField] private List<Light> zoneLights = new List<Light>();
         [SerializeField] private List<Renderer> emissiveFixtures = new List<Renderer>();
-        [SerializeField] private Color litEmissionColor = new Color(1.0f, 0.96f, 0.86f, 1f) * 2.4f;
-        [SerializeField] private Color unlitBaseColor = new Color(0.18f, 0.19f, 0.21f, 1f);
+        [SerializeField] private Color litEmissionColor = ArtPalette.LightOffice * 2.5f;
+        [SerializeField] private Color unlitBaseColor = ArtPalette.WallTrimCharcoal;
 
         private readonly List<float> _baseIntensities = new List<float>();
         private MaterialPropertyBlock _mpb;

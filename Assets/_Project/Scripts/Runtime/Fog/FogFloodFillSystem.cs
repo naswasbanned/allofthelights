@@ -5,12 +5,15 @@ using UnityEngine;
 namespace AllOfTheLights
 {
     /// <summary>
-    /// Airtight 2D grid flood-fill fog wave originating strictly from FogVent grilles and flowing
-    /// through open corridors and doorways (4-directional edge-tested against walls & doors).
-    /// Closed doors hold back fog for config.closedDoorDelaySeconds; elevator cabin SafeZone never floods.
+    /// Airtight 2D grid flood-fill fog wave originating strictly from FogVent grilles and rendered
+    /// as CS2-style thick dark raymarched volumetric smoke via a 4x wall-clamped density volume.
+    /// Absorbs light via Beer-Lambert integration and scatters the player's flashlight & local point lights.
     /// </summary>
     public class FogFloodFillSystem : MonoBehaviour
     {
+        private const int SubRes = 4; // 4x sub-texels (0.25m) -> bilinear transitions occur strictly inside 0.25m walls (0 wall bleed!)
+        private const int MaxFogLights = 12;
+
         [Header("Grid Setup")]
         [SerializeField] private Vector3 gridOrigin = new Vector3(-18f, 0f, -11f);
         [SerializeField] private int gridWidth = 33;
@@ -37,26 +40,10 @@ namespace AllOfTheLights
             public float fill;
             public float nextFill;
 
-            // Per-edge wall & door passability (indices 0..3 = E, W, N, S)
-            public bool edgeOpen0;
-            public bool edgeOpen1;
-            public bool edgeOpen2;
-            public bool edgeOpen3;
-
-            public DoorController edgeDoor0;
-            public DoorController edgeDoor1;
-            public DoorController edgeDoor2;
-            public DoorController edgeDoor3;
-
-            public float edgeHold0;
-            public float edgeHold1;
-            public float edgeHold2;
-            public float edgeHold3;
-
-            public bool edgeBreached0;
-            public bool edgeBreached1;
-            public bool edgeBreached2;
-            public bool edgeBreached3;
+            public bool edgeOpen0, edgeOpen1, edgeOpen2, edgeOpen3;
+            public DoorController edgeDoor0, edgeDoor1, edgeDoor2, edgeDoor3;
+            public float edgeHold0, edgeHold1, edgeHold2, edgeHold3;
+            public bool edgeBreached0, edgeBreached1, edgeBreached2, edgeBreached3;
 
             public bool IsEdgeOpen(int d) => d == 0 ? edgeOpen0 : (d == 1 ? edgeOpen1 : (d == 2 ? edgeOpen2 : edgeOpen3));
             public void SetEdgeOpen(int d, bool v)
@@ -101,15 +88,28 @@ namespace AllOfTheLights
         private float _remainingDrain;
         private bool _playerInFog;
 
-        private Mesh _quadMesh;
-        private readonly List<Matrix4x4> _renderMatrices = new List<Matrix4x4>(2048);
-        private readonly List<float> _renderFills = new List<float>(2048);
-        private readonly Matrix4x4[] _batchMatrices = new Matrix4x4[1023];
-        private readonly float[] _batchFills = new float[1023];
-        private MaterialPropertyBlock _mpb;
-        private static readonly int FillPropId = Shader.PropertyToID("_Fill");
-        private static readonly int BodyColorPropId = Shader.PropertyToID("_BodyColor");
-        private static readonly int EdgeColorPropId = Shader.PropertyToID("_EdgeColor");
+        // Volumetric Raymarch resources
+        private Texture2D _densityTexture;
+        private Color32[] _densityPixels;
+        private Mesh _volumeBoxMesh;
+        private Matrix4x4 _volumeMatrix;
+        private Light _flashlightSpot;
+        private readonly List<Light> _trackedPointLights = new List<Light>();
+        private readonly Vector4[] _lightPosRangeBuffer = new Vector4[MaxFogLights];
+        private readonly Vector4[] _lightColorBuffer = new Vector4[MaxFogLights];
+
+        private static readonly int DensityTexId = Shader.PropertyToID("_DensityTex");
+        private static readonly int VolumeMinId = Shader.PropertyToID("_VolumeMin");
+        private static readonly int VolumeMaxId = Shader.PropertyToID("_VolumeMax");
+        private static readonly int DarkCoreColorId = Shader.PropertyToID("_DarkCoreColor");
+        private static readonly int RimScatterColorId = Shader.PropertyToID("_RimScatterColor");
+        private static readonly int FlashlightPosId = Shader.PropertyToID("_FlashlightPos");
+        private static readonly int FlashlightDirId = Shader.PropertyToID("_FlashlightDir");
+        private static readonly int FlashlightConeId = Shader.PropertyToID("_FlashlightCone");
+        private static readonly int FlashlightColorId = Shader.PropertyToID("_FlashlightColor");
+        private static readonly int FogLightCountId = Shader.PropertyToID("_FogLightCount");
+        private static readonly int FogLightPosRangeId = Shader.PropertyToID("_FogLightPosRange");
+        private static readonly int FogLightColorsId = Shader.PropertyToID("_FogLightColors");
 
         private AudioSource _fogLoopSource;
         private AudioSource _heartbeatSource;
@@ -156,8 +156,6 @@ namespace AllOfTheLights
 
         private void Awake()
         {
-            _mpb = new MaterialPropertyBlock();
-            _quadMesh = BuildQuadMesh();
             _remainingDrain = MaxDrainSeconds;
             SetupAudioSources();
         }
@@ -173,8 +171,69 @@ namespace AllOfTheLights
             if (vents.Count == 0) vents.AddRange(FindObjectsByType<FogVent>(FindObjectsSortMode.None));
             if (doors.Count == 0) doors.AddRange(FindObjectsByType<DoorController>(FindObjectsSortMode.None));
 
+            var fc = FindFirstObjectByType<FlashlightController>();
+            if (fc != null) _flashlightSpot = fc.GetComponent<Light>();
+
+            CollectScatterLights();
+            SetupVolumeResources();
             ApplyMaterialColors();
             BakeGrid();
+        }
+
+        private void OnDestroy()
+        {
+            if (_densityTexture != null) Destroy(_densityTexture);
+            if (_volumeBoxMesh != null) Destroy(_volumeBoxMesh);
+        }
+
+        private void CollectScatterLights()
+        {
+            _trackedPointLights.Clear();
+            // Red vent beacons + green EXIT signs + warm elevator cabin sanctuary
+            foreach (var v in vents)
+            {
+                if (v == null) continue;
+                var l = v.GetComponentInChildren<Light>(true);
+                if (l != null) _trackedPointLights.Add(l);
+            }
+            foreach (var sign in FindObjectsByType<ExitSignController>(FindObjectsSortMode.None))
+            {
+                var l = sign.GetComponentInChildren<Light>(true);
+                if (l != null) _trackedPointLights.Add(l);
+            }
+            if (elevator != null)
+            {
+                var l = elevator.GetComponentInChildren<Light>(true);
+                if (l != null) _trackedPointLights.Add(l);
+            }
+        }
+
+        private void SetupVolumeResources()
+        {
+            int texW = gridWidth * SubRes;
+            int texH = gridDepth * SubRes;
+
+            _densityTexture = new Texture2D(texW, texH, TextureFormat.R8, false, true)
+            {
+                name = "FogDensityVolume",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            _densityPixels = new Color32[texW * texH];
+            _densityTexture.SetPixels32(_densityPixels);
+            _densityTexture.Apply(false);
+
+            _volumeBoxMesh = BuildUnitCubeMesh();
+            Vector3 volSize = new Vector3(gridWidth * cellSize, ceilingHeight, gridDepth * cellSize);
+            Vector3 volCenter = gridOrigin + volSize * 0.5f;
+            _volumeMatrix = Matrix4x4.TRS(volCenter, Quaternion.identity, volSize);
+
+            if (fogCellMaterial != null)
+            {
+                fogCellMaterial.SetTexture(DensityTexId, _densityTexture);
+                fogCellMaterial.SetVector(VolumeMinId, gridOrigin);
+                fogCellMaterial.SetVector(VolumeMaxId, gridOrigin + volSize);
+            }
         }
 
         private void SetupAudioSources()
@@ -197,8 +256,8 @@ namespace AllOfTheLights
         private void ApplyMaterialColors()
         {
             if (fogCellMaterial == null || config == null) return;
-            fogCellMaterial.SetColor(BodyColorPropId, config.fogBodyColor);
-            fogCellMaterial.SetColor(EdgeColorPropId, config.fogEdgeColor);
+            fogCellMaterial.SetColor(DarkCoreColorId, config.fogBodyColor);
+            fogCellMaterial.SetColor(RimScatterColorId, config.fogEdgeColor);
         }
 
         public void BakeGrid()
@@ -206,7 +265,6 @@ namespace AllOfTheLights
             _cells = new Cell[gridWidth * gridDepth];
             Bounds safeBounds = elevator != null ? elevator.GetSafeZoneWorldBounds() : new Bounds(Vector3.one * 9999f, Vector3.zero);
 
-            // Pass 1: Detect SafeZone cells & solid-interior blocked cells
             Vector3 centerCheckExtents = new Vector3(cellSize * 0.25f, 0.45f, cellSize * 0.25f);
             for (int z = 0; z < gridDepth; z++)
             {
@@ -221,14 +279,12 @@ namespace AllOfTheLights
                         continue;
                     }
 
-                    // Check if cell has a floor beneath it (prevents flooding outside building footprint!)
                     if (!Physics.Raycast(new Vector3(center.x, 1.0f, center.z), Vector3.down, 2.0f, ~0, QueryTriggerInteraction.Ignore))
                     {
                         _cells[idx].blocked = true;
                         continue;
                     }
 
-                    // Solid wall/column filling the center of the cell (checked at mid-upper height 1.55m so low desks don't block fog)
                     Collider[] hits = Physics.OverlapBox(new Vector3(center.x, 1.55f, center.z), centerCheckExtents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
                     for (int i = 0; i < hits.Length; i++)
                     {
@@ -241,7 +297,7 @@ namespace AllOfTheLights
                 }
             }
 
-            // Pass 2: Airtight Edge Passability — raycast between every adjacent cardinal pair (catches thin walls on grid boundaries!)
+            // Pass 2: Airtight 4-directional edge passability against thin walls & doors
             for (int z = 0; z < gridDepth; z++)
             {
                 for (int x = 0; x < gridWidth; x++)
@@ -264,7 +320,6 @@ namespace AllOfTheLights
                         Vector3 dir = to - from;
                         float dist = dir.magnitude;
 
-                        // Check both directions along the edge so backfaces of thin walls/doors can never be missed
                         bool hitWall = false;
                         DoorController foundDoor = null;
 
@@ -302,9 +357,7 @@ namespace AllOfTheLights
                 }
 
                 if (IsSolidWallCollider(col))
-                {
                     hitWall = true;
-                }
             }
         }
 
@@ -317,11 +370,9 @@ namespace AllOfTheLights
             if (col.GetComponentInParent<FogVent>() != null) return false;
             if (col.GetComponentInParent<ElevatorButton>() != null) return false;
 
-            // Low furniture / desks / ducts with clearance do not seal a room airtight; full walls & locked stair doors do
             Bounds b = col.bounds;
-            if (b.size.y < 1.8f && b.min.y < 0.2f) return false; // low table/desk/cubicle divider
-            if (b.min.y > 1.25f) return false; // overhead duct/header/ceiling fixture
-
+            if (b.size.y < 1.8f && b.min.y < 0.2f) return false;
+            if (b.min.y > 1.25f) return false;
             return true;
         }
 
@@ -338,7 +389,6 @@ namespace AllOfTheLights
                 if (vent == null) continue;
                 vent.SetActive(true);
 
-                // Seed ONLY the single exact walkable cell directly in front of the vent grille!
                 Vector3 emitPos = vent.GetEmitWorldPosition();
                 int vx = WorldToGridX(emitPos.x);
                 int vz = WorldToGridZ(emitPos.z);
@@ -348,7 +398,7 @@ namespace AllOfTheLights
                     if (!_cells[idx].blocked && !_cells[idx].safeZone)
                     {
                         _ventSeedIndices.Add(idx);
-                        _cells[idx].fill = Mathf.Max(_cells[idx].fill, 0.75f);
+                        _cells[idx].fill = Mathf.Max(_cells[idx].fill, 0.78f);
                         _cells[idx].nextFill = _cells[idx].fill;
                     }
                 }
@@ -367,7 +417,9 @@ namespace AllOfTheLights
             float dt = Time.deltaTime;
             StepFloodFill(dt);
             EvaluatePlayerDrain(dt);
-            RenderFogCells();
+            UploadDensityTexture();
+            UpdateShaderLights();
+            RenderVolumetricBox();
         }
 
         private void StepFloodFill(float dt)
@@ -375,7 +427,6 @@ namespace AllOfTheLights
             float spreadSpeed = config != null ? config.fogSpreadSpeed : 2.1f;
             float doorDelay = config != null ? config.closedDoorDelaySeconds : 2.5f;
 
-            // Continuously pump fog strictly from the registered vent-outlet cells
             for (int i = 0; i < _ventSeedIndices.Count; i++)
             {
                 int idx = _ventSeedIndices[i];
@@ -398,7 +449,6 @@ namespace AllOfTheLights
                     if (c.fill > 0.05f) flooded++;
                     if (c.fill >= 0.999f) continue;
 
-                    // Check ONLY passable cardinal edges (zero wall-clipping, zero diagonal corner leaks!)
                     bool canFillFromAnyNeighbor = false;
                     float bestSeepPreview = 0f;
 
@@ -427,7 +477,7 @@ namespace AllOfTheLights
                             }
                             else
                             {
-                                bestSeepPreview = Mathf.Max(bestSeepPreview, Mathf.Clamp01(hold / Mathf.Max(0.1f, doorDelay)) * 0.18f);
+                                bestSeepPreview = Mathf.Max(bestSeepPreview, Mathf.Clamp01(hold / Mathf.Max(0.1f, doorDelay)) * 0.16f);
                             }
                         }
                         else
@@ -455,6 +505,105 @@ namespace AllOfTheLights
             FloodedCellCount = flooded;
         }
 
+        private void UploadDensityTexture()
+        {
+            if (_densityTexture == null || _densityPixels == null) return;
+
+            int texW = gridWidth * SubRes;
+
+            for (int z = 0; z < gridDepth; z++)
+            {
+                for (int x = 0; x < gridWidth; x++)
+                {
+                    int idx = z * gridWidth + x;
+                    ref Cell c = ref _cells[idx];
+
+                    float fC = (c.blocked || c.safeZone) ? 0f : c.fill;
+
+                    // Neighbor fills ONLY across open, unobstructed edges (closed doors & walls strictly block blending!)
+                    float fE = CanBlendAcrossEdge(ref c, 0) ? _cells[idx + 1].fill : fC;
+                    float fW = CanBlendAcrossEdge(ref c, 1) ? _cells[idx - 1].fill : fC;
+                    float fN = CanBlendAcrossEdge(ref c, 2) ? _cells[idx + gridWidth].fill : fC;
+                    float fS = CanBlendAcrossEdge(ref c, 3) ? _cells[idx - gridWidth].fill : fC;
+
+                    int baseX = x * SubRes;
+                    int baseZ = z * SubRes;
+
+                    for (int sz = 0; sz < SubRes; sz++)
+                    {
+                        // Smooth weight toward North (sz=3) or South (sz=0) neighbor along open corridors
+                        float vz = sz == 0 ? Mathf.Lerp(fC, fS, 0.38f)
+                                 : (sz == SubRes - 1 ? Mathf.Lerp(fC, fN, 0.38f) : fC);
+
+                        int rowOffset = (baseZ + sz) * texW + baseX;
+                        for (int sx = 0; sx < SubRes; sx++)
+                        {
+                            float vx = sx == 0 ? Mathf.Lerp(fC, fW, 0.38f)
+                                     : (sx == SubRes - 1 ? Mathf.Lerp(fC, fE, 0.38f) : fC);
+
+                            float val = (vx + vz) * 0.5f;
+                            byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(val * 255f), 0, 255);
+                            _densityPixels[rowOffset + sx] = new Color32(b, 0, 0, 255);
+                        }
+                    }
+                }
+            }
+
+            _densityTexture.SetPixels32(_densityPixels);
+            _densityTexture.Apply(false);
+        }
+
+        private static bool CanBlendAcrossEdge(ref Cell c, int dir)
+        {
+            if (!c.IsEdgeOpen(dir)) return false;
+            var door = c.GetEdgeDoor(dir);
+            if (door != null && !door.IsOpen && !c.IsEdgeBreached(dir)) return false;
+            return true;
+        }
+
+        private void UpdateShaderLights()
+        {
+            if (fogCellMaterial == null) return;
+
+            if (_flashlightSpot != null && _flashlightSpot.enabled)
+            {
+                Transform ft = _flashlightSpot.transform;
+                float cosOuter = Mathf.Cos(_flashlightSpot.spotAngle * 0.5f * Mathf.Deg2Rad);
+                float cosInner = Mathf.Cos(_flashlightSpot.innerSpotAngle * 0.5f * Mathf.Deg2Rad);
+                fogCellMaterial.SetVector(FlashlightPosId, new Vector4(ft.position.x, ft.position.y, ft.position.z, 1f));
+                fogCellMaterial.SetVector(FlashlightDirId, new Vector4(ft.forward.x, ft.forward.y, ft.forward.z, _flashlightSpot.range));
+                fogCellMaterial.SetVector(FlashlightConeId, new Vector4(cosOuter, cosInner, _flashlightSpot.intensity, 0f));
+                fogCellMaterial.SetColor(FlashlightColorId, _flashlightSpot.color);
+            }
+            else
+            {
+                fogCellMaterial.SetVector(FlashlightPosId, Vector4.zero);
+            }
+
+            int count = 0;
+            for (int i = 0; i < _trackedPointLights.Count && count < MaxFogLights; i++)
+            {
+                var l = _trackedPointLights[i];
+                if (l == null || !l.enabled || l.intensity <= 0.01f) continue;
+
+                Vector3 p = l.transform.position;
+                _lightPosRangeBuffer[count] = new Vector4(p.x, p.y, p.z, l.range);
+                Color c = l.color * l.intensity;
+                _lightColorBuffer[count] = new Vector4(c.r, c.g, c.b, 1f);
+                count++;
+            }
+
+            fogCellMaterial.SetInt(FogLightCountId, count);
+            fogCellMaterial.SetVectorArray(FogLightPosRangeId, _lightPosRangeBuffer);
+            fogCellMaterial.SetVectorArray(FogLightColorsId, _lightColorBuffer);
+        }
+
+        private void RenderVolumetricBox()
+        {
+            if (fogCellMaterial == null || _volumeBoxMesh == null) return;
+            Graphics.DrawMesh(_volumeBoxMesh, _volumeMatrix, fogCellMaterial, 0);
+        }
+
         private void EvaluatePlayerDrain(float dt)
         {
             if (playerTransform == null) return;
@@ -476,9 +625,7 @@ namespace AllOfTheLights
                 glm?.NotifyPlayerDrainChanged(NormalizedHealth, true);
 
                 if (_remainingDrain <= 0f)
-                {
                     glm?.TriggerPlayerDeath();
-                }
             }
             else
             {
@@ -543,62 +690,6 @@ namespace AllOfTheLights
             return _cells[z * gridWidth + x].fill;
         }
 
-        private void RenderFogCells()
-        {
-            if (fogCellMaterial == null || _quadMesh == null) return;
-
-            _renderMatrices.Clear();
-            _renderFills.Clear();
-
-            // Strictly <= 0.96 * cellSize rotated at 45°/135° so half-projection (0.34m) stays strictly inside 0.25m walls (0.375m) -> ZERO visual wall bleed!
-            float quadWidth = cellSize * 0.96f;
-            float fullHeight = ceilingHeight * 0.94f;
-            Quaternion rotA = Quaternion.Euler(0f, 45f, 0f);
-            Quaternion rotB = Quaternion.Euler(0f, 135f, 0f);
-            Quaternion rotFloor = Quaternion.Euler(90f, 0f, 0f);
-            Vector3 floorScale = new Vector3(cellSize * 0.94f, cellSize * 0.94f, 1f);
-
-            for (int z = 0; z < gridDepth; z++)
-            {
-                for (int x = 0; x < gridWidth; x++)
-                {
-                    float fill = _cells[z * gridWidth + x].fill;
-                    if (fill <= 0.03f) continue;
-
-                    float h = Mathf.Lerp(0.45f, fullHeight, Mathf.Sqrt(fill));
-                    Vector3 center = GridToWorldCenter(x, z, h * 0.5f);
-                    Vector3 scale = new Vector3(quadWidth, h, 1f);
-
-                    _renderMatrices.Add(Matrix4x4.TRS(center, rotA, scale));
-                    _renderFills.Add(fill);
-
-                    _renderMatrices.Add(Matrix4x4.TRS(center, rotB, scale));
-                    _renderFills.Add(fill);
-
-                    // Low hugging floor mist sheet contained inside cell
-                    _renderMatrices.Add(Matrix4x4.TRS(GridToWorldCenter(x, z, 0.14f), rotFloor, floorScale));
-                    _renderFills.Add(fill * 0.9f);
-                }
-            }
-
-            int total = _renderMatrices.Count;
-            int offset = 0;
-            while (offset < total)
-            {
-                int batchCount = Mathf.Min(1023, total - offset);
-                for (int i = 0; i < batchCount; i++)
-                {
-                    _batchMatrices[i] = _renderMatrices[offset + i];
-                    _batchFills[i] = _renderFills[offset + i];
-                }
-
-                _mpb.Clear();
-                _mpb.SetFloatArray(FillPropId, _batchFills);
-                Graphics.DrawMeshInstanced(_quadMesh, 0, fogCellMaterial, _batchMatrices, batchCount, _mpb);
-                offset += batchCount;
-            }
-        }
-
         private int WorldToGridX(float wx) => Mathf.FloorToInt((wx - gridOrigin.x) / cellSize);
         private int WorldToGridZ(float wz) => Mathf.FloorToInt((wz - gridOrigin.z) / cellSize);
         private bool InBounds(int x, int z) => x >= 0 && x < gridWidth && z >= 0 && z < gridDepth;
@@ -612,25 +703,29 @@ namespace AllOfTheLights
             );
         }
 
-        private static Mesh BuildQuadMesh()
+        private static Mesh BuildUnitCubeMesh()
         {
-            var mesh = new Mesh { name = "FogQuad" };
+            var mesh = new Mesh { name = "VolumetricFogBoundsCube" };
             mesh.vertices = new[]
             {
-                new Vector3(-0.5f, -0.5f, 0f),
-                new Vector3( 0.5f, -0.5f, 0f),
-                new Vector3( 0.5f,  0.5f, 0f),
-                new Vector3(-0.5f,  0.5f, 0f)
+                new Vector3(-0.5f, -0.5f, -0.5f),
+                new Vector3( 0.5f, -0.5f, -0.5f),
+                new Vector3( 0.5f,  0.5f, -0.5f),
+                new Vector3(-0.5f,  0.5f, -0.5f),
+                new Vector3(-0.5f, -0.5f,  0.5f),
+                new Vector3( 0.5f, -0.5f,  0.5f),
+                new Vector3( 0.5f,  0.5f,  0.5f),
+                new Vector3(-0.5f,  0.5f,  0.5f)
             };
-            mesh.uv = new[]
+            mesh.triangles = new[]
             {
-                new Vector2(0f, 0f),
-                new Vector2(1f, 0f),
-                new Vector2(1f, 1f),
-                new Vector2(0f, 1f)
+                0, 2, 1, 0, 3, 2, // Back
+                5, 7, 4, 5, 6, 7, // Front
+                4, 3, 0, 4, 7, 3, // Left
+                1, 6, 5, 1, 2, 6, // Right
+                3, 6, 2, 3, 7, 6, // Top
+                4, 1, 5, 4, 0, 1  // Bottom
             };
-            mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
-            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
         }
