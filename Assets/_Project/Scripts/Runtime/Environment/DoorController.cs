@@ -48,11 +48,17 @@ namespace AllOfTheLights
         {
             if (hingePivot == null) return;
             float target = _isOpen ? _targetOpenAngle : 0f;
-            if (Mathf.Abs(_currentAngle - target) > 0.05f)
+            if (Mathf.Approximately(_currentAngle, target)) return;
+
+            if (Mathf.Abs(_currentAngle - target) <= 0.08f)
+            {
+                _currentAngle = target;
+            }
+            else
             {
                 _currentAngle = Mathf.Lerp(_currentAngle, target, Time.deltaTime * openSpeed);
-                hingePivot.localRotation = Quaternion.Euler(0f, _currentAngle, 0f);
             }
+            hingePivot.localRotation = Quaternion.Euler(0f, _currentAngle, 0f);
         }
 
         public string GetPromptText() => _isOpen ? "[E] Close Door" : "[E] Open Door";
