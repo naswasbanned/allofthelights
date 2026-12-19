@@ -41,7 +41,7 @@ namespace AllOfTheLights
         private void Update()
         {
             if (!_active || warningLight == null) return;
-            warningLight.intensity = 2.4f + 1.6f * Mathf.Abs(Mathf.Sin(Time.time * 5.2f));
+            warningLight.intensity = 3.2f + 2.0f * Mathf.Abs(Mathf.Sin(Time.time * 5.2f));
         }
 
         public void SetActive(bool active)

@@ -204,10 +204,10 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_West_S", env, -13f, -7.0f, -14f, false, addAeroStripe: true);
             CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
             CreateWallSegment("Wall_West_N", env, -2.4f, 1.0f, -14f, false, addAeroStripe: true);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 1.99f), _matWall);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.039f, -6.0f), new Vector3(WallT + 0.022f, 0.078f, 1.986f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.39f), _matWall);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.039f, -3.1f), new Vector3(WallT + 0.022f, 0.078f, 1.386f), _matTrim, collider: false);
+            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.04f), _matWall);
+            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
+            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.44f), _matWall);
+            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
             BuildLockedExitStairs(env);
 
             // East grand entrance facade (X = +6) — tall moonlit hotel glass panes
@@ -263,18 +263,23 @@ namespace AllOfTheLights.Editor
                 var fix = CreateBox($"LobbyFix_{i + 1}", lights, lobbyLights[i], new Vector3(1.40f, 0.06f, 0.48f), _matFixture, collider: false);
                 var mpb = new MaterialPropertyBlock();
                 mpb.SetColor("_BaseColor", ArtPalette.LightElevatorCabin);
-                mpb.SetColor("_EmissionColor", ArtPalette.LightElevatorCabin * 1.65f);
+                mpb.SetColor("_EmissionColor", ArtPalette.LightElevatorCabin * 2.15f);
                 fix.GetComponent<Renderer>().SetPropertyBlock(mpb);
 
                 var lGo = new GameObject($"LobbyLight_{i + 1}");
-                lGo.transform.SetParent(fix.transform, false);
-                lGo.transform.localPosition = new Vector3(0f, -0.35f, 0f);
+                lGo.transform.SetParent(lights, false); // Unscaled parent! Never parent a Spot light under a flattened Fixture box.
+                lGo.transform.localPosition = lobbyLights[i] + new Vector3(0f, -0.10f, 0f);
+                lGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 var l = lGo.AddComponent<Light>();
-                l.type = LightType.Point;
-                l.color = Color.Lerp(ArtPalette.LightOffice, ArtPalette.LightElevatorCabin, 0.55f);
-                l.intensity = 12.5f;
-                l.range = 13.5f;
-                l.shadows = LightShadows.None;
+                LightingStandards.ApplyZeroLeakSpot(
+                    l,
+                    Color.Lerp(ArtPalette.LightOffice, ArtPalette.LightElevatorCabin, 0.55f),
+                    21.0f,
+                    12.5f,
+                    LightingStandards.LobbySpotAngle,
+                    LightingStandards.LobbyInnerSpotAngle,
+                    LightShadows.Soft,
+                    UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
             }
 
             // Custom spawn inside lobby looking straight West toward Elevator (L)
@@ -328,17 +333,17 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_West_S", env, -10f, -7.0f, -14f, false, addAeroStripe: true);
             CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
             CreateWallSegment("Wall_West_N", env, -2.4f, 12f, -14f, false);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 1.99f), _matWall);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.039f, -6.0f), new Vector3(WallT + 0.022f, 0.078f, 1.986f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.39f), _matWall);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.039f, -3.1f), new Vector3(WallT + 0.022f, 0.078f, 1.386f), _matTrim, collider: false);
+            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.04f), _matWall);
+            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
+            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.44f), _matWall);
+            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
             BuildLockedExitStairs(env);
 
             CreateWallSegment("Wall_Lobby_North", env, -14.125f, -5.875f, -2f, true, addAeroStripe: true);
             CreateWallSegment("Wall_Lobby_East_S", env, -10f, -7.1f, -6f, false, addAeroStripe: true);
             CreateWallSegment("Wall_Lobby_East_N", env, -4.9f, -2f, -6f, false, addAeroStripe: true);
-            CreateBox("Header_LobbyArch", env, new Vector3(-6f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.19f), _matWall);
-            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-6f, WallH - 0.039f, -6.0f), new Vector3(WallT + 0.022f, 0.078f, 2.186f), _matTrim, collider: false);
+            CreateBox("Header_LobbyArch", env, new Vector3(-6f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.24f), _matWall);
+            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-6f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.24f), _matTrim, collider: false);
             CreateBox("ArchTrim_S", env, new Vector3(-6f, 1.2f, -7.08f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
             CreateBox("ArchTrim_N", env, new Vector3(-6f, 1.2f, -4.92f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
             CreateBox("ArchTrim_Top", env, new Vector3(-6f, 2.44f, -6.0f), new Vector3(0.314f, 0.08f, 2.24f), _matElevator, collider: false);
@@ -448,10 +453,10 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_West_S", env, -12f, -7.0f, -14f, false, addAeroStripe: true);
             CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
             CreateWallSegment("Wall_West_N", env, -2.4f, 12f, -14f, false);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 1.99f), _matWall);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.039f, -6.0f), new Vector3(WallT + 0.022f, 0.078f, 1.986f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.39f), _matWall);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.039f, -3.1f), new Vector3(WallT + 0.022f, 0.078f, 1.386f), _matTrim, collider: false);
+            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.04f), _matWall);
+            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
+            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.44f), _matWall);
+            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
             BuildLockedExitStairs(env);
 
             CreateWallSegment("Wall_East_S", env, -12f, -2f, 14f, false);
@@ -471,8 +476,8 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_Lobby_N", env, -14.125f, -6.875f, -2f, true, addAeroStripe: true);
             CreateWallSegment("Wall_Lobby_Arch_S", env, -10f, -6.88f, -7f, false, addAeroStripe: true);
             CreateWallSegment("Wall_Lobby_Arch_N", env, -4.8f, -2f, -7f, false, addAeroStripe: true);
-            CreateBox("Header_LobbyArch", env, new Vector3(-7f, 2.8f, -5.84f), new Vector3(WallT - 0.008f, 0.8f, 2.08f), _matWall);
-            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-7f, WallH - 0.039f, -5.84f), new Vector3(WallT + 0.022f, 0.078f, 2.076f), _matTrim, collider: false);
+            CreateBox("Header_LobbyArch", env, new Vector3(-7f, 2.8f, -5.84f), new Vector3(WallT - 0.008f, 0.8f, 2.14f), _matWall);
+            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-7f, WallH - 0.037f, -5.84f), new Vector3(WallT + 0.020f, 0.074f, 2.14f), _matTrim, collider: false);
             CreateBox("ArchTrim_S", env, new Vector3(-7f, 1.2f, -6.84f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
             CreateBox("ArchTrim_N", env, new Vector3(-7f, 1.2f, -4.84f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
             CreateBox("ArchTrim_Top", env, new Vector3(-7f, 2.44f, -5.84f), new Vector3(0.314f, 0.08f, 2.08f), _matElevator, collider: false);
@@ -593,18 +598,18 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_West_S", env, -10f, -7.0f, -14f, false, addAeroStripe: true);
             CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
             CreateWallSegment("Wall_West_N", env, -2.4f, 12f, -14f, false);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 1.99f), _matWall);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.039f, -6.0f), new Vector3(WallT + 0.022f, 0.078f, 1.986f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.39f), _matWall);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.039f, -3.1f), new Vector3(WallT + 0.022f, 0.078f, 1.386f), _matTrim, collider: false);
+            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.04f), _matWall);
+            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
+            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.44f), _matWall);
+            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
             BuildLockedExitStairs(env);
 
             // Elevator Vestibule (switch-free)
             CreateWallSegment("Wall_Lobby_North", env, -14.125f, -5.875f, -2f, true, addAeroStripe: true);
             CreateWallSegment("Wall_Lobby_East_S", env, -10f, -7.1f, -6f, false, addAeroStripe: true);
             CreateWallSegment("Wall_Lobby_East_N", env, -4.9f, -2f, -6f, false, addAeroStripe: true);
-            CreateBox("Header_LobbyArch", env, new Vector3(-6f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.19f), _matWall);
-            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-6f, WallH - 0.039f, -6.0f), new Vector3(WallT + 0.022f, 0.078f, 2.186f), _matTrim, collider: false);
+            CreateBox("Header_LobbyArch", env, new Vector3(-6f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.24f), _matWall);
+            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-6f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.24f), _matTrim, collider: false);
             CreateBox("ArchTrim_S", env, new Vector3(-6f, 1.2f, -7.08f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
             CreateBox("ArchTrim_N", env, new Vector3(-6f, 1.2f, -4.92f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
             CreateBox("ArchTrim_Top", env, new Vector3(-6f, 2.44f, -6.0f), new Vector3(0.314f, 0.08f, 2.24f), _matElevator, collider: false);
@@ -725,13 +730,18 @@ namespace AllOfTheLights.Editor
 
             var lightGo = new GameObject("CabinLight");
             lightGo.transform.SetParent(root.transform, false);
-            lightGo.transform.localPosition = new Vector3(0f, 2.82f, 0f);
+            lightGo.transform.localPosition = new Vector3(0f, 2.92f, 0f);
+            lightGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var cabinLight = lightGo.AddComponent<Light>();
-            cabinLight.type = LightType.Point;
-            cabinLight.color = ArtPalette.LightElevatorCabin;
-            cabinLight.intensity = 5.5f;
-            cabinLight.range = 7.5f;
-            cabinLight.shadows = LightShadows.None;
+            LightingStandards.ApplyZeroLeakSpot(
+                cabinLight,
+                ArtPalette.LightElevatorCabin,
+                9.5f,
+                5.8f,
+                LightingStandards.CabinSpotAngle,
+                LightingStandards.CabinInnerSpotAngle,
+                LightShadows.Soft,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
 
             var panelGo = CreateBox("ControlPanel", root.transform, new Vector3(0.95f, 1.35f, -1.46f), new Vector3(0.34f, 0.50f, 0.08f), _matFrame);
             var btnMesh = CreateBox("CloseButton", panelGo.transform, new Vector3(0f, 0f, 0.55f), new Vector3(0.46f, 0.30f, 0.45f), _matEmissiveGeneric);
@@ -1048,7 +1058,9 @@ namespace AllOfTheLights.Editor
             return mat;
         }
 
-        private static GameObject CreateBox(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool collider = true)
+        // CRITICAL PATCH: Structural boxes (collider == true) cast TwoSided shadows to prevent backface light leaks.
+        // Pass castShadows = false only for translucent glass panes or decorative trims/fixtures/plaques.
+        private static GameObject CreateBox(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool collider = true, bool? castShadows = null)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -1057,10 +1069,10 @@ namespace AllOfTheLights.Editor
             go.transform.localScale = scale;
             var rend = go.GetComponent<Renderer>();
             rend.sharedMaterial = mat;
+            bool shouldCast = castShadows ?? collider;
+            rend.shadowCastingMode = shouldCast ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
             if (!collider)
             {
-                // Disable shadow casting on hundreds of small decorative trims/stripes/plaques for big GPU savings!
-                rend.shadowCastingMode = ShadowCastingMode.Off;
                 Object.DestroyImmediate(go.GetComponent<Collider>());
             }
             return go;
@@ -1104,27 +1116,29 @@ namespace AllOfTheLights.Editor
 
         private static void CreateInteriorGlassPartition(string name, Transform parent, Vector3 centerBase, float width, bool alongX)
         {
-            float wallT = alongX ? WallT : WallT - 0.004f;
-            float baseH = alongX ? 0.122f : 0.118f;
-            float baseT = alongX ? WallT + 0.032f : WallT + 0.026f;
-            float crownH = alongX ? 0.082f : 0.078f;
-            float crownT = alongX ? WallT + 0.032f : WallT + 0.026f;
+            // Collinear overlap (+0.04m width, -0.004m depth) seals seam cracks inside flanking walls with ZERO Z-fighting!
+            float bodyT = (alongX ? WallT : WallT - 0.004f) - 0.004f;
+            float baseH = alongX ? 0.118f : 0.114f;
+            float baseT = (alongX ? WallT + 0.032f : WallT + 0.026f) - 0.004f;
+            float crownH = alongX ? 0.078f : 0.074f;
+            float crownT = (alongX ? WallT + 0.032f : WallT + 0.026f) - 0.004f;
             float frameH = alongX ? 0.062f : 0.058f;
-            float frameT = alongX ? WallT + 0.024f : WallT + 0.018f;
+            float frameT = (alongX ? WallT + 0.024f : WallT + 0.018f) - 0.002f;
             float glassT = alongX ? 0.062f : 0.058f;
-            float trimLen = Mathf.Max(0.01f, width - 0.004f);
+            float overlapW = width + 0.04f;
 
-            Vector3 sillScale = alongX ? new Vector3(width, 0.92f, wallT) : new Vector3(wallT, 0.92f, width);
-            Vector3 glassScale = alongX ? new Vector3(trimLen, 1.50f, glassT) : new Vector3(glassT, 1.50f, trimLen);
-            Vector3 headScale = alongX ? new Vector3(width, 0.78f, wallT) : new Vector3(wallT, 0.78f, width);
-            Vector3 frameScale = alongX ? new Vector3(trimLen, frameH, frameT) : new Vector3(frameT, frameH, trimLen);
-            Vector3 baseScale = alongX ? new Vector3(trimLen, baseH, baseT) : new Vector3(baseT, baseH, trimLen);
-            Vector3 crownScale = alongX ? new Vector3(trimLen, crownH, crownT) : new Vector3(crownT, crownH, trimLen);
+            Vector3 sillScale = alongX ? new Vector3(overlapW, 0.92f, bodyT) : new Vector3(bodyT, 0.92f, overlapW);
+            Vector3 glassScale = alongX ? new Vector3(width + 0.01f, 1.50f, glassT) : new Vector3(glassT, 1.50f, width + 0.01f);
+            Vector3 headScale = alongX ? new Vector3(overlapW, 0.78f, bodyT) : new Vector3(bodyT, 0.78f, overlapW);
+            Vector3 frameScale = alongX ? new Vector3(overlapW, frameH, frameT) : new Vector3(frameT, frameH, overlapW);
+            Vector3 baseScale = alongX ? new Vector3(overlapW, baseH, baseT) : new Vector3(baseT, baseH, overlapW);
+            Vector3 crownScale = alongX ? new Vector3(overlapW, crownH, crownT) : new Vector3(crownT, crownH, overlapW);
 
             CreateBox($"{name}_Sill", parent, centerBase + new Vector3(0f, 0.46f, 0f), sillScale, _matWall);
             CreateBox($"{name}_Baseboard", parent, centerBase + new Vector3(0f, baseH * 0.5f, 0f), baseScale, _matTrim, collider: false);
             CreateBox($"{name}_FrameBot", parent, centerBase + new Vector3(0f, 0.93f, 0f), frameScale, _matElevator, collider: false);
-            CreateBox($"{name}_Glass", parent, centerBase + new Vector3(0f, 1.67f, 0f), glassScale, _matGlass);
+            // Translucent glass MUST NOT cast opaque shadows so light shines cleanly through panes!
+            CreateBox($"{name}_Glass", parent, centerBase + new Vector3(0f, 1.67f, 0f), glassScale, _matGlass, collider: true, castShadows: false);
             CreateBox($"{name}_FrameTop", parent, centerBase + new Vector3(0f, 2.43f, 0f), frameScale, _matElevator, collider: false);
             CreateBox($"{name}_Header", parent, centerBase + new Vector3(0f, 2.81f, 0f), headScale, _matWall);
             CreateBox($"{name}_Crown", parent, centerBase + new Vector3(0f, WallH - crownH * 0.5f, 0f), crownScale, _matTrim, collider: false);
@@ -1132,43 +1146,48 @@ namespace AllOfTheLights.Editor
 
         private static void CreateWindowWall(string name, Transform envParent, Transform moonParent, Vector3 centerBase, float width, bool alongX, Vector3 inwardDir, List<Light> moonLights)
         {
-            float wallT = alongX ? WallT : WallT - 0.004f;
-            float baseH = alongX ? 0.122f : 0.118f;
-            float baseT = alongX ? WallT + 0.032f : WallT + 0.026f;
-            float crownH = alongX ? 0.082f : 0.078f;
-            float crownT = alongX ? WallT + 0.032f : WallT + 0.026f;
+            // Collinear overlap (+0.04m width, -0.004m depth) seals seam cracks inside flanking walls with ZERO Z-fighting!
+            float bodyT = (alongX ? WallT : WallT - 0.004f) - 0.004f;
+            float baseH = alongX ? 0.118f : 0.114f;
+            float baseT = (alongX ? WallT + 0.032f : WallT + 0.026f) - 0.004f;
+            float crownH = alongX ? 0.078f : 0.074f;
+            float crownT = (alongX ? WallT + 0.032f : WallT + 0.026f) - 0.004f;
             float frameH = alongX ? 0.062f : 0.058f;
-            float frameT = alongX ? WallT + 0.028f : WallT + 0.022f;
-            float trimLen = Mathf.Max(0.01f, width - 0.004f);
+            float frameT = (alongX ? WallT + 0.028f : WallT + 0.022f) - 0.002f;
+            float overlapW = width + 0.04f;
 
-            Vector3 sillScale = alongX ? new Vector3(width, 0.95f, wallT) : new Vector3(wallT, 0.95f, width);
-            Vector3 glassScale = alongX ? new Vector3(trimLen, 1.6f, 0.08f) : new Vector3(0.08f, 1.6f, trimLen);
-            Vector3 headScale = alongX ? new Vector3(width, 0.65f, wallT) : new Vector3(wallT, 0.65f, width);
+            Vector3 sillScale = alongX ? new Vector3(overlapW, 0.95f, bodyT) : new Vector3(bodyT, 0.95f, overlapW);
+            Vector3 glassScale = alongX ? new Vector3(width + 0.01f, 1.6f, 0.08f) : new Vector3(0.08f, 1.6f, width + 0.01f);
+            Vector3 headScale = alongX ? new Vector3(overlapW, 0.65f, bodyT) : new Vector3(bodyT, 0.65f, overlapW);
             Vector3 mullionScale = alongX ? new Vector3(0.07f, 1.62f, 0.14f) : new Vector3(0.14f, 1.62f, 0.07f);
-            Vector3 baseScale = alongX ? new Vector3(trimLen, baseH, baseT) : new Vector3(baseT, baseH, trimLen);
-            Vector3 crownScale = alongX ? new Vector3(trimLen, crownH, crownT) : new Vector3(crownT, crownH, trimLen);
-            Vector3 frameScale = alongX ? new Vector3(trimLen, frameH, frameT) : new Vector3(frameT, frameH, trimLen);
+            Vector3 baseScale = alongX ? new Vector3(overlapW, baseH, baseT) : new Vector3(baseT, baseH, overlapW);
+            Vector3 crownScale = alongX ? new Vector3(overlapW, crownH, crownT) : new Vector3(crownT, crownH, overlapW);
+            Vector3 frameScale = alongX ? new Vector3(overlapW, frameH, frameT) : new Vector3(frameT, frameH, overlapW);
 
             CreateBox($"{name}_Sill", envParent, centerBase + new Vector3(0f, 0.475f, 0f), sillScale, _matWall);
             CreateBox($"{name}_Baseboard", envParent, centerBase + new Vector3(0f, baseH * 0.5f, 0f), baseScale, _matTrim, collider: false);
-            CreateBox($"{name}_Glass", envParent, centerBase + new Vector3(0f, 1.75f, 0f), glassScale, _matGlass);
-            CreateBox($"{name}_Mullion", envParent, centerBase + new Vector3(0f, 1.75f, 0f), mullionScale, _matElevator, collider: false);
-            CreateBox($"{name}_FrameBot", envParent, centerBase + new Vector3(0f, 0.96f, 0f), frameScale, _matElevator, collider: false);
-            CreateBox($"{name}_FrameTop", envParent, centerBase + new Vector3(0f, 2.55f, 0f), frameScale, _matElevator, collider: false);
+            // Exterior glass pane MUST NOT cast opaque shadows so MoonSpot streams through the window opening!
+            CreateBox($"{name}_Glass", envParent, centerBase + new Vector3(0f, 1.75f, 0f), glassScale, _matGlass, collider: true, castShadows: false);
+            CreateBox($"{name}_Mullion", envParent, centerBase + new Vector3(0f, 1.75f, 0f), mullionScale, _matElevator, collider: false, castShadows: true);
+            CreateBox($"{name}_FrameBot", envParent, centerBase + new Vector3(0f, 0.96f, 0f), frameScale, _matElevator, collider: false, castShadows: true);
+            CreateBox($"{name}_FrameTop", envParent, centerBase + new Vector3(0f, 2.55f, 0f), frameScale, _matElevator, collider: false, castShadows: true);
             CreateBox($"{name}_Header", envParent, centerBase + new Vector3(0f, 2.875f, 0f), headScale, _matWall);
             CreateBox($"{name}_Crown", envParent, centerBase + new Vector3(0f, WallH - crownH * 0.5f, 0f), crownScale, _matTrim, collider: false);
 
             var moonGo = new GameObject($"{name}_MoonSpot");
             moonGo.transform.SetParent(moonParent, false);
-            moonGo.transform.position = centerBase + new Vector3(0f, 2.25f, 0f) - inwardDir * 0.6f;
+            moonGo.transform.position = centerBase + new Vector3(0f, 2.25f, 0f) - inwardDir * 0.65f;
             moonGo.transform.rotation = Quaternion.LookRotation((inwardDir + Vector3.down * 0.48f).normalized);
             var l = moonGo.AddComponent<Light>();
-            l.type = LightType.Spot;
-            l.color = ArtPalette.LightMoon;
-            l.intensity = 6.2f;
-            l.range = 12f;
-            l.spotAngle = 82f;
-            l.shadows = LightShadows.None;
+            LightingStandards.ApplyZeroLeakSpot(
+                l,
+                ArtPalette.LightMoon,
+                7.8f,
+                10.5f,
+                76f,
+                42f,
+                LightShadows.Soft,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
             moonLights.Add(l);
         }
 
@@ -1179,19 +1198,23 @@ namespace AllOfTheLights.Editor
             root.transform.position = doorwayPos;
             root.transform.rotation = wallAlongX ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f);
 
-            // Art Bible Sec 5: Header sits 4mm thinner than flanking walls; steel frame wraps cleanly; airtight 1.335x2.27m leaf seals all 4 sides with ZERO gaps!
+            // CRITICAL PATCH: Header & Crown overlap flanking walls by 2cm per side (1.44f in 1.40f opening) while recessed 4mm in depth
+            // so there are ZERO hairline vertical light cracks AND ZERO Z-fighting!
             float headerT = wallAlongX ? WallT - 0.004f : WallT - 0.008f;
-            CreateBox("Header", root.transform, new Vector3(0f, 2.75f, 0f), new Vector3(1.396f, 0.90f, headerT), _matWall);
-            CreateBox("Crown", root.transform, new Vector3(0f, WallH - 0.039f, 0f), new Vector3(1.392f, 0.078f, headerT + 0.026f), _matTrim, collider: false);
+            float crownH = wallAlongX ? 0.078f : 0.074f;
+            float crownT = wallAlongX ? WallT + 0.028f : WallT + 0.022f;
+            CreateBox("Header", root.transform, new Vector3(0f, 2.75f, 0f), new Vector3(1.44f, 0.90f, headerT), _matWall);
+            CreateBox("Crown", root.transform, new Vector3(0f, WallH - crownH * 0.5f, 0f), new Vector3(1.44f, crownH, crownT), _matTrim, collider: false);
             CreateBox("Frame_L", root.transform, new Vector3(-0.71f, 1.16f, 0f), new Vector3(0.10f, 2.32f, 0.31f), _matFrame);
             CreateBox("Frame_R", root.transform, new Vector3(0.71f, 1.16f, 0f), new Vector3(0.10f, 2.32f, 0.31f), _matFrame);
-            CreateBox("Frame_Top", root.transform, new Vector3(0f, 2.30f, 0f), new Vector3(1.52f, 0.10f, 0.314f), _matFrame, collider: false);
+            CreateBox("Frame_Top", root.transform, new Vector3(0f, 2.30f, 0f), new Vector3(1.52f, 0.10f, 0.314f), _matFrame, collider: false, castShadows: true);
 
             var hinge = new GameObject("Hinge").transform;
             hinge.SetParent(root.transform, false);
             hinge.localPosition = new Vector3(-0.665f, 0f, 0f);
 
-            CreateBox("DoorLeaf", hinge, new Vector3(0.6675f, 1.135f, 0f), new Vector3(1.335f, 2.27f, 0.08f), _matDoor);
+            // CRITICAL PATCH: Bottom extends -0.025m into FloorSlab so shadow bias never leaks light under a closed door!
+            CreateBox("DoorLeaf", hinge, new Vector3(0.6675f, 1.1225f, 0f), new Vector3(1.335f, 2.295f, 0.08f), _matDoor);
             CreateBox("Kickplate_F", hinge, new Vector3(0.6675f, 0.14f, 0.045f), new Vector3(1.24f, 0.22f, 0.008f), _matElevator, collider: false);
             CreateBox("Kickplate_B", hinge, new Vector3(0.6675f, 0.14f, -0.045f), new Vector3(1.24f, 0.22f, 0.008f), _matElevator, collider: false);
             CreateBox("Handle_F", hinge, new Vector3(1.16f, 1.02f, 0.072f), new Vector3(0.16f, 0.04f, 0.06f), _matElevator, collider: false);
@@ -1211,10 +1234,10 @@ namespace AllOfTheLights.Editor
             root.transform.position = new Vector3(-14.0f, 0f, -3.1f);
 
             // Airtight steel frame wrapping the West wall + baseboard, with oversized locked slab (zero perimeter light cracks!)
-            CreateBox("StairFrame_S", root.transform, new Vector3(0f, 1.16f, -0.71f), new Vector3(0.31f, 2.32f, 0.10f), _matFrame, collider: false);
-            CreateBox("StairFrame_N", root.transform, new Vector3(0f, 1.16f, 0.71f), new Vector3(0.31f, 2.32f, 0.10f), _matFrame, collider: false);
-            CreateBox("StairFrame_Top", root.transform, new Vector3(0f, 2.30f, 0f), new Vector3(0.314f, 0.10f, 1.52f), _matFrame, collider: false);
-            CreateBox("StairDoor", root.transform, new Vector3(-0.04f, 1.14f, 0f), new Vector3(0.14f, 2.28f, 1.44f), _matFrame);
+            CreateBox("StairFrame_S", root.transform, new Vector3(0f, 1.16f, -0.71f), new Vector3(0.31f, 2.32f, 0.10f), _matFrame, collider: false, castShadows: true);
+            CreateBox("StairFrame_N", root.transform, new Vector3(0f, 1.16f, 0.71f), new Vector3(0.31f, 2.32f, 0.10f), _matFrame, collider: false, castShadows: true);
+            CreateBox("StairFrame_Top", root.transform, new Vector3(0f, 2.30f, 0f), new Vector3(0.314f, 0.10f, 1.52f), _matFrame, collider: false, castShadows: true);
+            CreateBox("StairDoor", root.transform, new Vector3(-0.04f, 1.1275f, 0f), new Vector3(0.14f, 2.305f, 1.44f), _matFrame);
             CreateBox("PushBar", root.transform, new Vector3(0.06f, 1.02f, 0f), new Vector3(0.06f, 0.08f, 1.0f), _matElevator, collider: false);
 
             var plate = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -1245,15 +1268,19 @@ namespace AllOfTheLights.Editor
                 fixtures.Add(fixGo.GetComponent<Renderer>());
 
                 var lGo = new GameObject($"Light_{i + 1}");
-                lGo.transform.SetParent(fixGo.transform, false);
-                lGo.transform.localPosition = new Vector3(0f, -0.35f, 0f);
+                lGo.transform.SetParent(zoneGo.transform, false); // Unscaled parent! Avoids squishing Spot rotation under flat Fixture mesh.
+                lGo.transform.localPosition = lightPositions[i] + new Vector3(0f, -0.10f, 0f);
+                lGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 var l = lGo.AddComponent<Light>();
-                l.type = LightType.Point;
-                l.color = ArtPalette.LightOffice;
-                l.intensity = 10.5f;
-                l.range = 11.0f;
-                // Avoid 6-pass cubemap shadows on 8+ interior point lights; Flashlight carries crisp real-time soft shadows!
-                l.shadows = LightShadows.None;
+                LightingStandards.ApplyZeroLeakSpot(
+                    l,
+                    ArtPalette.LightOffice,
+                    15.5f,
+                    9.2f,
+                    LightingStandards.CeilingSpotAngle,
+                    LightingStandards.CeilingInnerSpotAngle,
+                    LightShadows.Soft,
+                    UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
                 lights.Add(l);
             }
 
@@ -1274,13 +1301,20 @@ namespace AllOfTheLights.Editor
             var led = CreateBox("StatusLED", swGo.transform, new Vector3(0f, 0.11f, 0.042f), new Vector3(0.08f, 0.04f, 0.02f), _matEmissiveGeneric, collider: false);
             var indLightGo = new GameObject("IndicatorGlow");
             indLightGo.transform.SetParent(swGo.transform, false);
-            indLightGo.transform.localPosition = new Vector3(0f, 0.11f, 0.16f);
+            indLightGo.transform.localPosition = new Vector3(0f, 0.11f, 0.11f);
+            indLightGo.transform.localRotation = Quaternion.Euler(10f, 0f, 0f); // Faces away from mounting wall (+Z)
             var indLight = indLightGo.AddComponent<Light>();
-            indLight.type = LightType.Point;
-            indLight.color = ArtPalette.SignalSafeExit;
-            indLight.intensity = 0.75f;
-            indLight.range = 2.0f;
-            indLight.shadows = LightShadows.None;
+            LightingStandards.ApplyZeroLeakSpot(
+                indLight,
+                ArtPalette.SignalSafeExit,
+                1.05f,
+                1.5f,
+                LightingStandards.SwitchIndicatorSpotAngle,
+                LightingStandards.SwitchIndicatorInnerSpotAngle,
+                LightShadows.Hard,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow,
+                LightingStandards.IndicatorShadowBias,
+                LightingStandards.IndicatorShadowNormalBias);
 
             var col = swGo.AddComponent<BoxCollider>();
             col.isTrigger = true;
@@ -1316,13 +1350,18 @@ namespace AllOfTheLights.Editor
 
             var lGo = new GameObject("WarningLight");
             lGo.transform.SetParent(go.transform, false);
-            lGo.transform.localPosition = new Vector3(0f, -0.50f, 0.55f);
+            lGo.transform.localPosition = new Vector3(0f, -0.45f, 0.42f);
+            lGo.transform.localRotation = Quaternion.Euler(32f, 0f, 0f); // Aims outward & down into room, away from wall
             var l = lGo.AddComponent<Light>();
-            l.type = LightType.Point;
-            l.color = ArtPalette.SignalDanger;
-            l.intensity = 2.8f;
-            l.range = 7.5f;
-            l.shadows = LightShadows.None;
+            LightingStandards.ApplyZeroLeakSpot(
+                l,
+                ArtPalette.SignalDanger,
+                4.2f,
+                6.2f,
+                LightingStandards.VentWarningSpotAngle,
+                LightingStandards.VentWarningInnerSpotAngle,
+                LightShadows.Hard,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
             l.enabled = false;
 
             var vent = go.AddComponent<FogVent>();
@@ -1361,13 +1400,18 @@ namespace AllOfTheLights.Editor
 
             var lGo = new GameObject("ExitGlow");
             lGo.transform.SetParent(go.transform, false);
-            lGo.transform.localPosition = new Vector3(0f, -0.35f, 0f);
+            lGo.transform.localPosition = new Vector3(0f, -0.22f, 0f);
+            lGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); // Downward Spot prevents emerald bleed across corridor walls
             var l = lGo.AddComponent<Light>();
-            l.type = LightType.Point;
-            l.color = ArtPalette.SignalSafeExit;
-            l.intensity = 2.4f;
-            l.range = 5.6f;
-            l.shadows = LightShadows.None;
+            LightingStandards.ApplyZeroLeakSpot(
+                l,
+                ArtPalette.SignalSafeExit,
+                2.6f,
+                4.6f,
+                LightingStandards.ExitSignSpotAngle,
+                LightingStandards.ExitSignInnerSpotAngle,
+                LightShadows.Hard,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
             l.enabled = false;
 
             var ctrl = go.AddComponent<ExitSignController>();
@@ -1408,13 +1452,18 @@ namespace AllOfTheLights.Editor
             var flashGo = new GameObject("Flashlight");
             flashGo.transform.SetParent(playerGo.transform, false);
             var spot = flashGo.AddComponent<Light>();
-            spot.type = LightType.Spot;
-            spot.color = ArtPalette.LightFlashlight;
-            spot.intensity = preset.flashlightIntensity;
-            spot.range = preset.flashlightRange;
-            spot.spotAngle = 58f;
-            spot.innerSpotAngle = 24f;
-            spot.shadows = LightShadows.Soft;
+            LightingStandards.ApplyZeroLeakSpot(
+                spot,
+                ArtPalette.LightFlashlight,
+                preset.flashlightIntensity,
+                preset.flashlightRange,
+                58f,
+                24f,
+                LightShadows.Soft,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh,
+                LightingStandards.FlashlightShadowBias,
+                LightingStandards.FlashlightShadowNormalBias,
+                0.10f);
             spot.enabled = false;
 
             var flashlight = flashGo.AddComponent<FlashlightController>();

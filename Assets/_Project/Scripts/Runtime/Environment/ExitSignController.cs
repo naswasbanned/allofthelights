@@ -13,7 +13,7 @@ namespace AllOfTheLights
         [SerializeField] private Light signGlowLight;
         [SerializeField] private Color activeEmission = ArtPalette.SignalSafeExit * 2.0f;
         [SerializeField] private Color idleEmission = ArtPalette.SignalSafeExitIdle * 0.45f;
-        [SerializeField] private float activeLightIntensity = 2.4f;
+        [SerializeField] private float activeLightIntensity = 2.6f;
 
         private MaterialPropertyBlock _mpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
