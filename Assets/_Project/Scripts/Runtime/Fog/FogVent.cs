@@ -90,36 +90,38 @@ namespace AllOfTheLights
             var main = smokePlume.main;
             main.playOnAwake = false;
             main.loop = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(1.8f, 2.8f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f, 1.9f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.65f, 1.25f);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 3.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.65f, 1.35f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.85f, 1.55f);
             main.startColor = ArtPalette.FogPlumeStart;
-            main.gravityModifier = 0.28f; // Heavy dark smoke spills downward out of the vent!
+            main.gravityModifier = 0.36f; // Heavy dark smoke spills gently downward out of the vent!
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 120;
 
             var emission = smokePlume.emission;
-            emission.rateOverTime = 34f;
+            emission.rateOverTime = 28f;
 
             var shape = smokePlume.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(1.15f, 0.45f, 0.12f);
+            shape.scale = new Vector3(1.22f, 0.42f, 0.14f);
 
             var sizeOverLifetime = smokePlume.sizeOverLifetime;
             sizeOverLifetime.enabled = true;
-            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.65f, 1f, 2.1f));
+            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.65f, 1f, 2.3f));
 
             var colorOverLifetime = smokePlume.colorOverLifetime;
             colorOverLifetime.enabled = true;
             var grad = new Gradient();
             grad.SetKeys(
                 new[] { new GradientColorKey(ArtPalette.FogEdge, 0f), new GradientColorKey(ArtPalette.FogBody, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.62f, 0.15f), new GradientAlphaKey(0.45f, 0.7f), new GradientAlphaKey(0f, 1f) }
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.42f, 0.18f), new GradientAlphaKey(0.32f, 0.72f), new GradientAlphaKey(0f, 1f) }
             );
             colorOverLifetime.color = grad;
 
             var psRenderer = plumeGo.GetComponent<ParticleSystemRenderer>();
             psRenderer.renderMode = ParticleSystemRenderMode.Billboard;
+            psRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            psRenderer.receiveShadows = false;
             psRenderer.sharedMaterial = GetOrCreatePlumeMaterial();
         }
 
@@ -132,27 +134,36 @@ namespace AllOfTheLights
             _sharedPlumeMaterial = new Material(shader);
             _sharedPlumeMaterial.SetFloat("_Surface", 1f);
             _sharedPlumeMaterial.SetFloat("_Blend", 0f);
+            _sharedPlumeMaterial.SetFloat("_AlphaClip", 0f);
             _sharedPlumeMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             _sharedPlumeMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            _sharedPlumeMaterial.SetInt("_SrcBlendAlpha", (int)UnityEngine.Rendering.BlendMode.One);
+            _sharedPlumeMaterial.SetInt("_DstBlendAlpha", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             _sharedPlumeMaterial.SetInt("_ZWrite", 0);
+            _sharedPlumeMaterial.SetColor("_BaseColor", Color.white);
+            _sharedPlumeMaterial.DisableKeyword("_ALPHATEST_ON");
             _sharedPlumeMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            _sharedPlumeMaterial.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            _sharedPlumeMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
 
-            // Soft radial smoke texture
+            // Ultra-soft radial Gaussian smoke puff texture (zero hard quad edges!)
             const int sz = 64;
             var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
             tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
             for (int y = 0; y < sz; y++)
             {
                 for (int x = 0; x < sz; x++)
                 {
                     float nx = (x / (float)(sz - 1)) * 2f - 1f;
                     float ny = (y / (float)(sz - 1)) * 2f - 1f;
-                    float d = Mathf.Sqrt(nx * nx + ny * ny);
-                    float a = Mathf.Pow(Mathf.Clamp01(1f - d), 1.8f);
+                    float r2 = nx * nx + ny * ny;
+                    float a = Mathf.Exp(-r2 * 4.5f) * Mathf.Clamp01(1f - Mathf.Sqrt(r2));
                     tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
                 }
             }
             tex.Apply();
+            _sharedPlumeMaterial.SetTexture("_BaseMap", tex);
             _sharedPlumeMaterial.mainTexture = tex;
             return _sharedPlumeMaterial;
         }

@@ -25,11 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _DensityScale: 4.2
-    - _DriftSpeed: 0.24
-    - _FlashlightScatter: 0.36
-    - _NoiseScale: 0.95
-    - _PointLightScatter: 0.72
+    - _DensityScale: 3.5
+    - _DriftSpeed: 0.22
+    - _FlashlightScatter: 0.34
+    - _NoiseScale: 0.82
+    - _PointLightScatter: 0.42
     m_Colors:
     - _BodyColor: {r: 0.17254902, g: 0.27058825, b: 0.3019608, a: 0.86}
     - _DarkCoreColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}

@@ -39,6 +39,7 @@ namespace AllOfTheLights
             public bool safeZone;
             public float fill;
             public float nextFill;
+            public float speedVariation; // Deterministic organic wave irregularity (0.78..1.24)
 
             public bool edgeOpen0, edgeOpen1, edgeOpen2, edgeOpen3;
             public DoorController edgeDoor0, edgeDoor1, edgeDoor2, edgeDoor3;
@@ -93,6 +94,8 @@ namespace AllOfTheLights
         // Volumetric Raymarch resources
         private Texture2D _densityTexture;
         private Color32[] _densityPixels;
+        private float[] _densityWork;
+        private float[] _densityBlur;
         private Mesh _volumeBoxMesh;
         private Matrix4x4 _volumeMatrix;
         private Light _flashlightSpot;
@@ -246,6 +249,8 @@ namespace AllOfTheLights
                     wrapMode = TextureWrapMode.Clamp
                 };
                 _densityPixels = new Color32[texW * texH];
+                _densityWork = new float[texW * texH];
+                _densityBlur = new float[texW * texH];
             }
 
             System.Array.Clear(_densityPixels, 0, _densityPixels.Length);
@@ -305,6 +310,8 @@ namespace AllOfTheLights
                 wrapMode = TextureWrapMode.Clamp
             };
             _densityPixels = new Color32[texW * texH];
+            _densityWork = new float[texW * texH];
+            _densityBlur = new float[texW * texH];
             _densityTexture.SetPixels32(_densityPixels);
             _densityTexture.Apply(false);
 
@@ -356,6 +363,9 @@ namespace AllOfTheLights
                 for (int x = 0; x < gridWidth; x++)
                 {
                     int idx = z * gridWidth + x;
+                    float hash = Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.5453f;
+                    float frac = hash - Mathf.Floor(hash);
+                    _cells[idx].speedVariation = Mathf.Lerp(0.78f, 1.24f, frac);
                     Vector3 center = GridToWorldCenter(x, z, 1.45f);
 
                     if (safeBounds.size.sqrMagnitude > 0.01f && safeBounds.Contains(center))
@@ -483,7 +493,8 @@ namespace AllOfTheLights
                     if (!_cells[idx].blocked && !_cells[idx].safeZone)
                     {
                         _ventSeedIndices.Add(idx);
-                        _cells[idx].fill = Mathf.Max(_cells[idx].fill, 0.78f);
+                        // Start low and spill outward organically instead of popping in as a tall vertical block
+                        _cells[idx].fill = Mathf.Max(_cells[idx].fill, 0.34f);
                         _cells[idx].nextFill = _cells[idx].fill;
                     }
                 }
@@ -527,7 +538,7 @@ namespace AllOfTheLights
             for (int i = 0; i < _ventSeedIndices.Count; i++)
             {
                 int idx = _ventSeedIndices[i];
-                _cells[idx].fill = Mathf.Min(1f, _cells[idx].fill + spreadSpeed * dt);
+                _cells[idx].fill = Mathf.Min(1f, _cells[idx].fill + spreadSpeed * 0.65f * dt);
             }
 
             for (int i = 0; i < _cells.Length; i++)
@@ -543,12 +554,14 @@ namespace AllOfTheLights
                     ref Cell c = ref _cells[idx];
                     if (c.blocked || c.safeZone) continue;
 
-                    if (c.fill > 0.05f) flooded++;
+                    if (c.fill > 0.04f) flooded++;
                     if (c.fill >= 0.999f) continue;
 
-                    bool canFillFromAnyNeighbor = false;
+                    float maxDrivingFill = 0f;
+                    float flux = 0f;
                     float bestSeepPreview = 0f;
 
+                    // Continuous cardinal diffusion (replaces rigid binary 0.85 threshold!)
                     for (int d = 0; d < 4; d++)
                     {
                         if (!c.IsEdgeOpen(d)) continue;
@@ -557,12 +570,12 @@ namespace AllOfTheLights
                         int nz = z + DirZ[d];
                         int nIdx = nz * gridWidth + nx;
                         float neighborFill = _cells[nIdx].fill;
-
-                        if (neighborFill < 0.85f) continue;
+                        if (neighborFill < 0.14f) continue;
 
                         DoorController door = c.GetEdgeDoor(d);
                         if (door != null && !door.IsOpen && !c.IsEdgeBreached(d))
                         {
+                            if (neighborFill < 0.45f) continue;
                             float hold = c.GetEdgeHold(d) + dt;
                             c.SetEdgeHold(d, hold);
                             door.NotifyFogPressing();
@@ -570,24 +583,33 @@ namespace AllOfTheLights
                             if (hold >= doorDelay)
                             {
                                 c.SetEdgeBreached(d, true);
-                                canFillFromAnyNeighbor = true;
+                                if (neighborFill > maxDrivingFill) maxDrivingFill = neighborFill;
+                                flux += Mathf.Max(0f, neighborFill - c.fill);
                             }
                             else
                             {
-                                bestSeepPreview = Mathf.Max(bestSeepPreview, Mathf.Clamp01(hold / Mathf.Max(0.1f, doorDelay)) * 0.16f);
+                                bestSeepPreview = Mathf.Max(bestSeepPreview, Mathf.Clamp01(hold / Mathf.Max(0.1f, doorDelay)) * 0.14f);
                             }
                         }
                         else
                         {
-                            canFillFromAnyNeighbor = true;
-                            break;
+                            if (neighborFill > maxDrivingFill) maxDrivingFill = neighborFill;
+                            flux += Mathf.Max(0f, neighborFill - c.fill);
                         }
                     }
 
-                    if (canFillFromAnyNeighbor)
+                    // Diagonal open-corner flow (only when both intermediate cardinal paths are clear & unblocked — ZERO wall bleed!)
+                    if (x + 1 < gridWidth && z + 1 < gridDepth) AddDiagFlow(ref c, idx, x + 1, z + 1, 0, 2, ref maxDrivingFill, ref flux);
+                    if (x - 1 >= 0 && z + 1 < gridDepth) AddDiagFlow(ref c, idx, x - 1, z + 1, 1, 2, ref maxDrivingFill, ref flux);
+                    if (x + 1 < gridWidth && z - 1 >= 0) AddDiagFlow(ref c, idx, x + 1, z - 1, 0, 3, ref maxDrivingFill, ref flux);
+                    if (x - 1 >= 0 && z - 1 >= 0) AddDiagFlow(ref c, idx, x - 1, z - 1, 1, 3, ref maxDrivingFill, ref flux);
+
+                    if (maxDrivingFill > 0.01f && flux > 0f)
                     {
-                        float delta = spreadSpeed * 0.85f * dt;
-                        c.nextFill = Mathf.Min(1f, Mathf.Max(c.fill, c.fill + delta));
+                        // Organic rate matches preset speed (slow eerie creep on Floor 3!) with rounded leading edge
+                        float driving = Mathf.Clamp01(maxDrivingFill + 0.12f);
+                        float rate = spreadSpeed * c.speedVariation * Mathf.Lerp(0.18f, 0.56f, driving);
+                        c.nextFill = Mathf.Min(1f, Mathf.Max(c.fill, c.fill + rate * dt * Mathf.Clamp(flux, 0.14f, 0.85f)));
                     }
                     else if (bestSeepPreview > c.nextFill)
                     {
@@ -602,52 +624,151 @@ namespace AllOfTheLights
             FloodedCellCount = flooded;
         }
 
+        private void AddDiagFlow(ref Cell c, int idx, int dx, int dz, int dirA, int dirB, ref float maxDrivingFill, ref float flux)
+        {
+            if (!CanBlendAcrossEdge(ref c, dirA) || !CanBlendAcrossEdge(ref c, dirB)) return;
+            int nIdxA = idx + DirZ[dirA] * gridWidth + DirX[dirA];
+            int nIdxB = idx + DirZ[dirB] * gridWidth + DirX[dirB];
+            if (!CanBlendAcrossEdge(ref _cells[nIdxA], dirB) || !CanBlendAcrossEdge(ref _cells[nIdxB], dirA)) return;
+
+            int dIdx = dz * gridWidth + dx;
+            if (_cells[dIdx].blocked || _cells[dIdx].safeZone) return;
+            float df = _cells[dIdx].fill;
+            if (df < 0.18f) return;
+
+            if (df > maxDrivingFill) maxDrivingFill = df * 0.95f;
+            flux += Mathf.Max(0f, df - c.fill) * 0.48f;
+        }
+
         private void UploadDensityTexture()
         {
             if (_densityTexture == null || _densityPixels == null) return;
 
             int texW = gridWidth * SubRes;
+            int texH = gridDepth * SubRes;
+            if (_densityWork == null || _densityWork.Length != texW * texH)
+            {
+                _densityWork = new float[texW * texH];
+                _densityBlur = new float[texW * texH];
+            }
 
+            // Pass 1: Edge-aware C0-continuous corner bilinear fill (eliminates flat 1m square plateaus with 0% wall bleed!)
             for (int z = 0; z < gridDepth; z++)
             {
                 for (int x = 0; x < gridWidth; x++)
                 {
                     int idx = z * gridWidth + x;
                     ref Cell c = ref _cells[idx];
-
-                    float fC = (c.blocked || c.safeZone) ? 0f : c.fill;
-
-                    // Neighbor fills ONLY across open, unobstructed edges (closed doors & walls strictly block blending!)
-                    float fE = CanBlendAcrossEdge(ref c, 0) ? _cells[idx + 1].fill : fC;
-                    float fW = CanBlendAcrossEdge(ref c, 1) ? _cells[idx - 1].fill : fC;
-                    float fN = CanBlendAcrossEdge(ref c, 2) ? _cells[idx + gridWidth].fill : fC;
-                    float fS = CanBlendAcrossEdge(ref c, 3) ? _cells[idx - gridWidth].fill : fC;
-
                     int baseX = x * SubRes;
                     int baseZ = z * SubRes;
 
+                    if (c.blocked || c.safeZone)
+                    {
+                        for (int sz = 0; sz < SubRes; sz++)
+                        {
+                            int rowOffset = (baseZ + sz) * texW + baseX;
+                            for (int sx = 0; sx < SubRes; sx++)
+                                _densityWork[rowOffset + sx] = 0f;
+                        }
+                        continue;
+                    }
+
+                    float fC = c.fill;
+                    float cSW = ComputeCornerFill(x, z, -1, -1, 1, 3, fC);
+                    float cSE = ComputeCornerFill(x, z, 1, -1, 0, 3, fC);
+                    float cNW = ComputeCornerFill(x, z, -1, 1, 1, 2, fC);
+                    float cNE = ComputeCornerFill(x, z, 1, 1, 0, 2, fC);
+
                     for (int sz = 0; sz < SubRes; sz++)
                     {
-                        // Smooth weight toward North (sz=3) or South (sz=0) neighbor along open corridors
-                        float vz = sz == 0 ? Mathf.Lerp(fC, fS, 0.38f)
-                                 : (sz == SubRes - 1 ? Mathf.Lerp(fC, fN, 0.38f) : fC);
-
+                        float v = (sz + 0.5f) / SubRes;
                         int rowOffset = (baseZ + sz) * texW + baseX;
                         for (int sx = 0; sx < SubRes; sx++)
                         {
-                            float vx = sx == 0 ? Mathf.Lerp(fC, fW, 0.38f)
-                                     : (sx == SubRes - 1 ? Mathf.Lerp(fC, fE, 0.38f) : fC);
-
-                            float val = (vx + vz) * 0.5f;
-                            byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(val * 255f), 0, 255);
-                            _densityPixels[rowOffset + sx] = new Color32(b, 0, 0, 255);
+                            float u = (sx + 0.5f) / SubRes;
+                            float bot = Mathf.Lerp(cSW, cSE, u);
+                            float top = Mathf.Lerp(cNW, cNE, u);
+                            _densityWork[rowOffset + sx] = Mathf.Lerp(bot, top, v);
                         }
                     }
                 }
             }
 
+            // Pass 2: Lightweight edge-aware smoothing strictly over open nonzero texels (0% bleed into blocked wall texels!)
+            for (int py = 0; py < texH; py++)
+            {
+                int row = py * texW;
+                for (int px = 0; px < texW; px++)
+                {
+                    int i = row + px;
+                    float center = _densityWork[i];
+                    if (center <= 0.0001f)
+                    {
+                        _densityBlur[i] = 0f;
+                        continue;
+                    }
+
+                    float sum = center * 2.0f;
+                    float w = 2.0f;
+                    if (px > 0 && _densityWork[i - 1] > 0.0001f) { sum += _densityWork[i - 1]; w += 1f; }
+                    if (px + 1 < texW && _densityWork[i + 1] > 0.0001f) { sum += _densityWork[i + 1]; w += 1f; }
+                    if (py > 0 && _densityWork[i - texW] > 0.0001f) { sum += _densityWork[i - texW]; w += 1f; }
+                    if (py + 1 < texH && _densityWork[i + texW] > 0.0001f) { sum += _densityWork[i + texW]; w += 1f; }
+
+                    _densityBlur[i] = sum / w;
+                }
+            }
+
+            for (int i = 0; i < _densityPixels.Length; i++)
+            {
+                byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(_densityBlur[i] * 255f), 0, 255);
+                _densityPixels[i] = new Color32(b, 0, 0, 255);
+            }
+
             _densityTexture.SetPixels32(_densityPixels);
             _densityTexture.Apply(false);
+        }
+
+        private float ComputeCornerFill(int x, int z, int ox, int oz, int dirX, int dirZ, float fC)
+        {
+            int idx = z * gridWidth + x;
+            ref Cell c = ref _cells[idx];
+            float sum = fC;
+            float count = 1f;
+
+            bool openX = CanBlendAcrossEdge(ref c, dirX);
+            bool openZ = CanBlendAcrossEdge(ref c, dirZ);
+
+            if (openX)
+            {
+                int nx = x + ox;
+                if (InBounds(nx, z))
+                {
+                    int nIdx = z * gridWidth + nx;
+                    if (!_cells[nIdx].blocked && !_cells[nIdx].safeZone) { sum += _cells[nIdx].fill; count += 1f; }
+                }
+            }
+            if (openZ)
+            {
+                int nz = z + oz;
+                if (InBounds(x, nz))
+                {
+                    int nIdx = nz * gridWidth + x;
+                    if (!_cells[nIdx].blocked && !_cells[nIdx].safeZone) { sum += _cells[nIdx].fill; count += 1f; }
+                }
+            }
+            if (openX && openZ && InBounds(x + ox, z + oz))
+            {
+                int nIdxX = z * gridWidth + (x + ox);
+                int nIdxZ = (z + oz) * gridWidth + x;
+                if (CanBlendAcrossEdge(ref _cells[nIdxX], dirZ) && CanBlendAcrossEdge(ref _cells[nIdxZ], dirX))
+                {
+                    int dIdx = (z + oz) * gridWidth + (x + ox);
+                    if (!_cells[dIdx].blocked && !_cells[dIdx].safeZone) { sum += _cells[dIdx].fill; count += 1f; }
+                }
+            }
+
+            return sum / count;
         }
 
         private static bool CanBlendAcrossEdge(ref Cell c, int dir)
@@ -685,7 +806,9 @@ namespace AllOfTheLights
 
                 Vector3 p = l.transform.position;
                 _lightPosRangeBuffer[count] = new Vector4(p.x, p.y, p.z, l.range);
-                Color c = l.color * l.intensity;
+                // Soft-compress high-intensity strobe beacons so dark smoke stays ominous instead of blowing out pink!
+                float clampedIntensity = Mathf.Min(l.intensity, 1.85f);
+                Color c = l.color * clampedIntensity;
                 _lightColorBuffer[count] = new Vector4(c.r, c.g, c.b, 1f);
                 count++;
             }
