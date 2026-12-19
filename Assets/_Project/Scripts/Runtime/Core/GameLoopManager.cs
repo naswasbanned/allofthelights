@@ -354,6 +354,12 @@ namespace AllOfTheLights
             _phase = FloorPhase.Escape;
             _escapeStartTime = _floorElapsedTime;
 
+            // Auto-switch flashlight ON immediately when the last light goes out (still manually toggleable with [F])
+            if (flashlight != null && !flashlight.IsOn)
+            {
+                flashlight.SetState(true, silent: false);
+            }
+
             for (int i = 0; i < _exitSigns.Count; i++)
             {
                 if (_exitSigns[i] != null)

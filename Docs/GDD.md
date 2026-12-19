@@ -56,7 +56,7 @@ These systems carry the game. Items marked "To test" or "Open" still need valida
 | Light switches | **8–10 switches** on full medium-tight floors (**6 switches** in v0.1 greybox). Instant tap (`E`), **one-way** (once off, cannot be turned back on by player) with tactile click & brief flicker. Each switch turns off **1 zone** (a room or corridor light group). Elevator lobby stays switch-free after early teaching moments. | Decided |
 | Doors | Rooms have **openable/closable doors** (`E`) that add navigation friction, sightline control, and **temporarily delay fog flood-fill (~2–3s)** when closed—giving closing doors behind you tactical value during escape. | Decided |
 | Darkness & ambient light | Turning off each zone darkens the floor. Retain a **subtle ambient light** (plus **moonlight through exterior windows** on normal floors 1–3) so the room silhouette stays readable and visually distinct from the fog's shade. | Decided |
-| Flashlight | The player's only mobile vision tool. **Unlimited** (no battery limit in core loop). Toggle with **`F`**; **starts OFF** at floor start (narratively the guard turns it on once lights go out). | Decided |
+| Flashlight | The player's only mobile vision tool. **Unlimited** (no battery limit in core loop). **Starts OFF** at floor start, **automatically switches ON immediately when the last switch is flipped off**, and remains manually toggleable anytime with **`F`**. | Decided |
 | Minimal HUD | Hidden during normal play; **briefly reveals switch count (`X / N`) only when flipping a switch**. Enables future horror twists (e.g., totals changing unexpectedly). | Decided |
 | Last-switch turn | Switching off the final light triggers the fog release from ventilation points, activates bright overhead EXIT guidance, and turns on the **through-wall elevator highlight**. | Decided |
 | Elevator & wayfinding | Always placed beside **locked Exit Stairs**. Cabin is a **safe zone** and remains open even if fog reaches the lobby outside. Escape requires entering the cabin and **pressing the elevator close/panel button (`E`)** (unlocked only after all switches are off). Wayfinding via **bright overhead EXIT signs** + **through-wall elevator highlight** (activated after the last switch). | Decided |
@@ -77,15 +77,20 @@ Two base threat types carry the game, used alone or combined depending on the fl
 - **Route length.** Medium-tight floor layouts with 8–10 switches (6 in v0.1 greybox) that naturally support 2–4 minute full floors once doors and room exploration are included.
 - **Readability.** The player can always distinguish fog from darkness, and always locate the elevator via overhead EXIT signs and the through-wall highlight.
 
-## Run structure and floor rules
+## Run structure and 8-Act Campaign Outline
 
-The story campaign is structured in three acts. Floors 1–3 build an ordinary routine with creeping unease; the Secret Floor breaks the illusion and launches the Descent.
+The story campaign spans **8 contrasting Acts** so no single visual theme ever drags. Floors 1–3 build an ordinary routine with subtle unease; Acts 2–7 break reality with bold biome shifts, unique Portal 2-style rules, Joker-like narrator chaos, and 3 distinct monsters; Act 8 brings the loop home for the psychological climax. *(Full living outline & monster roster maintained in the `Story Outline (8 Acts)` tab of the Production Tracker Google Sheet.)*
 
-| Act | Floors | What happens | Elevator |
-| --- | --- | --- | --- |
-| 1. Routine | Floors 1–3 | A normal night guard shift with safe patrol. Differences between Floors 1–3 come from layout, narrative ambience, and subtle discomfort. Fog on Floors 1–2 is extremely slow (*"what is that? nevermind"*); Floor 3 speeds it up enough to alarm the player. | Calm, safe zone beside locked Exit Stairs. |
-| 2. Break | Secret floor | After Floor 3, a secret floor number appears and cannot be cancelled. Ambience shifts completely. The elevator will not move until every light is off; real threat speeds and floor rules begin. | A locked door that opens only when the job is done. |
-| 3. Descent | Mid to end game | The elevator carries the player into spaces the building should not contain: endless offices, a flooded pool, an empty mall, a copy of the player's home. Monsters and unique space rules escalate. | Its rules slowly stop making sense. |
+| Act | Title | Spaces / Floors | Signature Twist & Setpiece | Threat / Monster |
+| --- | --- | --- | --- | --- |
+| **Act 1** | The Closing Shift | Hotel Lobby (`L`) → Floor 1 → Floor 2 → Floor 3 | Matte hotel routine; F1–2 pure tutorial (no fog); F3 introduces first slow dark fog (`0.65 c/s`) + auto-flashlight click | Slow creeping dark fog (F3 only) |
+| **Act 2** | Off the Blueprint | Floor 4 (Switch Hallway) → Secret Floor (`B-?`) | Hallway full of 40+ switches (decoy puzzle) + Narrator route-cheese switch relocation → un-cancellable Secret Floor | Fast fog + **MON-01: The Listener** (blind, hunts strictly by sound) |
+| **Act 3** | Going Up, Not Down | Broken Lift → Impossible Stairs → Flooded Sub-Pool | Elevator jams mid-escape → force open Locked Exit Stairs → Escher abyss below forces sprint UP → Flooded Pool (lights off = water rises) | Fog + rising water + **MON-02: The Dark-Stalker** (grows aggressive as lights go off) |
+| **Act 4** | The High Rise | Midnight Skyscraper / Glass Observatory | Dizzying open-air skyscraper heights + puzzle-parkour walkways / light-powered bridges | Fast fog + **MON-03: The Watcher** (Weeping Angel — freezes in sight/flashlight) |
+| **Act 5** | Freefall | Plummeting Elevator → Empty 90s Mall | Elevator cables snap & drop to a random floor; damaged flickering flashlight → navigate vast Mall via sound & `EXIT` signs | **MON-03 (Weeping Angel) + MON-01 (Listener)** combo |
+| **Act 6** | Mirage Wing | Fractured Hotel (Hallucination Halls) | Multiple-elevator hallucination (fake highlights & shafts) + unreliable HUD totals (`9/8`) | **MON-02 (Dark-Stalker)** + fake lift traps + fast fog |
+| **Act 7** | The Furnace | Infernal Mechanical Core ("Hell" Sub-Level) | Blistering crimson-ember furnace core; switches kill cooling vents → ash fog + rotating gauntlet | All 3 Monsters + multi-vent furnace ash fog |
+| **Act 8** | Lights Out | Copy of Guard's Home → Final Hotel Lobby | Quiet domestic calm after Hell → final switch reveals truth beneath the loop (ending choice: obey vs. leave one light on) | Psychological dread + Final Collapse |
 
 ### Teaching new rules (Portal 2 pattern)
 
@@ -116,7 +121,7 @@ On death, the player wakes/restarts within the loop. Proposals to test: waking a
 
 - **Psychological horror, not combat.** The player cannot fight. Fear comes from darkness, sound, space, and the sprint.
 - **Absurd, not random.** Each liminal space escalates strangeness while echoing the guard's life.
-- **Narrator-villain (the building's voice).** Intercom voice in the style of GLaDOS: helpful at first, then funny, then reactive/taunting (noticing player shortcuts, hijacking vents, moving switches), then personal and hostile.
+- **Narrator-villain (the building's voice).** Intercom voice evolving from polite corporate PA → dry snark → **Joker-style sarcastic evil madness** (mocking shortcuts, laughing during jammed/falling lifts, rewriting floors, gaslighting the HUD) → chilling quiet reflection in Act 8.
 - **Self-doubt tools.** Fake resets, unreliable HUD/switch totals, an unreliable clock, and notes in the guard's own handwriting.
 - **Lights as ritual.** Switching off lights becomes the central ritual, suggesting the guard himself keeps feeding the darkness.
 
@@ -168,7 +173,7 @@ Tick each one once decided and move the answer into the matching section.
 - [x] **Doors vs. Fog flood-fill:** Closed doors temporarily delay/hold fog (~2–3s) before it seeps through.
 - [x] **Elevator escape trigger:** Manual button press (`E`) inside elevator cabin (active only after all switches are off).
 - [x] **Fog reaching elevator & drain recovery:** Elevator remains open as a safe zone (player can still dash through fog outside if drain hasn't run out). Drain takes **4 seconds** to kill and **does not recover** until the floor ends.
-- [x] **Switches & Flashlight & Highlight details:** One-way switches; through-wall elevator highlight activates after the last switch; flashlight toggle `F` only, starts OFF.
-- [ ] **Lit-area safety:** Should lit rooms deter monsters that roam before the last switch?
-- [ ] **Monster roster & briefs:** List of monsters, their behaviors, and which floors they appear on.
-- [ ] **Campaign structure:** Number of Descent floors, death/checkpoint flow, and the truth beneath the loop (ending).
+- [x] **Switches & Flashlight & Highlight details:** One-way switches; through-wall elevator highlight activates after the last switch; flashlight starts OFF on lit floors, **auto-switches ON immediately on the last switch**, and remains manually toggleable via `F`.
+- [ ] **Lit-area safety:** Tested specifically via **MON-02 (The Dark-Stalker)** in Act 3.
+- [x] **Monster roster & briefs:** 3 core monsters locked in `Story Outline (8 Acts)` (**MON-01 Blind Listener**, **MON-02 Dark-Stalker**, **MON-03 Weeping Angel**).
+- [x] **Campaign structure:** 8 high-contrast Acts locked in `Story Outline (8 Acts)` & `Level Design` tabs.
