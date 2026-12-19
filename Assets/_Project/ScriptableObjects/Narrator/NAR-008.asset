@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf850582cb3edf645b0f21eac11c5e12, type: 3}
+  m_Name: NAR-008
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.NarratorLineSO
+  lineId: NAR-008
+  floorIdFilter: 
+  trigger: 6
+  stage: 3
+  subtitleText: Leaving already? Every light. That was the deal.
+  delaySeconds: 0.1
+  displayDuration: 3.4
+  playOncePerFloor: 1
+  voiceClip: {fileID: 0}

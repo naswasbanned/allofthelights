@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e006f10d41ff90e45a508b40491e7f47, type: 3}
   m_Name: FloorConfig_Act1_Floor3
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
-  presetName: Act1_Floor3 (Default)
+  presetName: Act1_Floor3 (Fast)
   description: "Noticeably faster fog wave \u2014 the moment the guard realizes something
-    is genuinely wrong."
+    is wrong."
   walkSpeed: 3.5
   sprintSpeed: 6.3
   crouchSpeed: 1.9

@@ -9,6 +9,7 @@ namespace AllOfTheLights
     public class ExitSignController : MonoBehaviour
     {
         [SerializeField] private Renderer signFaceRenderer;
+        [SerializeField] private Renderer signFaceBackRenderer;
         [SerializeField] private Light signGlowLight;
         [SerializeField] private Color activeEmission = ArtPalette.SignalSafeExit * 2.0f;
         [SerializeField] private Color idleEmission = ArtPalette.SignalSafeExitIdle * 0.45f;
@@ -19,9 +20,10 @@ namespace AllOfTheLights
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private bool _active;
 
-        public void Configure(Renderer face, Light glow)
+        public void Configure(Renderer face, Light glow, Renderer faceBack = null)
         {
             signFaceRenderer = face;
+            signFaceBackRenderer = faceBack;
             signGlowLight = glow;
         }
 
@@ -43,20 +45,24 @@ namespace AllOfTheLights
             _active = active;
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
 
-            if (signFaceRenderer != null)
-            {
-                signFaceRenderer.GetPropertyBlock(_mpb);
-                // Preserve crisp EXIT sign texture contrast while boosting emission on escape
-                _mpb.SetColor(BaseColorId, active ? ArtPalette.UiTextPrimary : ArtPalette.SignalSafeExitIdle);
-                _mpb.SetColor(EmissionColorId, active ? activeEmission : idleEmission);
-                signFaceRenderer.SetPropertyBlock(_mpb);
-            }
+            ApplyFaceState(signFaceRenderer, active);
+            ApplyFaceState(signFaceBackRenderer, active);
 
             if (signGlowLight != null)
             {
                 signGlowLight.enabled = active;
                 signGlowLight.intensity = active ? activeLightIntensity : 0f;
             }
+        }
+
+        private void ApplyFaceState(Renderer faceRenderer, bool active)
+        {
+            if (faceRenderer == null) return;
+            faceRenderer.GetPropertyBlock(_mpb);
+            faceRenderer.enabled = true;
+            _mpb.SetColor(BaseColorId, active ? ArtPalette.UiTextPrimary : ArtPalette.SignalSafeExitIdle);
+            _mpb.SetColor(EmissionColorId, active ? activeEmission : idleEmission);
+            faceRenderer.SetPropertyBlock(_mpb);
         }
     }
 }

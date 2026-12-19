@@ -9,80 +9,100 @@ namespace AllOfTheLights
 {
     public enum FloorPhase
     {
+        SafeLobby,
         Patrol,
         Escape,
+        Riding,
         Escaped,
         Dead
     }
 
     /// <summary>
-    /// Orchestrates the single-floor core loop:
-    /// Patrol (switch off all zones) -> Last Switch Turn (fog release + EXIT signs + elevator highlight)
-    /// -> Rush Back -> Elevator Escape or Fog Death -> Instant Restart.
+    /// Orchestrates the persistent multi-floor story progression:
+    /// Hotel Lobby (L) -> Ride Up -> Floor 1 (1, slow fog) -> Ride Up -> Floor 2 (2, faster fog) -> Shift Complete.
+    /// Swaps FloorInstanceRoot prefabs seamlessly while the Elevator doors are closed.
     /// </summary>
     public class GameLoopManager : MonoBehaviour
     {
         public static GameLoopManager Instance { get; private set; }
 
-        [Header("Floor Preset (Swap in 1 click to test speeds)")]
-        [SerializeField] private FloorConfigSO floorConfig;
+        [Header("Floor Sequence (Lobby -> Floor 1 -> Floor 2)")]
+        [SerializeField] private List<FloorDefinitionSO> floorSequence = new List<FloorDefinitionSO>();
+        [SerializeField] private Transform floorContainer;
 
-        [Header("Scene References")]
+        [Header("Persistent Scene Systems")]
         [SerializeField] private PlayerController player;
         [SerializeField] private PlayerInteractor interactor;
         [SerializeField] private FlashlightController flashlight;
         [SerializeField] private FogFloodFillSystem fogSystem;
         [SerializeField] private ElevatorController elevator;
-        [SerializeField] private List<LightSwitch> switches = new List<LightSwitch>();
-        [SerializeField] private List<ExitSignController> exitSigns = new List<ExitSignController>();
-        [SerializeField] private List<Light> moonlightLights = new List<Light>();
+        [SerializeField] private NarratorController narrator;
 
-        private FloorPhase _phase = FloorPhase.Patrol;
+        private FloorInstanceRoot _activeFloorRoot;
+        private int _currentFloorIndex;
+        private FloorDefinitionSO _currentFloorDef;
+        private FloorConfigSO _activeConfig;
+
+        private List<LightSwitch> _switches = new List<LightSwitch>();
+        private List<ExitSignController> _exitSigns = new List<ExitSignController>();
+        private List<Light> _moonlightLights = new List<Light>();
+
+        private FloorPhase _phase = FloorPhase.SafeLobby;
         private int _switchedOffCount;
-        private float _elapsedTime;
+        private float _totalRunTime;
+        private float _floorElapsedTime;
         private float _escapeStartTime;
         private Color _targetSkyAmbient;
         private Color _targetEquatorAmbient;
         private Color _targetGroundAmbient;
 
-        public FloorConfigSO Config => floorConfig;
+        public FloorConfigSO Config => _activeConfig;
+        public FloorDefinitionSO CurrentFloor => _currentFloorDef;
+        public int CurrentFloorIndex => _currentFloorIndex;
+        public bool HasNextFloor => floorSequence != null && _currentFloorIndex + 1 < floorSequence.Count;
+        public string NextFloorTitle => HasNextFloor ? floorSequence[_currentFloorIndex + 1].floorTitle : string.Empty;
+        public string NextFloorDisplayCode => HasNextFloor ? floorSequence[_currentFloorIndex + 1].floorDisplayCode : string.Empty;
+
         public FloorPhase CurrentPhase => _phase;
-        public int TotalSwitches => switches.Count;
+        public int TotalSwitches => _switches.Count;
         public int SwitchedOffCount => _switchedOffCount;
-        public int RemainingSwitches => Mathf.Max(0, switches.Count - _switchedOffCount);
-        public float ElapsedTime => _elapsedTime;
-        public float EscapeDuration => _phase == FloorPhase.Escaped || _phase == FloorPhase.Dead
-            ? Mathf.Max(0f, _elapsedTime - _escapeStartTime)
-            : (_phase == FloorPhase.Escape ? Mathf.Max(0f, _elapsedTime - _escapeStartTime) : 0f);
+        public int RemainingSwitches => Mathf.Max(0, _switches.Count - _switchedOffCount);
+        public float ElapsedTime => _floorElapsedTime;
+        public float TotalRunTime => _totalRunTime;
+        public float EscapeDuration => (_phase == FloorPhase.Escaped || _phase == FloorPhase.Dead || _phase == FloorPhase.Escape)
+            ? (_escapeStartTime > 0f ? Mathf.Max(0f, _floorElapsedTime - _escapeStartTime) : 0f)
+            : 0f;
+
+        public PlayerController Player => player;
         public FogFloodFillSystem FogSystem => fogSystem;
         public FlashlightController Flashlight => flashlight;
         public PlayerInteractor Interactor => interactor;
+        public NarratorController Narrator => narrator;
 
+        public event Action<FloorDefinitionSO> OnFloorArrived;
         public event Action<int, int> OnSwitchFlipped;
         public event Action OnLastSwitchTriggered;
         public event Action<float, bool> OnPlayerDrainChanged;
         public event Action<FloorPhase> OnPhaseChanged;
 
-        public void Configure(
-            FloorConfigSO config,
+        public void ConfigureMultiFloor(
+            List<FloorDefinitionSO> sequence,
+            Transform container,
             PlayerController pc,
             PlayerInteractor pi,
             FlashlightController fc,
             FogFloodFillSystem fog,
             ElevatorController elev,
-            List<LightSwitch> switchList,
-            List<ExitSignController> exitSignList,
-            List<Light> moonLights)
+            NarratorController narr)
         {
-            floorConfig = config;
+            floorSequence = sequence ?? new List<FloorDefinitionSO>();
+            floorContainer = container;
             player = pc;
             interactor = pi;
             flashlight = fc;
             fogSystem = fog;
             elevator = elev;
-            switches = switchList ?? new List<LightSwitch>();
-            exitSigns = exitSignList ?? new List<ExitSignController>();
-            moonlightLights = moonLights ?? new List<Light>();
+            narrator = narr;
         }
 
         private void Awake()
@@ -94,8 +114,30 @@ namespace AllOfTheLights
             }
             Instance = this;
 
-            AutoDiscoverMissingReferences();
-            ApplyFloorConfig();
+            if (player == null) player = FindFirstObjectByType<PlayerController>();
+            if (interactor == null) interactor = FindFirstObjectByType<PlayerInteractor>();
+            if (flashlight == null) flashlight = FindFirstObjectByType<FlashlightController>();
+            if (fogSystem == null) fogSystem = FindFirstObjectByType<FogFloodFillSystem>();
+            if (elevator == null) elevator = FindFirstObjectByType<ElevatorController>();
+            if (narrator == null) narrator = FindFirstObjectByType<NarratorController>();
+            if (floorContainer == null)
+            {
+                var go = new GameObject("ActiveFloorContainer");
+                floorContainer = go.transform;
+            }
+        }
+
+        private void Start()
+        {
+            if (floorSequence != null && floorSequence.Count > 0)
+            {
+                LoadFloor(0, spawnInsideElevator: false);
+                NotifyFloorDoorsOpened();
+            }
+            else
+            {
+                Debug.LogWarning("[GameLoopManager] floorSequence is empty.");
+            }
         }
 
         private void OnDestroy()
@@ -104,46 +146,12 @@ namespace AllOfTheLights
                 Instance = null;
         }
 
-        private void AutoDiscoverMissingReferences()
-        {
-            if (player == null) player = FindFirstObjectByType<PlayerController>();
-            if (interactor == null) interactor = FindFirstObjectByType<PlayerInteractor>();
-            if (flashlight == null) flashlight = FindFirstObjectByType<FlashlightController>();
-            if (fogSystem == null) fogSystem = FindFirstObjectByType<FogFloodFillSystem>();
-            if (elevator == null) elevator = FindFirstObjectByType<ElevatorController>();
-            if (switches.Count == 0) switches.AddRange(FindObjectsByType<LightSwitch>(FindObjectsSortMode.None));
-            if (exitSigns.Count == 0) exitSigns.AddRange(FindObjectsByType<ExitSignController>(FindObjectsSortMode.None));
-        }
-
-        private void ApplyFloorConfig()
-        {
-            if (floorConfig == null) return;
-
-            player?.SetConfig(floorConfig);
-            flashlight?.SetConfig(floorConfig);
-            fogSystem?.SetConfig(floorConfig);
-            elevator?.SetConfig(floorConfig);
-
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            _targetSkyAmbient = floorConfig.ambientLitSky;
-            _targetEquatorAmbient = floorConfig.ambientLitEquator;
-            _targetGroundAmbient = floorConfig.ambientLitGround;
-            RenderSettings.ambientSkyColor = _targetSkyAmbient;
-            RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
-            RenderSettings.ambientGroundColor = _targetGroundAmbient;
-
-            for (int i = 0; i < moonlightLights.Count; i++)
-            {
-                if (moonlightLights[i] != null)
-                    moonlightLights[i].intensity = floorConfig.moonlightIntensity;
-            }
-        }
-
         private void Update()
         {
-            if (_phase == FloorPhase.Patrol || _phase == FloorPhase.Escape)
+            if (_phase == FloorPhase.SafeLobby || _phase == FloorPhase.Patrol || _phase == FloorPhase.Escape)
             {
-                _elapsedTime += Time.deltaTime;
+                _totalRunTime += Time.deltaTime;
+                _floorElapsedTime += Time.deltaTime;
                 float t = Time.deltaTime * 2.5f;
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, _targetSkyAmbient, t);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, _targetEquatorAmbient, t);
@@ -158,11 +166,145 @@ namespace AllOfTheLights
             var kb = Keyboard.current;
             if (kb == null) return;
 
-            bool finished = _phase == FloorPhase.Dead || _phase == FloorPhase.Escaped;
-            bool quickRestart = kb.rKey.wasPressedThisFrame && (finished || kb.leftShiftKey.isPressed);
-            if (quickRestart)
+            if (kb.rKey.wasPressedThisFrame && kb.leftShiftKey.isPressed)
             {
-                RestartFloor();
+                // Shift+R always reloads full prototype from Hotel Lobby
+                RestartFullRun();
+                return;
+            }
+
+            if (!kb.rKey.wasPressedThisFrame) return;
+
+            if (_phase == FloorPhase.Dead)
+            {
+                RetryCurrentFloor();
+            }
+            else if (_phase == FloorPhase.Escaped)
+            {
+                RestartFullRun();
+            }
+        }
+
+        public void LoadFloor(int index, bool spawnInsideElevator)
+        {
+            if (floorSequence == null || index < 0 || index >= floorSequence.Count)
+                return;
+
+            // Destroy previous floor layout cleanly
+            if (_activeFloorRoot != null)
+            {
+                Destroy(_activeFloorRoot.gameObject);
+                _activeFloorRoot = null;
+            }
+
+            _currentFloorIndex = index;
+            _currentFloorDef = floorSequence[index];
+            _activeConfig = _currentFloorDef.floorConfig;
+            _switchedOffCount = 0;
+            _floorElapsedTime = 0f;
+            _escapeStartTime = 0f;
+
+            // Instantiate new floor prefab
+            if (_currentFloorDef.layoutPrefab != null)
+            {
+                var inst = Instantiate(_currentFloorDef.layoutPrefab, floorContainer);
+                inst.name = $"Floor_{_currentFloorDef.floorId}";
+                _activeFloorRoot = inst.GetComponent<FloorInstanceRoot>();
+                if (_activeFloorRoot == null)
+                    _activeFloorRoot = inst.AddComponent<FloorInstanceRoot>();
+                _activeFloorRoot.AutoCollectIfEmpty();
+            }
+
+            _switches = _activeFloorRoot != null ? _activeFloorRoot.Switches : new List<LightSwitch>();
+            _exitSigns = _activeFloorRoot != null ? _activeFloorRoot.ExitSigns : new List<ExitSignController>();
+            _moonlightLights = _activeFloorRoot != null ? _activeFloorRoot.MoonlightLights : new List<Light>();
+
+            ApplyFloorConfig();
+
+            bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
+            _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
+
+            // Re-bake volumetric flood-fill fog for the new floor's walls, doors, and vents
+            fogSystem?.ResetAndRebakeForFloor(_currentFloorDef, _activeFloorRoot);
+
+            // Reset flashlight OFF on every new lit floor (story rule: turn it on when lights go out!)
+            flashlight?.SetState(false, silent: true);
+            flashlight?.SetInputEnabled(true);
+            interactor?.SetInteractionEnabled(true);
+            player?.SetInputEnabled(true);
+
+            // Reset elevator state for new floor
+            elevator?.PrepareForFloor(_currentFloorDef.floorDisplayCode, unlockedAtStart: isSafe);
+
+            // Place player only on initial load / death retry (mid-ride swap leaves player standing inside cabin!)
+            if (spawnInsideElevator)
+            {
+                elevator?.SetDoorsOpenInstant();
+                player?.Teleport(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f);
+            }
+            else if (!isSafe || _activeFloorRoot == null || _activeFloorRoot.CustomSpawnPoint == null)
+            {
+                if (_currentFloorDef.overrideSpawnPoint)
+                    player?.Teleport(_currentFloorDef.spawnWorldPosition, _currentFloorDef.spawnYaw, 0f);
+                else if (_activeFloorRoot != null && _activeFloorRoot.CustomSpawnPoint != null)
+                    player?.Teleport(_activeFloorRoot.CustomSpawnPoint.position, _activeFloorRoot.CustomSpawnPoint.eulerAngles.y, 0f);
+            }
+            else
+            {
+                player?.Teleport(_activeFloorRoot.CustomSpawnPoint.position, _activeFloorRoot.CustomSpawnPoint.eulerAngles.y, 0f);
+            }
+
+            PlayerController.LockCursor(true);
+            OnPhaseChanged?.Invoke(_phase);
+        }
+
+        public void LoadNextFloorMidRide()
+        {
+            if (!HasNextFloor) return;
+            LoadFloor(_currentFloorIndex + 1, spawnInsideElevator: false);
+            _phase = FloorPhase.Riding;
+        }
+
+        public void NotifyElevatorRideStarted()
+        {
+            _phase = FloorPhase.Riding;
+            fogSystem?.StopFogAndClearVolume();
+            narrator?.Trigger(NarratorTrigger.ElevatorRideStart);
+            OnPhaseChanged?.Invoke(_phase);
+        }
+
+        public void NotifyFloorDoorsOpened()
+        {
+            if (_currentFloorDef == null) return;
+            bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
+            _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
+
+            OnFloorArrived?.Invoke(_currentFloorDef);
+            OnPhaseChanged?.Invoke(_phase);
+            narrator?.NotifyFloorEntered(_currentFloorDef.floorId);
+        }
+
+        private void ApplyFloorConfig()
+        {
+            if (_activeConfig == null) return;
+
+            player?.SetConfig(_activeConfig);
+            flashlight?.SetConfig(_activeConfig);
+            fogSystem?.SetConfig(_activeConfig);
+            elevator?.SetConfig(_activeConfig);
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            _targetSkyAmbient = _activeConfig.ambientLitSky;
+            _targetEquatorAmbient = _activeConfig.ambientLitEquator;
+            _targetGroundAmbient = _activeConfig.ambientLitGround;
+            RenderSettings.ambientSkyColor = _targetSkyAmbient;
+            RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
+            RenderSettings.ambientGroundColor = _targetGroundAmbient;
+
+            for (int i = 0; i < _moonlightLights.Count; i++)
+            {
+                if (_moonlightLights[i] != null)
+                    _moonlightLights[i].intensity = _activeConfig.moonlightIntensity;
             }
         }
 
@@ -173,6 +315,7 @@ namespace AllOfTheLights
             _switchedOffCount++;
             UpdateTargetAmbient();
             OnSwitchFlipped?.Invoke(_switchedOffCount, TotalSwitches);
+            narrator?.NotifySwitchProgress(_switchedOffCount, TotalSwitches);
 
             if (_switchedOffCount >= TotalSwitches)
             {
@@ -182,29 +325,45 @@ namespace AllOfTheLights
 
         private void UpdateTargetAmbient()
         {
-            if (floorConfig == null || TotalSwitches <= 0) return;
+            if (_activeConfig == null || TotalSwitches <= 0) return;
             float progress = Mathf.Clamp01(_switchedOffCount / (float)TotalSwitches);
-            _targetSkyAmbient = Color.Lerp(floorConfig.ambientLitSky, floorConfig.ambientDarkSky, progress);
-            _targetEquatorAmbient = Color.Lerp(floorConfig.ambientLitEquator, floorConfig.ambientDarkEquator, progress);
-            _targetGroundAmbient = Color.Lerp(floorConfig.ambientLitGround, floorConfig.ambientDarkGround, progress);
+            _targetSkyAmbient = Color.Lerp(_activeConfig.ambientLitSky, _activeConfig.ambientDarkSky, progress);
+            _targetEquatorAmbient = Color.Lerp(_activeConfig.ambientLitEquator, _activeConfig.ambientDarkEquator, progress);
+            _targetGroundAmbient = Color.Lerp(_activeConfig.ambientLitGround, _activeConfig.ambientDarkGround, progress);
         }
 
         private void TriggerLastSwitchTurn()
         {
             _phase = FloorPhase.Escape;
-            _escapeStartTime = _elapsedTime;
+            _escapeStartTime = _floorElapsedTime;
 
-            for (int i = 0; i < exitSigns.Count; i++)
+            for (int i = 0; i < _exitSigns.Count; i++)
             {
-                if (exitSigns[i] != null)
-                    exitSigns[i].SetEscapeActive(true);
+                if (_exitSigns[i] != null)
+                    _exitSigns[i].SetEscapeActive(true);
             }
 
             elevator?.UnlockEscape();
             fogSystem?.ActivateFog();
 
+            narrator?.Trigger(NarratorTrigger.LastSwitch);
             OnLastSwitchTriggered?.Invoke();
             OnPhaseChanged?.Invoke(_phase);
+        }
+
+        public void NotifyDoorHeldFog()
+        {
+            narrator?.NotifyDoorHeldFog();
+        }
+
+        public void NotifyElevatorLockedPressed()
+        {
+            narrator?.Trigger(NarratorTrigger.ElevatorLocked);
+        }
+
+        public void NotifyPlayerInFog(float normalizedHealth)
+        {
+            narrator?.NotifyPlayerInFog(normalizedHealth);
         }
 
         public void NotifyPlayerDrainChanged(float normalizedHealth, bool inFog)
@@ -216,6 +375,7 @@ namespace AllOfTheLights
         {
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
             _phase = FloorPhase.Escaped;
+            narrator?.Trigger(NarratorTrigger.ElevatorEscape);
             LockPlayerForEndScreen();
             OnPhaseChanged?.Invoke(_phase);
         }
@@ -224,6 +384,7 @@ namespace AllOfTheLights
         {
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
             _phase = FloorPhase.Dead;
+            narrator?.Trigger(NarratorTrigger.PlayerDeath);
             LockPlayerForEndScreen();
             OnPhaseChanged?.Invoke(_phase);
         }
@@ -236,7 +397,13 @@ namespace AllOfTheLights
             PlayerController.LockCursor(false);
         }
 
-        public void RestartFloor()
+        public void RetryCurrentFloor()
+        {
+            LoadFloor(_currentFloorIndex, spawnInsideElevator: true);
+            NotifyFloorDoorsOpened();
+        }
+
+        public void RestartFullRun()
         {
             PlayerController.LockCursor(true);
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

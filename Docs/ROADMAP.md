@@ -45,19 +45,19 @@ Papan audit utama pengembangan *All of the Lights*. Setiap fase dianggap selesai
 
 ---
 
-## Phase 3 — Multi-Floor Elevator Flow & Act 1 (Floors 1–3) + Narrator Hook [NEXT]
-- [ ] **Floor Manager & Multi-Floor Transition:**
-  - [ ] Ride sequence di dalam lift (pintu tutup -> getaran/suara lift bergerak -> floor indicator berubah -> load lantai berikutnya -> pintu buka)
-  - [ ] Data-driven `FloorDefinitionSO` (scene/prefab lantai, `FloorConfigSO`, jumlah saklar, daftar trigger narasi)
-- [ ] **Act 1 Layouts (Floors 1–3):**
-  - [ ] Floor 1 (8–10 saklar, fog `Act1_Slow`, normal night shift + moonlight)
-  - [ ] Floor 2 (layout beda, subtle uncanny details, fog masih sangat lambat *"what is that? nevermind"*)
-  - [ ] Floor 3 (fog cepat — momen realisasi pemain)
-- [ ] **Narrator-Villain Intercom System:**
-  - [ ] Event-driven voice-line & subtitle controller (`NarratorLineSO`: trigger on floor start, switch count, route cheese, vent hijack, death/loop)
-  - [ ] Dukungan placeholder subtitle + audio hook untuk voice acting nanti
+## Phase 3 — Multi-Floor Elevator Flow & Act 1 (Floors 1–3) + Narrator Hook [IN PROGRESS]
+- [x] **Floor Manager & Multi-Floor Transition:**
+  - [x] Ride sequence di dalam lift (pintu tutup -> getaran/suara lift bergerak -> floor indicator `L -> ▲ 1 -> ▲ 2` -> swap prefab lantai -> pintu buka)
+  - [x] Data-driven `FloorDefinitionSO` & `FloorInstanceRoot` (layout prefab, `FloorConfigSO`, bounds fog per lantai)
+- [x] **Hotel Lobby (`L`) + Floor 1 (`1`) + Floor 2 (`2`) Prototype:**
+  - [x] Hotel Lobby pembuka aman (0 saklar, lift langsung bisa naik, check-in desk, kolom simetris, moonlight)
+  - [x] Floor 1 (6 zona saklar, fog `Act1_Slow` `0.65 c/s`)
+  - [x] Floor 2 (Atrium Loop dengan kaca aqua buram, 8 zona saklar, fog `Act1_Floor2` `1.35 c/s`, frame miring uncanny)
+- [ ] Floor 3 (fog cepat `2.1 c/s` — momen realisasi pemain)
+- [x] **Narrator-Villain Intercom System:**
+  - [x] `NarratorLineSO` + `NarratorController` + PA chime + HUD subtitle bar (10 placeholder lines wired)
 
-**Audit Gate:** Main berkelanjutan Floor 1 -> 2 -> 3 via lift tanpa bug state/memory leak, narator bereaksi akurat, `consoleErrors == 0`, commit tagged `v0.3-act1`.
+**Audit Gate:** Prototype `Lobby -> Floor 1 -> Floor 2` terverifikasi di Play Mode (0 error, tagged `v0.3-prototype-floors`). Lanjut Floor 3 setelah playtest.
 
 ---
 

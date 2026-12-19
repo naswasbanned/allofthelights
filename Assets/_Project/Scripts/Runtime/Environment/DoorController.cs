@@ -74,6 +74,7 @@ namespace AllOfTheLights
             {
                 _lastSeepAudioTime = Time.time;
                 ProceduralAudioBank.PlayDoorSeep(transform.TransformPoint(doorwayCenterOffset));
+                GameLoopManager.Instance?.NotifyDoorHeldFog();
             }
         }
     }

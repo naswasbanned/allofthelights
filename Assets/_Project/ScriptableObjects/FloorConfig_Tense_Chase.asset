@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
   presetName: Tense_Chase (Secret Floor)
   description: Relentless flood-fill fog wave requiring smart route planning and
-    closing doors behind you.
+    closing doors.
   walkSpeed: 3.5
   sprintSpeed: 6.3
   crouchSpeed: 1.9

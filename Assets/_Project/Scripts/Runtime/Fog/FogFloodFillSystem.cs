@@ -154,6 +154,59 @@ namespace AllOfTheLights
             ApplyMaterialColors();
         }
 
+        public void ResetAndRebakeForFloor(FloorDefinitionSO floorDef, FloorInstanceRoot floorRoot)
+        {
+            StopFogAndClearVolume();
+
+            if (floorDef != null)
+            {
+                gridOrigin = floorDef.fogGridOrigin;
+                gridWidth = Mathf.Max(4, floorDef.fogGridWidth);
+                gridDepth = Mathf.Max(4, floorDef.fogGridDepth);
+                cellSize = Mathf.Max(0.25f, floorDef.fogCellSize);
+                ceilingHeight = Mathf.Max(1.5f, floorDef.fogCeilingHeight);
+                if (floorDef.floorConfig != null)
+                    config = floorDef.floorConfig;
+            }
+
+            vents = floorRoot != null ? new List<FogVent>(floorRoot.FogVents) : new List<FogVent>();
+            doors = floorRoot != null ? new List<DoorController>(floorRoot.Doors) : new List<DoorController>();
+            _remainingDrain = MaxDrainSeconds;
+            _playerInFog = false;
+            FloodedCellCount = 0;
+
+            CollectScatterLights();
+            RebuildDensityTextureAndBounds();
+            ApplyMaterialColors();
+            BakeGrid();
+        }
+
+        public void StopFogAndClearVolume()
+        {
+            _isActive = false;
+            _playerInFog = false;
+            FloodedCellCount = 0;
+            _ventSeedIndices.Clear();
+
+            if (_fogLoopSource != null)
+            {
+                _fogLoopSource.volume = 0f;
+                _fogLoopSource.Stop();
+            }
+            if (_heartbeatSource != null)
+            {
+                _heartbeatSource.volume = 0f;
+                _heartbeatSource.Stop();
+            }
+
+            if (_densityTexture != null && _densityPixels != null)
+            {
+                System.Array.Clear(_densityPixels, 0, _densityPixels.Length);
+                _densityTexture.SetPixels32(_densityPixels);
+                _densityTexture.Apply(false);
+            }
+        }
+
         private void Awake()
         {
             _remainingDrain = MaxDrainSeconds;
@@ -168,16 +221,46 @@ namespace AllOfTheLights
                 if (pc != null) playerTransform = pc.transform;
             }
             if (elevator == null) elevator = FindFirstObjectByType<ElevatorController>();
-            if (vents.Count == 0) vents.AddRange(FindObjectsByType<FogVent>(FindObjectsSortMode.None));
-            if (doors.Count == 0) doors.AddRange(FindObjectsByType<DoorController>(FindObjectsSortMode.None));
 
             var fc = FindFirstObjectByType<FlashlightController>();
             if (fc != null) _flashlightSpot = fc.GetComponent<Light>();
 
-            CollectScatterLights();
             SetupVolumeResources();
             ApplyMaterialColors();
-            BakeGrid();
+        }
+
+        private void RebuildDensityTextureAndBounds()
+        {
+            int texW = gridWidth * SubRes;
+            int texH = gridDepth * SubRes;
+
+            if (_densityTexture == null || _densityTexture.width != texW || _densityTexture.height != texH)
+            {
+                if (_densityTexture != null) Destroy(_densityTexture);
+                _densityTexture = new Texture2D(texW, texH, TextureFormat.R8, false, true)
+                {
+                    name = "FogDensityVolume",
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                _densityPixels = new Color32[texW * texH];
+            }
+
+            System.Array.Clear(_densityPixels, 0, _densityPixels.Length);
+            _densityTexture.SetPixels32(_densityPixels);
+            _densityTexture.Apply(false);
+
+            if (_volumeBoxMesh == null) _volumeBoxMesh = BuildUnitCubeMesh();
+            Vector3 volSize = new Vector3(gridWidth * cellSize, ceilingHeight, gridDepth * cellSize);
+            Vector3 volCenter = gridOrigin + volSize * 0.5f;
+            _volumeMatrix = Matrix4x4.TRS(volCenter, Quaternion.identity, volSize);
+
+            if (fogCellMaterial != null)
+            {
+                fogCellMaterial.SetTexture(DensityTexId, _densityTexture);
+                fogCellMaterial.SetVector(VolumeMinId, gridOrigin);
+                fogCellMaterial.SetVector(VolumeMaxId, gridOrigin + volSize);
+            }
         }
 
         private void OnDestroy()
@@ -626,6 +709,8 @@ namespace AllOfTheLights
 
                 if (_remainingDrain <= 0f)
                     glm?.TriggerPlayerDeath();
+                else
+                    glm?.NotifyPlayerInFog(NormalizedHealth);
             }
             else
             {

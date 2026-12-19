@@ -22,6 +22,7 @@ namespace AllOfTheLights.Editor
             public Texture2D HazardStripes;
             public Texture2D ExitSign;
             public Texture2D StairsLocked;
+            public Texture2D HotelSign;
             public Texture2D FlashlightCookie;
         }
 
@@ -35,6 +36,7 @@ namespace AllOfTheLights.Editor
             string hazardPath = $"{TexDir}/Tex_HazardStripes.png";
             string exitPath = $"{TexDir}/Tex_ExitSign.png";
             string stairsPath = $"{TexDir}/Tex_StairsLocked.png";
+            string hotelPath = $"{TexDir}/Tex_HotelSign.png";
             string cookiePath = $"{TexDir}/Tex_FlashlightCookie.png";
 
             SavePng(floorPath, BuildFloorTiles(512));
@@ -43,6 +45,7 @@ namespace AllOfTheLights.Editor
             SavePng(hazardPath, BuildHazardStripes(256));
             SavePng(exitPath, BuildSignTexture(512, 128, "EXIT", ArtPalette.WallTrimCharcoal, ArtPalette.SignalSafeExit, drawBorder: true));
             SavePng(stairsPath, BuildSignTexture(512, 128, "LOCKED", ArtPalette.WallTrimCharcoal, ArtPalette.SignalDanger, drawBorder: true));
+            SavePng(hotelPath, BuildSignTexture(512, 128, "HOTEL", ArtPalette.WallTrimCharcoal, ArtPalette.LightElevatorCabin, drawBorder: true));
             SavePng(cookiePath, BuildFlashlightCookie(256));
 
             AssetDatabase.Refresh();
@@ -53,6 +56,7 @@ namespace AllOfTheLights.Editor
             ConfigureTexture(hazardPath, TextureWrapMode.Repeat, isCookie: false);
             ConfigureTexture(exitPath, TextureWrapMode.Clamp, isCookie: false);
             ConfigureTexture(stairsPath, TextureWrapMode.Clamp, isCookie: false);
+            ConfigureTexture(hotelPath, TextureWrapMode.Clamp, isCookie: false);
             ConfigureTexture(cookiePath, TextureWrapMode.Clamp, isCookie: true);
 
             return new GeneratedTextures
@@ -63,6 +67,7 @@ namespace AllOfTheLights.Editor
                 HazardStripes = AssetDatabase.LoadAssetAtPath<Texture2D>(hazardPath),
                 ExitSign = AssetDatabase.LoadAssetAtPath<Texture2D>(exitPath),
                 StairsLocked = AssetDatabase.LoadAssetAtPath<Texture2D>(stairsPath),
+                HotelSign = AssetDatabase.LoadAssetAtPath<Texture2D>(hotelPath),
                 FlashlightCookie = AssetDatabase.LoadAssetAtPath<Texture2D>(cookiePath)
             };
         }
@@ -310,7 +315,8 @@ namespace AllOfTheLights.Editor
             ['O'] = new[] { ".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###." },
             ['C'] = new[] { ".###.", "#...#", "#....", "#....", "#....", "#...#", ".###." },
             ['K'] = new[] { "#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#" },
-            ['D'] = new[] { "####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####." }
+            ['D'] = new[] { "####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####." },
+            ['H'] = new[] { "#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" }
         };
     }
 }

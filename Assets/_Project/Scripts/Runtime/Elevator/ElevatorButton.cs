@@ -3,7 +3,8 @@ using UnityEngine;
 namespace AllOfTheLights
 {
     /// <summary>
-    /// Cabin close button inside the elevator. Requires all floor lights to be turned off (GDD R5).
+    /// Cabin button inside the elevator. Unlocks immediately on Hotel Lobby, and after all switches
+    /// are turned off on shift floors (Floor 1, Floor 2, etc.).
     /// </summary>
     public class ElevatorButton : MonoBehaviour, IInteractable
     {
@@ -35,16 +36,25 @@ namespace AllOfTheLights
 
         public string GetPromptText()
         {
-            if (elevator != null && elevator.IsClosing) return "Closing doors...";
+            var glm = GameLoopManager.Instance;
+            if (elevator != null && elevator.IsTransitioning)
+                return glm != null && glm.HasNextFloor ? "Going up..." : "Closing doors...";
+
             if (!_unlocked)
             {
-                int rem = GameLoopManager.Instance != null ? GameLoopManager.Instance.RemainingSwitches : 1;
+                int rem = glm != null ? glm.RemainingSwitches : 1;
                 return $"Turn off all lights first ({rem} left)";
             }
-            return "[E] Close Elevator & Escape";
+
+            if (glm != null && glm.HasNextFloor)
+            {
+                return $"[E] Ride Up to {glm.NextFloorTitle} ▲";
+            }
+
+            return "[E] Close Elevator & Finish Shift";
         }
 
-        public bool CanInteract() => elevator == null || !elevator.IsClosing;
+        public bool CanInteract() => elevator == null || !elevator.IsTransitioning;
 
         public void Interact(GameObject interactor)
         {

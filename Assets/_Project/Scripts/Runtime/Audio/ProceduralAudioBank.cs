@@ -25,9 +25,12 @@ namespace AllOfTheLights
         private static AudioClip _fogLoopClip;
         private static AudioClip _heartbeatClip;
         private static AudioClip _doorSeepClip;
+        private static AudioClip _elevatorRideLoopClip;
+        private static AudioClip _intercomChimeClip;
 
         public static AudioClip FogLoopClip { get { EnsureInit(); return _fogLoopClip; } }
         public static AudioClip HeartbeatClip { get { EnsureInit(); return _heartbeatClip; } }
+        public static AudioClip ElevatorRideLoopClip { get { EnsureInit(); return _elevatorRideLoopClip; } }
 
         private static void EnsureInit()
         {
@@ -48,6 +51,8 @@ namespace AllOfTheLights
             _fogLoopClip = BuildFogLoopClip();
             _heartbeatClip = BuildHeartbeatClip();
             _doorSeepClip = BuildDoorSeepClip();
+            _elevatorRideLoopClip = BuildElevatorRideLoopClip();
+            _intercomChimeClip = BuildIntercomChimeClip();
         }
 
         public static void PlaySwitchOff(Vector3 pos) => Play3D(_switchOffClip, pos, 0.72f, Random.Range(0.95f, 1.05f), 14f);
@@ -60,6 +65,19 @@ namespace AllOfTheLights
         public static void PlayElevatorLocked(Vector3 pos) => Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
         public static void PlayElevatorDoors(Vector3 pos) => Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
         public static void PlayDoorSeep(Vector3 pos) => Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);
+
+        public static void PlayIntercomChime()
+        {
+            EnsureInit();
+            if (_intercomChimeClip == null) return;
+            var go = new GameObject("SFX_IntercomChime");
+            var src = go.AddComponent<AudioSource>();
+            src.clip = _intercomChimeClip;
+            src.volume = 0.45f;
+            src.spatialBlend = 0f;
+            src.Play();
+            Object.Destroy(go, _intercomChimeClip.length + 0.1f);
+        }
 
         private static void Play3D(AudioClip clip, Vector3 pos, float volume, float pitch, float maxDist)
         {
@@ -232,6 +250,30 @@ namespace AllOfTheLights
             {
                 float env = Mathf.Sin(Mathf.PI * u);
                 return env * Noise((int)(t * SampleRate) + 511) * 0.28f;
+            });
+        }
+
+        private static AudioClip BuildElevatorRideLoopClip()
+        {
+            return CreateClip("ElevatorRideLoop", 2.0f, (t, u) =>
+            {
+                int idx = (int)(t * SampleRate);
+                float rumble = Mathf.Sin(2f * Mathf.PI * 48f * t) * 0.28f + Mathf.Sin(2f * Mathf.PI * 72f * t) * 0.14f;
+                float hum = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.08f;
+                float rail = (Noise(idx) + Noise(idx + 3)) * 0.09f;
+                return rumble + hum + rail;
+            });
+        }
+
+        private static AudioClip BuildIntercomChimeClip()
+        {
+            // Clean dual-tone hotel PA chime (C5 -> E5 -> subtle radio pop)
+            return CreateClip("IntercomChime", 0.55f, (t, u) =>
+            {
+                float tone1 = t < 0.22f ? Mathf.Exp(-t * 10f) * Mathf.Sin(2f * Mathf.PI * 523.25f * t) * 0.5f : 0f;
+                float t2 = t - 0.16f;
+                float tone2 = t2 >= 0f ? Mathf.Exp(-t2 * 7.5f) * Mathf.Sin(2f * Mathf.PI * 659.25f * t2) * 0.48f : 0f;
+                return tone1 + tone2;
             });
         }
     }

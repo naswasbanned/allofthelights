@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,8 +6,9 @@ using UnityEngine;
 namespace AllOfTheLights
 {
     /// <summary>
-    /// Controls the Elevator cabin safe zone, sliding doors, through-wall highlight (enabled after last switch),
-    /// and escape completion sequence when the player presses the cabin close button.
+    /// Persistent Elevator sanctuary cabin. Supports both:
+    /// - Multi-floor ride sequence (doors close -> rumble + micro-shake + blinking floor indicator -> swap floor prefab -> doors open)
+    /// - Final floor completion (doors close -> PROTOTYPE COMPLETE overlay)
     /// </summary>
     public class ElevatorController : MonoBehaviour
     {
@@ -16,6 +18,7 @@ namespace AllOfTheLights
         [SerializeField] private BoxCollider safeZoneTrigger;
         [SerializeField] private ElevatorButton cabinButton;
         [SerializeField] private List<Renderer> throughWallHighlightRenderers = new List<Renderer>();
+        [SerializeField] private List<ElevatorIndicatorDisplay> floorIndicators = new List<ElevatorIndicatorDisplay>();
         [SerializeField] private Light cabinLight;
         [SerializeField] private FloorConfigSO config;
 
@@ -25,11 +28,16 @@ namespace AllOfTheLights
         [SerializeField] private Vector3 rightDoorOpenPos;
         [SerializeField] private Vector3 rightDoorClosedPos;
 
+        [Header("Ride Feel")]
+        [SerializeField] private float rideTravelDuration = 2.6f;
+
         private bool _escapeUnlocked;
-        private bool _isClosing;
+        private bool _isTransitioning;
+        private AudioSource _rideAudioSource;
 
         public bool IsEscapeUnlocked => _escapeUnlocked;
-        public bool IsClosing => _isClosing;
+        public bool IsClosing => _isTransitioning;
+        public bool IsTransitioning => _isTransitioning;
 
         public void Configure(
             Transform left,
@@ -41,6 +49,7 @@ namespace AllOfTheLights
             BoxCollider safeZone,
             ElevatorButton button,
             List<Renderer> highlightRenderers,
+            List<ElevatorIndicatorDisplay> indicators,
             Light lightCabin,
             FloorConfigSO floorConfig)
         {
@@ -53,6 +62,7 @@ namespace AllOfTheLights
             safeZoneTrigger = safeZone;
             cabinButton = button;
             throughWallHighlightRenderers = highlightRenderers ?? new List<Renderer>();
+            floorIndicators = indicators ?? new List<ElevatorIndicatorDisplay>();
             cabinLight = lightCabin;
             config = floorConfig;
         }
@@ -61,12 +71,46 @@ namespace AllOfTheLights
 
         private void Awake()
         {
-            if (leftDoor != null) leftDoor.localPosition = leftDoorOpenPos;
-            if (rightDoor != null) rightDoor.localPosition = rightDoorOpenPos;
+            _rideAudioSource = gameObject.AddComponent<AudioSource>();
+            _rideAudioSource.clip = ProceduralAudioBank.ElevatorRideLoopClip;
+            _rideAudioSource.loop = true;
+            _rideAudioSource.spatialBlend = 0f;
+            _rideAudioSource.volume = 0f;
+            _rideAudioSource.playOnAwake = false;
 
-            // Through-wall highlight starts OFF and activates after the last switch (GDD R6)
+            SetDoorsOpenInstant();
             SetThroughWallHighlight(false);
             if (cabinButton != null) cabinButton.SetUnlocked(false);
+        }
+
+        public void SetDoorsOpenInstant()
+        {
+            if (leftDoor != null) leftDoor.localPosition = leftDoorOpenPos;
+            if (rightDoor != null) rightDoor.localPosition = rightDoorOpenPos;
+        }
+
+        public void SetDoorsClosedInstant()
+        {
+            if (leftDoor != null) leftDoor.localPosition = leftDoorClosedPos;
+            if (rightDoor != null) rightDoor.localPosition = rightDoorClosedPos;
+        }
+
+        public void SetFloorDisplay(string code, Color? accent = null)
+        {
+            for (int i = 0; i < floorIndicators.Count; i++)
+            {
+                if (floorIndicators[i] != null)
+                    floorIndicators[i].SetFloorCode(code, accent);
+            }
+        }
+
+        public void PrepareForFloor(string floorCode, bool unlockedAtStart)
+        {
+            _isTransitioning = false;
+            _escapeUnlocked = unlockedAtStart;
+            SetThroughWallHighlight(false);
+            if (cabinButton != null) cabinButton.SetUnlocked(unlockedAtStart);
+            SetFloorDisplay(floorCode, unlockedAtStart ? ArtPalette.LightElevatorCabin : ArtPalette.UiTextMuted);
         }
 
         public void UnlockEscape()
@@ -101,40 +145,123 @@ namespace AllOfTheLights
 
         public void TryTriggerEscape(GameObject interactor)
         {
-            if (_isClosing) return;
+            if (_isTransitioning) return;
 
+            var glm = GameLoopManager.Instance;
             if (!_escapeUnlocked)
             {
                 ProceduralAudioBank.PlayElevatorLocked(cabinButton != null ? cabinButton.transform.position : transform.position);
+                glm?.NotifyElevatorLockedPressed();
                 return;
             }
 
-            StartCoroutine(CloseAndEscapeRoutine());
+            if (glm != null && glm.HasNextFloor)
+            {
+                StartCoroutine(RideToNextFloorRoutine(glm));
+            }
+            else
+            {
+                StartCoroutine(CloseAndCompleteRoutine(glm));
+            }
         }
 
-        private IEnumerator CloseAndEscapeRoutine()
+        private IEnumerator RideToNextFloorRoutine(GameLoopManager glm)
         {
-            _isClosing = true;
+            _isTransitioning = true;
+            SetThroughWallHighlight(false);
+            string nextCode = glm.NextFloorDisplayCode;
+
+            glm.NotifyElevatorRideStarted();
+            ProceduralAudioBank.PlayElevatorDing(transform.position);
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+
+            yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.3f);
+
+            // Start elevator ride hum & subtle cabin vibration while doors are sealed shut
+            for (int i = 0; i < floorIndicators.Count; i++)
+                floorIndicators[i]?.SetMoving(true, goingUp: true, targetCode: nextCode);
+
+            if (_rideAudioSource != null)
+            {
+                _rideAudioSource.volume = 0.52f;
+                _rideAudioSource.Play();
+            }
+
+            var player = glm.Player;
+            float elapsed = 0f;
+            bool swapped = false;
+
+            while (elapsed < rideTravelDuration)
+            {
+                elapsed += Time.deltaTime;
+                float u = Mathf.Clamp01(elapsed / Mathf.Max(0.2f, rideTravelDuration));
+                float shake = Mathf.Sin(u * Mathf.PI) * 0.016f;
+                player?.SetRideShake(shake);
+
+                // Seamlessly swap the exterior floor prefab right at the midpoint while doors are shut!
+                if (!swapped && u >= 0.45f)
+                {
+                    swapped = true;
+                    glm.LoadNextFloorMidRide();
+                }
+
+                // Update digital indicator midway to preview arriving floor
+                if (u >= 0.72f)
+                {
+                    for (int i = 0; i < floorIndicators.Count; i++)
+                        floorIndicators[i]?.SetFloorCode(nextCode, ArtPalette.SignalSafeExit);
+                }
+
+                yield return null;
+            }
+
+            player?.SetRideShake(0f);
+            if (_rideAudioSource != null)
+            {
+                _rideAudioSource.volume = 0f;
+                _rideAudioSource.Stop();
+            }
+
+            // Ding + open doors onto the brand new floor!
+            ProceduralAudioBank.PlayElevatorDing(transform.position);
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+            yield return AnimateDoors(open: true, 1.15f);
+
+            _isTransitioning = false;
+            glm.NotifyFloorDoorsOpened();
+        }
+
+        private IEnumerator CloseAndCompleteRoutine(GameLoopManager glm)
+        {
+            _isTransitioning = true;
             SetThroughWallHighlight(false);
             ProceduralAudioBank.PlayElevatorDing(transform.position);
             ProceduralAudioBank.PlayElevatorDoors(transform.position);
 
-            float duration = config != null ? config.elevatorDoorCloseDuration : 1.4f;
-            float elapsed = 0f;
+            yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.4f);
 
+            glm?.TriggerFloorEscaped();
+        }
+
+        private IEnumerator AnimateDoors(bool open, float duration)
+        {
+            Vector3 lFrom = leftDoor != null ? leftDoor.localPosition : Vector3.zero;
+            Vector3 rFrom = rightDoor != null ? rightDoor.localPosition : Vector3.zero;
+            Vector3 lTo = open ? leftDoorOpenPos : leftDoorClosedPos;
+            Vector3 rTo = open ? rightDoorOpenPos : rightDoorClosedPos;
+
+            float elapsed = 0f;
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, elapsed / Mathf.Max(0.05f, duration));
-                if (leftDoor != null) leftDoor.localPosition = Vector3.Lerp(leftDoorOpenPos, leftDoorClosedPos, t);
-                if (rightDoor != null) rightDoor.localPosition = Vector3.Lerp(rightDoorOpenPos, rightDoorClosedPos, t);
+                if (leftDoor != null) leftDoor.localPosition = Vector3.Lerp(lFrom, lTo, t);
+                if (rightDoor != null) rightDoor.localPosition = Vector3.Lerp(rFrom, rTo, t);
                 yield return null;
             }
 
-            if (leftDoor != null) leftDoor.localPosition = leftDoorClosedPos;
-            if (rightDoor != null) rightDoor.localPosition = rightDoorClosedPos;
-
-            GameLoopManager.Instance?.TriggerFloorEscaped();
+            if (leftDoor != null) leftDoor.localPosition = lTo;
+            if (rightDoor != null) rightDoor.localPosition = rTo;
         }
     }
 }

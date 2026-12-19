@@ -41,6 +41,7 @@ namespace AllOfTheLights
         private float _lastSin;
         private bool _isCrouching;
         private bool _inputEnabled = true;
+        private float _rideShakeIntensity;
 
         public bool IsCrouching => _isCrouching;
         public bool IsSprinting { get; private set; }
@@ -60,6 +61,27 @@ namespace AllOfTheLights
                 IsSprinting = false;
                 IsMoving = false;
             }
+        }
+
+        public void SetRideShake(float intensity)
+        {
+            _rideShakeIntensity = Mathf.Max(0f, intensity);
+        }
+
+        public void Teleport(Vector3 position, float yawDegrees, float pitchDegrees = 0f)
+        {
+            bool wasEnabled = _cc != null && _cc.enabled;
+            if (_cc != null) _cc.enabled = false;
+            transform.position = position;
+            transform.rotation = Quaternion.Euler(0f, yawDegrees, 0f);
+            _pitch = Mathf.Clamp(pitchDegrees, -82f, 82f);
+            _verticalVelocity = 0f;
+            if (cameraPivot != null)
+            {
+                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f);
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
+            if (_cc != null && wasEnabled) _cc.enabled = true;
         }
 
         private void Awake()
@@ -127,6 +149,15 @@ namespace AllOfTheLights
         public void Update()
         {
             HandleCursorToggle();
+
+            if (_rideShakeIntensity > 0.0001f && cameraPivot != null)
+            {
+                Vector3 shake = new Vector3(
+                    Mathf.Sin(Time.time * 43f) * _rideShakeIntensity,
+                    Mathf.Cos(Time.time * 57f) * _rideShakeIntensity * 0.7f,
+                    0f);
+                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f) + shake;
+            }
 
             if (!_inputEnabled)
                 return;
