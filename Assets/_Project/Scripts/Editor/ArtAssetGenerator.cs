@@ -129,10 +129,10 @@ namespace AllOfTheLights.Editor
                         continue;
                     }
 
-                    // Subtle per-tile corporate tonal shift + clean micro-speckle
-                    float tileShift = (((tx * 7 + ty * 13) % 5) - 2) * 0.012f;
-                    float noise = (Hash(x, y) - 0.5f) * 0.025f;
-                    float edgeBevel = (lx < 5 || ly < 5) ? 0.015f : 0f;
+                    // Subtle matte mineral tile variation + soft micro-grain (no plastic glossy bevel glare)
+                    float tileShift = (((tx * 7 + ty * 13) % 5) - 2) * 0.011f;
+                    float noise = (Hash(x, y) - 0.5f) * 0.032f;
+                    float edgeBevel = (lx < 4 || ly < 4) ? 0.006f : 0f;
 
                     Color c = new Color(
                         Mathf.Clamp01(baseCol.r + tileShift + noise + edgeBevel),
@@ -197,7 +197,8 @@ namespace AllOfTheLights.Editor
                         continue;
                     }
 
-                    float grain = (Hash(x, y) - 0.5f) * 0.018f;
+                    // Subtle chalky matte plaster grain so light gradients diffuse organically across walls
+                    float grain = (Hash(x, y) - 0.5f) * 0.026f;
                     tex.SetPixel(x, y, new Color(
                         Mathf.Clamp01(wall.r + grain),
                         Mathf.Clamp01(wall.g + grain),

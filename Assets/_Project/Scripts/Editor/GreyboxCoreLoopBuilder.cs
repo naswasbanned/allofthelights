@@ -981,29 +981,31 @@ namespace AllOfTheLights.Editor
         {
             Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
 
-            _matFloor = CreateOrUpdateMat($"{MatDir}/Mat_Floor.mat", urpLit, Color.white, 0.58f, 0.04f, baseMap: _tex.FloorTiles, tiling: new Vector2(11f, 9f));
-            _matWall = CreateOrUpdateMat($"{MatDir}/Mat_Wall.mat", urpLit, Color.white, 0.14f, 0f, baseMap: _tex.WallPlaster, tiling: new Vector2(2f, 1f));
-            _matWallAccentAero = CreateOrUpdateMat($"{MatDir}/Mat_WallAccentAero.mat", urpLit, ArtPalette.WallAccentAero, 0.72f, 0.12f);
-            _matTrim = CreateOrUpdateMat($"{MatDir}/Mat_Trim.mat", urpLit, ArtPalette.WallTrimCharcoal, 0.28f, 0.15f);
-            _matCeiling = CreateOrUpdateMat($"{MatDir}/Mat_Ceiling.mat", urpLit, Color.white, 0.08f, 0f, baseMap: _tex.CeilingGrid, tiling: new Vector2(10f, 8f));
-            _matDoor = CreateOrUpdateMat($"{MatDir}/Mat_Door.mat", urpLit, ArtPalette.DoorWoodSlate, 0.28f, 0f);
-            _matFrame = CreateOrUpdateMat($"{MatDir}/Mat_DoorFrame.mat", urpLit, ArtPalette.WallTrimCharcoal, 0.36f, 0.42f);
-            _matElevator = CreateOrUpdateMat($"{MatDir}/Mat_ElevatorMetal.mat", urpLit, ArtPalette.MetalBrushed, 0.62f, 0.78f);
-            _matProp = CreateOrUpdateMat($"{MatDir}/Mat_Prop.mat", urpLit, ArtPalette.PropMutedSlate, 0.26f, 0.12f);
-            _matVent = CreateOrUpdateMat($"{MatDir}/Mat_VentWarning.mat", urpLit, Color.white, 0.32f, 0.2f, baseMap: _tex.HazardStripes, tiling: new Vector2(4f, 1f));
-            _matFixture = CreateOrUpdateMat($"{MatDir}/Mat_FixtureEmissive.mat", urpLit, ArtPalette.LightOffice, 0.15f, 0f, enableEmission: true);
-            _matEmissiveGeneric = CreateOrUpdateMat($"{MatDir}/Mat_EmissivePanel.mat", urpLit, ArtPalette.UiTextPrimary, 0.22f, 0f, enableEmission: true);
+            // Matte Liminal PBR finish: velvety matte floor/walls/ceiling/trim for soft, natural light falloff & diffusion;
+            // restrained satin sheen reserved strictly for brushed steel & frosted glass contrast.
+            _matFloor = CreateOrUpdateMat($"{MatDir}/Mat_Floor.mat", urpLit, Color.white, 0.09f, 0.0f, baseMap: _tex.FloorTiles, tiling: new Vector2(11f, 9f), matteDiffuse: true);
+            _matWall = CreateOrUpdateMat($"{MatDir}/Mat_Wall.mat", urpLit, Color.white, 0.05f, 0.0f, baseMap: _tex.WallPlaster, tiling: new Vector2(2f, 1f), matteDiffuse: true);
+            _matWallAccentAero = CreateOrUpdateMat($"{MatDir}/Mat_WallAccentAero.mat", urpLit, ArtPalette.WallAccentAero, 0.16f, 0.0f, matteDiffuse: true);
+            _matTrim = CreateOrUpdateMat($"{MatDir}/Mat_Trim.mat", urpLit, ArtPalette.WallTrimCharcoal, 0.10f, 0.0f, matteDiffuse: true);
+            _matCeiling = CreateOrUpdateMat($"{MatDir}/Mat_Ceiling.mat", urpLit, Color.white, 0.04f, 0.0f, baseMap: _tex.CeilingGrid, tiling: new Vector2(10f, 8f), matteDiffuse: true);
+            _matDoor = CreateOrUpdateMat($"{MatDir}/Mat_Door.mat", urpLit, ArtPalette.DoorWoodSlate, 0.14f, 0.0f, matteDiffuse: true);
+            _matFrame = CreateOrUpdateMat($"{MatDir}/Mat_DoorFrame.mat", urpLit, ArtPalette.WallTrimCharcoal, 0.22f, 0.28f);
+            _matElevator = CreateOrUpdateMat($"{MatDir}/Mat_ElevatorMetal.mat", urpLit, ArtPalette.MetalBrushed, 0.46f, 0.72f);
+            _matProp = CreateOrUpdateMat($"{MatDir}/Mat_Prop.mat", urpLit, ArtPalette.PropMutedSlate, 0.12f, 0.02f, matteDiffuse: true);
+            _matVent = CreateOrUpdateMat($"{MatDir}/Mat_VentWarning.mat", urpLit, Color.white, 0.18f, 0.10f, baseMap: _tex.HazardStripes, tiling: new Vector2(4f, 1f), matteDiffuse: true);
+            _matFixture = CreateOrUpdateMat($"{MatDir}/Mat_FixtureEmissive.mat", urpLit, ArtPalette.LightOffice, 0.10f, 0.0f, enableEmission: true, matteDiffuse: true);
+            _matEmissiveGeneric = CreateOrUpdateMat($"{MatDir}/Mat_EmissivePanel.mat", urpLit, ArtPalette.UiTextPrimary, 0.16f, 0.0f, enableEmission: true, matteDiffuse: true);
 
-            _matExitSignFace = CreateOrUpdateMat($"{MatDir}/Mat_ExitSignFace.mat", urpLit, Color.white, 0.35f, 0f, baseMap: _tex.ExitSign, enableEmission: true, emissionMap: _tex.ExitSign);
+            _matExitSignFace = CreateOrUpdateMat($"{MatDir}/Mat_ExitSignFace.mat", urpLit, Color.white, 0.18f, 0f, baseMap: _tex.ExitSign, enableEmission: true, emissionMap: _tex.ExitSign, matteDiffuse: true);
             _matExitSignFace.SetColor("_EmissionColor", ArtPalette.SignalSafeExitIdle);
 
-            _matStairsLockedFace = CreateOrUpdateMat($"{MatDir}/Mat_StairsLockedFace.mat", urpLit, Color.white, 0.30f, 0f, baseMap: _tex.StairsLocked, enableEmission: true, emissionMap: _tex.StairsLocked);
+            _matStairsLockedFace = CreateOrUpdateMat($"{MatDir}/Mat_StairsLockedFace.mat", urpLit, Color.white, 0.18f, 0f, baseMap: _tex.StairsLocked, enableEmission: true, emissionMap: _tex.StairsLocked, matteDiffuse: true);
             _matStairsLockedFace.SetColor("_EmissionColor", ArtPalette.SignalDanger * 1.35f);
 
-            _matHotelSignFace = CreateOrUpdateMat($"{MatDir}/Mat_HotelSignFace.mat", urpLit, Color.white, 0.30f, 0f, baseMap: _tex.HotelSign, enableEmission: true, emissionMap: _tex.HotelSign);
+            _matHotelSignFace = CreateOrUpdateMat($"{MatDir}/Mat_HotelSignFace.mat", urpLit, Color.white, 0.18f, 0f, baseMap: _tex.HotelSign, enableEmission: true, emissionMap: _tex.HotelSign, matteDiffuse: true);
             _matHotelSignFace.SetColor("_EmissionColor", ArtPalette.LightElevatorCabin * 1.45f);
 
-            _matGlass = CreateOrUpdateMat($"{MatDir}/Mat_GlassMoonlight.mat", urpLit, ArtPalette.GlassAeroTint, 0.90f, 0.12f, transparent: true, enableEmission: true);
+            _matGlass = CreateOrUpdateMat($"{MatDir}/Mat_GlassMoonlight.mat", urpLit, ArtPalette.GlassAeroTint, 0.68f, 0.08f, transparent: true, enableEmission: true);
             _matGlass.SetColor("_EmissionColor", ArtPalette.GlassAeroEmission);
 
             Shader highlightShader = Shader.Find("AllOfTheLights/ThroughWallHighlight");
@@ -1021,12 +1023,15 @@ namespace AllOfTheLights.Editor
             _matFogCell.SetFloat("_PointLightScatter", 0.72f);
         }
 
-        private static Material CreateOrUpdateMat(string path, Shader shader, Color baseColor, float smoothness, float metallic, bool transparent = false, bool enableEmission = false, Texture2D baseMap = null, Vector2? tiling = null, Texture2D emissionMap = null)
+        private static Material CreateOrUpdateMat(string path, Shader shader, Color baseColor, float smoothness, float metallic, bool transparent = false, bool enableEmission = false, Texture2D baseMap = null, Vector2? tiling = null, Texture2D emissionMap = null, bool matteDiffuse = false)
         {
             var mat = CreateOrUpdateCustomMat(path, shader);
             mat.SetColor("_BaseColor", baseColor);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", metallic);
+            mat.SetFloat("_EnvironmentReflections", matteDiffuse ? 0f : 1f);
+            if (matteDiffuse) mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            else mat.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             if (baseMap != null)
             {
                 mat.SetTexture("_BaseMap", baseMap);
