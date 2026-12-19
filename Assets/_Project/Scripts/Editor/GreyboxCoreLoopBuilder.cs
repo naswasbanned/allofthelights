@@ -175,6 +175,9 @@ namespace AllOfTheLights.Editor
                 narrator);
 
             systemsGo.AddComponent<CoreLoopHUD>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            systemsGo.AddComponent<InGameFloorPreviewTool>();
+#endif
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EnsureSceneInBuildSettings(ScenePath);

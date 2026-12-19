@@ -59,6 +59,7 @@ namespace AllOfTheLights
         public FloorConfigSO Config => _activeConfig;
         public FloorDefinitionSO CurrentFloor => _currentFloorDef;
         public int CurrentFloorIndex => _currentFloorIndex;
+        public IReadOnlyList<FloorDefinitionSO> FloorSequence => floorSequence;
         public bool HasNextFloor => floorSequence != null && _currentFloorIndex + 1 < floorSequence.Count;
         public string NextFloorTitle => HasNextFloor ? floorSequence[_currentFloorIndex + 1].floorTitle : string.Empty;
         public string NextFloorDisplayCode => HasNextFloor ? floorSequence[_currentFloorIndex + 1].floorDisplayCode : string.Empty;
@@ -190,9 +191,10 @@ namespace AllOfTheLights
             if (floorSequence == null || index < 0 || index >= floorSequence.Count)
                 return;
 
-            // Destroy previous floor layout cleanly
+            // Destroy previous floor layout cleanly (deactivate immediately so old lights/colliders never leak into same-frame baking!)
             if (_activeFloorRoot != null)
             {
+                _activeFloorRoot.gameObject.SetActive(false);
                 Destroy(_activeFloorRoot.gameObject);
                 _activeFloorRoot = null;
             }
@@ -408,6 +410,35 @@ namespace AllOfTheLights
         {
             LoadFloor(_currentFloorIndex, spawnInsideElevator: true);
             NotifyFloorDoorsOpened();
+        }
+
+        public void JumpToFloorPreview(int index, bool keepCursorUnlocked = false)
+        {
+            if (floorSequence == null || index < 0 || index >= floorSequence.Count)
+                return;
+
+            var def = floorSequence[index];
+            bool insideElev = def != null && !def.isSafeLobby && !def.overrideSpawnPoint;
+            LoadFloor(index, spawnInsideElevator: insideElev);
+            NotifyFloorDoorsOpened();
+
+            if (keepCursorUnlocked)
+            {
+                player?.SetInputEnabled(false);
+                interactor?.SetInteractionEnabled(false);
+                PlayerController.LockCursor(false);
+            }
+        }
+
+        public void TriggerAllSwitchesForPreview()
+        {
+            if (_phase != FloorPhase.Patrol || _switches == null) return;
+            for (int i = 0; i < _switches.Count; i++)
+            {
+                var sw = _switches[i];
+                if (sw != null && sw.CanInteract())
+                    sw.Interact(null);
+            }
         }
 
         public void RestartFullRun()
