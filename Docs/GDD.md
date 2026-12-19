@@ -77,20 +77,16 @@ Two base threat types carry the game, used alone or combined depending on the fl
 - **Route length.** Medium-tight floor layouts with 8–10 switches (6 in v0.1 greybox) that naturally support 2–4 minute full floors once doors and room exploration are included.
 - **Readability.** The player can always distinguish fog from darkness, and always locate the elevator via overhead EXIT signs and the through-wall highlight.
 
-## Run structure and 8-Act Campaign Outline
+## Campaign Structure & Story Ownership
 
-The story campaign spans **8 contrasting Acts** so no single visual theme ever drags. Floors 1–3 build an ordinary routine with subtle unease; Acts 2–7 break reality with bold biome shifts, unique Portal 2-style rules, Joker-like narrator chaos, and 3 distinct monsters; Act 8 brings the loop home for the psychological climax. *(Full living outline & monster roster maintained in the `Story Outline (8 Acts)` tab of the Production Tracker Google Sheet.)*
+The story campaign is **dev-owned and intentionally open** in the Production Google Sheet (`Story & Acts`, `Floors`, `Monsters`, `Narrator`, and `Idea Dump` tabs) so the story, Acts, floor-to-Act assignments, and monster placements are authored directly without AI-invented placeholders.
 
-| Act | Title | Spaces / Floors | Signature Twist & Setpiece | Threat / Monster |
-| --- | --- | --- | --- | --- |
-| **Act 1** | The Closing Shift | Hotel Lobby (`L`) → Floor 1 → Floor 2 → Floor 3 | Matte hotel routine; F1–2 pure tutorial (no fog); F3 introduces first slow dark fog (`0.65 c/s`) + auto-flashlight click | Slow creeping dark fog (F3 only) |
-| **Act 2** | Off the Blueprint | Floor 4 (Switch Hallway) → Secret Floor (`B-?`) | Hallway full of 40+ switches (decoy puzzle) + Narrator route-cheese switch relocation → un-cancellable Secret Floor | Fast fog + **MON-01: The Listener** (blind, hunts strictly by sound) |
-| **Act 3** | Going Up, Not Down | Broken Lift → Impossible Stairs → Flooded Sub-Pool | Elevator jams mid-escape → force open Locked Exit Stairs → Escher abyss below forces sprint UP → Flooded Pool (lights off = water rises) | Fog + rising water + **MON-02: The Dark-Stalker** (grows aggressive as lights go off) |
-| **Act 4** | The High Rise | Midnight Skyscraper / Glass Observatory | Dizzying open-air skyscraper heights + puzzle-parkour walkways / light-powered bridges | Fast fog + **MON-03: The Watcher** (Weeping Angel — freezes in sight/flashlight) |
-| **Act 5** | Freefall | Plummeting Elevator → Empty 90s Mall | Elevator cables snap & drop to a random floor; damaged flickering flashlight → navigate vast Mall via sound & `EXIT` signs | **MON-03 (Weeping Angel) + MON-01 (Listener)** combo |
-| **Act 6** | Mirage Wing | Fractured Hotel (Hallucination Halls) | Multiple-elevator hallucination (fake highlights & shafts) + unreliable HUD totals (`9/8`) | **MON-02 (Dark-Stalker)** + fake lift traps + fast fog |
-| **Act 7** | The Furnace | Infernal Mechanical Core ("Hell" Sub-Level) | Blistering crimson-ember furnace core; switches kill cooling vents → ash fog + rotating gauntlet | All 3 Monsters + multi-vent furnace ash fog |
-| **Act 8** | Lights Out | Copy of Guard's Home → Final Hotel Lobby | Quiet domestic calm after Hell → final switch reveals truth beneath the loop (ending choice: obey vs. leave one light on) | Psychological dread + Final Collapse |
+- **Currently Built Prototype Floors:** `Hotel Lobby (L)` → `Floor 1` (Tutorial, 6 switches, no fog) → `Floor 2` (Tutorial Glass Atrium Loop, 8 switches, no fog) → `Floor 3` (Executive Wing, 7 switches, slow creeping dark fog `0.65 c/s`).
+- **Act & Ending Assignments:** `None` (maintained by dev in the `Story & Acts` and `Floors` tabs of the Google Sheet).
+- **Monster Concepts (from `Monsters` tab — placements & names `None` until assigned):**
+  - `MON-01` — Blind hunter that tracks strictly by sound.
+  - `MON-02` — Dark-aggressive creature that grows increasingly menacing as more lights are switched off.
+  - `MON-03` — Weeping Angel-style creature (freezes when observed, moves when unobserved).
 
 ### Teaching new rules (Portal 2 pattern)
 
@@ -121,7 +117,7 @@ On death, the player wakes/restarts within the loop. Proposals to test: waking a
 
 - **Psychological horror, not combat.** The player cannot fight. Fear comes from darkness, sound, space, and the sprint.
 - **Absurd, not random.** Each liminal space escalates strangeness while echoing the guard's life.
-- **Narrator-villain (the building's voice).** Intercom voice evolving from polite corporate PA → dry snark → **Joker-style sarcastic evil madness** (mocking shortcuts, laughing during jammed/falling lifts, rewriting floors, gaslighting the HUD) → chilling quiet reflection in Act 8.
+- **Narrator-villain (the building's voice).** Intercom voice evolving toward **Joker-style sarcastic evil madness** (mocking shortcuts, toying with the player's rules/expectations). Exact Act progression & lines are authored in the `Narrator` tab of the Google Sheet.
 - **Self-doubt tools.** Fake resets, unreliable HUD/switch totals, an unreliable clock, and notes in the guard's own handwriting.
 - **Lights as ritual.** Switching off lights becomes the central ritual, suggesting the guard himself keeps feeding the darkness.
 
@@ -174,6 +170,6 @@ Tick each one once decided and move the answer into the matching section.
 - [x] **Elevator escape trigger:** Manual button press (`E`) inside elevator cabin (active only after all switches are off).
 - [x] **Fog reaching elevator & drain recovery:** Elevator remains open as a safe zone (player can still dash through fog outside if drain hasn't run out). Drain takes **4 seconds** to kill and **does not recover** until the floor ends.
 - [x] **Switches & Flashlight & Highlight details:** One-way switches; through-wall elevator highlight activates after the last switch; flashlight starts OFF on lit floors, **auto-switches ON immediately on the last switch**, and remains manually toggleable via `F`.
-- [ ] **Lit-area safety:** Tested specifically via **MON-02 (The Dark-Stalker)** in Act 3.
-- [x] **Monster roster & briefs:** 3 core monsters locked in `Story Outline (8 Acts)` (**MON-01 Blind Listener**, **MON-02 Dark-Stalker**, **MON-03 Weeping Angel**).
-- [x] **Campaign structure:** 8 high-contrast Acts locked in `Story Outline (8 Acts)` & `Level Design` tabs.
+- [ ] **Lit-area safety:** Open — to be tested alongside `MON-02` once placed.
+- [ ] **Monster roster & floor placements:** 3 core concepts logged in `Monsters` tab (`MON-01` Blind/Sound, `MON-02` Dark-Aggressive, `MON-03` Weeping Angel); names and floor/Act assignments remain `None` until authored by dev.
+- [ ] **Campaign Acts & Story beats:** Owned by dev in the `Story & Acts` and `Idea Dump` tabs (`None` until filled).
