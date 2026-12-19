@@ -15,8 +15,9 @@ MonoBehaviour:
   floorId: floor_1
   floorDisplayCode: 1
   floorTitle: Floor 1
-  description: Routine night shift floor with 6 switch zones and very slow fog.
+  description: 'Normal tutorial shift: 6 switch zones, bi-directional doors, NO fog.'
   isSafeLobby: 0
+  enableFog: 0
   floorConfig: {fileID: 11400000, guid: 4fb73fc06ec4e324d86c5e0b0b76e73c, type: 2}
   layoutPrefab: {fileID: 7639440340996913158, guid: 64071ce1905160841814972a6bd3e9e9, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}

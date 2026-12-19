@@ -13,12 +13,11 @@ MonoBehaviour:
   m_Name: NAR-006
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.NarratorLineSO
   lineId: NAR-006
-  floorIdFilter: floor_2
-  trigger: 3
+  floorIdFilter: floor_3
+  trigger: 0
   stage: 2
-  subtitleText: Oh. That ventilation cycle seems... faster tonight. I'm sure it's
-    fine.
-  delaySeconds: 0.3
-  displayDuration: 4.6
+  subtitleText: Floor 3. Last regular floor on the list. Try not to lose your bearings.
+  delaySeconds: 0.6
+  displayDuration: 4.4
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

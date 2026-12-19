@@ -100,7 +100,7 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float3 f = frac(p);
                 f = f * f * (3.0 - 2.0 * f);
 
-                float n000 = Hash31(i + float3(0, 0, 0));
+                float n000 = Hash31(i);
                 float n100 = Hash31(i + float3(1, 0, 0));
                 float n010 = Hash31(i + float3(0, 1, 0));
                 float n110 = Hash31(i + float3(1, 1, 0));
@@ -114,51 +114,62 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float nx01 = lerp(n001, n101, f.x);
                 float nx11 = lerp(n011, n111, f.x);
 
-                float nxy0 = lerp(nx00, nx10, f.y);
-                float nxy1 = lerp(nx01, nx11, f.y);
-                return lerp(nxy0, nxy1, f.z);
+                return lerp(lerp(nx00, nx10, f.y), lerp(nx01, nx11, f.y), f.z);
             }
 
-            // Sculptural CS2-style chunky cauliflower smoke billow (multi-octave ridged + puffy 3D FBM)
-            float BillowFBM(float3 p)
+            // Optimized 2-octave sculptural billowing noise (big chunky CS2 puffs + crisp detail, 33% fewer hashes)
+            float BillowFBM(float3 p, float t)
             {
-                float t = _Time.y * _DriftSpeed;
                 float3 drift1 = float3(t * 0.45, -t * 0.16, -t * 0.30);
                 float3 drift2 = float3(-t * 0.35, t * 0.24, t * 0.42);
 
                 float n1 = Noise3D(p * _NoiseScale + drift1);
-                float n2 = Noise3D(p * (_NoiseScale * 2.15) + drift2);
-                float n3 = Noise3D(p * (_NoiseScale * 4.4) - drift1 * 1.4);
+                float n2 = Noise3D(p * (_NoiseScale * 2.25) + drift2);
 
-                // Round bulging puffs with sharp dark crevices between lumps
                 float puff1 = 1.0 - abs(n1 * 2.0 - 1.0);
                 float puff2 = 1.0 - abs(n2 * 2.0 - 1.0);
-                float billow = puff1 * puff1 * 0.52 + puff2 * 0.32 + n3 * 0.16;
-                return saturate(billow);
+                return saturate(puff1 * puff1 * 0.62 + puff2 * 0.38);
             }
 
-            float SampleSmokeDensity(float3 pos, out float outBillow)
+            float SampleBaseFill(float3 pos, float3 invVolSize)
             {
-                outBillow = 0.0;
-                float3 volSize = max(_VolumeMax - _VolumeMin, float3(0.001, 0.001, 0.001));
-                float2 uv = (pos.xz - _VolumeMin.xz) / volSize.xz;
+                float2 uv = (pos.xz - _VolumeMin.xz) * invVolSize.xz;
                 if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
                     return 0.0;
+                return SAMPLE_TEXTURE2D_LOD(_DensityTex, sampler_DensityTex, uv, 0).r;
+            }
 
-                float baseFill = SAMPLE_TEXTURE2D_LOD(_DensityTex, sampler_DensityTex, uv, 0).r;
+            // Ultra-cheap 1-octave shadow proxy (saves ~70% ALU vs full FBM on every shadow check!)
+            float SampleSmokeShadowFast(float3 pos, float3 invVolSize, float t)
+            {
+                float baseFill = SampleBaseFill(pos, invVolSize);
+                if (baseFill <= 0.02) return 0.0;
+                float hNorm = saturate((pos.y - _VolumeMin.y) * invVolSize.y);
+                float maxHeight = lerp(0.36, 1.12, smoothstep(0.05, 0.80, baseFill));
+                if (hNorm > maxHeight + 0.16) return 0.0;
+                float n1 = Noise3D(pos * _NoiseScale + float3(t * 0.45, -t * 0.16, -t * 0.30));
+                float puff = 1.0 - abs(n1 * 2.0 - 1.0);
+                return baseFill * saturate(puff * 1.15) * _DensityScale * 0.85;
+            }
+
+            float SampleSmokeDensity(float3 pos, float3 invVolSize, float t, out float outBillow)
+            {
+                outBillow = 0.0;
+                float baseFill = SampleBaseFill(pos, invVolSize);
                 if (baseFill <= 0.015)
                     return 0.0;
 
-                float billow = BillowFBM(pos);
+                float hNorm = saturate((pos.y - _VolumeMin.y) * invVolSize.y);
+                float maxHeight = lerp(0.36, 1.12, smoothstep(0.05, 0.80, baseFill));
+                if (hNorm > maxHeight + 0.22)
+                    return 0.0;
+
+                float billow = BillowFBM(pos, t);
                 outBillow = billow;
 
-                // Roll in heavy & low along floor first, then swell in thick chunky clouds up to the ceiling
-                float hNorm = saturate((pos.y - _VolumeMin.y) / volSize.y);
-                float maxHeight = lerp(0.36, 1.12, smoothstep(0.05, 0.80, baseFill));
                 float heightMask = smoothstep(maxHeight + 0.14, maxHeight - 0.24, hNorm - (billow - 0.5) * 0.40);
                 float floorWeight = lerp(1.30, 0.88, hNorm);
 
-                // Strong turbulent cloud erosion along advancing front -> zero straight grid lines!
                 float frontErode = smoothstep(0.08, 0.88, baseFill);
                 float threshold = lerp(0.62, 0.10, frontErode);
                 float puffMask = smoothstep(threshold, threshold + 0.34, billow + frontErode * 0.28);
@@ -191,11 +202,14 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float2 boxHit = RayAABB(camPos, invDir, _VolumeMin, _VolumeMax);
 
                 float tStart = max(0.02, boxHit.x);
-                float tEnd = min(sceneDist, min(boxHit.y, 18.0));
+                float tEnd = min(sceneDist, min(boxHit.y, 16.0));
                 if (tEnd <= tStart)
                     discard;
 
-                const int STEPS = 48;
+                float3 invVolSize = 1.0 / max(_VolumeMax - _VolumeMin, float3(0.001, 0.001, 0.001));
+                float animTime = _Time.y * _DriftSpeed;
+
+                const int STEPS = 40;
                 float marchLen = tEnd - tStart;
                 float stepSize = marchLen / STEPS;
                 float jitter = InterleavedGradientNoise(IN.positionHCS.xy);
@@ -212,22 +226,21 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 [loop]
                 for (int i = 0; i < STEPS; i++)
                 {
-                    if (transmittance < 0.012)
+                    if (transmittance < 0.02)
                         break;
 
                     float3 pos = camPos + rayDir * t;
                     float billow;
-                    float dens = SampleSmokeDensity(pos, billow);
+                    float dens = SampleSmokeDensity(pos, invVolSize, animTime, billow);
 
                     if (dens > 0.01)
                     {
-                        // 1. Thick pitch-dark absorptive smoke core with subtle sculpted 3D puff crevices
-                        float dummy;
-                        float shadowUp = SampleSmokeDensity(pos + float3(0.0, 0.35, 0.0), dummy);
+                        // 1. Thick pitch-dark absorptive smoke core with fast sculpted top-down self-shadow
+                        float shadowUp = SampleSmokeShadowFast(pos + float3(0.0, 0.35, 0.0), invVolSize, animTime);
                         float puffRelief = exp(-shadowUp * 1.15) * (0.25 + 0.75 * billow);
                         float3 sampleColor = lerp(_DarkCoreColor.rgb, _RimScatterColor.rgb, puffRelief);
 
-                        // 2. Sculpted Flashlight Surface Scattering (illuminates front rolling puffs, absorbs beam deep inside!)
+                        // 2. Sculpted Flashlight Surface Scattering (fast 1-octave shadow proxy)
                         if (flashOn)
                         {
                             float3 toSample = pos - flashPos;
@@ -242,12 +255,9 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                                     float atten = saturate(1.0 - dFlash / flashRange);
                                     atten = atten * atten;
 
-                                    // 2-step directional self-shadow toward flashlight -> crisp CS2 3D cloud lumps & dark crevices!
-                                    float s1 = SampleSmokeDensity(pos - lDir * 0.28, dummy);
-                                    float s2 = SampleSmokeDensity(pos - lDir * 0.68, dummy);
-                                    float lightTrans = exp(-(s1 * 1.1 + s2 * 1.4));
+                                    float s1 = SampleSmokeShadowFast(pos - lDir * 0.38, invVolSize, animTime);
+                                    float lightTrans = exp(-s1 * 2.1);
 
-                                    // Powder / dark-smoke surface sheen (brightens exposed front bumps, keeps interior dark)
                                     float surfaceSculpt = saturate(billow * 1.15) * lightTrans;
                                     sampleColor += _FlashlightColor.rgb * (spotMask * atten * surfaceSculpt * _FlashlightScatter);
                                 }
@@ -266,13 +276,11 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                                 float dist = sqrt(distSq);
                                 float atten = saturate(1.0 - dist / lr);
                                 atten = atten * atten;
-                                float3 toLight = -dVec / max(dist, 0.01);
-                                float lShad = exp(-SampleSmokeDensity(pos + toLight * 0.35, dummy) * 1.25);
+                                float lShad = exp(-dens * 0.35);
                                 sampleColor += _FogLightColors[li].rgb * (atten * lShad * (0.35 + 0.65 * billow) * _PointLightScatter * 0.22);
                             }
                         }
 
-                        // Heavy Beer-Lambert optical absorption (swallows light & darkens the room!)
                         float stepOptical = dens * stepSize;
                         float stepAlpha = 1.0 - exp(-stepOptical);
                         accumLight += transmittance * sampleColor * stepAlpha;

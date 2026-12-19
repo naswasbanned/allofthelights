@@ -15,10 +15,11 @@ MonoBehaviour:
   floorId: floor_2
   floorDisplayCode: 2
   floorTitle: Floor 2
-  description: U-shaped atrium wing with 8 switch zones and noticeably quicker fog
-    escalation.
+  description: 'Clean normal Atrium Loop wing: 8 switch zones, NO fog, NO uncanny
+    props yet.'
   isSafeLobby: 0
-  floorConfig: {fileID: 11400000, guid: 9692fcd8f88d20a4b8ea7edf6d6eed5b, type: 2}
+  enableFog: 0
+  floorConfig: {fileID: 11400000, guid: 4fb73fc06ec4e324d86c5e0b0b76e73c, type: 2}
   layoutPrefab: {fileID: 8300832556341063138, guid: 263fb61af06baa44cbf09ee0f91a5a25, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -13}
   fogGridWidth: 33

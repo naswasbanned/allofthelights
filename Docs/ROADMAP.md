@@ -49,15 +49,16 @@ Papan audit utama pengembangan *All of the Lights*. Setiap fase dianggap selesai
 - [x] **Floor Manager & Multi-Floor Transition:**
   - [x] Ride sequence di dalam lift (pintu tutup -> getaran/suara lift bergerak -> floor indicator `L -> ▲ 1 -> ▲ 2` -> swap prefab lantai -> pintu buka)
   - [x] Data-driven `FloorDefinitionSO` & `FloorInstanceRoot` (layout prefab, `FloorConfigSO`, bounds fog per lantai)
-- [x] **Hotel Lobby (`L`) + Floor 1 (`1`) + Floor 2 (`2`) Prototype:**
-  - [x] Hotel Lobby pembuka aman (0 saklar, lift langsung bisa naik, check-in desk, kolom simetris, moonlight)
-  - [x] Floor 1 (6 zona saklar, fog `Act1_Slow` `0.65 c/s`)
-  - [x] Floor 2 (Atrium Loop dengan kaca aqua buram, 8 zona saklar, fog `Act1_Floor2` `1.35 c/s`, frame miring uncanny)
-- [ ] Floor 3 (fog cepat `2.1 c/s` — momen realisasi pemain)
+- [x] **Act 1 Tutorial & Slow Fog Progression (`Lobby -> F1 -> F2 -> F3`):**
+  - [x] Hotel Lobby pembuka aman (`L`, 0 saklar, lift langsung naik)
+  - [x] Floor 1 (`1`, 6 zona, pintu **2 arah**, **NO fog** — murni tutorial)
+  - [x] Floor 2 (`2`, Atrium Loop bersih tanpa uncanny/vent clipping, 8 zona, pintu **2 arah**, **NO fog**)
+  - [x] Floor 3 (`3`, 7 zona, **fog lambat pertama `0.65 c/s`**, 2 ventilasi bersih bebas pintu)
+  - [x] Optimasi awal: hapus 48 cubemap shadow pass lampu plafon, `ShadowCastingMode.Off` pada trim dekoratif, fast shadow proxy di `VolumetricHorrorFog.shader`, 20 Hz density upload (~377–403 FPS di Editor)
 - [x] **Narrator-Villain Intercom System:**
-  - [x] `NarratorLineSO` + `NarratorController` + PA chime + HUD subtitle bar (10 placeholder lines wired)
+  - [x] `NarratorLineSO` + `NarratorController` + PA chime + HUD subtitle bar (12 lines wired)
 
-**Audit Gate:** Prototype `Lobby -> Floor 1 -> Floor 2` terverifikasi di Play Mode (0 error, tagged `v0.3-prototype-floors`). Lanjut Floor 3 setelah playtest.
+**Audit Gate:** `Lobby -> F1 -> F2 -> F3` + pintu 2 arah + optimasi FPS terverifikasi di Play Mode (0 error, tagged `v0.3-act1-rev1`). Menunggu playtest ulang user.
 
 ---
 

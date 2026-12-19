@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: NAR-END
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.NarratorLineSO
   lineId: NAR-END
-  floorIdFilter: floor_2
+  floorIdFilter: floor_3
   trigger: 8
   stage: 2
-  subtitleText: Shift prototype complete. Sleep well... for now.
+  subtitleText: Floor 3 cleared. That wraps tonight's prototype shift... for now.
   delaySeconds: 0.2
-  displayDuration: 3.8
+  displayDuration: 4
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

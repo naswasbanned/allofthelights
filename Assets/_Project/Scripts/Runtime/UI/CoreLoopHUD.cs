@@ -264,7 +264,7 @@ namespace AllOfTheLights
             {
                 _endTitleText.text = "SHIFT PROTOTYPE COMPLETE";
                 _endTitleText.color = ArtPalette.SignalSafeExit;
-                _endSubtitleText.text = "Lobby → Floor 1 → Floor 2 cleared.";
+                _endSubtitleText.text = "Lobby → Floor 1 → Floor 2 → Floor 3 cleared.";
                 _endStatsText.text =
                     $"Final Floor: {floorName} ({preset})\n" +
                     $"Total Shift Time: {totalRun:F1}s   |   Last Sprint: {escapeTime:F1}s\n" +

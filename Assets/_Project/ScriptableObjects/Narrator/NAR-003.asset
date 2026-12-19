@@ -16,9 +16,8 @@ MonoBehaviour:
   floorIdFilter: floor_1
   trigger: 3
   stage: 1
-  subtitleText: All lights off. Standard ventilation flush initiated. Please return
-    to the elevator.
+  subtitleText: All lights off on Floor 1. Follow the EXIT signs back to the elevator.
   delaySeconds: 0.4
-  displayDuration: 4.6
+  displayDuration: 4.4
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

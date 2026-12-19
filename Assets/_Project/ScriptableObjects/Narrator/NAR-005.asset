@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.NarratorLineSO
   lineId: NAR-005
   floorIdFilter: floor_2
-  trigger: 5
-  stage: 2
-  subtitleText: Closing doors behind you? Bold strategy. The vents admire the effort.
-  delaySeconds: 0.2
-  displayDuration: 4.2
+  trigger: 3
+  stage: 1
+  subtitleText: Floor 2 clear. Proceed back to the elevator for Floor 3.
+  delaySeconds: 0.4
+  displayDuration: 4
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

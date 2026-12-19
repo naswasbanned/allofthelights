@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf850582cb3edf645b0f21eac11c5e12, type: 3}
+  m_Name: NAR-009
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.NarratorLineSO
+  lineId: NAR-009
+  floorIdFilter: floor_3
+  trigger: 5
+  stage: 2
+  subtitleText: Closing doors behind you? Smart habit. The vents can wait.
+  delaySeconds: 0.2
+  displayDuration: 4
+  playOncePerFloor: 1
+  voiceClip: {fileID: 0}

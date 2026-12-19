@@ -20,6 +20,8 @@ namespace AllOfTheLights
         [Header("Progression & Behavior")]
         [Tooltip("If true, this floor is a calm opening/hub (no switches required, no fog, elevator immediately unlocked).")]
         public bool isSafeLobby = false;
+        [Tooltip("If false (e.g. Tutorial Floors 1-2), turning off the last switch unlocks the elevator with NO fog threat.")]
+        public bool enableFog = true;
         public FloorConfigSO floorConfig;
         public GameObject layoutPrefab;
 

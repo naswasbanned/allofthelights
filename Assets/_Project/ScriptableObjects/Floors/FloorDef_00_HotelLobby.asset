@@ -17,6 +17,7 @@ MonoBehaviour:
   floorTitle: Hotel Lobby
   description: Calm opening lobby. Walk into the elevator to ride up to Floor 1.
   isSafeLobby: 1
+  enableFog: 0
   floorConfig: {fileID: 11400000, guid: 59d6066038b18014895192eff8b6adf7, type: 2}
   layoutPrefab: {fileID: 6758898183002456232, guid: a412de649ec813841b501c12e80c0ab0, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -14}

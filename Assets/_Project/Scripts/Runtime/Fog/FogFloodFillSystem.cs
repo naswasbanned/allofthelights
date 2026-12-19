@@ -87,6 +87,8 @@ namespace AllOfTheLights
         private bool _isActive;
         private float _remainingDrain;
         private bool _playerInFog;
+        private float _uploadTimer;
+        private const float DensityUploadInterval = 0.05f; // 20 Hz GPU upload prevents PCIe spikes at high FPS
 
         // Volumetric Raymarch resources
         private Texture2D _densityTexture;
@@ -489,6 +491,8 @@ namespace AllOfTheLights
 
             if (_fogLoopSource != null && !_fogLoopSource.isPlaying)
                 _fogLoopSource.Play();
+
+            _uploadTimer = DensityUploadInterval; // Upload immediately on activation frame
         }
 
         [MethodReload]
@@ -500,9 +504,19 @@ namespace AllOfTheLights
             float dt = Time.deltaTime;
             StepFloodFill(dt);
             EvaluatePlayerDrain(dt);
-            UploadDensityTexture();
-            UpdateShaderLights();
-            RenderVolumetricBox();
+
+            _uploadTimer += dt;
+            if (_uploadTimer >= DensityUploadInterval)
+            {
+                _uploadTimer = 0f;
+                UploadDensityTexture();
+            }
+
+            if (FloodedCellCount > 0)
+            {
+                UpdateShaderLights();
+                RenderVolumetricBox();
+            }
         }
 
         private void StepFloodFill(float dt)

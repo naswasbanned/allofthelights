@@ -224,8 +224,11 @@ namespace AllOfTheLights
             bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
             _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
 
-            // Re-bake volumetric flood-fill fog for the new floor's walls, doors, and vents
-            fogSystem?.ResetAndRebakeForFloor(_currentFloorDef, _activeFloorRoot);
+            // Re-bake volumetric flood-fill fog ONLY on floors that enable fog (saves CPU/GPU on Lobby & Tutorial Floors 1-2!)
+            if (!isSafe && _currentFloorDef.enableFog)
+                fogSystem?.ResetAndRebakeForFloor(_currentFloorDef, _activeFloorRoot);
+            else
+                fogSystem?.StopFogAndClearVolume();
 
             // Reset flashlight OFF on every new lit floor (story rule: turn it on when lights go out!)
             flashlight?.SetState(false, silent: true);
@@ -344,7 +347,11 @@ namespace AllOfTheLights
             }
 
             elevator?.UnlockEscape();
-            fogSystem?.ActivateFog();
+
+            if (_currentFloorDef != null && _currentFloorDef.enableFog)
+            {
+                fogSystem?.ActivateFog();
+            }
 
             narrator?.Trigger(NarratorTrigger.LastSwitch);
             OnLastSwitchTriggered?.Invoke();
