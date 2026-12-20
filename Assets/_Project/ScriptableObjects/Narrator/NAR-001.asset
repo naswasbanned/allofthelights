@@ -16,8 +16,8 @@ MonoBehaviour:
   floorIdFilter: floor_1
   trigger: 0
   stage: 1
-  subtitleText: Floor 1. Switch off every light zone on this floor, then ride up
-    to Floor 2.
+  subtitleText: Floor 1. Turn off the lights. Yes, literally just that. Try not to
+    pull a muscle.
   delaySeconds: 0.6
   displayDuration: 4.6
   playOncePerFloor: 1

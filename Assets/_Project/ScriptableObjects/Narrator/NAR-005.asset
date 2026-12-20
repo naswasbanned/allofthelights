@@ -16,7 +16,7 @@ MonoBehaviour:
   floorIdFilter: floor_2
   trigger: 3
   stage: 1
-  subtitleText: Floor 2 clear. Proceed back to the elevator for Floor 3.
+  subtitleText: All clear on Floor 2. Easy night, huh? Ride up to Floor 3.
   delaySeconds: 0.4
   displayDuration: 4
   playOncePerFloor: 1

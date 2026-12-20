@@ -16,9 +16,9 @@ MonoBehaviour:
   floorIdFilter: lobby
   trigger: 0
   stage: 1
-  subtitleText: Good evening. Please step into the elevator and head up to begin
-    tonight's closing shift.
+  subtitleText: Evening! Welcome to the easiest paycheck of your life. Step in the
+    box, press up, don't ask questions.
   delaySeconds: 0.8
-  displayDuration: 4.8
+  displayDuration: 5
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

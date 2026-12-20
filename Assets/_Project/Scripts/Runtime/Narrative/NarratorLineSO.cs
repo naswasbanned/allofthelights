@@ -16,7 +16,10 @@ namespace AllOfTheLights
         PlayerDeath,
         RouteCheese,
         SwitchMoved,
-        PlayerInFog
+        PlayerInFog,
+        MonsterSpotted,
+        UncannyDiscovery,
+        BrickWallReveal
     }
 
     public enum NarratorStage

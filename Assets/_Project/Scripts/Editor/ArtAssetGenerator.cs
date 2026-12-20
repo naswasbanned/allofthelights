@@ -13,6 +13,13 @@ namespace AllOfTheLights.Editor
     public static class ArtAssetGenerator
     {
         public const string TexDir = "Assets/_Project/Textures";
+        public const string PbrDir = "Assets/_Project/Textures/PBR";
+
+        public struct PbrMapSet
+        {
+            public Texture2D Albedo;
+            public Texture2D Normal;
+        }
 
         public struct GeneratedTextures
         {
@@ -24,6 +31,23 @@ namespace AllOfTheLights.Editor
             public Texture2D StairsLocked;
             public Texture2D HotelSign;
             public Texture2D FlashlightCookie;
+            public Texture2D BloodStain;
+            public Texture2D BloodPrints;
+
+            // Real CC0 PBR maps (ambientCG 1K Albedo + NormalGL)
+            public PbrMapSet PbrAct1Floor;
+            public PbrMapSet PbrAct1Carpet;
+            public PbrMapSet PbrAct1Wall;
+            public PbrMapSet PbrAct1Ceiling;
+            public PbrMapSet PbrAct1Steel;
+            public PbrMapSet PbrAct1DoorWood;
+
+            public PbrMapSet PbrAct2Wall;
+            public PbrMapSet PbrAct2Floor;
+            public PbrMapSet PbrAct2DirtyTiles;
+            public PbrMapSet PbrAct2Rust;
+            public PbrMapSet PbrAct2DarkMetal;
+            public PbrMapSet PbrBrickWall;
         }
 
         public static GeneratedTextures GenerateAll()
@@ -38,6 +62,8 @@ namespace AllOfTheLights.Editor
             string stairsPath = $"{TexDir}/Tex_StairsLocked.png";
             string hotelPath = $"{TexDir}/Tex_HotelSign.png";
             string cookiePath = $"{TexDir}/Tex_FlashlightCookie.png";
+            string bloodPath = $"{TexDir}/Tex_BloodStain.png";
+            string printsPath = $"{TexDir}/Tex_BloodPrints.png";
 
             SavePng(floorPath, BuildFloorTiles(512));
             SavePng(ceilingPath, BuildCeilingGrid(512));
@@ -47,6 +73,8 @@ namespace AllOfTheLights.Editor
             SavePng(stairsPath, BuildSignTexture(512, 128, "LOCKED", ArtPalette.WallTrimCharcoal, ArtPalette.SignalDanger, drawBorder: true));
             SavePng(hotelPath, BuildSignTexture(512, 128, "HOTEL", ArtPalette.WallTrimCharcoal, ArtPalette.LightElevatorCabin, drawBorder: true));
             SavePng(cookiePath, BuildFlashlightCookie(256));
+            SavePng(bloodPath, BuildBloodStainDecal(256));
+            SavePng(printsPath, BuildBloodPrintsDecal(256));
 
             AssetDatabase.Refresh();
 
@@ -58,6 +86,8 @@ namespace AllOfTheLights.Editor
             ConfigureTexture(stairsPath, TextureWrapMode.Clamp, isCookie: false);
             ConfigureTexture(hotelPath, TextureWrapMode.Clamp, isCookie: false);
             ConfigureTexture(cookiePath, TextureWrapMode.Clamp, isCookie: true);
+            ConfigureTexture(bloodPath, TextureWrapMode.Clamp, isCookie: false, alphaIsTransparency: true);
+            ConfigureTexture(printsPath, TextureWrapMode.Repeat, isCookie: false, alphaIsTransparency: true);
 
             return new GeneratedTextures
             {
@@ -68,7 +98,23 @@ namespace AllOfTheLights.Editor
                 ExitSign = AssetDatabase.LoadAssetAtPath<Texture2D>(exitPath),
                 StairsLocked = AssetDatabase.LoadAssetAtPath<Texture2D>(stairsPath),
                 HotelSign = AssetDatabase.LoadAssetAtPath<Texture2D>(hotelPath),
-                FlashlightCookie = AssetDatabase.LoadAssetAtPath<Texture2D>(cookiePath)
+                FlashlightCookie = AssetDatabase.LoadAssetAtPath<Texture2D>(cookiePath),
+                BloodStain = AssetDatabase.LoadAssetAtPath<Texture2D>(bloodPath),
+                BloodPrints = AssetDatabase.LoadAssetAtPath<Texture2D>(printsPath),
+
+                PbrAct1Floor = LoadAndConfigurePbr("Tiles141"),
+                PbrAct1Carpet = LoadAndConfigurePbr("Carpet012"),
+                PbrAct1Wall = LoadAndConfigurePbr("Plaster003"),
+                PbrAct1Ceiling = LoadAndConfigurePbr("OfficeCeiling001"),
+                PbrAct1Steel = LoadAndConfigurePbr("Metal032"),
+                PbrAct1DoorWood = LoadAndConfigurePbr("Wood051"),
+
+                PbrAct2Wall = LoadAndConfigurePbr("Plaster002"),
+                PbrAct2Floor = LoadAndConfigurePbr("Concrete033"),
+                PbrAct2DirtyTiles = LoadAndConfigurePbr("Tiles107"),
+                PbrAct2Rust = LoadAndConfigurePbr("Rust004"),
+                PbrAct2DarkMetal = LoadAndConfigurePbr("Metal027"),
+                PbrBrickWall = LoadAndConfigurePbr("Bricks059")
             };
         }
 
@@ -79,7 +125,39 @@ namespace AllOfTheLights.Editor
             Object.DestroyImmediate(tex);
         }
 
-        private static void ConfigureTexture(string path, TextureWrapMode wrap, bool isCookie)
+        private static PbrMapSet LoadAndConfigurePbr(string assetId)
+        {
+            string colPath = $"{PbrDir}/{assetId}/{assetId}_Color.jpg";
+            string nrmPath = $"{PbrDir}/{assetId}/{assetId}_NormalGL.jpg";
+
+            ConfigurePbrFile(colPath, isNormal: false);
+            ConfigurePbrFile(nrmPath, isNormal: true);
+
+            return new PbrMapSet
+            {
+                Albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(colPath),
+                Normal = AssetDatabase.LoadAssetAtPath<Texture2D>(nrmPath)
+            };
+        }
+
+        private static void ConfigurePbrFile(string path, bool isNormal)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return;
+
+            bool dirty = false;
+            TextureImporterType targetType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            if (importer.textureType != targetType) { importer.textureType = targetType; dirty = true; }
+            if (importer.wrapMode != TextureWrapMode.Repeat) { importer.wrapMode = TextureWrapMode.Repeat; dirty = true; }
+            if (importer.anisoLevel != 8) { importer.anisoLevel = 8; dirty = true; }
+            if (!importer.mipmapEnabled) { importer.mipmapEnabled = true; dirty = true; }
+            if (!isNormal && !importer.sRGBTexture) { importer.sRGBTexture = true; dirty = true; }
+            if (importer.maxTextureSize != 1024) { importer.maxTextureSize = 1024; dirty = true; }
+
+            if (dirty) importer.SaveAndReimport();
+        }
+
+        private static void ConfigureTexture(string path, TextureWrapMode wrap, bool isCookie, bool alphaIsTransparency = false)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return;
@@ -99,9 +177,73 @@ namespace AllOfTheLights.Editor
             {
                 importer.textureType = TextureImporterType.Default;
                 importer.sRGBTexture = true;
+                importer.alphaIsTransparency = alphaIsTransparency;
             }
 
             importer.SaveAndReimport();
+        }
+
+        private static Texture2D BuildBloodStainDecal(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color core = ArtPalette.BloodStainDark;
+            Color edge = ArtPalette.BloodStainEdge;
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y / (float)(size - 1)) * 2f - 1f;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x / (float)(size - 1)) * 2f - 1f;
+                    // Elongated dried smear + organic uneven droplets
+                    float distMain = Mathf.Sqrt(nx * nx * 0.65f + ny * ny * 1.45f);
+                    float blob2 = Mathf.Sqrt((nx - 0.32f) * (nx - 0.32f) * 2.2f + (ny + 0.18f) * (ny + 0.18f) * 2.0f);
+                    float blob3 = Mathf.Sqrt((nx + 0.38f) * (nx + 0.38f) * 2.8f + (ny - 0.22f) * (ny - 0.22f) * 2.4f);
+                    float n = (Hash(x / 4, y / 4) - 0.5f) * 0.22f + (Hash(x / 10, y / 10) - 0.5f) * 0.28f;
+                    float d = Mathf.Min(distMain, Mathf.Min(blob2, blob3)) + n;
+
+                    float alpha = Mathf.Clamp01(Mathf.SmoothStep(0.72f, 0.26f, d)) * 0.86f;
+                    Color c = Color.Lerp(edge, core, Mathf.SmoothStep(0.65f, 0.18f, d));
+                    c.a = alpha;
+                    tex.SetPixel(x, y, c);
+                }
+            }
+            tex.Apply();
+            return tex;
+        }
+
+        private static Texture2D BuildBloodPrintsDecal(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color col = ArtPalette.BloodStainDark;
+
+            for (int y = 0; y < size; y++)
+            {
+                float ny = y / (float)(size - 1);
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = x / (float)(size - 1);
+                    float a = 0f;
+                    // Left & right staggered boot sole silhouettes
+                    a = Mathf.Max(a, SoleMask(nx - 0.34f, ny - 0.26f));
+                    a = Mathf.Max(a, SoleMask(nx - 0.66f, ny - 0.74f));
+                    float grain = (Hash(x / 2, y / 2) - 0.5f) * 0.18f;
+                    a = Mathf.Clamp01(a * (0.78f + grain));
+                    tex.SetPixel(x, y, new Color(col.r, col.g, col.b, a * 0.88f));
+                }
+            }
+            tex.Apply();
+            return tex;
+        }
+
+        private static float SoleMask(float dx, float dy)
+        {
+            // Forefoot oval + heel oval
+            float fore = Mathf.Sqrt((dx / 0.085f) * (dx / 0.085f) + ((dy - 0.055f) / 0.095f) * ((dy - 0.055f) / 0.095f));
+            float heel = Mathf.Sqrt((dx / 0.072f) * (dx / 0.072f) + ((dy + 0.085f) / 0.062f) * ((dy + 0.085f) / 0.062f));
+            float mFore = Mathf.SmoothStep(1.05f, 0.72f, fore);
+            float mHeel = Mathf.SmoothStep(1.05f, 0.72f, heel);
+            return Mathf.Max(mFore, mHeel);
         }
 
         private static Texture2D BuildFloorTiles(int size)

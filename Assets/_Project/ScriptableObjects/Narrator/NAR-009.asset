@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: NAR-009
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.NarratorLineSO
   lineId: NAR-009
-  floorIdFilter: floor_3
+  floorIdFilter: 
   trigger: 5
-  stage: 2
-  subtitleText: Closing doors behind you? Smart habit. The vents can wait.
+  stage: 3
+  subtitleText: SLAM! Haha! Did you really think thin plywood keeps the dark out?
+    Adorable!
   delaySeconds: 0.2
-  displayDuration: 4
+  displayDuration: 4.4
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

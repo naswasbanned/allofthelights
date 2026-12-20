@@ -16,7 +16,7 @@ MonoBehaviour:
   floorDisplayCode: 3
   floorTitle: Floor 3
   description: First introduction of slow creeping dark volumetric fog (0.65 c/s)
-    from hijacked vents.
+    with widened vent warning signage.
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: 4fb73fc06ec4e324d86c5e0b0b76e73c, type: 2}

@@ -1190,7 +1190,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -3, y: 2.875, z: 1}
-  m_LocalScale: {x: 6.04, y: 0.65, z: 0.246}
+  m_LocalScale: {x: 6.04, y: 0.6500001, z: 0.246}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8869417571470457761}
@@ -5932,7 +5932,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 6, y: 2.875, z: -3.5}
-  m_LocalScale: {x: 0.24200001, y: 0.65, z: 4.04}
+  m_LocalScale: {x: 0.24200001, y: 0.6500001, z: 4.04}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8869417571470457761}
@@ -7039,7 +7039,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -7, y: 2.875, z: -13}
-  m_LocalScale: {x: 6.04, y: 0.65, z: 0.246}
+  m_LocalScale: {x: 6.04, y: 0.6500001, z: 0.246}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8869417571470457761}
@@ -7955,7 +7955,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 6, y: 2.875, z: -8.5}
-  m_LocalScale: {x: 0.24200001, y: 0.65, z: 4.04}
+  m_LocalScale: {x: 0.24200001, y: 0.6500001, z: 4.04}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8869417571470457761}
@@ -9690,7 +9690,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b4abcc8fac4498449a2a9b1174382cb8, type: 2}
+  - {fileID: 2100000, guid: 3a7f144707c5a9549b1b9ff9ae904d57, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

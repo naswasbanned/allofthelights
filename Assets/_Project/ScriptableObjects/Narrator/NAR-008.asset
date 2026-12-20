@@ -16,8 +16,8 @@ MonoBehaviour:
   floorIdFilter: 
   trigger: 6
   stage: 3
-  subtitleText: Leaving already? Every light. That was the deal.
+  subtitleText: Ah, choosing another floor? You want a raise?
   delaySeconds: 0.1
-  displayDuration: 3.4
+  displayDuration: 3.5
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

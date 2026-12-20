@@ -9,16 +9,39 @@ namespace AllOfTheLights
     public static class ArtPalette
     {
         // --- Architecture (Act 1 Sterile Corporate / Mirror's Edge x Frutiger Aero) ---
-        public static readonly Color WallSterileWhite  = Hex("#D8DEE2");
+        public static readonly Color WallSterileWhite  = Hex("#ECEFE9");
         public static readonly Color WallAccentAero    = Hex("#3FA6C9");
         public static readonly Color WallTrimCharcoal  = Hex("#2A3038");
-        public static readonly Color FloorLinoleum     = Hex("#323942");
-        public static readonly Color CeilingAcoustic   = Hex("#8E969C");
-        public static readonly Color DoorWoodSlate     = Hex("#534137");
-        public static readonly Color MetalBrushed      = Hex("#7A8692");
-        public static readonly Color PropMutedSlate    = Hex("#4A535E");
+        public static readonly Color FloorLinoleum     = Hex("#929DA8");
+        public static readonly Color CeilingAcoustic   = Hex("#CFD4D8");
+        public static readonly Color DoorWoodSlate     = Hex("#A68E7C");
+        public static readonly Color MetalBrushed      = Hex("#B5C0CA");
+        public static readonly Color PropMutedSlate    = Hex("#7D8792");
+        public static readonly Color CarpetLobbySlate  = Hex("#7B8694");
         public static readonly Color GlassAeroTint     = Hex("#6EC4DE", 0.36f);
         public static readonly Color GlassAeroEmission = Hex("#16394D");
+
+        // --- Act 2 Uncanny Office Architecture & Accents ---
+        public static readonly Color WallUncannyPlaster   = Hex("#D4D8CE");
+        public static readonly Color FloorUncannyConcrete = Hex("#B6BBB8");
+        public static readonly Color CeilingUncanny       = Hex("#C4CBC2");
+        public static readonly Color DoorUncannyDark      = Hex("#8C7366");
+        public static readonly Color RustUncannyTint      = Hex("#B58068");
+        public static readonly Color BrickUncannyTint     = Hex("#DFC8C0");
+        public static readonly Color BloodStainDark       = Hex("#541414");
+        public static readonly Color BloodStainEdge       = Hex("#2C0909");
+        public static readonly Color LightUncannyGreen    = Hex("#BFE0BA");
+        public static readonly Color LightUncannyDim      = Hex("#E4DBC6");
+        public static readonly Color MonsterDarkBody      = Hex("#0E1217");
+        public static readonly Color MonsterEyeGlow       = Hex("#F03E2E");
+
+        // --- Act 2 Darker Shadow Ambience ---
+        public static readonly Color AmbientAct2LitSky      = Hex("#525E5B");
+        public static readonly Color AmbientAct2LitEquator  = Hex("#3B4341");
+        public static readonly Color AmbientAct2LitGround   = Hex("#242928");
+        public static readonly Color AmbientAct2DarkSky     = Hex("#090E16");
+        public static readonly Color AmbientAct2DarkEquator = Hex("#060A10");
+        public static readonly Color AmbientAct2DarkGround  = Hex("#030508");
 
         // --- Lighting & Trilight Gradient Ambient ---
         public static readonly Color LightOffice         = Hex("#F5F1E2");

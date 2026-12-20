@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_08_Floor8
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: floor_8
+  floorDisplayCode: 8
+  floorTitle: "Floor 8 \xB7 Upside-Down"
+  description: 'Act 2 (Option B): Upside-down conference ceiling props, crimson footprints
+    on ceiling, relocating switch + MON-02.'
+  isSafeLobby: 0
+  enableFog: 1
+  floorConfig: {fileID: 11400000, guid: 9fd53af851ffa6a4c8751a337a62fdc3, type: 2}
+  layoutPrefab: {fileID: 4563576626770811669, guid: 2d6da6d5fa1fbbb41ba181193e676f23, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -13}
+  fogGridWidth: 33
+  fogGridDepth: 26
+  fogCellSize: 1
+  fogCeilingHeight: 3.2
+  overrideSpawnPoint: 0
+  spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
+  spawnYaw: 90

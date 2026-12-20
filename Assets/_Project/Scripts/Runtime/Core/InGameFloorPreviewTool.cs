@@ -106,6 +106,10 @@ namespace AllOfTheLights
                 else if (kb.digit3Key.wasPressedThisFrame && glm.FloorSequence.Count > 3) JumpTo(3);
                 else if (kb.digit4Key.wasPressedThisFrame && glm.FloorSequence.Count > 4) JumpTo(4);
                 else if (kb.digit5Key.wasPressedThisFrame && glm.FloorSequence.Count > 5) JumpTo(5);
+                else if (kb.digit6Key.wasPressedThisFrame && glm.FloorSequence.Count > 6) JumpTo(6);
+                else if (kb.digit7Key.wasPressedThisFrame && glm.FloorSequence.Count > 7) JumpTo(7);
+                else if (kb.digit8Key.wasPressedThisFrame && glm.FloorSequence.Count > 8) JumpTo(8);
+                else if (kb.digit9Key.wasPressedThisFrame && glm.FloorSequence.Count > 9) JumpTo(9);
             }
 
             RefreshStatusUI();
@@ -222,7 +226,7 @@ namespace AllOfTheLights
             panelRt.anchorMax = new Vector2(1f, 1f);
             panelRt.pivot = new Vector2(1f, 1f);
             panelRt.anchoredPosition = new Vector2(-28f, -28f);
-            panelRt.sizeDelta = new Vector2(430f, 0f);
+            panelRt.sizeDelta = new Vector2(540f, 0f);
 
             var vlg = _panelRoot.GetComponent<VerticalLayoutGroup>();
             vlg.padding = new RectOffset(20, 20, 18, 18);
@@ -252,25 +256,28 @@ namespace AllOfTheLights
             _statusText.lineSpacing = 1.25f;
             _statusText.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
 
-            // Floor Jump List
-            CreateSectionLabel("JumpLabel", _panelRoot.transform, "JUMP TO FLOOR (keys 0–5 while open)");
+            // Floor Jump Grid (2 compact columns so Act 1 + Act 2 all fit cleanly!)
+            CreateSectionLabel("JumpLabel", _panelRoot.transform, "JUMP TO FLOOR (keys 0–9 while open)");
 
             _floorBtnImages.Clear();
             var glm = GameLoopManager.Instance;
             IReadOnlyList<FloorDefinitionSO> seq = glm != null ? glm.FloorSequence : null;
             if (seq != null)
             {
-                for (int i = 0; i < seq.Count; i++)
+                for (int i = 0; i < seq.Count; i += 2)
                 {
-                    var def = seq[i];
-                    if (def == null) continue;
-                    int idx = i;
-                    string tag = def.enableFog ? "  ·  Fog" : (def.isSafeLobby ? "  ·  Safe" : "  ·  Tutorial");
-                    string caption = $"{i}:  [{def.floorDisplayCode}]  {def.floorTitle}{tag}";
-                    var btn = CreateButton($"FloorBtn_{i}", _panelRoot.transform, caption, 18, ArtPalette.WallTrimCharcoal, out _);
-                    btn.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
-                    btn.onClick.AddListener(() => JumpTo(idx));
-                    _floorBtnImages.Add(btn.GetComponent<Image>());
+                    var row = CreateRow($"FloorRow_{i}", _panelRoot.transform, 38f);
+                    for (int j = 0; j < 2 && (i + j) < seq.Count; j++)
+                    {
+                        int idx = i + j;
+                        var def = seq[idx];
+                        if (def == null) continue;
+                        string caption = $"[{def.floorDisplayCode}] {def.floorTitle}";
+                        var btn = CreateButton($"FloorBtn_{idx}", row.transform, caption, 15, ArtPalette.WallTrimCharcoal, out _);
+                        btn.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                        btn.onClick.AddListener(() => JumpTo(idx));
+                        _floorBtnImages.Add(btn.GetComponent<Image>());
+                    }
                 }
             }
 

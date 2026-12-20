@@ -16,8 +16,8 @@ MonoBehaviour:
   floorIdFilter: 
   trigger: 12
   stage: 4
-  subtitleText: I wouldn't breathe that in if I were you.
+  subtitleText: Deep breath! Tastes like unpaid overtime, doesn't it? Move!
   delaySeconds: 0.1
-  displayDuration: 3.2
+  displayDuration: 3.6
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

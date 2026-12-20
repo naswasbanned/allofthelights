@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_09_Floor9
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: floor_9
+  floorDisplayCode: 9
+  floorTitle: "Floor 9 \xB7 Collapse"
+  description: 'Act 2 Climax (Option C): Clean near lift, turns progressively blood-stained
+    & twisted deeper in + MON-02.'
+  isSafeLobby: 0
+  enableFog: 1
+  floorConfig: {fileID: 11400000, guid: 9fd53af851ffa6a4c8751a337a62fdc3, type: 2}
+  layoutPrefab: {fileID: 2566055025757455194, guid: 2a783d6c5bf15b248b69e5361cf8d697, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridWidth: 33
+  fogGridDepth: 24
+  fogCellSize: 1
+  fogCeilingHeight: 3.2
+  overrideSpawnPoint: 0
+  spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
+  spawnYaw: 90

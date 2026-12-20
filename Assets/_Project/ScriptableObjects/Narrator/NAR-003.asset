@@ -16,8 +16,9 @@ MonoBehaviour:
   floorIdFilter: floor_1
   trigger: 3
   stage: 1
-  subtitleText: All lights off on Floor 1. Follow the EXIT signs back to the elevator.
+  subtitleText: All six off. Gold star! Your flashlight turned itself on, how thoughtful.
+    Now jog back.
   delaySeconds: 0.4
-  displayDuration: 4.4
+  displayDuration: 4.8
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

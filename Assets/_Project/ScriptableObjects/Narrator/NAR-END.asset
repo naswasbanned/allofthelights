@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: NAR-END
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.NarratorLineSO
   lineId: NAR-END
-  floorIdFilter: floor_3
+  floorIdFilter: lobby_return
   trigger: 8
-  stage: 2
-  subtitleText: Floor 3 cleared. That wraps tonight's prototype shift... for now.
+  stage: 4
+  subtitleText: "Act 2 complete! Act 3 \u2014 The Realization \u2014 awaits upstairs."
   delaySeconds: 0.2
-  displayDuration: 4
+  displayDuration: 4.4
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

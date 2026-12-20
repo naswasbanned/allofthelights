@@ -16,8 +16,8 @@ MonoBehaviour:
   floorIdFilter: floor_1
   trigger: 1
   stage: 1
-  subtitleText: Zone powered down. Energy conservation appreciates your dedication.
+  subtitleText: "Click. Look at you go \u2014 employee of the century already."
   delaySeconds: 0.3
-  displayDuration: 3.8
+  displayDuration: 3.6
   playOncePerFloor: 1
   voiceClip: {fileID: 0}

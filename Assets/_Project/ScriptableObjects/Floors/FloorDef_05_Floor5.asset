@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_05_Floor5
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: floor_5
+  floorDisplayCode: 5
+  floorTitle: "Floor 5 \xB7 Proportions"
+  description: "Act 2 Opener (Option C): Wrong Proportions \u2014 over-tall doors,
+    desks facing walls, dark stain near switch."
+  isSafeLobby: 0
+  enableFog: 1
+  floorConfig: {fileID: 11400000, guid: ea7ac130341e5204eba2d28890a9d882, type: 2}
+  layoutPrefab: {fileID: 4948805464974272301, guid: a87b1271afa3f1940a70d76c54d0cc11, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridWidth: 33
+  fogGridDepth: 24
+  fogCellSize: 1
+  fogCeilingHeight: 3.65
+  overrideSpawnPoint: 0
+  spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
+  spawnYaw: 90

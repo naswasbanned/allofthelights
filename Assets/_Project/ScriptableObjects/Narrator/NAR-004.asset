@@ -16,9 +16,9 @@ MonoBehaviour:
   floorIdFilter: floor_2
   trigger: 0
   stage: 1
-  subtitleText: "Floor 2. Larger wing \u2014 switch off all 8 light zones, then head
-    up to Floor 3."
+  subtitleText: "Floor 2. Bigger ring, eight switches. Same deal \u2014 turn them
+    off and come right back."
   delaySeconds: 0.6
-  displayDuration: 4.6
+  displayDuration: 4.5
   playOncePerFloor: 1
   voiceClip: {fileID: 0}
