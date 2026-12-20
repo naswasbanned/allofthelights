@@ -411,6 +411,16 @@ namespace AllOfTheLights.Editor
                 fogSystem,
                 elevator,
                 narrator);
+            loopManager.ConfigureCustomAudio(
+                new[]
+                {
+                    LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Footstep_01.wav"),
+                    LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Footstep_02.wav"),
+                    LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Footstep_03.wav"),
+                    LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Footstep_04.wav")
+                },
+                LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Door.wav"),
+                LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_GasRelease.wav"));
 
             systemsGo.AddComponent<CoreLoopHUD>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

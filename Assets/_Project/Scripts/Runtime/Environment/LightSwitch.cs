@@ -18,8 +18,8 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip switchToggleClip;
 
         [Header("Lever Animation (Local X Degrees)")]
-        [SerializeField] private float onAngleX = 6f;    // Matches spec sheet ON: paddle tilted slightly down, green slot visible!
-        [SerializeField] private float offAngleX = -46f; // Matches spec sheet OFF: paddle flipped up, smoked dark lens!
+        [SerializeField] private float onAngleX = 0f;    // Matches spec sheet ON: paddle tilted 30deg down, green curved lens visible!
+        [SerializeField] private float offAngleX = -58f; // Matches spec sheet OFF: paddle flipped up, smoked dark lens!
         [SerializeField] private float flipSpeed = 16f;
 
         private bool _isSwitchedOff;
@@ -93,13 +93,13 @@ namespace AllOfTheLights
 
         private void UpdateSwitchVisuals()
         {
-            // ON: bright #00E676 glowing emerald; OFF: 100% unlit smoked dark lens
+            // ON: pure #00E676 glowing emerald (zero ACES cyan shift); OFF: 100% unlit dark smoked acrylic lens
             Color baseCol = _isSwitchedOff
-                ? new Color(0.05f, 0.08f, 0.06f, 1f)
-                : Color.Lerp(ArtPalette.SwitchLedGreen, Color.black, 0.14f);
+                ? new Color(0.08f, 0.09f, 0.09f, 1f)
+                : new Color(0.02f, 0.72f, 0.14f, 1f);
             Color emitCol = _isSwitchedOff
                 ? Color.black
-                : ArtPalette.SwitchLedGreen * 3.6f;
+                : ArtPalette.SwitchLedGreen * 2.1f;
 
             ApplyLedRenderer(ledRenderer, baseCol, emitCol);
             ApplyLedRenderer(pilotLedRenderer, baseCol, emitCol);

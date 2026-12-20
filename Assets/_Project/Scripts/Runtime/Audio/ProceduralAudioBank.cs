@@ -31,6 +31,20 @@ namespace AllOfTheLights
         private static AudioClip _elevatorPanelExpandClip;
         private static AudioClip _elevatorAlarmClip;
 
+        // Optional real recorded SFX overrides (registered by GameLoopManager at Awake)
+        private static AudioClip[] _customFootsteps;
+        private static int _lastFootstepIndex = -1;
+        private static AudioClip _customDoorClip;
+        private static AudioClip _customGasReleaseClip;
+
+        public static void RegisterCustomClips(AudioClip[] footsteps, AudioClip doorClip, AudioClip gasReleaseClip)
+        {
+            _customFootsteps = footsteps;
+            _lastFootstepIndex = -1;
+            _customDoorClip = doorClip;
+            _customGasReleaseClip = gasReleaseClip;
+        }
+
         public static AudioClip FogLoopClip { get { EnsureInit(); return _fogLoopClip; } }
         public static AudioClip HeartbeatClip { get { EnsureInit(); return _heartbeatClip; } }
         public static AudioClip ElevatorRideLoopClip { get { EnsureInit(); return _elevatorRideLoopClip; } }
@@ -75,10 +89,43 @@ namespace AllOfTheLights
             else
                 Play3D(on ? _flashlightOnClip : _flashlightOffClip, pos, 0.5f, 1f, 6f);
         }
-        public static void PlayDoor(Vector3 pos, bool opening) => Play3D(opening ? _doorOpenClip : _doorCloseClip, pos, 0.65f, Random.Range(0.94f, 1.06f), 16f);
+        public static void PlayDoor(Vector3 pos, bool opening)
+        {
+            if (_customDoorClip != null)
+            {
+                float pitch = opening ? Random.Range(1.00f, 1.07f) : Random.Range(0.88f, 0.94f);
+                Play3D(_customDoorClip, pos, opening ? 0.78f : 0.85f, pitch, 18f);
+            }
+            else
+            {
+                Play3D(opening ? _doorOpenClip : _doorCloseClip, pos, 0.65f, Random.Range(0.94f, 1.06f), 16f);
+            }
+        }
         public static void PlayLockedRattle(Vector3 pos) => Play3D(_lockedRattleClip, pos, 0.6f, Random.Range(0.96f, 1.04f), 12f);
-        public static void PlayFootstep(Vector3 pos, float volume, float pitch) => Play3D(_footstepClip, pos, volume, pitch * Random.Range(0.92f, 1.08f), 10f);
-        public static void PlayVentRelease(Vector3 pos) => Play3D(_ventAlarmClip, pos, 0.9f, 1f, 45f);
+        public static void PlayFootstep(Vector3 pos, float volume, float pitch)
+        {
+            if (_customFootsteps != null && _customFootsteps.Length > 0)
+            {
+                int idx = Random.Range(0, _customFootsteps.Length);
+                if (_customFootsteps.Length > 1 && idx == _lastFootstepIndex)
+                    idx = (idx + 1) % _customFootsteps.Length;
+                _lastFootstepIndex = idx;
+                AudioClip chosen = _customFootsteps[idx];
+                if (chosen != null)
+                {
+                    Play3D(chosen, pos, Mathf.Clamp01(volume * 1.15f), pitch * Random.Range(0.93f, 1.07f), 11f);
+                    return;
+                }
+            }
+            Play3D(_footstepClip, pos, volume, pitch * Random.Range(0.92f, 1.08f), 10f);
+        }
+        public static void PlayVentRelease(Vector3 pos)
+        {
+            if (_customGasReleaseClip != null)
+                Play3D(_customGasReleaseClip, pos, 0.95f, Random.Range(0.96f, 1.04f), 48f);
+            else
+                Play3D(_ventAlarmClip, pos, 0.9f, 1f, 45f);
+        }
         public static void PlayElevatorDing(Vector3 pos) => Play3D(_elevatorDingClip, pos, 0.85f, 1f, 38f);
         public static void PlayElevatorLocked(Vector3 pos) => Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
         public static void PlayElevatorDoors(Vector3 pos) => Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);

@@ -20,8 +20,8 @@ namespace AllOfTheLights
         public static readonly Color CarpetLobbySlate  = Hex("#7B8694");
         public static readonly Color GlassAeroTint     = Hex("#B5D8E4", 0.11f);
         public static readonly Color GlassAeroEmission = Color.black; // No self-glow in dark rooms!
-        public static readonly Color SwitchLedGreen    = Hex("#08FF48"); // Vivid emerald green post-ACES Tonemapping (reads #00E676!)
-        public static readonly Color SwitchBodyWhite   = Hex("#EAECEF"); // Crisp clean matte off-white polymer
+        public static readonly Color SwitchLedGreen    = new Color(0.01f, 0.90f, 0.08f, 1f); // Pure emerald green post-ACES (reads #00E676, never cyan!)
+        public static readonly Color SwitchBodyWhite   = Hex("#E8EEF2"); // Crisp clean cool off-white matte polymer matching spec sheet
         public static readonly Color PcCyanFanLed      = Hex("#00D4FF");
 
         // --- Act 2 Uncanny Office Architecture & Accents ---

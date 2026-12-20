@@ -5,3 +5,12 @@
 - SFX_Flashlight_863876.mp3: "Flashlight Switch" by DavidJohnson2019
   Source: https://freesound.org/people/DavidJohnson2019/sounds/863876/
   License: Creative Commons 0 (CC0)
+- SFX_Footsteps_830501_raw.mp3 (trimmed to SFX_Footstep_01..04.wav): "Footsteps On Hard Laminate Floor" by shaunhillyard
+  Source: https://freesound.org/people/shaunhillyard/sounds/830501/
+  License: Creative Commons 0 (CC0)
+- SFX_Door_684537_raw.mp3 (trimmed to SFX_Door.wav): "Doors - Wood Door With Latch" by PNMCarrieRailfan
+  Source: https://freesound.org/people/PNMCarrieRailfan/sounds/684537/
+  License: Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)
+- SFX_GasRelease_555745_raw.mp3 (trimmed to SFX_GasRelease.wav): "Gas Pressure Release.wav" by MGA95
+  Source: https://freesound.org/people/MGA95/sounds/555745/
+  License: Creative Commons Attribution 4.0 (CC BY 4.0)

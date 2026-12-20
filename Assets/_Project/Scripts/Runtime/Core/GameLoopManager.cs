@@ -38,6 +38,11 @@ namespace AllOfTheLights
         [SerializeField] private ElevatorController elevator;
         [SerializeField] private NarratorController narrator;
 
+        [Header("Custom Recorded SFX Clips")]
+        [SerializeField] private AudioClip[] footstepClips;
+        [SerializeField] private AudioClip doorClip;
+        [SerializeField] private AudioClip gasReleaseClip;
+
         private FloorInstanceRoot _activeFloorRoot;
         private int _currentFloorIndex;
         private FloorDefinitionSO _currentFloorDef;
@@ -106,6 +111,13 @@ namespace AllOfTheLights
             narrator = narr;
         }
 
+        public void ConfigureCustomAudio(AudioClip[] footsteps, AudioClip door, AudioClip gasRelease)
+        {
+            footstepClips = footsteps;
+            doorClip = door;
+            gasReleaseClip = gasRelease;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -114,6 +126,7 @@ namespace AllOfTheLights
                 return;
             }
             Instance = this;
+            ProceduralAudioBank.RegisterCustomClips(footstepClips, doorClip, gasReleaseClip);
 
 #if UNITY_EDITOR
             // Safety guard: destroy any leftover Editor Floor Preview root before runtime loads floor 0
