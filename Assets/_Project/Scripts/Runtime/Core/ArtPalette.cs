@@ -12,7 +12,7 @@ namespace AllOfTheLights
         public static readonly Color WallSterileWhite  = Hex("#ECEFE9");
         public static readonly Color WallAccentAero    = Hex("#3FA6C9");
         public static readonly Color WallTrimCharcoal  = Hex("#2A3038");
-        public static readonly Color FloorLinoleum     = Hex("#929DA8");
+        public static readonly Color FloorLinoleum     = Hex("#BDC5CE"); // Clean tidy matte office tile tint (Act 1)
         public static readonly Color CeilingAcoustic   = Hex("#CFD4D8");
         public static readonly Color DoorWoodSlate     = Hex("#A68E7C");
         public static readonly Color MetalBrushed      = Hex("#B5C0CA");

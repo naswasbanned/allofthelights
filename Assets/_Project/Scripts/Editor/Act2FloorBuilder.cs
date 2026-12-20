@@ -6,14 +6,53 @@ using UnityEngine.Rendering.Universal;
 namespace AllOfTheLights.Editor
 {
     /// <summary>
-    /// Partial builder containing Act 1 Closer (Floor 4: Records Room) and full Act 2: The Uncanny Office
-    /// (Floors 5–9 + Floor 9B Fake-Return Brick Lobby Climax) plus uncanny prop & MON-02 helpers.
-    /// Every floor obeys AGENTS.md Mandatory Patches #1-#3 (Zero Light Leaks, Anti-Z-Fighting, Airtight Doors).
+    /// Bespoke floor builders for Floor 4 (Act 1 Closer) and Act 2 (Floors 5–9 + Fake-Return Brick Lobby).
+    /// MANDATORY PATCH #4: ZERO reused floor shells — every floor has its own distinct architectural topology:
+    /// - Floor 4: Records Library (3 Parallel Aisle Stacks + 3 East Microfilm Vaults)
+    /// - Floor 5: Tall Narrow Zig-Zag S-Corridor (3.70m walls, 2.72m doors, Wrong Proportions)
+    /// - Floor 6: H-Shaped Twin Wings + Central Glass Skybridge (Chair Towers + Green Flicker + Blood Closet)
+    /// - Floor 7: Staggered Concrete Pillar Shadow Hall + 6 Perimeter Alcoves (Mannequins + MON-02)
+    /// - Floor 8: Grand Central Foyer + Twin Giant Conference Pavilions (Upside-Down Ceiling + Relocating Switch)
+    /// - Floor 9: 30m 3-Stage West->East Progressive Collapse Gauntlet (Clean -> Uncanny -> Blood-Stained Ruin)
+    /// - Floor 9B: Fake-Return Hotel Lobby (Main Glass Exit seals into SOLID BRICKS!)
     /// </summary>
     public static partial class GreyboxCoreLoopBuilder
     {
         // =========================================================================
-        // PREFAB 4: FLOOR 4 — Act 1 Closer (Option B: Records Room + Return Chair!)
+        // HELPER: Reusable West Elevator & Locked Stairs Anchor Wall (ONLY anchor shared!)
+        // =========================================================================
+        private static void BuildWestElevatorAnchorWall(Transform env, float zMin, float zMax, float wallH, bool addAeroStripe, Material wallOverride = null)
+        {
+            Material wallMat = wallOverride != null ? wallOverride : (_activeWallMat != null ? _activeWallMat : _matWall);
+            CreateWallSegment("Wall_West_S", env, zMin, -7.0f, -14f, false, addAeroStripe: addAeroStripe, wallOverride: wallMat);
+            CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false, wallOverride: wallMat);
+            CreateWallSegment("Wall_West_N", env, -2.4f, zMax, -14f, false, addAeroStripe: addAeroStripe, wallOverride: wallMat);
+
+            float elevHeadH = Mathf.Max(0.4f, wallH - 2.4f);
+            float stairHeadH = Mathf.Max(0.4f, wallH - 2.3f);
+            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.4f + elevHeadH * 0.5f, -6.0f), new Vector3(WallT - 0.008f, elevHeadH, 2.04f), wallMat);
+            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, wallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
+            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.3f + stairHeadH * 0.5f, -3.1f), new Vector3(WallT - 0.008f, stairHeadH, 1.44f), wallMat);
+            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, wallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
+            BuildLockedExitStairs(env);
+        }
+
+        // Helper for a clean brushed-steel archway with ZERO underside Z-fighting (bottom 7mm below Header!)
+        private static void BuildArchwayZ(Transform env, string name, float xCoord, float zCenter, float openingWidth, float wallH, Material wallOverride = null)
+        {
+            Material wallMat = wallOverride != null ? wallOverride : (_activeWallMat != null ? _activeWallMat : _matWall);
+            float headH = Mathf.Max(0.4f, wallH - 2.4f);
+            CreateBox($"Header_{name}", env, new Vector3(xCoord, 2.4f + headH * 0.5f, zCenter), new Vector3(WallT - 0.008f, headH, openingWidth + 0.04f), wallMat);
+            CreateBox($"Header_{name}_Crown", env, new Vector3(xCoord, wallH - 0.037f, zCenter), new Vector3(WallT + 0.020f, 0.074f, openingWidth + 0.04f), _matTrim, collider: false);
+            float half = openingWidth * 0.5f - 0.02f;
+            CreateBox($"ArchTrim_{name}_S", env, new Vector3(xCoord, 1.2f, zCenter - half), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
+            CreateBox($"ArchTrim_{name}_N", env, new Vector3(xCoord, 1.2f, zCenter + half), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
+            CreateBox($"ArchTrim_{name}_Top", env, new Vector3(xCoord, 2.435f, zCenter), new Vector3(0.316f, 0.084f, openingWidth + 0.04f), _matElevator, collider: false);
+        }
+
+        // =========================================================================
+        // PREFAB 4: FLOOR 4 (Act 1 Closer) — BESPOKE RECORDS LIBRARY (Parallel Stacks!)
+        // 3 long parallel West-East archive aisles + 3 enclosed East Microfilm Vaults + Return Chair.
         // =========================================================================
         private static GameObject BuildAndSaveFloor4Prefab()
         {
@@ -34,36 +73,79 @@ namespace AllOfTheLights.Editor
             var allExitSigns = new List<ExitSignController>();
             var allMoonLights = new List<Light>();
 
-            BuildStandardSpineShell(env, doorsRoot, moonRoot, allDoors, allMoonLights, _matFloor, _matCeiling, WallH, 2.27f, addAeroStripe: true);
+            CreateBox("FloorSlab", env, new Vector3(0.06f, -0.1f, 1f), new Vector3(28.36f, 0.2f, 22.5f), _matFloor);
+            CreateBox("CeilingSlab", env, new Vector3(0.06f, WallH + 0.1f, 1f), new Vector3(28.36f, 0.2f, 22.5f), _matCeiling);
 
-            // Tall clean Records Room filing cabinets & reading desks
-            for (int i = 0; i < 4; i++)
-                CreateBox($"RecordCabinet_A{i + 1}", propsRoot, new Vector3(7.4f + i * 1.45f, 1.15f, -5.8f), new Vector3(0.65f, 2.3f, 2.8f), _matProp);
+            BuildWestElevatorAnchorWall(env, -10f, 12f, WallH, addAeroStripe: true);
+            CreateWallSegment("Wall_East", env, -10f, 12f, 14f, false);
+            CreateWallSegment("Wall_South_W", env, -14.125f, -4f, -10f, true, addAeroStripe: true);
+            CreateWindowWall("Window_South_Lib", env, moonRoot, new Vector3(-1f, 0f, -10f), 6.0f, true, Vector3.forward, allMoonLights);
+            CreateWallSegment("Wall_South_E", env, 2f, 14.125f, -10f, true);
+            CreateWallSegment("Wall_North_W", env, -14.125f, -4f, 12f, true);
+            CreateWindowWall("Window_North_Lib", env, moonRoot, new Vector3(-1f, 0f, 12f), 6.0f, true, Vector3.back, allMoonLights);
+            CreateWallSegment("Wall_North_E", env, 2f, 14.125f, 12f, true);
+
+            // West Library Gallery Divider (X = -8) with 3 wide brushed-steel arches leading into the 3 Parallel Stacks!
+            CreateWallSegment("Wall_LibW_1", env, -10f, -7.1f, -8f, false, addAeroStripe: true);
+            BuildArchwayZ(env, "LibArch_S", -8f, -6.0f, 2.2f, WallH);
+            CreateWallSegment("Wall_LibW_2", env, -4.9f, -0.1f, -8f, false, addAeroStripe: true);
+            BuildArchwayZ(env, "LibArch_Mid", -8f, 1.0f, 2.2f, WallH);
+            CreateWallSegment("Wall_LibW_3", env, 2.1f, 6.9f, -8f, false, addAeroStripe: true);
+            BuildArchwayZ(env, "LibArch_N", -8f, 8.0f, 2.2f, WallH);
+            CreateWallSegment("Wall_LibW_4", env, 9.1f, 12f, -8f, false, addAeroStripe: true);
+
+            // 2 Long Floor-to-Ceiling Parallel Stack Dividers (Z = -2.5 & Z = +4.5, X = -5.0 .. +7.0) creating 3 long library corridors!
+            CreateWallSegment("Wall_StackDiv_S", env, -5.0f, 7.0f, -2.5f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_StackDiv_N", env, -5.0f, 7.0f, 4.5f, true, addAeroStripe: true);
+
+            // 3 Enclosed East Microfilm Vaults (X = +10 .. +14) with doors along East Cross-Aisle (X = +7..+10)
+            CreateWallSegment("Wall_VaultE_1", env, -10f, -6.7f, 10f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_VaultE_2", env, -5.3f, 0.3f, 10f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_VaultE_3", env, 1.7f, 7.3f, 10f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_VaultE_4", env, 8.7f, 12f, 10f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_VaultDiv_1", env, 9.875f, 14.125f, -2.5f, true);
+            CreateWallSegment("Wall_VaultDiv_2", env, 9.875f, 14.125f, 4.5f, true);
+            allDoors.Add(CreateDoor("Door_Vault_S", doorsRoot, new Vector3(10f, 0f, -6.0f), false, 92f));
+            allDoors.Add(CreateDoor("Door_Vault_Mid", doorsRoot, new Vector3(10f, 0f, 1.0f), false, 92f));
+            allDoors.Add(CreateDoor("Door_Vault_N", doorsRoot, new Vector3(10f, 0f, 8.0f), false, 92f));
+
+            // Dense neat archive shelving lining all 3 parallel library aisles
             for (int i = 0; i < 3; i++)
-                CreateBox($"RecordCabinet_N{i + 1}", propsRoot, new Vector3(8.0f + i * 1.6f, 1.15f, 8.8f), new Vector3(0.65f, 2.3f, 2.6f), _matTrim);
-            CreateBox("Prop_F4_ReadingTable", propsRoot, new Vector3(-10.0f, 0.42f, 1.5f), new Vector3(3.4f, 0.84f, 1.3f), _matProp);
-            CreateBox("Prop_F4_RecordsDesk", propsRoot, new Vector3(2.2f, 0.46f, -5.5f), new Vector3(2.8f, 0.92f, 1.1f), _matWall);
-            CreateBox("Prop_F4_IndexTable", propsRoot, new Vector3(1.8f, 0.42f, 7.5f), new Vector3(2.8f, 0.84f, 1.2f), _matProp);
-            CreateBox("Prop_F4_BreakTable", propsRoot, new Vector3(-10.0f, 0.44f, 8.8f), new Vector3(3.2f, 0.88f, 1.1f), _matProp);
+            {
+                float sx = -3.2f + i * 4.2f;
+                CreateBox($"Shelf_S_{i + 1}", propsRoot, new Vector3(sx, 1.15f, -3.15f), new Vector3(3.0f, 2.3f, 0.65f), _matProp);
+                CreateBox($"Shelf_M1_{i + 1}", propsRoot, new Vector3(sx, 1.15f, -1.85f), new Vector3(3.0f, 2.3f, 0.65f), _matProp);
+                CreateBox($"Shelf_M2_{i + 1}", propsRoot, new Vector3(sx, 1.15f, 3.85f), new Vector3(3.0f, 2.3f, 0.65f), _matTrim);
+                CreateBox($"Shelf_N_{i + 1}", propsRoot, new Vector3(sx, 1.15f, 5.15f), new Vector3(3.0f, 2.3f, 0.65f), _matProp);
+            }
+            CreateBox("FoyerCatalogDesk", propsRoot, new Vector3(-11.2f, 0.48f, 6.5f), new Vector3(2.2f, 0.96f, 4.2f), _matWall);
+            CreateBox("VaultTable_S", propsRoot, new Vector3(12.2f, 0.44f, -6.0f), new Vector3(1.8f, 0.88f, 2.6f), _matProp);
+            CreateBox("VaultTable_M", propsRoot, new Vector3(12.2f, 0.44f, 1.0f), new Vector3(1.8f, 0.88f, 2.6f), _matProp);
+            CreateBox("VaultTable_N", propsRoot, new Vector3(12.2f, 0.44f, 8.0f), new Vector3(1.8f, 0.88f, 2.6f), _matProp);
 
-            // Floor 4 Option B signature: 1 single office chair silently appears in the vestibule facing the elevator door on return!
-            var returnChair = BuildOfficeChair("UncannyReturnChair", propsRoot, new Vector3(-10.2f, 0f, -6.0f), Quaternion.Euler(0f, -90f, 0f), _matTrim);
-            var drp = root.AddComponent<DynamicReturnProp>();
-            drp.Configure(returnChair, requiredSwitches: 5, safeDistance: 8.5f);
+            // Floor 4 Option B Signature: 1 chair silently manifests facing the elevator door on return!
+            var returnChair = BuildOfficeChair("UncannyReturnChair", propsRoot, new Vector3(-11.4f, 0f, -6.0f), Quaternion.Euler(0f, -90f, 0f), _matTrim);
+            root.AddComponent<DynamicReturnProp>().Configure(returnChair, requiredSwitches: 5, safeDistance: 8.5f);
 
-            // 8 Zones & Switches (none inside elevator vestibule)
-            allSwitches.Add(BuildZoneAndSwitch("Records Intake", zonesRoot, switchesRoot, new[] { new Vector3(0.5f, 3.08f, -5.5f), new Vector3(3.8f, 3.08f, -5.5f) }, new Vector3(5.82f, 1.45f, -7.2f), Quaternion.Euler(0f, -90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Filing Vault S", zonesRoot, switchesRoot, new[] { new Vector3(9.0f, 3.08f, -3.5f), new Vector3(11.5f, 3.08f, -7.8f) }, new Vector3(13.82f, 1.45f, -7.8f), Quaternion.Euler(0f, -90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Reading Room", zonesRoot, switchesRoot, new[] { new Vector3(-11.0f, 3.08f, 1.5f), new Vector3(-8.4f, 3.08f, 1.5f) }, new Vector3(-13.82f, 1.45f, 1.5f), Quaternion.Euler(0f, 90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Copy Alcove", zonesRoot, switchesRoot, new[] { new Vector3(-11.0f, 3.08f, 8.5f), new Vector3(-8.4f, 3.08f, 8.5f) }, new Vector3(-13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, 90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Catalog Hall", zonesRoot, switchesRoot, new[] { new Vector3(1.8f, 3.08f, 7.5f) }, new Vector3(5.82f, 1.45f, 10.2f), Quaternion.Euler(0f, -90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Microfilm Vault", zonesRoot, switchesRoot, new[] { new Vector3(9.0f, 3.08f, 5.8f), new Vector3(11.5f, 3.08f, 8.2f) }, new Vector3(13.82f, 1.45f, 9.6f), Quaternion.Euler(0f, -90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("East Crossway", zonesRoot, switchesRoot, new[] { new Vector3(2.0f, 3.08f, 1.0f), new Vector3(9.5f, 3.08f, 1.0f) }, new Vector3(13.82f, 1.45f, -0.2f), Quaternion.Euler(0f, -90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("West Spine", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, -6.0f), new Vector3(-4.0f, 3.08f, -5.5f), new Vector3(-4.0f, 3.08f, 1.0f), new Vector3(-4.0f, 3.08f, 7.8f) }, new Vector3(5.2f, 1.45f, 2.82f), Quaternion.Euler(0f, 180f, 0f)));
+            // 8 Zones & Switches (3 parallel aisles + 3 East vaults + West North Gallery + East Cross-Aisle)
+            allSwitches.Add(BuildZoneAndSwitch("South Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, -6.2f), new Vector3(3.5f, 3.08f, -6.2f) }, new Vector3(1.0f, 1.45f, -2.68f), Quaternion.Euler(0f, 180f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("Center Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, 1.0f), new Vector3(3.5f, 3.08f, 1.0f) }, new Vector3(1.0f, 1.45f, 4.32f), Quaternion.Euler(0f, 180f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("North Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, 8.2f), new Vector3(3.5f, 3.08f, 8.2f) }, new Vector3(1.0f, 1.45f, 4.68f), Quaternion.identity));
+            allSwitches.Add(BuildZoneAndSwitch("Vault South", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, -6.2f) }, new Vector3(13.82f, 1.45f, -6.2f), Quaternion.Euler(0f, -90f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("Vault Center", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, 1.0f) }, new Vector3(13.82f, 1.45f, 1.0f), Quaternion.Euler(0f, -90f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("Vault North", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, 8.2f) }, new Vector3(13.82f, 1.45f, 8.2f), Quaternion.Euler(0f, -90f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("West Gallery", zonesRoot, switchesRoot, new[] { new Vector3(-11.0f, 3.08f, -6.0f), new Vector3(-11.0f, 3.08f, 1.0f), new Vector3(-11.0f, 3.08f, 8.0f) }, new Vector3(-13.82f, 1.45f, 9.8f), Quaternion.Euler(0f, 90f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("East Crossway", zonesRoot, switchesRoot, new[] { new Vector3(8.5f, 3.08f, -6.0f), new Vector3(8.5f, 3.08f, 1.0f), new Vector3(8.5f, 3.08f, 8.0f) }, new Vector3(9.82f, 1.45f, -9.0f), Quaternion.Euler(0f, -90f, 0f)));
 
-            allVents.Add(BuildFogVent("FogVent_F4_EastEnd", ventsRoot, new Vector3(13.84f, 2.25f, 1.0f), Quaternion.Euler(0f, -90f, 0f)));
-            allVents.Add(BuildFogVent("FogVent_F4_NorthEnd", ventsRoot, new Vector3(-4.0f, 2.25f, 11.84f), Quaternion.Euler(0f, 180f, 0f)));
-            AddStandardSpineExitSigns("F4", signsRoot, allExitSigns);
+            // 2 Fog Vents at both ends of the East Cross-Aisle (door-free walls!)
+            allVents.Add(BuildFogVent("FogVent_F4_NorthCross", ventsRoot, new Vector3(8.5f, 2.25f, 11.84f), Quaternion.Euler(0f, 180f, 0f)));
+            allVents.Add(BuildFogVent("FogVent_F4_SouthCross", ventsRoot, new Vector3(8.5f, 2.25f, -9.84f), Quaternion.identity));
+
+            allExitSigns.Add(BuildExitSign("ExitSign_F4_AisleN", signsRoot, new Vector3(0f, 2.80f, 8.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F4_AisleM", signsRoot, new Vector3(0f, 2.80f, 1.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F4_AisleS", signsRoot, new Vector3(0f, 2.80f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F4_WestN", signsRoot, new Vector3(-11.0f, 2.80f, 2.0f), Quaternion.identity));
+            allExitSigns.Add(BuildExitSign("ExitSign_F4_Elevator", signsRoot, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(allSwitches, allDoors, allVents, allExitSigns, allMoonLights);
@@ -71,13 +153,14 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // PREFAB 5: FLOOR 5 — Act 2 Opener (Option C: Wrong Proportions!)
-        // Over-tall 3.65m walls & 2.70m doors, desks facing walls, dark stain near switch.
+        // PREFAB 5: FLOOR 5 (Act 2 Opener) — BESPOKE TALL ZIG-ZAG "S-CORRIDOR" (3.70m!)
+        // Wrong proportions (3.70m walls, 2.72m tall doors), winding S-bend corridor,
+        // desks shoved flat facing solid walls, blood stain beside far switch!
         // =========================================================================
         private static GameObject BuildAndSaveFloor5Prefab()
         {
-            const float TallH = 3.65f;
-            const float TallDoorH = 2.70f;
+            const float TallH = 3.70f;
+            const float TallDoorH = 2.72f;
             UseAct2Theme(TallH);
 
             var root = new GameObject("Floor_05_Layout");
@@ -96,39 +179,75 @@ namespace AllOfTheLights.Editor
             var allExitSigns = new List<ExitSignController>();
             var allMoonLights = new List<Light>();
 
-            BuildStandardSpineShell(env, doorsRoot, moonRoot, allDoors, allMoonLights, _matTilesDirtyAct2, _matCeilingAct2, TallH, TallDoorH, addAeroStripe: true);
+            // Act 2 uses weathered dirty stone tiles (Tiles141) — stark contrast from clean Act 1!
+            CreateBox("FloorSlab", env, new Vector3(0.06f, -0.1f, 1f), new Vector3(28.36f, 0.2f, 22.5f), _matTilesDirtyAct2);
+            CreateBox("CeilingSlab", env, new Vector3(0.06f, TallH + 0.1f, 1f), new Vector3(28.36f, 0.2f, 22.5f), _matCeilingAct2);
 
-            // Uncanny Wrong-Proportion props: desks crammed flush facing solid walls, chairs turned directly into corners!
-            CreateBox("WallFacingDesk_1", propsRoot, new Vector3(-13.35f, 0.44f, 1.5f), new Vector3(0.95f, 0.88f, 2.4f), _matProp);
-            BuildOfficeChair("WallFacingChair_1", propsRoot, new Vector3(-12.55f, 0f, 1.5f), Quaternion.Euler(0f, -90f, 0f), _matDarkMetalAct2);
+            BuildWestElevatorAnchorWall(env, -10f, 12f, TallH, addAeroStripe: true);
+            CreateWallSegment("Wall_East", env, -10f, 12f, 14f, false);
+            CreateWallSegment("Wall_South", env, -14.125f, 14.125f, -10f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_North_W", env, -14.125f, 4f, 12f, true);
+            CreateWindowWall("Window_North_F5", env, moonRoot, new Vector3(6.5f, 0f, 12f), 5.0f, true, Vector3.back, allMoonLights);
+            CreateWallSegment("Wall_North_E", env, 9f, 14.125f, 12f, true);
 
-            CreateBox("WallFacingDesk_2", propsRoot, new Vector3(13.35f, 0.44f, -5.2f), new Vector3(0.95f, 0.88f, 2.6f), _matProp);
-            BuildOfficeChair("WallFacingChair_2", propsRoot, new Vector3(12.55f, 0f, -5.2f), Quaternion.Euler(0f, 90f, 0f), _matDarkMetalAct2);
+            // UNIQUE S-BEND ZIG-ZAG CORRIDOR:
+            // Long divider 1 at Z = -3.0 (from X = -14.125 .. +9.0 -> forces full walk East to X=+9..+14 to turn North!)
+            CreateWallSegment("Wall_ZigZag_1", env, -14.125f, 9.0f, -3.0f, true, addAeroStripe: true);
+            // Long divider 2 at Z = +4.5 (from X = -8.5 .. +14.125 -> forces full walk BACK WEST to X=-14..-8.5 to turn North!)
+            CreateWallSegment("Wall_ZigZag_2", env, -8.5f, 14.125f, 4.5f, true, addAeroStripe: true);
 
-            CreateBox("WallFacingDesk_3", propsRoot, new Vector3(2.0f, 0.44f, 11.35f), new Vector3(2.8f, 0.88f, 0.95f), _matProp);
-            BuildOfficeChair("WallFacingChair_3", propsRoot, new Vector3(2.0f, 0f, 10.55f), Quaternion.identity, _matDarkMetalAct2);
+            // Tall uncanny partition rooms branching off the S-bend (with 2.72m over-tall doors!)
+            // South Pocket Room (X=-4..+4, Z=-10..-6.2)
+            CreateWallSegment("Wall_SouthRoom_W", env, -10f, -6.2f, -4f, false);
+            CreateWallSegment("Wall_SouthRoom_E", env, -10f, -6.2f, 4f, false);
+            CreateWallSegment("Wall_SouthRoom_N1", env, -4.125f, -0.7f, -6.2f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_SouthRoom_N2", env, 0.7f, 4.125f, -6.2f, true, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F5_SouthPocket", doorsRoot, new Vector3(0f, 0f, -6.2f), true, 92f, TallDoorH));
 
-            // Unnaturally tall slender pillar/cabinet exaggerating vertical unease
-            CreateBox("OversizedCabinet_1", propsRoot, new Vector3(-12.8f, 1.65f, 8.5f), new Vector3(0.7f, 3.30f, 1.1f), _matDarkMetalAct2);
-            CreateBox("OversizedCabinet_2", propsRoot, new Vector3(9.5f, 1.65f, 9.8f), new Vector3(0.7f, 3.30f, 1.1f), _matDarkMetalAct2);
+            // Middle Wing Side Office (X=+1..+8, Z=-3.0..+1.0)
+            CreateWallSegment("Wall_MidOffice_W", env, -3.0f, 1.0f, 1f, false);
+            CreateWallSegment("Wall_MidOffice_E", env, -3.0f, 1.0f, 8f, false);
+            CreateWallSegment("Wall_MidOffice_N1", env, 0.875f, 3.8f, 1.0f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_MidOffice_N2", env, 5.2f, 8.125f, 1.0f, true, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F5_MidOffice", doorsRoot, new Vector3(4.5f, 0f, 1.0f), true, 92f, TallDoorH));
 
-            // Faint dried blood stain right next to the East Crossway light switch!
-            BuildBloodDecal("BloodStain_F5_Switch", propsRoot, new Vector3(13.84f, 1.42f, -0.55f), Quaternion.Euler(0f, 90f, 0f), new Vector3(0.95f, 0.85f, 1f));
-            BuildBloodDecal("BloodStain_F5_Floor", propsRoot, new Vector3(13.2f, 0.008f, -0.45f), Quaternion.Euler(90f, 20f, 0f), new Vector3(1.1f, 0.9f, 1f));
+            // North-East Dead-End Room (X=+5..+14, Z=+4.5..+12)
+            CreateWallSegment("Wall_NEOffice_W1", env, 4.5f, 7.5f, 5f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_NEOffice_W2", env, 8.9f, 12f, 5f, false, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F5_NEOffice", doorsRoot, new Vector3(5f, 0f, 8.2f), false, 92f, TallDoorH));
+
+            // Uncanny Wrong-Proportion props: desks pressed flush facing solid walls + unnaturally tall skinny cabinets
+            CreateBox("WallFacingDesk_S", propsRoot, new Vector3(0f, 0.44f, -9.35f), new Vector3(2.8f, 0.88f, 0.95f), _matProp);
+            BuildOfficeChair("WallFacingChair_S", propsRoot, new Vector3(0f, 0f, -8.55f), Quaternion.Euler(0f, 180f, 0f), _matDarkMetalAct2);
+            CreateBox("WallFacingDesk_M", propsRoot, new Vector3(4.5f, 0.44f, -2.35f), new Vector3(2.6f, 0.88f, 0.95f), _matProp);
+            BuildOfficeChair("WallFacingChair_M", propsRoot, new Vector3(4.5f, 0f, -1.55f), Quaternion.Euler(0f, 180f, 0f), _matDarkMetalAct2);
+            CreateBox("WallFacingDesk_N", propsRoot, new Vector3(13.35f, 0.44f, 8.2f), new Vector3(0.95f, 0.88f, 2.8f), _matProp);
+            BuildOfficeChair("WallFacingChair_N", propsRoot, new Vector3(12.55f, 0f, 8.2f), Quaternion.Euler(0f, 90f, 0f), _matDarkMetalAct2);
+            CreateBox("TallCabinet_1", propsRoot, new Vector3(13.2f, 1.72f, -6.5f), new Vector3(0.7f, 3.44f, 1.1f), _matDarkMetalAct2);
+            CreateBox("TallCabinet_2", propsRoot, new Vector3(-13.2f, 1.72f, 8.5f), new Vector3(0.7f, 3.44f, 1.1f), _matDarkMetalAct2);
+
+            // Dried blood stain right beside the NE Office switch!
+            BuildBloodDecal("BloodStain_F5_Switch", propsRoot, new Vector3(13.84f, 1.42f, 6.2f), Quaternion.Euler(0f, 90f, 0f), new Vector3(1.1f, 0.95f, 1f));
+            BuildBloodDecal("BloodStain_F5_Floor", propsRoot, new Vector3(13.0f, 0.008f, 6.3f), Quaternion.Euler(90f, 18f, 0f), new Vector3(1.2f, 1.0f, 1f));
 
             float ly = TallH - 0.12f;
-            allSwitches.Add(BuildZoneAndSwitch("South Wing", zonesRoot, switchesRoot, new[] { new Vector3(0.5f, ly, -5.5f), new Vector3(3.8f, ly, -5.5f) }, new Vector3(5.82f, 1.45f, -7.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Far Archive", zonesRoot, switchesRoot, new[] { new Vector3(9.5f, ly, -5.5f) }, new Vector3(13.82f, 1.45f, -7.8f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
-            allSwitches.Add(BuildZoneAndSwitch("West Room A", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, ly, 1.5f) }, new Vector3(-13.82f, 1.45f, 3.4f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
-            allSwitches.Add(BuildZoneAndSwitch("West Room B", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, ly, 8.5f) }, new Vector3(-13.82f, 1.45f, 9.8f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
-            allSwitches.Add(BuildZoneAndSwitch("North Annex", zonesRoot, switchesRoot, new[] { new Vector3(2.0f, ly, 7.5f) }, new Vector3(5.82f, 1.45f, 10.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Server Alcove", zonesRoot, switchesRoot, new[] { new Vector3(10.0f, ly, 7.2f) }, new Vector3(13.82f, 1.45f, 9.6f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
-            allSwitches.Add(BuildZoneAndSwitch("East Corridor", zonesRoot, switchesRoot, new[] { new Vector3(2.0f, ly, 1.0f), new Vector3(9.5f, ly, 1.0f) }, new Vector3(13.82f, 1.45f, -0.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Main Spine", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, ly, -6.0f), new Vector3(-4.0f, ly, -5.5f), new Vector3(-4.0f, ly, 1.0f), new Vector3(-4.0f, ly, 7.8f) }, new Vector3(5.2f, 1.45f, 2.82f), Quaternion.Euler(0f, 180f, 0f), ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("South Leg", zonesRoot, switchesRoot, new[] { new Vector3(-9.5f, ly, -6.0f), new Vector3(-3.0f, ly, -4.6f), new Vector3(5.0f, ly, -4.6f) }, new Vector3(7.5f, 1.45f, -3.18f), Quaternion.Euler(0f, 180f, 0f), ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("South Pocket", zonesRoot, switchesRoot, new[] { new Vector3(0f, ly, -8.0f) }, new Vector3(3.82f, 1.45f, -8.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("East Bend", zonesRoot, switchesRoot, new[] { new Vector3(11.5f, ly, -6.0f), new Vector3(11.5f, ly, 1.0f) }, new Vector3(13.82f, 1.45f, -2.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Mid Pocket", zonesRoot, switchesRoot, new[] { new Vector3(4.5f, ly, -1.0f) }, new Vector3(7.82f, 1.45f, -1.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Middle Leg", zonesRoot, switchesRoot, new[] { new Vector3(4.5f, ly, 2.8f), new Vector3(-3.5f, ly, 1.0f) }, new Vector3(-4.0f, 1.45f, -2.82f), Quaternion.identity, ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("West Turn", zonesRoot, switchesRoot, new[] { new Vector3(-11.0f, ly, 1.0f), new Vector3(-11.0f, ly, 8.0f) }, new Vector3(-13.82f, 1.45f, 10.2f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("North Leg", zonesRoot, switchesRoot, new[] { new Vector3(-4.0f, ly, 8.2f), new Vector3(2.0f, ly, 8.2f) }, new Vector3(0.0f, 1.45f, 4.68f), Quaternion.identity, ArtPalette.LightUncannyDim, 14.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Far NE Room", zonesRoot, switchesRoot, new[] { new Vector3(9.5f, ly, 8.2f) }, new Vector3(13.82f, 1.45f, 6.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14.5f));
 
-            allVents.Add(BuildFogVent("FogVent_F5_EastEnd", ventsRoot, new Vector3(13.84f, 2.45f, 1.0f), Quaternion.Euler(0f, -90f, 0f)));
-            allVents.Add(BuildFogVent("FogVent_F5_NorthEnd", ventsRoot, new Vector3(-4.0f, 2.45f, 11.84f), Quaternion.Euler(0f, 180f, 0f)));
-            AddStandardSpineExitSigns("F5", signsRoot, allExitSigns, yPos: 2.95f);
+            allVents.Add(BuildFogVent("FogVent_F5_NorthEnd", ventsRoot, new Vector3(13.84f, 2.50f, 10.0f), Quaternion.Euler(0f, -90f, 0f)));
+            allVents.Add(BuildFogVent("FogVent_F5_MidWest", ventsRoot, new Vector3(-13.84f, 2.50f, 0.5f), Quaternion.Euler(0f, 90f, 0f)));
+
+            allExitSigns.Add(BuildExitSign("ExitSign_F5_North", signsRoot, new Vector3(-2.0f, 3.05f, 8.2f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F5_WestBend", signsRoot, new Vector3(-11.0f, 3.05f, 4.5f), Quaternion.identity));
+            allExitSigns.Add(BuildExitSign("ExitSign_F5_Mid", signsRoot, new Vector3(2.0f, 3.05f, 2.8f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F5_EastBend", signsRoot, new Vector3(11.5f, 3.05f, -3.0f), Quaternion.identity));
+            allExitSigns.Add(BuildExitSign("ExitSign_F5_Elevator", signsRoot, new Vector3(-13.6f, 2.75f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(allSwitches, allDoors, allVents, allExitSigns, allMoonLights);
@@ -137,8 +256,9 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // PREFAB 6: FLOOR 6 — Act 2 (Option A: Uncanny Furniture Hall + MON-02 Tease!)
-        // Chairs stacked toward ceiling, flickering green bulbs, blood smear into closet.
+        // PREFAB 6: FLOOR 6 (Act 2) — BESPOKE H-SHAPED TWIN WINGS + GLASS SKYBRIDGE!
+        // West Wing & East Wing joined by central glass corridor flanking 2 dark lightwells
+        // with towering chair stacks, flickering green lights, blood-drag closet & MON-02 tease!
         // =========================================================================
         private static GameObject BuildAndSaveFloor6Prefab()
         {
@@ -159,34 +279,75 @@ namespace AllOfTheLights.Editor
             var allExitSigns = new List<ExitSignController>();
             var allMoonLights = new List<Light>();
 
-            BuildRingAtriumShell(env, doorsRoot, moonRoot, allDoors, allMoonLights, _matFloorAct2, _matCeilingAct2);
+            CreateBox("FloorSlab", env, new Vector3(0.06f, -0.1f, 0f), new Vector3(28.36f, 0.2f, 24.5f), _matFloorAct2);
+            CreateBox("CeilingSlab", env, new Vector3(0.06f, WallH + 0.1f, 0f), new Vector3(28.36f, 0.2f, 24.5f), _matCeilingAct2);
 
-            // Signature Floor 6 Option A props: chairs stacked impossibly toward the ceiling!
-            BuildStackedChairTower(propsRoot, new Vector3(1.0f, 0f, 0.0f), 4);
-            BuildStackedChairTower(propsRoot, new Vector3(-4.5f, 0f, -9.8f), 3);
-            BuildStackedChairTower(propsRoot, new Vector3(10.8f, 0f, 3.8f), 4);
+            BuildWestElevatorAnchorWall(env, -12f, 12f, WallH, addAeroStripe: true);
+            CreateWallSegment("Wall_East", env, -12f, 12f, 14f, false);
+            CreateWallSegment("Wall_South", env, -14.125f, 14.125f, -12f, true);
+            CreateWallSegment("Wall_North", env, -14.125f, 14.125f, 12f, true);
 
-            // Dried blood smear trail dragging across the North ring corridor right into Suite 205 (closet)!
-            BuildBloodDecal("BloodDrag_1", propsRoot, new Vector3(-2.0f, 0.008f, 5.2f), Quaternion.Euler(90f, 5f, 0f), new Vector3(1.4f, 2.2f, 1f));
-            BuildBloodDecal("BloodDrag_2", propsRoot, new Vector3(-2.0f, 0.008f, 6.6f), Quaternion.Euler(90f, -8f, 0f), new Vector3(1.2f, 1.8f, 1f));
-            BuildBloodDecal("BloodDrag_ClosetWall", propsRoot, new Vector3(-2.0f, 1.05f, 11.84f), Quaternion.Euler(0f, 180f, 0f), new Vector3(1.6f, 1.2f, 1f));
+            // H-SHAPE: West Wing (X=-14..-4) | Central Glass Skybridge (X=-4..+4, Z=-2.5..+2.5) | East Wing (X=+4..+14)
+            // Walls sealing North & South Lightwells (X=-4..+4, Z=+2.5..+12 & Z=-12..-2.5) with glass partitions facing skybridge!
+            CreateWallSegment("Wall_WestWing_E_S", env, -12f, -2.5f, -4f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_WestWing_E_N", env, 2.5f, 12f, -4f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_EastWing_W_S", env, -12f, -2.5f, 4f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_EastWing_W_N", env, 2.5f, 12f, 4f, false, addAeroStripe: true);
 
-            // 8 Zones with eerie sickly green flickering fluorescent bulbs!
-            allSwitches.Add(BuildZoneAndSwitch("Suite 601", zonesRoot, switchesRoot, new[] { new Vector3(-4.0f, 3.08f, -9.5f) }, new Vector3(-6.82f, 1.45f, -9.8f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 14f, flicker: true));
-            allSwitches.Add(BuildZoneAndSwitch("Suite 602", zonesRoot, switchesRoot, new[] { new Vector3(5.0f, 3.08f, -9.5f), new Vector3(10.5f, 3.08f, -9.5f) }, new Vector3(13.82f, 1.45f, -9.6f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 14f));
-            allSwitches.Add(BuildZoneAndSwitch("Suite 603", zonesRoot, switchesRoot, new[] { new Vector3(11.0f, 3.08f, -3.5f) }, new Vector3(13.82f, 1.45f, -3.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 14f, flicker: true));
-            allSwitches.Add(BuildZoneAndSwitch("Suite 604", zonesRoot, switchesRoot, new[] { new Vector3(11.0f, 3.08f, 3.5f) }, new Vector3(13.82f, 1.45f, 5.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 14f));
-            allSwitches.Add(BuildZoneAndSwitch("Closet 605", zonesRoot, switchesRoot, new[] { new Vector3(-2.0f, 3.08f, 9.5f) }, new Vector3(-6.82f, 1.45f, 9.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 12f, flicker: true));
-            allSwitches.Add(BuildZoneAndSwitch("Suite 606", zonesRoot, switchesRoot, new[] { new Vector3(6.5f, 3.08f, 9.5f), new Vector3(11.0f, 3.08f, 9.5f) }, new Vector3(13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 14f));
-            allSwitches.Add(BuildZoneAndSwitch("Storage W", zonesRoot, switchesRoot, new[] { new Vector3(-10.5f, 3.08f, 4.5f), new Vector3(-10.5f, 3.08f, 9.2f) }, new Vector3(-13.82f, 1.45f, 4.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Atrium Ring", zonesRoot, switchesRoot, new[] { new Vector3(-10.5f, 3.08f, -6.0f), new Vector3(-5.0f, 3.08f, -5.5f), new Vector3(-5.0f, 3.08f, 5.5f), new Vector3(1.0f, 3.08f, -5.5f), new Vector3(1.0f, 3.08f, 5.5f), new Vector3(6.5f, 3.08f, 0.0f) }, new Vector3(7.82f, 1.45f, 0.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 13.5f, flicker: true));
+            CreateInteriorGlassPartition("Skybridge_Glass_S", env, new Vector3(0f, 0f, -2.5f), 8.0f, true);
+            CreateInteriorGlassPartition("Skybridge_Glass_N", env, new Vector3(0f, 0f, 2.5f), 8.0f, true);
+            CreateBox("BridgePost_SW", env, new Vector3(-4f, WallH * 0.5f, -2.5f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
+            CreateBox("BridgePost_NW", env, new Vector3(-4f, WallH * 0.5f, 2.5f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
+            CreateBox("BridgePost_SE", env, new Vector3(4f, WallH * 0.5f, -2.5f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
+            CreateBox("BridgePost_NE", env, new Vector3(4f, WallH * 0.5f, 2.5f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
 
-            // MON-02 Distant Tease ONLY on Floor 6 (watches from across dark East ring then vanishes into shadows!)
-            BuildMonsterMon02(root.transform, new Vector3(6.5f, 0f, 5.4f), new List<Vector3> { new(6.5f, 0f, 5.4f), new(6.5f, 0f, -5.2f) }, teaseOnly: true);
+            // West Wing Sub-Rooms (North Storage Z=+5..+12 & South Alcove Z=-12..-9)
+            CreateWallSegment("Wall_WestN_S1", env, -14.125f, -9.7f, 5f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_WestN_S2", env, -8.3f, -3.875f, 5f, true, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F6_WestStorage", doorsRoot, new Vector3(-9f, 0f, 5f), true, 92f));
 
-            allVents.Add(BuildFogVent("FogVent_F6_EastRing", ventsRoot, new Vector3(7.84f, 2.25f, 1.2f), Quaternion.Euler(0f, -90f, 0f)));
-            allVents.Add(BuildFogVent("FogVent_F6_NorthWall", ventsRoot, new Vector3(1.5f, 2.25f, 6.84f), Quaternion.Euler(0f, 180f, 0f)));
-            AddRingExitSigns("F6", signsRoot, allExitSigns);
+            // East Wing Sub-Rooms (South Office Z=-12..-4.5 & North-East BLOOD-DRAG CLOSET Z=+4.5..+12!)
+            CreateWallSegment("Wall_EastS_N1", env, 3.875f, 8.3f, -4.5f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_EastS_N2", env, 9.7f, 14.125f, -4.5f, true, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F6_EastSouth", doorsRoot, new Vector3(9f, 0f, -4.5f), true, 92f));
+
+            CreateWallSegment("Wall_EastCloset_S1", env, 3.875f, 8.3f, 4.5f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_EastCloset_S2", env, 9.7f, 14.125f, 4.5f, true, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F6_BloodCloset", doorsRoot, new Vector3(9f, 0f, 4.5f), true, 92f));
+
+            // Uncanny Chair Towers standing eerily inside BOTH glass lightwells AND inside East Wing!
+            BuildStackedChairTower(propsRoot, new Vector3(0f, 0f, 6.2f), 4);
+            BuildStackedChairTower(propsRoot, new Vector3(-1.8f, 0f, -6.5f), 4);
+            BuildStackedChairTower(propsRoot, new Vector3(1.8f, 0f, -6.0f), 3);
+            BuildStackedChairTower(propsRoot, new Vector3(-10.5f, 0f, 8.8f), 4);
+            BuildStackedChairTower(propsRoot, new Vector3(11.5f, 0f, -8.5f), 4);
+
+            // Dried blood drag trail leading straight off the Glass Skybridge into the NE Blood Closet!
+            BuildBloodDecal("BloodDrag_F6_1", propsRoot, new Vector3(7.5f, 0.008f, 1.5f), Quaternion.Euler(90f, 25f, 0f), new Vector3(1.5f, 2.4f, 1f));
+            BuildBloodDecal("BloodDrag_F6_2", propsRoot, new Vector3(9.0f, 0.008f, 3.6f), Quaternion.Euler(90f, 0f, 0f), new Vector3(1.3f, 2.2f, 1f));
+            BuildBloodDecal("BloodDrag_F6_3", propsRoot, new Vector3(9.0f, 0.008f, 7.2f), Quaternion.Euler(90f, -10f, 0f), new Vector3(1.6f, 2.6f, 1f));
+            BuildBloodDecal("BloodDrag_F6_Wall", propsRoot, new Vector3(9.0f, 1.15f, 11.84f), Quaternion.Euler(0f, 180f, 0f), new Vector3(2.2f, 1.5f, 1f));
+
+            // 8 Zones with flickering sickly green bulbs
+            allSwitches.Add(BuildZoneAndSwitch("West Gallery S", zonesRoot, switchesRoot, new[] { new Vector3(-9.5f, 3.08f, -6.5f), new Vector3(-6.5f, 3.08f, -9.5f) }, new Vector3(-4.18f, 1.45f, -9.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 14f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("West Gallery N", zonesRoot, switchesRoot, new[] { new Vector3(-9.0f, 3.08f, 0.0f), new Vector3(-9.0f, 3.08f, 3.2f) }, new Vector3(-13.82f, 1.45f, 2.0f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 14f));
+            allSwitches.Add(BuildZoneAndSwitch("West Storage", zonesRoot, switchesRoot, new[] { new Vector3(-9.0f, 3.08f, 8.5f) }, new Vector3(-13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 13.5f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("Glass Skybridge", zonesRoot, switchesRoot, new[] { new Vector3(-1.5f, 3.08f, 0.0f), new Vector3(1.5f, 3.08f, 0.0f) }, new Vector3(4.18f, 1.45f, 3.4f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 14f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("East Wing Hub", zonesRoot, switchesRoot, new[] { new Vector3(7.0f, 3.08f, 0.0f), new Vector3(11.5f, 3.08f, 0.0f) }, new Vector3(13.82f, 1.45f, 2.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 14f));
+            allSwitches.Add(BuildZoneAndSwitch("East South Hall", zonesRoot, switchesRoot, new[] { new Vector3(7.5f, 3.08f, -8.5f), new Vector3(11.5f, 3.08f, -8.5f) }, new Vector3(13.82f, 1.45f, -10.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 14f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("Blood Closet NE", zonesRoot, switchesRoot, new[] { new Vector3(9.0f, 3.08f, 8.2f) }, new Vector3(13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12.5f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("Lightwell Glow", zonesRoot, switchesRoot, new[] { new Vector3(0f, 3.08f, 6.2f), new Vector3(0f, 3.08f, -6.5f) }, new Vector3(4.18f, 1.45f, -3.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 13f));
+
+            // MON-02 Distant Tease across the Glass Skybridge!
+            BuildMonsterMon02(root.transform, new Vector3(8.5f, 0f, 0.0f), new List<Vector3> { new(8.5f, 0f, 0f), new(8.5f, 0f, -3.2f) }, teaseOnly: true);
+
+            allVents.Add(BuildFogVent("FogVent_F6_EastHub", ventsRoot, new Vector3(13.84f, 2.25f, 0.0f), Quaternion.Euler(0f, -90f, 0f)));
+            allVents.Add(BuildFogVent("FogVent_F6_EastSouth", ventsRoot, new Vector3(13.84f, 2.25f, -8.0f), Quaternion.Euler(0f, -90f, 0f)));
+
+            allExitSigns.Add(BuildExitSign("ExitSign_F6_EastHub", signsRoot, new Vector3(7.0f, 2.80f, 0.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F6_Bridge", signsRoot, new Vector3(0.0f, 2.80f, 0.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F6_West", signsRoot, new Vector3(-9.0f, 2.80f, -2.0f), Quaternion.identity));
+            allExitSigns.Add(BuildExitSign("ExitSign_F6_Elevator", signsRoot, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(allSwitches, allDoors, allVents, allExitSigns, allMoonLights);
@@ -195,8 +356,9 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // PREFAB 7: FLOOR 7 — Act 2 (Option C: Shadow Corridors + FULL MON-02!)
-        // Darker ambient, uncanny mannequin/coat silhouettes, active dark-aggressive MON-02.
+        // PREFAB 7: FLOOR 7 (Act 2) — BESPOKE STAGGERED PILLAR SHADOW HALL + 6 ALCOVES!
+        // Open dark concrete hall full of thick staggered columns + 6 enclosed perimeter alcoves
+        // filled with mannequin silhouettes + FULL ACTIVE MON-02 stalking between pillars!
         // =========================================================================
         private static GameObject BuildAndSaveFloor7Prefab()
         {
@@ -217,36 +379,86 @@ namespace AllOfTheLights.Editor
             var allExitSigns = new List<ExitSignController>();
             var allMoonLights = new List<Light>();
 
-            BuildStandardSpineShell(env, doorsRoot, moonRoot, allDoors, allMoonLights, _matFloorAct2, _matCeilingAct2, WallH, 2.27f, addAeroStripe: false);
+            CreateBox("FloorSlab", env, new Vector3(0.06f, -0.1f, 0f), new Vector3(28.36f, 0.2f, 22.5f), _matFloorAct2);
+            CreateBox("CeilingSlab", env, new Vector3(0.06f, WallH + 0.1f, 0f), new Vector3(28.36f, 0.2f, 22.5f), _matCeilingAct2);
 
-            // Uncanny humanoid mannequin/coat-rack silhouettes placed at hallway sightlines to fool the player's flashlight!
-            BuildMannequinSilhouette("Silhouette_SpineN", propsRoot, new Vector3(-4.0f, 0f, 10.6f), 180f);
-            BuildMannequinSilhouette("Silhouette_CrossE", propsRoot, new Vector3(12.2f, 0f, 1.6f), -90f);
-            BuildMannequinSilhouette("Silhouette_SuiteS", propsRoot, new Vector3(3.4f, 0f, -8.2f), -35f);
-            BuildMannequinSilhouette("Silhouette_Meeting", propsRoot, new Vector3(-11.8f, 0f, 2.4f), 75f);
-            BuildMannequinSilhouette("Silhouette_NorthRoom", propsRoot, new Vector3(4.2f, 0f, 9.4f), -140f);
-            BuildMannequinSilhouette("Silhouette_Archive", propsRoot, new Vector3(11.6f, 0f, -6.5f), -60f);
+            BuildWestElevatorAnchorWall(env, -11f, 11f, WallH, addAeroStripe: false);
+            CreateWallSegment("Wall_East", env, -11f, 11f, 14f, false);
+            CreateWallSegment("Wall_South", env, -14.125f, 14.125f, -11f, true);
+            CreateWallSegment("Wall_North", env, -14.125f, 14.125f, 11f, true);
 
-            // 9 Zones & Switches (dimmer pools -> deep shadows between fixtures!)
-            allSwitches.Add(BuildZoneAndSwitch("Shadow Suite A", zonesRoot, switchesRoot, new[] { new Vector3(1.5f, 3.08f, -5.5f) }, new Vector3(5.82f, 1.45f, -7.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Shadow Vault", zonesRoot, switchesRoot, new[] { new Vector3(10.0f, 3.08f, -5.5f) }, new Vector3(13.82f, 1.45f, -7.8f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("West Parlor", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, 1.5f) }, new Vector3(-13.82f, 1.45f, 1.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("North Storage", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, 8.5f) }, new Vector3(-13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Coat Room", zonesRoot, switchesRoot, new[] { new Vector3(2.0f, 3.08f, 7.5f) }, new Vector3(5.82f, 1.45f, 10.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Dark Server", zonesRoot, switchesRoot, new[] { new Vector3(10.0f, 3.08f, 7.5f) }, new Vector3(13.82f, 1.45f, 9.6f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Crossway Mid", zonesRoot, switchesRoot, new[] { new Vector3(2.0f, 3.08f, 1.0f) }, new Vector3(5.2f, 1.45f, 2.82f), Quaternion.Euler(0f, 180f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Crossway East", zonesRoot, switchesRoot, new[] { new Vector3(9.5f, 3.08f, 1.0f) }, new Vector3(13.82f, 1.45f, -0.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Spine Dark", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, -6.0f), new Vector3(-4.0f, 3.08f, -3.5f), new Vector3(-4.0f, 3.08f, 4.5f) }, new Vector3(-2.18f, 1.45f, 10.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.5f));
-
-            // FULL ACTIVE MON-02 (Dark-Aggressive Hunter!) patrolling the main cross/spine corridors
-            BuildMonsterMon02(root.transform, new Vector3(10.5f, 0f, 1.0f), new List<Vector3>
+            // 9 Massive Staggered Concrete Columns filling the open Shadow Hall (X=-9..+7, Z=-6..+6)
+            Vector3[] pillars =
             {
-                new(10.5f, 0f, 1.0f), new(-4.0f, 0f, 1.0f), new(-4.0f, 0f, 9.5f), new(-4.0f, 0f, -5.5f), new(2.5f, 0f, 1.0f)
-            }, teaseOnly: false, maxSpeed: 4.4f);
+                new(-8.0f, 1.6f, -4.0f), new(-8.0f, 1.6f, 2.5f),
+                new(-3.5f, 1.6f, -1.0f), new(-3.5f, 1.6f, 4.5f),
+                new(1.0f, 1.6f, -4.2f),  new(1.0f, 1.6f, 1.8f),
+                new(5.5f, 1.6f, -1.5f),  new(5.5f, 1.6f, 4.5f),
+                new(-3.5f, 1.6f, -5.2f)
+            };
+            for (int i = 0; i < pillars.Length; i++)
+            {
+                CreateBox($"ShadowPillar_{i + 1}", env, pillars[i], new Vector3(1.25f, WallH, 1.25f), _matWallAct2);
+                CreateBox($"ShadowPillarBase_{i + 1}", propsRoot, new Vector3(pillars[i].x, 0.08f, pillars[i].z), new Vector3(1.32f, 0.16f, 1.32f), _matTrim, collider: false);
+            }
 
-            allVents.Add(BuildFogVent("FogVent_F7_EastEnd", ventsRoot, new Vector3(13.84f, 2.25f, 1.0f), Quaternion.Euler(0f, -90f, 0f)));
-            allVents.Add(BuildFogVent("FogVent_F7_NorthEnd", ventsRoot, new Vector3(-4.0f, 2.25f, 11.84f), Quaternion.Euler(0f, 180f, 0f)));
-            AddStandardSpineExitSigns("F7", signsRoot, allExitSigns);
+            // 2 North Perimeter Alcoves (Z=+7..+11)
+            CreateWallSegment("Wall_NorthAlc_1", env, -14.125f, -9.7f, 7f, true);
+            CreateWallSegment("Wall_NorthAlc_2", env, -8.3f, 0.3f, 7f, true);
+            CreateWallSegment("Wall_NorthAlc_3", env, 1.7f, 9.125f, 7f, true);
+            CreateWallSegment("Wall_NorthAlc_Div", env, 7f, 11f, -4f, false);
+            allDoors.Add(CreateDoor("Door_F7_AlcoveNW", doorsRoot, new Vector3(-9f, 0f, 7f), true, 92f));
+            allDoors.Add(CreateDoor("Door_F7_AlcoveN", doorsRoot, new Vector3(1f, 0f, 7f), true, 92f));
+
+            // 2 South Perimeter Alcoves (Z=-11..-7)
+            CreateWallSegment("Wall_SouthAlc_1", env, -6.125f, -2.7f, -7f, true);
+            CreateWallSegment("Wall_SouthAlc_2", env, -1.3f, 4.3f, -7f, true);
+            CreateWallSegment("Wall_SouthAlc_3", env, 5.7f, 9.125f, -7f, true);
+            CreateWallSegment("Wall_SouthAlc_W", env, -11f, -7f, -6f, false);
+            CreateWallSegment("Wall_SouthAlc_Div", env, -11f, -7f, 1.5f, false);
+            allDoors.Add(CreateDoor("Door_F7_AlcoveSW", doorsRoot, new Vector3(-2f, 0f, -7f), true, 92f));
+            allDoors.Add(CreateDoor("Door_F7_AlcoveSE", doorsRoot, new Vector3(5f, 0f, -7f), true, 92f));
+
+            // 2 East Perimeter Alcoves (X=+9..+14)
+            CreateWallSegment("Wall_EastAlc_1", env, -11f, -6.7f, 9f, false);
+            CreateWallSegment("Wall_EastAlc_2", env, -5.3f, 3.3f, 9f, false);
+            CreateWallSegment("Wall_EastAlc_3", env, 4.7f, 11f, 9f, false);
+            CreateWallSegment("Wall_EastAlc_Div", env, 8.875f, 14.125f, -1f, true);
+            allDoors.Add(CreateDoor("Door_F7_AlcoveES", doorsRoot, new Vector3(9f, 0f, -6f), false, 92f));
+            allDoors.Add(CreateDoor("Door_F7_AlcoveEN", doorsRoot, new Vector3(9f, 0f, 4f), false, 92f));
+
+            // Uncanny humanoid mannequin/coat-rack silhouettes lurking behind columns & inside dark alcoves!
+            BuildMannequinSilhouette("Silhouette_Pillar1", propsRoot, new Vector3(-3.5f, 0f, 2.2f), -90f);
+            BuildMannequinSilhouette("Silhouette_Pillar2", propsRoot, new Vector3(3.2f, 0f, -3.5f), -45f);
+            BuildMannequinSilhouette("Silhouette_AlcNW", propsRoot, new Vector3(-11.5f, 0f, 9.5f), 135f);
+            BuildMannequinSilhouette("Silhouette_AlcN", propsRoot, new Vector3(3.5f, 0f, 9.5f), 180f);
+            BuildMannequinSilhouette("Silhouette_AlcSE", propsRoot, new Vector3(6.5f, 0f, -9.5f), 20f);
+            BuildMannequinSilhouette("Silhouette_AlcEN", propsRoot, new Vector3(12.2f, 0f, 7.2f), -120f);
+            BuildMannequinSilhouette("Silhouette_AlcES", propsRoot, new Vector3(12.2f, 0f, -8.2f), -60f);
+
+            // 9 Zones & Switches (6 perimeter alcoves + 3 mounted directly on massive Shadow Pillars!)
+            allSwitches.Add(BuildZoneAndSwitch("Pillar Row W", zonesRoot, switchesRoot, new[] { new Vector3(-10.5f, 3.08f, -5.5f), new Vector3(-6.0f, 3.08f, 0.0f) }, new Vector3(-3.5f, 1.45f, -0.32f), Quaternion.identity, ArtPalette.LightUncannyDim, 11.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Pillar Row Mid", zonesRoot, switchesRoot, new[] { new Vector3(-1.2f, 3.08f, -3.0f), new Vector3(-1.2f, 3.08f, 3.5f) }, new Vector3(1.0f, 1.45f, 2.48f), Quaternion.identity, ArtPalette.LightUncannyDim, 11.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Pillar Row E", zonesRoot, switchesRoot, new[] { new Vector3(3.5f, 3.08f, -2.5f), new Vector3(3.5f, 3.08f, 3.0f), new Vector3(7.5f, 3.08f, 0.0f) }, new Vector3(5.5f, 1.45f, -0.82f), Quaternion.identity, ArtPalette.LightUncannyDim, 11.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Alcove NW", zonesRoot, switchesRoot, new[] { new Vector3(-9.0f, 3.08f, 9.0f) }, new Vector3(-13.82f, 1.45f, 9.0f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
+            allSwitches.Add(BuildZoneAndSwitch("Alcove North", zonesRoot, switchesRoot, new[] { new Vector3(2.5f, 3.08f, 9.0f) }, new Vector3(8.82f, 1.45f, 9.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
+            allSwitches.Add(BuildZoneAndSwitch("Alcove SW", zonesRoot, switchesRoot, new[] { new Vector3(-2.0f, 3.08f, -9.0f) }, new Vector3(-5.82f, 1.45f, -9.0f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
+            allSwitches.Add(BuildZoneAndSwitch("Alcove SE", zonesRoot, switchesRoot, new[] { new Vector3(5.0f, 3.08f, -9.0f) }, new Vector3(8.82f, 1.45f, -9.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
+            allSwitches.Add(BuildZoneAndSwitch("Alcove East S", zonesRoot, switchesRoot, new[] { new Vector3(11.5f, 3.08f, -6.0f) }, new Vector3(13.82f, 1.45f, -6.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
+            allSwitches.Add(BuildZoneAndSwitch("Alcove East N", zonesRoot, switchesRoot, new[] { new Vector3(11.5f, 3.08f, 5.0f) }, new Vector3(13.82f, 1.45f, 5.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
+
+            // FULL ACTIVE MON-02 weaving between the staggered concrete columns!
+            BuildMonsterMon02(root.transform, new Vector3(7.2f, 0f, 0.5f), new List<Vector3>
+            {
+                new(7.2f, 0f, 0.5f), new(3.2f, 0f, 4.5f), new(-1.2f, 0f, 1.5f), new(-6.0f, 0f, -1.5f), new(3.2f, 0f, -5.5f)
+            }, teaseOnly: false, maxSpeed: 4.45f);
+
+            allVents.Add(BuildFogVent("FogVent_F7_EastCenter", ventsRoot, new Vector3(8.84f, 2.25f, 0.0f), Quaternion.Euler(0f, -90f, 0f)));
+            allVents.Add(BuildFogVent("FogVent_F7_NorthWall", ventsRoot, new Vector3(-3.0f, 2.25f, 6.84f), Quaternion.Euler(0f, 180f, 0f)));
+
+            allExitSigns.Add(BuildExitSign("ExitSign_F7_HallE", signsRoot, new Vector3(4.0f, 2.80f, 0.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F7_HallMid", signsRoot, new Vector3(-2.0f, 2.80f, -3.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F7_Elevator", signsRoot, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(allSwitches, allDoors, allVents, allExitSigns, allMoonLights);
@@ -255,8 +467,9 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // PREFAB 8: FLOOR 8 — Act 2 (Option B: Upside-Down Conference Wing + Relocating Switch!)
-        // Upside-down furniture bolted to the ceiling + crimson footprints on ceiling + MON-02 + NAR-A2-01.
+        // PREFAB 8: FLOOR 8 (Act 2) — BESPOKE TWIN GIANT CONFERENCE PAVILIONS (UPSIDE-DOWN!)
+        // Central wide promenade splitting into 2 monumental open Conference Halls (North & South)
+        // with giant upside-down tables/chairs & crimson boot prints across the ceiling + Relocating Switch!
         // =========================================================================
         private static GameObject BuildAndSaveFloor8Prefab()
         {
@@ -277,45 +490,99 @@ namespace AllOfTheLights.Editor
             var allExitSigns = new List<ExitSignController>();
             var allMoonLights = new List<Light>();
 
-            BuildRingAtriumShell(env, doorsRoot, moonRoot, allDoors, allMoonLights, _matTilesDirtyAct2, _matCeilingAct2);
+            CreateBox("FloorSlab", env, new Vector3(0.06f, -0.1f, 0f), new Vector3(28.36f, 0.2f, 24.5f), _matTilesDirtyAct2);
+            CreateBox("CeilingSlab", env, new Vector3(0.06f, WallH + 0.1f, 0f), new Vector3(28.36f, 0.2f, 24.5f), _matCeilingAct2);
 
-            // Upside-down conference tables & chairs mounted straight onto the CEILING (Y = WallH)!
-            CreateBox("CeilingTable_1", propsRoot, new Vector3(1.0f, WallH - 0.42f, -5.5f), new Vector3(3.2f, 0.84f, 1.2f), _matProp, collider: false);
-            CreateBox("CeilingTable_2", propsRoot, new Vector3(1.0f, WallH - 0.42f, 5.5f), new Vector3(3.2f, 0.84f, 1.2f), _matProp, collider: false);
-            BuildOfficeChair("CeilingChair_1", propsRoot, new Vector3(-0.2f, WallH, -5.5f), Quaternion.Euler(180f, 25f, 0f), _matDarkMetalAct2, collider: false);
-            BuildOfficeChair("CeilingChair_2", propsRoot, new Vector3(2.2f, WallH, -5.5f), Quaternion.Euler(180f, -30f, 0f), _matDarkMetalAct2, collider: false);
-            BuildOfficeChair("CeilingChair_3", propsRoot, new Vector3(6.5f, WallH, 0.5f), Quaternion.Euler(180f, 90f, 0f), _matDarkMetalAct2, collider: false);
-            BuildOfficeChair("CeilingChair_4", propsRoot, new Vector3(-5.0f, WallH, 1.2f), Quaternion.Euler(180f, -90f, 0f), _matDarkMetalAct2, collider: false);
+            BuildWestElevatorAnchorWall(env, -12f, 12f, WallH, addAeroStripe: true);
+            CreateWallSegment("Wall_East", env, -12f, 12f, 14f, false);
+            CreateWallSegment("Wall_South_W", env, -14.125f, -2f, -12f, true);
+            CreateWindowWall("Window_South_Conf", env, moonRoot, new Vector3(2f, 0f, -12f), 8.0f, true, Vector3.forward, allMoonLights);
+            CreateWallSegment("Wall_South_E", env, 6f, 14.125f, -12f, true);
+            CreateWallSegment("Wall_North_W", env, -14.125f, -2f, 12f, true);
+            CreateWindowWall("Window_North_Conf", env, moonRoot, new Vector3(2f, 0f, 12f), 8.0f, true, Vector3.back, allMoonLights);
+            CreateWallSegment("Wall_North_E", env, 6f, 14.125f, 12f, true);
 
-            // Crimson blood footprints walking upside-down across the ring ceiling!
-            BuildBloodPrintsStrip("CeilingPrints_S", propsRoot, new Vector3(1.0f, WallH - 0.015f, -5.5f), Quaternion.Euler(-90f, 90f, 0f), new Vector3(1.1f, 7.0f, 1f));
-            BuildBloodPrintsStrip("CeilingPrints_N", propsRoot, new Vector3(1.0f, WallH - 0.015f, 5.5f), Quaternion.Euler(-90f, -90f, 0f), new Vector3(1.1f, 7.0f, 1f));
-            BuildBloodPrintsStrip("CeilingPrints_E", propsRoot, new Vector3(6.5f, WallH - 0.015f, 0.0f), Quaternion.Euler(-90f, 0f, 0f), new Vector3(1.1f, 7.0f, 1f));
+            // Central Grand Promenade (Z=-3..+3, X=-6..+14) framed by glass walls into the Twin Giant Conference Halls!
+            // West Entrance Hallway (X=-14..-6) leads up into Central Promenade & West Break Room (Z=+3..+12)
+            CreateWallSegment("Wall_WestBreak_S1", env, -14.125f, -10.7f, 3f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_WestBreak_S2", env, -9.3f, -5.875f, 3f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_WestBreak_E", env, 3f, 12f, -6f, false, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F8_WestBreak", doorsRoot, new Vector3(-10f, 0f, 3f), true, 92f));
 
-            // 8 Zones & Switches — Atrium Ring switch RELOCATES when player approaches near the west arch (triggers NAR-A2-01!)
-            allSwitches.Add(BuildZoneAndSwitch("Conf 801", zonesRoot, switchesRoot, new[] { new Vector3(-4.0f, 3.08f, -9.5f) }, new Vector3(-6.82f, 1.45f, -9.8f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Conf 802", zonesRoot, switchesRoot, new[] { new Vector3(5.0f, 3.08f, -9.5f), new Vector3(10.5f, 3.08f, -9.5f) }, new Vector3(13.82f, 1.45f, -9.6f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Conf 803", zonesRoot, switchesRoot, new[] { new Vector3(11.0f, 3.08f, -3.5f) }, new Vector3(13.82f, 1.45f, -3.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Conf 804", zonesRoot, switchesRoot, new[] { new Vector3(11.0f, 3.08f, 3.5f) }, new Vector3(13.82f, 1.45f, 5.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Conf 805", zonesRoot, switchesRoot, new[] { new Vector3(-2.0f, 3.08f, 9.5f) }, new Vector3(-6.82f, 1.45f, 9.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Conf 806", zonesRoot, switchesRoot, new[] { new Vector3(6.5f, 3.08f, 9.5f), new Vector3(11.0f, 3.08f, 9.5f) }, new Vector3(13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Boardroom W", zonesRoot, switchesRoot, new[] { new Vector3(-10.5f, 3.08f, 4.5f), new Vector3(-10.5f, 3.08f, 9.2f) }, new Vector3(-13.82f, 1.45f, 4.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
+            // Giant SOUTH Conference Pavilion (X=-6..+9, Z=-12..-3) with huge glass overlook & 2 entry doors
+            CreateWallSegment("Wall_SouthConf_W1", env, -12f, -6.7f, -6f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_SouthConf_W2", env, -5.3f, -3f, -6f, false, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F8_SouthConfW", doorsRoot, new Vector3(-6f, 0f, -6f), false, 92f));
+            CreateWallSegment("Wall_SouthConf_N1", env, -6.125f, -3.5f, -3f, true, addAeroStripe: true);
+            CreateInteriorGlassPartition("Glass_F8_SouthConf", env, new Vector3(0.5f, 0f, -3f), 8.0f, true);
+            CreateBox("ConfPost_SW", env, new Vector3(-3.5f, WallH * 0.5f, -3f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
+            CreateBox("ConfPost_SE", env, new Vector3(4.5f, WallH * 0.5f, -3f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
+            CreateWallSegment("Wall_SouthConf_N2", env, 4.5f, 5.8f, -3f, true);
+            CreateWallSegment("Wall_SouthConf_N3", env, 7.2f, 9.125f, -3f, true);
+            allDoors.Add(CreateDoor("Door_F8_SouthConfN", doorsRoot, new Vector3(6.5f, 0f, -3f), true, 92f));
+            CreateWallSegment("Wall_SouthConf_E", env, -12f, -3f, 9f, false);
 
-            var movingSw = BuildZoneAndSwitch("Ring Main", zonesRoot, switchesRoot,
-                new[] { new Vector3(-10.5f, 3.08f, -6.0f), new Vector3(-5.0f, 3.08f, -5.5f), new Vector3(-5.0f, 3.08f, 5.5f), new Vector3(1.0f, 3.08f, -5.5f), new Vector3(1.0f, 3.08f, 5.5f), new Vector3(6.5f, 3.08f, 0.0f) },
-                new Vector3(-6.82f, 1.45f, -3.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 13.5f, flicker: true);
-            var reloc = movingSw.gameObject.AddComponent<RelocatingLightSwitch>();
-            reloc.Configure(new Vector3(7.82f, 1.45f, 0.0f), new Vector3(0f, -90f, 0f), distance: 2.8f, minSw: 3);
+            // Giant NORTH Conference Pavilion (X=-6..+9, Z=+3..+12) with huge glass overlook & 2 entry doors
+            CreateWallSegment("Wall_NorthConf_S1", env, -6.125f, -3.5f, 3f, true, addAeroStripe: true);
+            CreateInteriorGlassPartition("Glass_F8_NorthConf", env, new Vector3(0.5f, 0f, 3f), 8.0f, true);
+            CreateBox("ConfPost_NW", env, new Vector3(-3.5f, WallH * 0.5f, 3f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
+            CreateBox("ConfPost_NE", env, new Vector3(4.5f, WallH * 0.5f, 3f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
+            CreateWallSegment("Wall_NorthConf_S2", env, 4.5f, 5.8f, 3f, true);
+            CreateWallSegment("Wall_NorthConf_S3", env, 7.2f, 9.125f, 3f, true);
+            allDoors.Add(CreateDoor("Door_F8_NorthConfS", doorsRoot, new Vector3(6.5f, 0f, 3f), true, 92f));
+            CreateWallSegment("Wall_NorthConf_E", env, 3f, 12f, 9f, false);
+
+            // East AV Control Suites (X=+9..+14, Z=-12..-3 & Z=+3..+12)
+            CreateWallSegment("Wall_EastAV_S1", env, 8.875f, 10.8f, -3f, true);
+            CreateWallSegment("Wall_EastAV_S2", env, 12.2f, 14.125f, -3f, true);
+            allDoors.Add(CreateDoor("Door_F8_AVSouth", doorsRoot, new Vector3(11.5f, 0f, -3f), true, 92f));
+            CreateWallSegment("Wall_EastAV_N1", env, 8.875f, 10.8f, 3f, true);
+            CreateWallSegment("Wall_EastAV_N2", env, 12.2f, 14.125f, 3f, true);
+            allDoors.Add(CreateDoor("Door_F8_AVNorth", doorsRoot, new Vector3(11.5f, 0f, 3f), true, 92f));
+
+            // UPSIDE-DOWN CENTERPIECE: Monumental conference tables & rows of chairs bolted upside-down to the CEILING!
+            CreateBox("CeilingBoardTable_S", propsRoot, new Vector3(1.5f, WallH - 0.44f, -7.5f), new Vector3(7.5f, 0.88f, 2.2f), _matProp, collider: false);
+            CreateBox("CeilingBoardTable_N", propsRoot, new Vector3(1.5f, WallH - 0.44f, 7.5f), new Vector3(7.5f, 0.88f, 2.2f), _matProp, collider: false);
+            for (int i = 0; i < 4; i++)
+            {
+                float cx = -1.2f + i * 1.8f;
+                BuildOfficeChair($"CeilChair_S1_{i}", propsRoot, new Vector3(cx, WallH, -6.0f), Quaternion.Euler(180f, 0f, 0f), _matDarkMetalAct2, collider: false);
+                BuildOfficeChair($"CeilChair_S2_{i}", propsRoot, new Vector3(cx, WallH, -9.0f), Quaternion.Euler(180f, 180f, 0f), _matDarkMetalAct2, collider: false);
+                BuildOfficeChair($"CeilChair_N1_{i}", propsRoot, new Vector3(cx, WallH, 6.0f), Quaternion.Euler(180f, 180f, 0f), _matDarkMetalAct2, collider: false);
+                BuildOfficeChair($"CeilChair_N2_{i}", propsRoot, new Vector3(cx, WallH, 9.0f), Quaternion.Euler(180f, 0f, 0f), _matDarkMetalAct2, collider: false);
+            }
+            // Crimson boot footprints walking down the entire Central Promenade ceiling & across both conference ceilings!
+            BuildBloodPrintsStrip("CeilPrints_Promenade", propsRoot, new Vector3(2.0f, WallH - 0.015f, 0.0f), Quaternion.Euler(-90f, 90f, 0f), new Vector3(1.2f, 14.0f, 1f));
+            BuildBloodPrintsStrip("CeilPrints_ConfS", propsRoot, new Vector3(1.5f, WallH - 0.015f, -4.5f), Quaternion.Euler(-90f, 90f, 0f), new Vector3(1.1f, 8.0f, 1f));
+            BuildBloodPrintsStrip("CeilPrints_ConfN", propsRoot, new Vector3(1.5f, WallH - 0.015f, 4.5f), Quaternion.Euler(-90f, -90f, 0f), new Vector3(1.1f, 8.0f, 1f));
+
+            // 8 Zones & Switches + Relocating Switch (NAR-A2-01!) that jumps from Promenade West to Far East Wall!
+            allSwitches.Add(BuildZoneAndSwitch("South Pavilion W", zonesRoot, switchesRoot, new[] { new Vector3(-2.0f, 3.08f, -7.5f) }, new Vector3(-5.82f, 1.45f, -9.8f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14f));
+            allSwitches.Add(BuildZoneAndSwitch("South Pavilion E", zonesRoot, switchesRoot, new[] { new Vector3(5.0f, 3.08f, -7.5f) }, new Vector3(8.82f, 1.45f, -7.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14f));
+            allSwitches.Add(BuildZoneAndSwitch("North Pavilion W", zonesRoot, switchesRoot, new[] { new Vector3(-2.0f, 3.08f, 7.5f) }, new Vector3(-5.82f, 1.45f, 7.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14f));
+            allSwitches.Add(BuildZoneAndSwitch("North Pavilion E", zonesRoot, switchesRoot, new[] { new Vector3(5.0f, 3.08f, 7.5f) }, new Vector3(8.82f, 1.45f, 7.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14f));
+            allSwitches.Add(BuildZoneAndSwitch("West Breakroom", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, 7.5f) }, new Vector3(-13.82f, 1.45f, 7.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
+            allSwitches.Add(BuildZoneAndSwitch("AV Suite South", zonesRoot, switchesRoot, new[] { new Vector3(11.5f, 3.08f, -7.5f) }, new Vector3(13.82f, 1.45f, -7.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
+            allSwitches.Add(BuildZoneAndSwitch("AV Suite North", zonesRoot, switchesRoot, new[] { new Vector3(11.5f, 3.08f, 7.5f) }, new Vector3(13.82f, 1.45f, 7.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
+
+            var movingSw = BuildZoneAndSwitch("Grand Promenade", zonesRoot, switchesRoot,
+                new[] { new Vector3(-10.0f, 3.08f, -5.5f), new Vector3(-10.0f, 3.08f, 0.0f), new Vector3(-2.0f, 3.08f, 0.0f), new Vector3(5.0f, 3.08f, 0.0f), new Vector3(11.0f, 3.08f, 0.0f) },
+                new Vector3(-6.18f, 1.45f, 1.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14f, flicker: true);
+            movingSw.gameObject.AddComponent<RelocatingLightSwitch>().Configure(new Vector3(13.82f, 1.45f, -1.2f), new Vector3(0f, -90f, 0f), distance: 2.8f, minSw: 3);
             allSwitches.Add(movingSw);
 
-            BuildMonsterMon02(root.transform, new Vector3(6.5f, 0f, 5.5f), new List<Vector3>
+            BuildMonsterMon02(root.transform, new Vector3(10.5f, 0f, 0.0f), new List<Vector3>
             {
-                new(6.5f, 0f, 5.5f), new(-5.0f, 0f, 5.5f), new(-5.0f, 0f, -5.5f), new(6.5f, 0f, -5.5f)
+                new(10.5f, 0f, 0.0f), new(-8.5f, 0f, 0.0f), new(6.5f, 0f, 0.0f), new(6.5f, 0f, 6.5f), new(6.5f, 0f, -6.5f)
             }, teaseOnly: false, maxSpeed: 4.7f);
 
-            allVents.Add(BuildFogVent("FogVent_F8_EastRing", ventsRoot, new Vector3(7.84f, 2.25f, 1.2f), Quaternion.Euler(0f, -90f, 0f)));
-            allVents.Add(BuildFogVent("FogVent_F8_NorthWall", ventsRoot, new Vector3(1.5f, 2.25f, 6.84f), Quaternion.Euler(0f, 180f, 0f)));
-            AddRingExitSigns("F8", signsRoot, allExitSigns);
+            allVents.Add(BuildFogVent("FogVent_F8_PromenadeE", ventsRoot, new Vector3(13.84f, 2.25f, 0.5f), Quaternion.Euler(0f, -90f, 0f)));
+            allVents.Add(BuildFogVent("FogVent_F8_ConfNorth", ventsRoot, new Vector3(8.84f, 2.25f, 10.2f), Quaternion.Euler(0f, -90f, 0f)));
+
+            allExitSigns.Add(BuildExitSign("ExitSign_F8_PromE", signsRoot, new Vector3(8.0f, 2.80f, 0.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F8_PromW", signsRoot, new Vector3(-4.0f, 2.80f, 0.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F8_WestTurn", signsRoot, new Vector3(-10.0f, 2.80f, -2.5f), Quaternion.identity));
+            allExitSigns.Add(BuildExitSign("ExitSign_F8_Elevator", signsRoot, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(allSwitches, allDoors, allVents, allExitSigns, allMoonLights);
@@ -324,12 +591,14 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // PREFAB 9: FLOOR 9 — Act 2 Climax (Option C: Total Uncanny Collapse!)
-        // Starts deceptively clean Act 1 near the lift; turns progressively blood-stained & twisted deeper in!
+        // PREFAB 9: FLOOR 9 (Act 2 Climax) — BESPOKE 30m 3-STAGE PROGRESSIVE COLLAPSE!
+        // Zone 1 (West X=-14..-4): Spotless clean Act 1 tiles & white walls!
+        // Zone 2 (Mid  X=-4..+6): Narrowing asymmetrical corridor, weathered tiles, stains & flicker!
+        // Zone 3 (East X=+6..+16): Total blood-stained damp-concrete ruin, tilted desks & MON-02!
         // =========================================================================
         private static GameObject BuildAndSaveFloor9Prefab()
         {
-            UseAct1Theme(); // West vestibule starts deceptively clean!
+            UseAct1Theme();
             var root = new GameObject("Floor_09_Layout");
             var env = new GameObject("Environment").transform; env.SetParent(root.transform, false);
             var doorsRoot = new GameObject("Doors").transform; doorsRoot.SetParent(root.transform, false);
@@ -346,99 +615,94 @@ namespace AllOfTheLights.Editor
             var allExitSigns = new List<ExitSignController>();
             var allMoonLights = new List<Light>();
 
-            // Split floor slab cleanly at X = -2 (West clean Act 1 tiles -> East damp dark Act 2 concrete, zero overlap!)
-            CreateBox("FloorSlab", env, new Vector3(-8.06f, -0.1f, 1f), new Vector3(12.12f, 0.2f, 22.5f), _matFloor);
-            CreateBox("FloorSlab_EastDecay", env, new Vector3(6.12f, -0.1f, 1f), new Vector3(16.24f, 0.2f, 22.5f), _matFloorAct2);
-            CreateBox("CeilingSlab", env, new Vector3(0.06f, WallH + 0.1f, 1f), new Vector3(28.36f, 0.2f, 22.5f), _matCeilingAct2);
+            // 3 Distinct Non-Overlapping Progressive Floor Slabs (West Clean -> Mid Dirty Tiles -> East Damp Concrete!)
+            CreateBox("FloorSlab", env, new Vector3(-9.06f, -0.1f, 0f), new Vector3(10.12f, 0.2f, 20.5f), _matFloor);
+            CreateBox("FloorSlab_Stage2", env, new Vector3(1.0f, -0.1f, 0f), new Vector3(10.0f, 0.2f, 20.5f), _matTilesDirtyAct2);
+            CreateBox("FloorSlab_Stage3", env, new Vector3(11.12f, -0.1f, 0f), new Vector3(10.24f, 0.2f, 20.5f), _matFloorAct2);
+            CreateBox("CeilingSlab", env, new Vector3(1.06f, WallH + 0.1f, 0f), new Vector3(30.36f, 0.2f, 20.5f), _matCeilingAct2);
 
-            // Clean Act 1 West perimeter & Elevator Vestibule
-            CreateWallSegment("Wall_West_S", env, -10f, -7.0f, -14f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
-            CreateWallSegment("Wall_West_N", env, -2.4f, 12f, -14f, false);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.04f), _matWall);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.44f), _matWall);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
-            BuildLockedExitStairs(env);
+            // STAGE 1 (West X=-14..-4) — Spotless Clean Act 1 Corporate Reception!
+            BuildWestElevatorAnchorWall(env, -10f, 10f, WallH, addAeroStripe: true, wallOverride: _matWall);
+            CreateWallSegment("Wall_S1_South", env, -14.125f, -4.0f, -10f, true, addAeroStripe: true, wallOverride: _matWall);
+            CreateWallSegment("Wall_S1_North", env, -14.125f, -4.0f, 10f, true, addAeroStripe: true, wallOverride: _matWall);
+            CreateWallSegment("Wall_S1_NorthRoomS1", env, -14.125f, -9.7f, 2.5f, true, addAeroStripe: true, wallOverride: _matWall);
+            CreateWallSegment("Wall_S1_NorthRoomS2", env, -8.3f, -3.875f, 2.5f, true, addAeroStripe: true, wallOverride: _matWall);
+            allDoors.Add(CreateDoor("Door_F9_CleanOffice", doorsRoot, new Vector3(-9f, 0f, 2.5f), true, 92f));
 
-            CreateWallSegment("Wall_Lobby_North", env, -14.125f, -5.875f, -2f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_Lobby_East_S", env, -10f, -7.1f, -6f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_Lobby_East_N", env, -4.9f, -2f, -6f, false, addAeroStripe: true);
-            CreateBox("Header_LobbyArch", env, new Vector3(-6f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.24f), _matWall);
-            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-6f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.24f), _matTrim, collider: false);
-            CreateBox("ArchTrim_S", env, new Vector3(-6f, 1.2f, -7.08f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
-            CreateBox("ArchTrim_N", env, new Vector3(-6f, 1.2f, -4.92f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
-            CreateBox("ArchTrim_Top", env, new Vector3(-6f, 2.44f, -6.0f), new Vector3(0.314f, 0.08f, 2.24f), _matElevator, collider: false);
+            // Threshold Wall X=-4 separating Clean Stage 1 from Decaying Stage 2 (2 doors!)
+            CreateWallSegment("Wall_Stage12_1", env, -10f, -6.7f, -4f, false, addAeroStripe: true, wallOverride: _matWall);
+            CreateWallSegment("Wall_Stage12_2", env, -5.3f, 4.3f, -4f, false, addAeroStripe: true, wallOverride: _matWall);
+            CreateWallSegment("Wall_Stage12_3", env, 5.7f, 10f, -4f, false, addAeroStripe: true, wallOverride: _matWall);
+            allDoors.Add(CreateDoor("Door_F9_ToStage2_S", doorsRoot, new Vector3(-4f, 0f, -6f), false, 92f));
+            allDoors.Add(CreateDoor("Door_F9_ToStage2_N", doorsRoot, new Vector3(-4f, 0f, 5f), false, 92f));
 
-            // Switch deeper wings to decayed Act 2 plaster & doors!
+            // STAGE 2 (Center X=-4..+6) — Switch to Decaying Act 2 Plaster & Asymmetric Narrowing!
             UseAct2Theme(WallH);
-            CreateWallSegment("Wall_North_W", env, -14.125f, -11.5f, 12f, true);
-            CreateWindowWall("Window_North_F9", env, moonRoot, new Vector3(-10f, 0f, 12f), 3.0f, true, Vector3.back, allMoonLights);
-            CreateWallSegment("Wall_North_E", env, -8.5f, 14.125f, 12f, true);
-            CreateWallSegment("Wall_South_W", env, -14.125f, -6.0f, -10f, true, addAeroStripe: true, wallOverride: _matWall);
-            CreateWallSegment("Wall_South_E", env, -6.0f, 14.125f, -10f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_East", env, -10f, 12f, 14f, false);
+            CreateWallSegment("Wall_S2_South", env, -4.0f, 6.0f, -10f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_S2_North", env, -4.0f, 6.0f, 10f, true, addAeroStripe: true);
+            // Asymmetric staggered central divider splitting Stage 2 into tight North & South alleys with a central cross-room
+            CreateWallSegment("Wall_S2_MidS", env, -3.88f, 1.5f, -2.5f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_S2_MidN", env, 0.5f, 5.88f, 2.5f, true, addAeroStripe: true);
+            CreateWallSegment("Wall_S2_Cross1", env, -2.5f, -0.7f, 1.5f, false);
+            CreateWallSegment("Wall_S2_Cross2", env, 0.7f, 2.5f, 1.5f, false);
+            allDoors.Add(CreateDoor("Door_F9_Stage2Mid", doorsRoot, new Vector3(1.5f, 0f, 0f), false, 92f));
 
-            CreateWallSegment("Wall_SpineW_1", env, -2f, 0.8f, -6f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_SpineW_2", env, 2.2f, 7.8f, -6f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_SpineW_3", env, 9.2f, 12f, -6f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_West_Div", env, -14.125f, -5.875f, 5f, true);
-            allDoors.Add(CreateDoor("Door_F9_WestA", doorsRoot, new Vector3(-6f, 0f, 1.5f), false, 92f));
-            allDoors.Add(CreateDoor("Door_F9_WestB", doorsRoot, new Vector3(-6f, 0f, 8.5f), false, 92f));
+            // Threshold Wall X=+6 separating Stage 2 from Total Collapse Stage 3
+            CreateWallSegment("Wall_Stage23_1", env, -10f, -5.7f, 6f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_Stage23_2", env, -4.3f, 4.3f, 6f, false, addAeroStripe: true);
+            CreateWallSegment("Wall_Stage23_3", env, 5.7f, 10f, 6f, false, addAeroStripe: true);
+            allDoors.Add(CreateDoor("Door_F9_ToStage3_S", doorsRoot, new Vector3(6f, 0f, -5f), false, 92f));
+            allDoors.Add(CreateDoor("Door_F9_ToStage3_N", doorsRoot, new Vector3(6f, 0f, 5f), false, 92f));
 
-            CreateWallSegment("Wall_SpineE_S1", env, -10f, -6.7f, -2f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_SpineE_S2", env, -5.3f, -1f, -2f, false, addAeroStripe: true);
-            allDoors.Add(CreateDoor("Door_F9_SouthEntry", doorsRoot, new Vector3(-2f, 0f, -6.0f), false, 92f));
-            CreateWallSegment("Wall_SpineE_N1", env, 3f, 6.8f, -2f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_SpineE_N2", env, 8.2f, 12f, -2f, false, addAeroStripe: true);
-            allDoors.Add(CreateDoor("Door_F9_NorthEntry", doorsRoot, new Vector3(-2f, 0f, 7.5f), false, 92f));
+            // STAGE 3 (East X=+6..+16) — Total Uncanny Collapse Hall!
+            CreateWallSegment("Wall_S3_South", env, 6.0f, 16.125f, -10f, true);
+            CreateWallSegment("Wall_S3_North", env, 6.0f, 16.125f, 10f, true);
+            CreateWallSegment("Wall_S3_East", env, -10f, 10f, 16f, false);
+            // Collapsed crooked divider + rear dead-end chamber
+            CreateWallSegment("Wall_S3_Div1", env, 6.0f, 10.3f, 0f, true);
+            CreateWallSegment("Wall_S3_Div2", env, 11.7f, 16.125f, 0f, true);
+            allDoors.Add(CreateDoor("Door_F9_Stage3Link", doorsRoot, new Vector3(11f, 0f, 0f), true, 92f));
 
-            CreateWallSegment("Wall_CrossS_1", env, -2.125f, 1.3f, -1f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_CrossS_2", env, 2.7f, 9.3f, -1f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_CrossS_3", env, 10.7f, 14.125f, -1f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_S_Div", env, -10f, -1f, 6f, false);
-            allDoors.Add(CreateDoor("Door_F9_Room1", doorsRoot, new Vector3(2.0f, 0f, -1f), true, 92f));
-            allDoors.Add(CreateDoor("Door_F9_Room2", doorsRoot, new Vector3(10.0f, 0f, -1f), true, 92f));
+            // Progressive Dressing: Clean Stage 1 -> Uncanny Stage 2 -> Full Blood & Collapse Stage 3!
+            CreateBox("CleanBench_S1", propsRoot, new Vector3(-9.5f, 0.24f, -8.8f), new Vector3(2.8f, 0.48f, 0.65f), _matTrim);
+            CreateBox("CleanDesk_S1", propsRoot, new Vector3(-9.5f, 0.44f, 6.8f), new Vector3(2.8f, 0.88f, 1.1f), _matWall);
 
-            CreateWallSegment("Wall_CrossN_1", env, -2.125f, 1.3f, 3f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_CrossN_2", env, 2.7f, 9.3f, 3f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_CrossN_3", env, 10.7f, 14.125f, 3f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_N_Div1", env, 3f, 6.8f, 6f, false);
-            CreateWallSegment("Wall_N_Div2", env, 8.2f, 12f, 6f, false);
-            allDoors.Add(CreateDoor("Door_F9_Room3", doorsRoot, new Vector3(2.0f, 0f, 3f), true, 92f));
-            allDoors.Add(CreateDoor("Door_F9_Room4", doorsRoot, new Vector3(10.0f, 0f, 3f), true, 92f));
-            allDoors.Add(CreateDoor("Door_F9_Link", doorsRoot, new Vector3(6f, 0f, 7.5f), false, 92f));
+            BuildBloodDecal("Blood_S2_1", propsRoot, new Vector3(0.5f, 0.008f, -6.0f), Quaternion.Euler(90f, 12f, 0f), new Vector3(1.8f, 1.4f, 1f));
+            BuildOfficeChair("TiltedChair_S2", propsRoot, new Vector3(3.8f, 0.25f, 6.2f), Quaternion.Euler(65f, 40f, 15f), _matDarkMetalAct2);
 
-            // Progressive Collapse Dressing: clean bench in lobby -> tilted desks, stacked chairs, blood smears & ceiling prints in East wing!
-            CreateBox("CleanBench_Vestibule", propsRoot, new Vector3(-9.8f, 0.24f, -9.2f), new Vector3(2.6f, 0.48f, 0.65f), _matTrim);
-            BuildStackedChairTower(propsRoot, new Vector3(8.5f, 0f, -5.5f), 4);
-            BuildStackedChairTower(propsRoot, new Vector3(11.2f, 0f, 8.6f), 3);
-            var tiltedDesk = CreateBox("TiltedDesk_East", propsRoot, new Vector3(9.8f, 0.62f, 5.8f), new Vector3(2.2f, 0.84f, 1.1f), _matProp);
-            tiltedDesk.transform.localRotation = Quaternion.Euler(0f, 18f, 14f);
-            BuildBloodDecal("BloodCollapse_1", propsRoot, new Vector3(5.5f, 0.008f, 1.0f), Quaternion.Euler(90f, 12f, 0f), new Vector3(2.4f, 1.6f, 1f));
-            BuildBloodDecal("BloodCollapse_2", propsRoot, new Vector3(10.2f, 0.008f, -4.5f), Quaternion.Euler(90f, -25f, 0f), new Vector3(2.2f, 1.8f, 1f));
-            BuildBloodDecal("BloodCollapse_WallE", propsRoot, new Vector3(13.84f, 1.4f, 7.5f), Quaternion.Euler(0f, 90f, 0f), new Vector3(2.0f, 1.6f, 1f));
-            BuildBloodPrintsStrip("BloodCollapse_Ceil", propsRoot, new Vector3(6.0f, WallH - 0.015f, 1.0f), Quaternion.Euler(-90f, 90f, 0f), new Vector3(1.1f, 8.0f, 1f));
+            BuildStackedChairTower(propsRoot, new Vector3(12.2f, 0f, -5.8f), 4);
+            BuildStackedChairTower(propsRoot, new Vector3(12.5f, 0f, 5.8f), 4);
+            var tiltedDesk = CreateBox("TiltedDesk_S3", propsRoot, new Vector3(9.5f, 0.64f, 6.5f), new Vector3(2.4f, 0.84f, 1.1f), _matProp);
+            tiltedDesk.transform.localRotation = Quaternion.Euler(0f, 22f, 18f);
+            BuildBloodDecal("Blood_S3_Floor1", propsRoot, new Vector3(10.8f, 0.008f, -4.5f), Quaternion.Euler(90f, -20f, 0f), new Vector3(2.8f, 2.2f, 1f));
+            BuildBloodDecal("Blood_S3_WallE", propsRoot, new Vector3(15.84f, 1.45f, 5.0f), Quaternion.Euler(0f, 90f, 0f), new Vector3(2.6f, 1.8f, 1f));
+            BuildBloodPrintsStrip("Blood_S3_Ceil", propsRoot, new Vector3(11.0f, WallH - 0.015f, -5.0f), Quaternion.Euler(-90f, 90f, 0f), new Vector3(1.2f, 8.0f, 1f));
 
-            // 9 Zones & Switches (warm clean near lobby -> sickly flickering deeper East!)
-            allSwitches.Add(BuildZoneAndSwitch("Clean Vestibule", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, -6.0f), new Vector3(-4.0f, 3.08f, -5.5f) }, new Vector3(-2.18f, 1.45f, -3.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightOffice, 15.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Decay Suite S1", zonesRoot, switchesRoot, new[] { new Vector3(1.8f, 3.08f, -5.5f) }, new Vector3(5.82f, 1.45f, -7.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
-            allSwitches.Add(BuildZoneAndSwitch("Blood Archive S2", zonesRoot, switchesRoot, new[] { new Vector3(10.2f, 3.08f, -5.5f) }, new Vector3(13.82f, 1.45f, -7.8f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12.5f, flicker: true));
-            allSwitches.Add(BuildZoneAndSwitch("West Room 9A", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, 1.5f) }, new Vector3(-13.82f, 1.45f, 1.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14f));
-            allSwitches.Add(BuildZoneAndSwitch("West Room 9B", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, 8.5f) }, new Vector3(-13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 13f, flicker: true));
-            allSwitches.Add(BuildZoneAndSwitch("North Decay", zonesRoot, switchesRoot, new[] { new Vector3(2.0f, 3.08f, 7.5f) }, new Vector3(5.82f, 1.45f, 10.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 13f));
-            allSwitches.Add(BuildZoneAndSwitch("Collapsed Server", zonesRoot, switchesRoot, new[] { new Vector3(10.0f, 3.08f, 7.5f) }, new Vector3(13.82f, 1.45f, 9.6f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12f, flicker: true));
-            allSwitches.Add(BuildZoneAndSwitch("East Crossway", zonesRoot, switchesRoot, new[] { new Vector3(2.0f, 3.08f, 1.0f), new Vector3(9.5f, 3.08f, 1.0f) }, new Vector3(13.82f, 1.45f, -0.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12.5f, flicker: true));
-            allSwitches.Add(BuildZoneAndSwitch("North Spine", zonesRoot, switchesRoot, new[] { new Vector3(-4.0f, 3.08f, 1.0f), new Vector3(-4.0f, 3.08f, 7.8f) }, new Vector3(5.2f, 1.45f, 2.82f), Quaternion.Euler(0f, 180f, 0f), ArtPalette.LightUncannyDim, 13.5f));
+            // 9 Zones & Switches (Stage 1: 2 clean -> Stage 2: 3 dimming/flicker -> Stage 3: 4 sickly green collapse!)
+            allSwitches.Add(BuildZoneAndSwitch("Stage 1 Foyer", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, -5.8f), new Vector3(-7.0f, 3.08f, -1.5f) }, new Vector3(-4.18f, 1.45f, -2.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightOffice, 15.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Stage 1 Office", zonesRoot, switchesRoot, new[] { new Vector3(-9.0f, 3.08f, 6.2f) }, new Vector3(-13.82f, 1.45f, 6.2f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightOffice, 15.5f));
 
-            BuildMonsterMon02(root.transform, new Vector3(10.5f, 0f, 1.0f), new List<Vector3>
+            allSwitches.Add(BuildZoneAndSwitch("Stage 2 South", zonesRoot, switchesRoot, new[] { new Vector3(0.5f, 3.08f, -6.2f) }, new Vector3(5.82f, 1.45f, -8.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Stage 2 Center", zonesRoot, switchesRoot, new[] { new Vector3(-1.0f, 3.08f, 0.0f), new Vector3(3.8f, 3.08f, 0.0f) }, new Vector3(5.82f, 1.45f, 0.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.0f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("Stage 2 North", zonesRoot, switchesRoot, new[] { new Vector3(0.5f, 3.08f, 6.2f) }, new Vector3(5.82f, 1.45f, 8.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
+
+            allSwitches.Add(BuildZoneAndSwitch("Stage 3 Ruin SW", zonesRoot, switchesRoot, new[] { new Vector3(8.5f, 3.08f, -5.2f) }, new Vector3(6.18f, 1.45f, -8.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 12.5f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("Stage 3 Ruin SE", zonesRoot, switchesRoot, new[] { new Vector3(13.5f, 3.08f, -5.2f) }, new Vector3(15.82f, 1.45f, -8.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12.5f, flicker: true));
+            allSwitches.Add(BuildZoneAndSwitch("Stage 3 Ruin NW", zonesRoot, switchesRoot, new[] { new Vector3(8.5f, 3.08f, 5.2f) }, new Vector3(6.18f, 1.45f, 8.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 12.5f));
+            allSwitches.Add(BuildZoneAndSwitch("Stage 3 Ruin NE", zonesRoot, switchesRoot, new[] { new Vector3(13.5f, 3.08f, 5.2f) }, new Vector3(15.82f, 1.45f, 8.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12.0f, flicker: true));
+
+            BuildMonsterMon02(root.transform, new Vector3(11.0f, 0f, -5.0f), new List<Vector3>
             {
-                new(10.5f, 0f, 1.0f), new(2.0f, 0f, 1.0f), new(-4.0f, 0f, 1.0f), new(-4.0f, 0f, 9.0f), new(10.5f, 0f, 1.0f)
+                new(11.0f, 0f, -5.0f), new(11.0f, 0f, 5.0f), new(3.5f, 0f, 5.0f), new(3.5f, 0f, -5.5f), new(-2.5f, 0f, -5.5f)
             }, teaseOnly: false, maxSpeed: 4.85f);
 
-            allVents.Add(BuildFogVent("FogVent_F9_EastEnd", ventsRoot, new Vector3(13.84f, 2.25f, 1.0f), Quaternion.Euler(0f, -90f, 0f)));
-            allVents.Add(BuildFogVent("FogVent_F9_NorthEnd", ventsRoot, new Vector3(-4.0f, 2.25f, 11.84f), Quaternion.Euler(0f, 180f, 0f)));
-            AddStandardSpineExitSigns("F9", signsRoot, allExitSigns);
+            allVents.Add(BuildFogVent("FogVent_F9_EastS", ventsRoot, new Vector3(15.84f, 2.25f, -4.5f), Quaternion.Euler(0f, -90f, 0f)));
+            allVents.Add(BuildFogVent("FogVent_F9_EastN", ventsRoot, new Vector3(15.84f, 2.25f, 4.5f), Quaternion.Euler(0f, -90f, 0f)));
+
+            allExitSigns.Add(BuildExitSign("ExitSign_F9_S3", signsRoot, new Vector3(11.0f, 2.80f, -5.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F9_S2", signsRoot, new Vector3(1.0f, 2.80f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F9_S1", signsRoot, new Vector3(-7.0f, 2.80f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
+            allExitSigns.Add(BuildExitSign("ExitSign_F9_Elevator", signsRoot, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(allSwitches, allDoors, allVents, allExitSigns, allMoonLights);
@@ -448,8 +712,8 @@ namespace AllOfTheLights.Editor
 
         // =========================================================================
         // PREFAB 10: FAKE-RETURN HOTEL LOBBY (User's Floor 9 Dev Note Climax!)
-        // Looks identical to warm Hotel Lobby, but walking East away from the lift twists
-        // the ambience and replaces the glass main entrance with SOLID BRICKS!
+        // Deliberately mirrors Hotel Lobby until player walks East toward the main exit,
+        // twisting ambience & sealing the glass exit into SOLID RED BRICKS!
         // =========================================================================
         private static GameObject BuildAndSaveFloor9BFakeLobbyPrefab()
         {
@@ -468,17 +732,8 @@ namespace AllOfTheLights.Editor
             CreateBox("FloorSlab", env, new Vector3(-3.91f, -0.1f, -6f), new Vector3(20.42f, 0.2f, 14.6f), _matFloor);
             CreateBox("CeilingSlab", env, new Vector3(-3.91f, WallH + 0.1f, -6f), new Vector3(20.42f, 0.2f, 14.6f), _matCeiling);
 
-            // West wall identical to Hotel Lobby
-            CreateWallSegment("Wall_West_S", env, -13f, -7.0f, -14f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
-            CreateWallSegment("Wall_West_N", env, -2.4f, 1.0f, -14f, false, addAeroStripe: true);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.04f), _matWall);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.44f), _matWall);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
-            BuildLockedExitStairs(env);
+            BuildWestElevatorAnchorWall(env, -13f, 1.0f, WallH, addAeroStripe: true);
 
-            // East Main Entrance Facade: starts as tall moonlit glass exit -> transforms into SOLID BRICKS!
             CreateWallSegment("Wall_East_S", env, -13f, -10.5f, 6f, false, addAeroStripe: true);
             CreateWallSegment("Wall_East_N", env, -1.5f, 1.0f, 6f, false, addAeroStripe: true);
 
@@ -489,15 +744,12 @@ namespace AllOfTheLights.Editor
             CreateWindowWall("GlassFacade_East_N", glassGroup.transform, moonRoot, new Vector3(6f, 0f, -3.5f), 4.0f, false, Vector3.left, moonList);
             glassSwapList.Add(glassGroup);
 
-            // Solid weathered red BRICK wall that seals the entire East entrance once player walks toward it!
             var brickGroup = new GameObject("EastMainExit_BrickSeal");
             brickGroup.transform.SetParent(env, false);
             CreateBox("Wall_BrickSeal_Main", brickGroup.transform, new Vector3(6f, WallH * 0.5f, -6.0f), new Vector3(0.32f, WallH, 9.10f), _matBrickWall);
-            var brickInteract = brickGroup.AddComponent<LockedDoorInteractable>();
-            brickInteract.Configure("Main Exit — Sealed Solid Brick");
+            brickGroup.AddComponent<LockedDoorInteractable>().Configure("Main Exit — Sealed Solid Brick");
             brickSwapList.Add(brickGroup);
 
-            // South & North walls
             CreateWallSegment("Wall_South_W", env, -14.125f, -10f, -13f, true, addAeroStripe: true);
             CreateWindowWall("Window_South_Lobby", env, moonRoot, new Vector3(-7.0f, 0f, -13f), 6.0f, true, Vector3.forward, moonList);
             CreateWallSegment("Wall_South_E", env, -4f, 6.125f, -13f, true, addAeroStripe: true);
@@ -505,7 +757,6 @@ namespace AllOfTheLights.Editor
             CreateWindowWall("Window_North_Lobby", env, moonRoot, new Vector3(-3.0f, 0f, 1f), 6.0f, true, Vector3.back, moonList);
             CreateWallSegment("Wall_North_E", env, 0f, 6.125f, 1f, true, addAeroStripe: true);
 
-            // Columns, Reception Desk, Hotel Sign & Carpet matching Hotel Lobby
             Vector3[] colPos = { new(-9.5f, 1.6f, -9.2f), new(-9.5f, 1.6f, -2.8f), new(-2.5f, 1.6f, -9.2f), new(-2.5f, 1.6f, -2.8f) };
             for (int i = 0; i < colPos.Length; i++)
             {
@@ -528,7 +779,6 @@ namespace AllOfTheLights.Editor
             hotelPlate.GetComponent<Renderer>().sharedMaterial = _matHotelSignFace;
             Object.DestroyImmediate(hotelPlate.GetComponent<Collider>());
 
-            // Lobby lights that twist sickly as the player walks away from the lift (including East entrance light illuminating the brick wall reveal!)
             Vector3[] lobbyLights = { new(-11.2f, 3.08f, -6.0f), new(-6.0f, 3.08f, -6.0f), new(-0.5f, 3.08f, -6.0f), new(3.8f, 3.08f, -6.0f), new(-6.0f, 3.08f, -1.6f) };
             for (int i = 0; i < lobbyLights.Length; i++)
             {
@@ -551,14 +801,12 @@ namespace AllOfTheLights.Editor
                 twistLights.Add(l);
             }
 
-            // Eerie low dread hum anchored at the East entrance
             var dreadHum = new GameObject("EastDreadDrone");
             dreadHum.transform.SetParent(props, false);
             dreadHum.transform.localPosition = new Vector3(4.5f, 1.6f, -6.0f);
             dreadHum.AddComponent<AmbientHumSource>().Configure(58f, 0.14f, 12f, is3D: true);
 
-            var twistCtrl = root.AddComponent<Floor9BrickLobbyTwist>();
-            twistCtrl.Configure(glassSwapList, brickSwapList, twistLights);
+            root.AddComponent<Floor9BrickLobbyTwist>().Configure(glassSwapList, brickSwapList, twistLights);
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(null, null, null, null, moonList);
@@ -566,179 +814,8 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // SHARED STRUCTURAL SHELLS & UNCANNY PROP HELPERS
+        // PROP & MONSTER HELPERS
         // =========================================================================
-        private static void BuildStandardSpineShell(
-            Transform env, Transform doorsRoot, Transform moonRoot,
-            List<DoorController> allDoors, List<Light> allMoonLights,
-            Material floorMat, Material ceilMat, float wallH, float doorH, bool addAeroStripe)
-        {
-            Material wallMat = _activeWallMat != null ? _activeWallMat : _matWall;
-
-            CreateBox("FloorSlab", env, new Vector3(0.06f, -0.1f, 1f), new Vector3(28.36f, 0.2f, 22.5f), floorMat);
-            CreateBox("CeilingSlab", env, new Vector3(0.06f, wallH + 0.1f, 1f), new Vector3(28.36f, 0.2f, 22.5f), ceilMat);
-
-            CreateWallSegment("Wall_North_W", env, -14.125f, -11.5f, 12f, true);
-            CreateWindowWall("Window_North_End", env, moonRoot, new Vector3(-10f, 0f, 12f), 3.0f, true, Vector3.back, allMoonLights);
-            CreateWallSegment("Wall_North_E", env, -8.5f, 14.125f, 12f, true);
-
-            CreateWallSegment("Wall_South_W", env, -14.125f, -11.5f, -10f, true, addAeroStripe: addAeroStripe);
-            CreateWindowWall("Window_South_Lobby", env, moonRoot, new Vector3(-10f, 0f, -10f), 3.0f, true, Vector3.forward, allMoonLights);
-            CreateWallSegment("Wall_South_Mid", env, -8.5f, 0.5f, -10f, true, addAeroStripe: addAeroStripe);
-            CreateWindowWall("Window_South_Suite", env, moonRoot, new Vector3(2f, 0f, -10f), 3.0f, true, Vector3.forward, allMoonLights);
-            CreateWallSegment("Wall_South_E", env, 3.5f, 14.125f, -10f, true);
-
-            CreateWallSegment("Wall_East", env, -10f, 12f, 14f, false);
-
-            CreateWallSegment("Wall_West_S", env, -10f, -7.0f, -14f, false, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
-            CreateWallSegment("Wall_West_N", env, -2.4f, 12f, -14f, false);
-            float elevHeadH = Mathf.Max(0.4f, wallH - 2.4f);
-            float stairHeadH = Mathf.Max(0.4f, wallH - 2.3f);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.4f + elevHeadH * 0.5f, -6.0f), new Vector3(WallT - 0.008f, elevHeadH, 2.04f), wallMat);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, wallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.3f + stairHeadH * 0.5f, -3.1f), new Vector3(WallT - 0.008f, stairHeadH, 1.44f), wallMat);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, wallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
-            BuildLockedExitStairs(env);
-
-            CreateWallSegment("Wall_Lobby_North", env, -14.125f, -5.875f, -2f, true, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_Lobby_East_S", env, -10f, -7.1f, -6f, false, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_Lobby_East_N", env, -4.9f, -2f, -6f, false, addAeroStripe: addAeroStripe);
-            CreateBox("Header_LobbyArch", env, new Vector3(-6f, 2.4f + elevHeadH * 0.5f, -6.0f), new Vector3(WallT - 0.008f, elevHeadH, 2.24f), wallMat);
-            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-6f, wallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.24f), _matTrim, collider: false);
-            CreateBox("ArchTrim_S", env, new Vector3(-6f, 1.2f, -7.08f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
-            CreateBox("ArchTrim_N", env, new Vector3(-6f, 1.2f, -4.92f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
-            CreateBox("ArchTrim_Top", env, new Vector3(-6f, 2.44f, -6.0f), new Vector3(0.314f, 0.08f, 2.24f), _matElevator, collider: false);
-
-            CreateWallSegment("Wall_SpineW_1", env, -2f, 0.8f, -6f, false, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_SpineW_2", env, 2.2f, 7.8f, -6f, false, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_SpineW_3", env, 9.2f, 12f, -6f, false, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_West_Div", env, -14.125f, -5.875f, 5f, true);
-            allDoors.Add(CreateDoor("Door_WestA", doorsRoot, new Vector3(-6f, 0f, 1.5f), false, 92f, doorH));
-            allDoors.Add(CreateDoor("Door_WestB", doorsRoot, new Vector3(-6f, 0f, 8.5f), false, 92f, doorH));
-
-            CreateWallSegment("Wall_SpineE_S1", env, -10f, -6.7f, -2f, false, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_SpineE_S2", env, -5.3f, -1f, -2f, false, addAeroStripe: addAeroStripe);
-            allDoors.Add(CreateDoor("Door_SouthWing", doorsRoot, new Vector3(-2f, 0f, -6.0f), false, 92f, doorH));
-
-            CreateWallSegment("Wall_SpineE_N1", env, 3f, 6.8f, -2f, false, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_SpineE_N2", env, 8.2f, 12f, -2f, false, addAeroStripe: addAeroStripe);
-            allDoors.Add(CreateDoor("Door_NorthWing", doorsRoot, new Vector3(-2f, 0f, 7.5f), false, 92f, doorH));
-
-            CreateWallSegment("Wall_CrossS_1", env, -2.125f, 1.3f, -1f, true, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_CrossS_2", env, 2.7f, 9.3f, -1f, true, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_CrossS_3", env, 10.7f, 14.125f, -1f, true, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_S_Div", env, -10f, -1f, 6f, false);
-            allDoors.Add(CreateDoor("Door_SouthRoomA", doorsRoot, new Vector3(2.0f, 0f, -1f), true, 92f, doorH));
-            allDoors.Add(CreateDoor("Door_SouthRoomB", doorsRoot, new Vector3(10.0f, 0f, -1f), true, 92f, doorH));
-
-            CreateWallSegment("Wall_CrossN_1", env, -2.125f, 1.3f, 3f, true, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_CrossN_2", env, 2.7f, 9.3f, 3f, true, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_CrossN_3", env, 10.7f, 14.125f, 3f, true, addAeroStripe: addAeroStripe);
-            CreateWallSegment("Wall_N_Div1", env, 3f, 6.8f, 6f, false);
-            CreateWallSegment("Wall_N_Div2", env, 8.2f, 12f, 6f, false);
-            allDoors.Add(CreateDoor("Door_NorthRoomA", doorsRoot, new Vector3(2.0f, 0f, 3f), true, 92f, doorH));
-            allDoors.Add(CreateDoor("Door_NorthRoomB", doorsRoot, new Vector3(10.0f, 0f, 3f), true, 92f, doorH));
-            allDoors.Add(CreateDoor("Door_NorthLink", doorsRoot, new Vector3(6f, 0f, 7.5f), false, 92f, doorH));
-        }
-
-        private static void BuildRingAtriumShell(
-            Transform env, Transform doorsRoot, Transform moonRoot,
-            List<DoorController> allDoors, List<Light> allMoonLights,
-            Material floorMat, Material ceilMat)
-        {
-            Material wallMat = _activeWallMat != null ? _activeWallMat : _matWall;
-
-            CreateBox("FloorSlab", env, new Vector3(0.06f, -0.1f, 0f), new Vector3(28.36f, 0.2f, 24.5f), floorMat);
-            CreateBox("CeilingSlab", env, new Vector3(0.06f, WallH + 0.1f, 0f), new Vector3(28.36f, 0.2f, 24.5f), ceilMat);
-
-            CreateWallSegment("Wall_West_S", env, -12f, -7.0f, -14f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_West_Mid", env, -5.0f, -3.8f, -14f, false);
-            CreateWallSegment("Wall_West_N", env, -2.4f, 12f, -14f, false);
-            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.8f, -6.0f), new Vector3(WallT - 0.008f, 0.8f, 2.04f), wallMat);
-            CreateBox("Header_Elevator_Crown", env, new Vector3(-14f, WallH - 0.037f, -6.0f), new Vector3(WallT + 0.020f, 0.074f, 2.04f), _matTrim, collider: false);
-            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.9f, 1.44f), wallMat);
-            CreateBox("Header_Stairs_Crown", env, new Vector3(-14f, WallH - 0.037f, -3.1f), new Vector3(WallT + 0.020f, 0.074f, 1.44f), _matTrim, collider: false);
-            BuildLockedExitStairs(env);
-
-            CreateWallSegment("Wall_East_S", env, -12f, -2f, 14f, false);
-            CreateWindowWall("Window_East_Atrium", env, moonRoot, new Vector3(14f, 0f, 0f), 4.0f, false, Vector3.left, allMoonLights);
-            CreateWallSegment("Wall_East_N", env, 2f, 12f, 14f, false);
-            CreateWallSegment("Wall_South_W", env, -14.125f, -4f, -12f, true);
-            CreateWindowWall("Window_South_Suite", env, moonRoot, new Vector3(-2f, 0f, -12f), 4.0f, true, Vector3.forward, allMoonLights);
-            CreateWallSegment("Wall_South_E", env, 0f, 14.125f, -12f, true);
-            CreateWallSegment("Wall_North_W", env, -14.125f, 0f, 12f, true);
-            CreateWindowWall("Window_North_Suite", env, moonRoot, new Vector3(2f, 0f, 12f), 4.0f, true, Vector3.back, allMoonLights);
-            CreateWallSegment("Wall_North_E", env, 4f, 14.125f, 12f, true);
-
-            CreateWallSegment("Wall_Lobby_S", env, -14.125f, -6.875f, -10f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_Lobby_N", env, -14.125f, -6.875f, -2f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_Lobby_Arch_S", env, -10f, -6.88f, -7f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_Lobby_Arch_N", env, -4.8f, -2f, -7f, false, addAeroStripe: true);
-            CreateBox("Header_LobbyArch", env, new Vector3(-7f, 2.8f, -5.84f), new Vector3(WallT - 0.008f, 0.8f, 2.14f), wallMat);
-            CreateBox("Header_LobbyArch_Crown", env, new Vector3(-7f, WallH - 0.037f, -5.84f), new Vector3(WallT + 0.020f, 0.074f, 2.14f), _matTrim, collider: false);
-            CreateBox("ArchTrim_S", env, new Vector3(-7f, 1.2f, -6.84f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
-            CreateBox("ArchTrim_N", env, new Vector3(-7f, 1.2f, -4.84f), new Vector3(0.31f, 2.4f, 0.08f), _matElevator, collider: false);
-            CreateBox("ArchTrim_Top", env, new Vector3(-7f, 2.44f, -5.84f), new Vector3(0.314f, 0.08f, 2.08f), _matElevator, collider: false);
-
-            // Central Glass Atrium Core with brushed-steel corner posts
-            CreateInteriorGlassPartition("Atrium_W_S", env, new Vector3(-3f, 0f, -2.0f), 4.0f, false);
-            CreateInteriorGlassPartition("Atrium_W_N", env, new Vector3(-3f, 0f, 2.0f), 4.0f, false);
-            CreateInteriorGlassPartition("Atrium_E_S", env, new Vector3(5f, 0f, -2.0f), 4.0f, false);
-            CreateInteriorGlassPartition("Atrium_E_N", env, new Vector3(5f, 0f, 2.0f), 4.0f, false);
-            CreateInteriorGlassPartition("Atrium_S", env, new Vector3(1f, 0f, -4f), 8.0f, true);
-            CreateInteriorGlassPartition("Atrium_N", env, new Vector3(1f, 0f, 4f), 8.0f, true);
-            CreateBox("Atrium_Post_SW", env, new Vector3(-3f, WallH * 0.5f, -4f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
-            CreateBox("Atrium_Post_NW", env, new Vector3(-3f, WallH * 0.5f, 4f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
-            CreateBox("Atrium_Post_SE", env, new Vector3(5f, WallH * 0.5f, -4f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
-            CreateBox("Atrium_Post_NE", env, new Vector3(5f, WallH * 0.5f, 4f), new Vector3(0.30f, WallH, 0.30f), _matElevator);
-            CreateBox("Atrium_Mullion_W", env, new Vector3(-3f, WallH * 0.5f, 0f), new Vector3(0.29f, WallH, 0.12f), _matElevator, collider: false);
-            CreateBox("Atrium_Mullion_E", env, new Vector3(5f, WallH * 0.5f, 0f), new Vector3(0.29f, WallH, 0.12f), _matElevator, collider: false);
-
-            CreateWallSegment("Wall_RingS_1", env, -7.125f, -4.7f, -7f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_RingS_2", env, -3.3f, 4.3f, -7f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_RingS_3", env, 5.7f, 14.125f, -7f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_S_Div", env, -12f, -7f, 1f, false);
-            allDoors.Add(CreateDoor("Door_Suite1", doorsRoot, new Vector3(-4.0f, 0f, -7f), true, 92f));
-            allDoors.Add(CreateDoor("Door_Suite2", doorsRoot, new Vector3(5.0f, 0f, -7f), true, 92f));
-
-            CreateWallSegment("Wall_RingN_1", env, -7.125f, -2.7f, 7f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_RingN_2", env, -1.3f, 5.3f, 7f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_RingN_3", env, 6.7f, 14.125f, 7f, true, addAeroStripe: true);
-            CreateWallSegment("Wall_N_Div", env, 7f, 12f, 2f, false);
-            allDoors.Add(CreateDoor("Door_Suite5", doorsRoot, new Vector3(-2.0f, 0f, 7f), true, 92f));
-            allDoors.Add(CreateDoor("Door_Suite6", doorsRoot, new Vector3(6.0f, 0f, 7f), true, 92f));
-
-            CreateWallSegment("Wall_RingE_1", env, -7f, -4.2f, 8f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_RingE_2", env, -2.8f, 2.8f, 8f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_RingE_3", env, 4.2f, 7f, 8f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_E_Div", env, 7.875f, 14.125f, 0f, true);
-            allDoors.Add(CreateDoor("Door_Suite3", doorsRoot, new Vector3(8f, 0f, -3.5f), false, 92f));
-            allDoors.Add(CreateDoor("Door_Suite4", doorsRoot, new Vector3(8f, 0f, 3.5f), false, 92f));
-
-            CreateWallSegment("Wall_WN_1", env, -2f, 3.8f, -7f, false, addAeroStripe: true);
-            CreateWallSegment("Wall_WN_2", env, 5.2f, 12f, -7f, false, addAeroStripe: true);
-            allDoors.Add(CreateDoor("Door_WestStorage", doorsRoot, new Vector3(-7f, 0f, 4.5f), false, 92f));
-        }
-
-        private static void AddStandardSpineExitSigns(string prefix, Transform signsRoot, List<ExitSignController> list, float yPos = 2.80f)
-        {
-            list.Add(BuildExitSign($"ExitSign_{prefix}_EastHall", signsRoot, new Vector3(6.0f, yPos, 1.0f), Quaternion.Euler(0f, 90f, 0f)));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_CrossEntry", signsRoot, new Vector3(-2.0f, yPos, 1.0f), Quaternion.Euler(0f, 90f, 0f)));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_Spine", signsRoot, new Vector3(-4.0f, yPos, -1.5f), Quaternion.identity));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_LobbyArch", signsRoot, new Vector3(-6.0f, 2.66f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_Elevator", signsRoot, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-        }
-
-        private static void AddRingExitSigns(string prefix, Transform signsRoot, List<ExitSignController> list)
-        {
-            list.Add(BuildExitSign($"ExitSign_{prefix}_EastRing", signsRoot, new Vector3(6.5f, 2.80f, -5.5f), Quaternion.Euler(0f, 90f, 0f)));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_NorthRing", signsRoot, new Vector3(1.0f, 2.80f, 5.5f), Quaternion.Euler(0f, 90f, 0f)));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_WestRing", signsRoot, new Vector3(-5.0f, 2.80f, -2.5f), Quaternion.identity));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_Vestibule", signsRoot, new Vector3(-7.0f, 2.66f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-            list.Add(BuildExitSign($"ExitSign_{prefix}_Elevator", signsRoot, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-        }
-
         private static void BuildWarmCoffeeMug(Transform parent, Vector3 pos)
         {
             var mug = new GameObject("Prop_WarmCoffeeMug");
@@ -842,7 +919,6 @@ namespace AllOfTheLights.Editor
             go.transform.SetParent(parent, false);
             go.transform.localPosition = startPos;
 
-            // Elongated uncanny shadowy figure (2.35m tall, pure matte dark silhouette + emissive red eyes, ZERO lights!)
             CreateBox("Leg_L", go.transform, new Vector3(-0.14f, 0.56f, 0f), new Vector3(0.14f, 1.12f, 0.16f), _matMonsterDark, collider: false, castShadows: true);
             CreateBox("Leg_R", go.transform, new Vector3(0.14f, 0.56f, 0f), new Vector3(0.14f, 1.12f, 0.16f), _matMonsterDark, collider: false, castShadows: true);
             CreateBox("Torso", go.transform, new Vector3(0f, 1.50f, 0f), new Vector3(0.52f, 0.86f, 0.26f), _matMonsterDark, collider: false, castShadows: true);

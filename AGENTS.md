@@ -18,11 +18,17 @@ Never leave any light unshadowed or allow light to bleed through solid walls, ce
 
 ## IMPORTANT PATCH #2 — Anti-Z-Fighting & Airtight Doors
 - Keep `alongZ` walls/trims `-0.004m` thinner and `-0.004m` shorter in trim height than `alongX` segments; inset free wall trim ends by `0.004m`.
+- Keep `ArchTrim_Top` and elevator `Facade_Top` bottom faces **`>= 0.006m` below** `Header_LobbyArch` / `Header_Elevator` (`Y <= 2.394m` under a `Y = 2.400m` header bottom) so horizontal underside faces NEVER Z-fight!
 - Add brushed-steel corner posts (`0.30 × 3.2 × 0.30m`) at every perpendicular glass partition corner.
 - Closed door leaves (`1.335m × 2.295m`, `y: -0.025..2.27m`) must overlap frame jambs (`±0.66m`), lintel (`2.25m`), and tuck `2.5cm` into `FloorSlab` (so shadow bias never leaks under closed doors!), and snap to exact `0.0°` in `DoorController`.
 - Keep floor slabs ending at `X = -14.12m` so they never overlap persistent `CabinFloor`; maintain `>= 0.005m` vertical separation on floor decals/rugs (or place non-overlapping).
 
 ## IMPORTANT PATCH #3 — Palette, Fog & Multi-Floor Standards
 - Single source of color truth: `AllOfTheLights.ArtPalette` (`Assets/_Project/Scripts/Runtime/Core/ArtPalette.cs`). No `Default-Material` or hardcoded hex colors.
+- **Clean Act 1 vs. Weathered Act 2 Floors:** Keep Act 1 floors (`Lobby`, `Floors 1–4`) crisp, clean, and tidy (`Tiles107` clean matte tile); reserve dirty/weathered stone tiles (`Tiles141`) and damp dark concrete (`Concrete033`) for Act 2+.
 - Mount `FogVent` shafts strictly on solid door-free walls (`>= 2.0m` from doorways).
 - Run `console status` (`0` errors) and keep Unity scratch scripts in `AgentScripts/` and captures in `Screenshots/` (both gitignored).
+
+## IMPORTANT PATCH #4 — Unique Bespoke Floor Layouts (NO Copy-Paste Shells!)
+- **NEVER reuse the same floor layout shell across floors.** Only the persistent Elevator doorway (`X = -14, Z = -6`) and Locked Exit Stairs (`X = -14, Z = -3.1`) stay aligned.
+- Every floor MUST have its own distinct architectural topology, corridor flow, room sizes, sightlines, and spatial identity (e.g., T-spine, Ring Atrium, Open Bullpen + L-Wing, Parallel Library Stacks, Zig-Zag S-Corridor, H-Shaped Twin Wings, Staggered Pillar Hall, Twin Conference Pavilions, 3-Zone Progressive Collapse).

@@ -15,8 +15,8 @@ MonoBehaviour:
   floorId: floor_6
   floorDisplayCode: 6
   floorTitle: "Floor 6 \xB7 Uncanny Hall"
-  description: 'Act 2 (Option A): Stacked chairs, flickering green bulbs, dried blood
-    smear to closet, MON-02 distant tease.'
+  description: 'Act 2 (Option A): H-Shaped Twin Wings + Glass Skybridge, stacked
+    chair towers, flickering green lights, blood drag closet, MON-02 tease.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: ea7ac130341e5204eba2d28890a9d882, type: 2}

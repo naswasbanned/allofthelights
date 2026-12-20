@@ -15,13 +15,13 @@ MonoBehaviour:
   floorId: floor_7
   floorDisplayCode: 7
   floorTitle: "Floor 7 \xB7 Shadows"
-  description: 'Act 2 (Option C): Darker Shadow Corridors, mannequin silhouettes,
-    MON-02 active hunter in darkness.'
+  description: 'Act 2 (Option C): Staggered Pillar Shadow Hall + 6 Perimeter Alcoves,
+    mannequin silhouettes, active MON-02 hunter.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: a734a2729e6add24d850a285857501ed, type: 2}
   layoutPrefab: {fileID: 9119701675645058072, guid: 46815ef8fb880cf44b2e33c83981bcfe, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridOrigin: {x: -18, y: 0, z: -12}
   fogGridWidth: 33
   fogGridDepth: 24
   fogCellSize: 1

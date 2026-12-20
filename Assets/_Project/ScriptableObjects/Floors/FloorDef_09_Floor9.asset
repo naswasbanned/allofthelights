@@ -15,15 +15,15 @@ MonoBehaviour:
   floorId: floor_9
   floorDisplayCode: 9
   floorTitle: "Floor 9 \xB7 Collapse"
-  description: 'Act 2 Climax (Option C): Clean near lift, turns progressively blood-stained
-    & twisted deeper in + MON-02.'
+  description: 'Act 2 Climax (Option C): 30m 3-Stage West-to-East Progressive Collapse
+    (Clean -> Uncanny -> Blood-Stained Ruin) + MON-02.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: 9fd53af851ffa6a4c8751a337a62fdc3, type: 2}
   layoutPrefab: {fileID: 2566055025757455194, guid: 2a783d6c5bf15b248b69e5361cf8d697, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 33
-  fogGridDepth: 24
+  fogGridWidth: 36
+  fogGridDepth: 22
   fogCellSize: 1
   fogCeilingHeight: 3.2
   overrideSpawnPoint: 0

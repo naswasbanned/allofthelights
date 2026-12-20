@@ -69,11 +69,11 @@ namespace AllOfTheLights.Editor
                 foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
                 {
                     string n = r.gameObject.name;
-                    bool isGlass = n.Contains("_Glass") || n.Contains("Glass_");
                     bool isStructural =
-                        n.StartsWith("Wall_") || n.StartsWith("Header_") || n == "FloorSlab" || n == "CeilingSlab" ||
+                        n.StartsWith("Wall_") || n.StartsWith("Header_") || n.StartsWith("FloorSlab") || n.StartsWith("CeilingSlab") ||
                         n.EndsWith("_Sill") || n.EndsWith("_Header") || n == "DoorLeaf" || n == "StairDoor" ||
                         n == "Frame_L" || n == "Frame_R" || n == "Frame_Top" || n.StartsWith("StairFrame_");
+                    bool isGlass = !isStructural && (n.EndsWith("_Glass") || n.Contains("_Glass_") || n.Contains("GlassPane"));
 
                     if (isGlass && !n.Contains("Divider") && r.shadowCastingMode != ShadowCastingMode.Off)
                         issues.Add($"{prefab.name}/{n}: translucent glass has shadowCastingMode={r.shadowCastingMode} (should be Off)");

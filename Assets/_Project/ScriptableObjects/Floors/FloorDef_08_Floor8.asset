@@ -15,8 +15,8 @@ MonoBehaviour:
   floorId: floor_8
   floorDisplayCode: 8
   floorTitle: "Floor 8 \xB7 Upside-Down"
-  description: 'Act 2 (Option B): Upside-down conference ceiling props, crimson footprints
-    on ceiling, relocating switch + MON-02.'
+  description: 'Act 2 (Option B): Twin Giant Conference Pavilions with upside-down
+    ceiling furniture, ceiling blood prints, relocating switch + MON-02.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: 9fd53af851ffa6a4c8751a337a62fdc3, type: 2}

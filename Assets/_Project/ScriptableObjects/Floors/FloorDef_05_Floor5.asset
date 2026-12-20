@@ -15,8 +15,8 @@ MonoBehaviour:
   floorId: floor_5
   floorDisplayCode: 5
   floorTitle: "Floor 5 \xB7 Proportions"
-  description: "Act 2 Opener (Option C): Wrong Proportions \u2014 over-tall doors,
-    desks facing walls, dark stain near switch."
+  description: 'Act 2 Opener (Option C): Tall Zig-Zag S-Corridor (3.70m walls, 2.72m
+    doors), desks facing walls, blood stain by switch.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: ea7ac130341e5204eba2d28890a9d882, type: 2}
@@ -25,7 +25,7 @@ MonoBehaviour:
   fogGridWidth: 33
   fogGridDepth: 24
   fogCellSize: 1
-  fogCeilingHeight: 3.65
+  fogCeilingHeight: 3.7
   overrideSpawnPoint: 0
   spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
   spawnYaw: 90
