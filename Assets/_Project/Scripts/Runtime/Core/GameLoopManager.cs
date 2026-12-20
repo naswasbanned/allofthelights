@@ -250,8 +250,8 @@ namespace AllOfTheLights
             interactor?.SetInteractionEnabled(true);
             player?.SetInputEnabled(true);
 
-            // Reset elevator state for new floor
-            elevator?.PrepareForFloor(_currentFloorDef.floorDisplayCode, unlockedAtStart: isSafe);
+            // Reset elevator state for new floor (pass exact index so panel highlights current & target floor buttons!)
+            elevator?.PrepareForFloor(_currentFloorDef.floorDisplayCode, unlockedAtStart: isSafe, currentFloorIndex: _currentFloorIndex);
 
             // Place player only on initial load / death retry (mid-ride swap leaves player standing inside cabin!)
             if (spawnInsideElevator)
@@ -278,7 +278,13 @@ namespace AllOfTheLights
         public void LoadNextFloorMidRide()
         {
             if (!HasNextFloor) return;
-            LoadFloor(_currentFloorIndex + 1, spawnInsideElevator: false);
+            LoadFloorByIndexMidRide(_currentFloorIndex + 1);
+        }
+
+        public void LoadFloorByIndexMidRide(int targetIndex)
+        {
+            if (floorSequence == null || targetIndex < 0 || targetIndex >= floorSequence.Count) return;
+            LoadFloor(targetIndex, spawnInsideElevator: false);
             _phase = FloorPhase.Riding;
         }
 

@@ -27,6 +27,9 @@ namespace AllOfTheLights
         private static AudioClip _doorSeepClip;
         private static AudioClip _elevatorRideLoopClip;
         private static AudioClip _intercomChimeClip;
+        private static AudioClip _elevatorButtonClickClip;
+        private static AudioClip _elevatorPanelExpandClip;
+        private static AudioClip _elevatorAlarmClip;
 
         public static AudioClip FogLoopClip { get { EnsureInit(); return _fogLoopClip; } }
         public static AudioClip HeartbeatClip { get { EnsureInit(); return _heartbeatClip; } }
@@ -53,6 +56,9 @@ namespace AllOfTheLights
             _doorSeepClip = BuildDoorSeepClip();
             _elevatorRideLoopClip = BuildElevatorRideLoopClip();
             _intercomChimeClip = BuildIntercomChimeClip();
+            _elevatorButtonClickClip = BuildElevatorButtonClickClip();
+            _elevatorPanelExpandClip = BuildElevatorPanelExpandClip();
+            _elevatorAlarmClip = BuildElevatorAlarmClip();
         }
 
         public static void PlaySwitchOff(Vector3 pos) => Play3D(_switchOffClip, pos, 0.72f, Random.Range(0.95f, 1.05f), 14f);
@@ -65,6 +71,9 @@ namespace AllOfTheLights
         public static void PlayElevatorLocked(Vector3 pos) => Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
         public static void PlayElevatorDoors(Vector3 pos) => Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
         public static void PlayDoorSeep(Vector3 pos) => Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);
+        public static void PlayElevatorButtonClick(Vector3 pos, bool heavy = false) => Play3D(_elevatorButtonClickClip, pos, heavy ? 0.85f : 0.65f, heavy ? 0.80f : Random.Range(0.97f, 1.04f), 10f);
+        public static void PlayElevatorPanelExpand(Vector3 pos) => Play3D(_elevatorPanelExpandClip, pos, 0.88f, 1f, 16f);
+        public static void PlayElevatorAlarm(Vector3 pos) => Play3D(_elevatorAlarmClip, pos, 0.45f, 1f, 12f);
 
         public static void PlayIntercomChime()
         {
@@ -274,6 +283,40 @@ namespace AllOfTheLights
                 float t2 = t - 0.16f;
                 float tone2 = t2 >= 0f ? Mathf.Exp(-t2 * 7.5f) * Mathf.Sin(2f * Mathf.PI * 659.25f * t2) * 0.48f : 0f;
                 return tone1 + tone2;
+            });
+        }
+
+        private static AudioClip BuildElevatorButtonClickClip()
+        {
+            // Tactile metallic relay snap (crisp microswitch click + tiny solenoid thud)
+            return CreateClip("ElevatorButtonClick", 0.085f, (t, u) =>
+            {
+                float snap = Mathf.Exp(-t * 140f) * (Mathf.Sin(2f * Mathf.PI * 1950f * t) * 0.48f + Noise((int)(t * SampleRate) + 21) * 0.52f);
+                float body = t > 0.008f ? Mathf.Exp(-(t - 0.008f) * 65f) * Mathf.Sin(2f * Mathf.PI * 290f * t) * 0.45f : 0f;
+                return snap + body;
+            });
+        }
+
+        private static AudioClip BuildElevatorPanelExpandClip()
+        {
+            // Heavy mechanical panel clank + eerie electrical buzz when a hidden story button pops into existence
+            return CreateClip("ElevatorPanelExpand", 0.72f, (t, u) =>
+            {
+                float clank = Mathf.Exp(-t * 22f) * (Mathf.Sin(2f * Mathf.PI * 140f * t) * 0.75f + Noise((int)(t * SampleRate) + 313) * 0.55f);
+                float scrape = t > 0.04f && t < 0.28f ? Mathf.Sin(Mathf.PI * ((t - 0.04f) / 0.24f)) * Noise((int)(t * SampleRate) + 89) * 0.28f : 0f;
+                float buzz = t > 0.14f ? Mathf.Exp(-(t - 0.14f) * 5.2f) * (Mathf.Sin(2f * Mathf.PI * 118f * t) * 0.28f + Mathf.Sin(2f * Mathf.PI * 236f * t) * 0.14f) : 0f;
+                return clank + scrape + buzz;
+            });
+        }
+
+        private static AudioClip BuildElevatorAlarmClip()
+        {
+            // Brief muffled vintage brass elevator bell rattle
+            return CreateClip("ElevatorAlarm", 0.45f, (t, u) =>
+            {
+                float mod = Mathf.Abs(Mathf.Sin(2f * Mathf.PI * 16f * t));
+                float env = (1f - u * 0.75f) * mod;
+                return env * (Mathf.Sin(2f * Mathf.PI * 1120f * t) * 0.45f + Mathf.Sin(2f * Mathf.PI * 2240f * t) * 0.2f);
             });
         }
     }

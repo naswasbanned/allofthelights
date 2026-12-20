@@ -20,7 +20,7 @@ namespace AllOfTheLights.Editor
     {
         // Temporarily hold off spawning MON-02 so Act 2 focuses purely on room dread, lighting & ambience horror.
         // Flip back to true whenever ready to re-introduce monsters.
-        private const bool SpawnMonstersInAct2 = false;
+        private static readonly bool SpawnMonstersInAct2 = false;
 
         // =========================================================================
         // HELPER: Reusable West Elevator & Locked Stairs Anchor Wall (ONLY anchor shared!)

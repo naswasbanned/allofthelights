@@ -120,6 +120,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Calm opening lobby. Walk into the elevator to ride up to Floor 1.";
                 d.isSafeLobby = true;
                 d.enableFog = false;
+                d.panelButtonLabel = "L";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.lobby;
                 d.layoutPrefab = lobbyPrefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -14f);
@@ -140,6 +145,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Normal tutorial shift: 6 switch zones, bi-directional doors, NO fog.";
                 d.isSafeLobby = false;
                 d.enableFog = false;
+                d.panelButtonLabel = "1";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act1Slow;
                 d.layoutPrefab = floor1Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
@@ -158,6 +168,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Clean normal Atrium Loop wing: 8 switch zones, NO fog, NO uncanny props yet.";
                 d.isSafeLobby = false;
                 d.enableFog = false;
+                d.panelButtonLabel = "2";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act1Slow;
                 d.layoutPrefab = floor2Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -13f);
@@ -176,6 +191,11 @@ namespace AllOfTheLights.Editor
                 d.description = "First introduction of slow creeping dark volumetric fog (0.65 c/s) with widened vent warning signage.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
+                d.panelButtonLabel = "3";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act1Slow;
                 d.layoutPrefab = floor3Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
@@ -194,6 +214,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Act 1 Closer (Option B): Records Room (8 switches). Returning to the lift reveals a chair facing the elevator door.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
+                d.panelButtonLabel = "4";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act1Floor4;
                 d.layoutPrefab = floor4Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
@@ -212,6 +237,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Act 2 Opener (Option C): Tall Zig-Zag S-Corridor (3.70m walls, 2.72m doors), desks facing walls, blood stain by switch.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
+                d.panelButtonLabel = "5";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act2Med;
                 d.layoutPrefab = floor5Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
@@ -230,6 +260,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Act 2 (Option A): H-Shaped Twin Wings + Glass Skybridge, stacked chair towers, flickering green lights, blood drag closet, MON-02 tease.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
+                d.panelButtonLabel = "6";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act2Med;
                 d.layoutPrefab = floor6Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -13f);
@@ -248,6 +283,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Act 2 (Option C): Staggered Pillar Shadow Hall + 6 Perimeter Alcoves, mannequin silhouettes, active MON-02 hunter.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
+                d.panelButtonLabel = "7";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act2Dark;
                 d.layoutPrefab = floor7Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -12f);
@@ -266,6 +306,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Act 2 (Option B): Twin Giant Conference Pavilions with upside-down ceiling furniture, ceiling blood prints, relocating switch + MON-02.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
+                d.panelButtonLabel = "8";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = false;
                 d.floorConfig = configs.act2Fast;
                 d.layoutPrefab = floor8Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -13f);
@@ -284,6 +329,12 @@ namespace AllOfTheLights.Editor
                 d.description = "Act 2 Climax (Option C): 30m 3-Stage West-to-East Progressive Collapse (Clean -> Uncanny -> Blood-Stained Ruin) + MON-02.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
+                d.panelButtonLabel = "9";
+                d.hiddenUntilUnlocked = false;
+                d.autoSelectNextFloor = true;
+                d.autoSelectDelay = 0.75f;
+                d.overrideTargetFloorIndex = 10; // Story twist: "L" button presses itself to lure player into Fake Lobby!
+                d.panelAnomalyPulse = true;
                 d.floorConfig = configs.act2Fast;
                 d.layoutPrefab = floor9Prefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
@@ -302,6 +353,11 @@ namespace AllOfTheLights.Editor
                 d.description = "Floor 9 Dev Note Climax: Looks like Hotel Lobby, but walking away from the lift twists ambience & turns main exit into BRICKS.";
                 d.isSafeLobby = true;
                 d.enableFog = false;
+                d.panelButtonLabel = "?";
+                d.hiddenUntilUnlocked = true; // Hidden until brick wall slams shut & expands the modular panel!
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = true;
                 d.floorConfig = configs.lobby;
                 d.layoutPrefab = floor9BLobbyPrefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -14f);
@@ -321,7 +377,13 @@ namespace AllOfTheLights.Editor
             RenderSettings.ambientGroundColor = configs.lobby.ambientLitGround;
             RenderSettings.fog = false;
 
-            var elevator = BuildPersistentElevator(null, configs.lobby);
+            var floorSequence = new List<FloorDefinitionSO>
+            {
+                defLobby, defFloor1, defFloor2, defFloor3, defFloor4,
+                defFloor5, defFloor6, defFloor7, defFloor8, defFloor9, defFloor9BLobby
+            };
+
+            var elevator = BuildPersistentElevator(null, configs.lobby, floorSequence);
             var (player, interactor, flashlight) = BuildPlayer(defLobby.spawnWorldPosition, Quaternion.Euler(0f, defLobby.spawnYaw, 0f), configs.lobby);
             BuildPostProcessingVolume();
 
@@ -339,11 +401,7 @@ namespace AllOfTheLights.Editor
 
             var loopManager = systemsGo.AddComponent<GameLoopManager>();
             loopManager.ConfigureMultiFloor(
-                new List<FloorDefinitionSO>
-                {
-                    defLobby, defFloor1, defFloor2, defFloor3, defFloor4,
-                    defFloor5, defFloor6, defFloor7, defFloor8, defFloor9, defFloor9BLobby
-                },
+                floorSequence,
                 floorContainer,
                 player,
                 interactor,
@@ -867,126 +925,7 @@ namespace AllOfTheLights.Editor
             return prefab;
         }
 
-        // =========================================================================
-        // PERSISTENT ELEVATOR (with interior + exterior Digital Floor Indicators!)
-        // =========================================================================
-        private static ElevatorController BuildPersistentElevator(Transform parent, FloorConfigSO preset)
-        {
-            var root = new GameObject("Elevator");
-            if (parent != null) root.transform.SetParent(parent, false);
-            root.transform.position = new Vector3(-15.5f, 0f, -6.0f);
-
-            // Cabin floor stops strictly west of X = -14.12 so it never Z-fights floor slabs; brushed-steel threshold sill bridges the doorway!
-            CreateBox("CabinFloor", root.transform, new Vector3(-0.12f, -0.1f, 0f), new Vector3(2.96f, 0.2f, 3.4f), _matFloor);
-            CreateBox("CabinThresholdPlate", root.transform, new Vector3(1.42f, 0.003f, 0f), new Vector3(0.32f, 0.006f, 2.02f), _matElevator, collider: false);
-            CreateBox("CabinCeiling", root.transform, new Vector3(-0.12f, 3.15f, 0f), new Vector3(2.96f, 0.2f, 3.4f), _matTrim);
-            CreateBox("CabinBackWall", root.transform, new Vector3(-1.55f, 1.55f, 0f), new Vector3(0.2f, 3.1f, 3.38f), _matElevator);
-            CreateBox("CabinSouthWall", root.transform, new Vector3(-0.05f, 1.55f, -1.6f), new Vector3(2.88f, 3.1f, 0.2f), _matElevator);
-            CreateBox("CabinNorthWall", root.transform, new Vector3(-0.05f, 1.55f, 1.6f), new Vector3(2.88f, 3.1f, 0.2f), _matElevator);
-            CreateBox("CabinHandrail_Back", root.transform, new Vector3(-1.36f, 0.96f, 0f), new Vector3(0.06f, 0.05f, 2.7f), _matTrim, collider: false);
-
-            var cabinPanel = CreateBox("CabinCeilingPanel", root.transform, new Vector3(0f, 3.03f, 0f), new Vector3(1.6f, 0.04f, 1.6f), _matFixture, collider: false);
-            var cMpb = new MaterialPropertyBlock();
-            cMpb.SetColor("_BaseColor", ArtPalette.LightElevatorCabin);
-            cMpb.SetColor("_EmissionColor", ArtPalette.LightElevatorCabin * 1.9f);
-            cabinPanel.GetComponent<Renderer>().SetPropertyBlock(cMpb);
-
-            // Brushed-steel elevator portal wraps cleanly over the 0.28m West wall + baseboard; bottom offset 7mm below Header_Elevator (2.393m vs 2.400m)!
-            CreateBox("Facade_L", root.transform, new Vector3(1.50f, 1.22f, -1.06f), new Vector3(0.31f, 2.44f, 0.14f), _matElevator, collider: false);
-            CreateBox("Facade_R", root.transform, new Vector3(1.50f, 1.22f, 1.06f), new Vector3(0.31f, 2.44f, 0.14f), _matElevator, collider: false);
-            CreateBox("Facade_Top", root.transform, new Vector3(1.50f, 2.475f, 0f), new Vector3(0.316f, 0.164f, 2.26f), _matElevator, collider: false);
-
-            var leftDoor = CreateBox("Door_Left", root.transform, new Vector3(1.42f, 1.2f, -1.26f), new Vector3(0.1f, 2.4f, 1.02f), _matElevator).transform;
-            var rightDoor = CreateBox("Door_Right", root.transform, new Vector3(1.42f, 1.2f, 1.26f), new Vector3(0.1f, 2.4f, 1.02f), _matElevator).transform;
-
-            var safeZoneGo = new GameObject("ElevatorSafeZone");
-            safeZoneGo.transform.SetParent(root.transform, false);
-            safeZoneGo.transform.localPosition = new Vector3(-0.15f, 1.5f, 0f);
-            var safeBox = safeZoneGo.AddComponent<BoxCollider>();
-            safeBox.isTrigger = true;
-            safeBox.size = new Vector3(2.85f, 3.0f, 3.0f);
-
-            var lightGo = new GameObject("CabinLight");
-            lightGo.transform.SetParent(root.transform, false);
-            lightGo.transform.localPosition = new Vector3(0f, 2.92f, 0f);
-            lightGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            var cabinLight = lightGo.AddComponent<Light>();
-            LightingStandards.ApplyZeroLeakSpot(
-                cabinLight,
-                ArtPalette.LightElevatorCabin,
-                9.5f,
-                5.8f,
-                LightingStandards.CabinSpotAngle,
-                LightingStandards.CabinInnerSpotAngle,
-                LightShadows.Soft,
-                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
-
-            var panelGo = CreateBox("ControlPanel", root.transform, new Vector3(0.95f, 1.35f, -1.46f), new Vector3(0.34f, 0.50f, 0.08f), _matFrame);
-            var btnMesh = CreateBox("CloseButton", panelGo.transform, new Vector3(0f, 0f, 0.55f), new Vector3(0.46f, 0.30f, 0.45f), _matEmissiveGeneric);
-            var elevButton = panelGo.AddComponent<ElevatorButton>();
-
-            // Diegetic digital floor displays (outside above doorway facing +X, and inside above doorway facing -X)
-            var indicators = new List<ElevatorIndicatorDisplay>
-            {
-                BuildFloorIndicator("Indicator_Exterior", root.transform, new Vector3(1.64f, 2.74f, 0f), Quaternion.Euler(0f, -90f, 0f)),
-                BuildFloorIndicator("Indicator_Interior", root.transform, new Vector3(1.30f, 2.66f, 0f), Quaternion.Euler(0f, 90f, 0f))
-            };
-
-            var highlightRenderers = new List<Renderer>();
-            var hlShell = CreateBox("ThroughWallHighlight_Shell", root.transform, new Vector3(1.38f, 1.25f, 0f), new Vector3(0.35f, 2.5f, 2.2f), _matHighlight, collider: false);
-            highlightRenderers.Add(hlShell.GetComponent<Renderer>());
-
-            var controller = root.AddComponent<ElevatorController>();
-            elevButton.Configure(controller, btnMesh.GetComponent<Renderer>());
-            controller.Configure(
-                leftDoor, rightDoor,
-                new Vector3(1.42f, 1.2f, -1.26f), new Vector3(1.42f, 1.2f, -0.51f),
-                new Vector3(1.42f, 1.2f, 1.26f), new Vector3(1.42f, 1.2f, 0.51f),
-                safeBox, elevButton, highlightRenderers, indicators, cabinLight, preset);
-
-            return controller;
-        }
-
-        private static ElevatorIndicatorDisplay BuildFloorIndicator(string name, Transform parent, Vector3 localPos, Quaternion localRot)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localRotation = localRot;
-
-            var canvas = go.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            var rt = go.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(180f, 70f);
-            rt.localScale = Vector3.one * 0.0042f;
-
-            var bgGo = new GameObject("BG", typeof(RectTransform), typeof(Image));
-            bgGo.transform.SetParent(go.transform, false);
-            var bg = bgGo.GetComponent<Image>();
-            bg.rectTransform.anchorMin = Vector2.zero;
-            bg.rectTransform.anchorMax = Vector2.one;
-            bg.rectTransform.offsetMin = Vector2.zero;
-            bg.rectTransform.offsetMax = Vector2.zero;
-            bg.color = ArtPalette.AmbientDarkGround;
-
-            var textGo = new GameObject("FloorCode", typeof(RectTransform), typeof(Text));
-            textGo.transform.SetParent(go.transform, false);
-            var text = textGo.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = 42;
-            text.fontStyle = FontStyle.Bold;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.rectTransform.anchorMin = Vector2.zero;
-            text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = Vector2.zero;
-            text.rectTransform.offsetMax = Vector2.zero;
-            text.color = ArtPalette.LightElevatorCabin;
-            text.text = "L";
-
-            var disp = go.AddComponent<ElevatorIndicatorDisplay>();
-            disp.Configure(text, bg);
-            return disp;
-        }
+        // Hero Persistent Elevator & Modular COP live in ElevatorBuilder.cs (partial class).
 
         // =========================================================================
         // ASSETS: CONFIG PRESETS, FLOOR DEFS, NARRATOR LINES

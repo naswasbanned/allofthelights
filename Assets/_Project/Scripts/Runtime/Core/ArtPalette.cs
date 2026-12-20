@@ -49,6 +49,18 @@ namespace AllOfTheLights
         public static readonly Color LightFlashlight     = Hex("#FFF3D9");
         public static readonly Color LightElevatorCabin  = Hex("#F5CA88");
 
+        // --- Hero Elevator Cabin & Modular Panel ---
+        public static readonly Color ElevatorSteel       = Hex("#C6CDD4");
+        public static readonly Color ElevatorChrome      = Hex("#DCE2E8");
+        public static readonly Color ElevatorBrassTrim   = Hex("#C59D5F");
+        public static readonly Color ElevatorDarkRecess  = Hex("#1D2228");
+        public static readonly Color ElevatorFloorStone  = Hex("#363B42");
+        public static readonly Color ElevatorMirrorTint  = Hex("#2A343E", 0.56f);
+        public static readonly Color ElevatorMirrorEmit  = Hex("#0A1016");
+        public static readonly Color ElevatorButtonIdle  = Hex("#A68F5A");
+        public static readonly Color ElevatorButtonAmber = Hex("#FFB21E");
+        public static readonly Color ElevatorButtonAlert = Hex("#F0382B");
+
         public static readonly Color AmbientLitSky       = Hex("#586575");
         public static readonly Color AmbientLitEquator   = Hex("#3E4754");
         public static readonly Color AmbientLitGround    = Hex("#232830");

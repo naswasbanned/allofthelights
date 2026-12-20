@@ -26,6 +26,12 @@ MonoBehaviour:
   fogGridDepth: 24
   fogCellSize: 1
   fogCeilingHeight: 3.2
+  panelButtonLabel: 4
+  hiddenUntilUnlocked: 0
+  autoSelectNextFloor: 0
+  autoSelectDelay: 0.75
+  overrideTargetFloorIndex: -1
+  panelAnomalyPulse: 0
   overrideSpawnPoint: 0
   spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
   spawnYaw: 90

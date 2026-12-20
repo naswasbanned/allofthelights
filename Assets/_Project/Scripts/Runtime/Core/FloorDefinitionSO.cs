@@ -32,6 +32,20 @@ namespace AllOfTheLights
         public float fogCellSize = 1.0f;
         public float fogCeilingHeight = 3.2f;
 
+        [Header("Elevator Panel Behavior")]
+        [Tooltip("Short label printed on this floor's physical elevator button cap (e.g. L, 1, 2, ?, 13).")]
+        public string panelButtonLabel = "1";
+        [Tooltip("If true, this floor button is hidden at run start and dynamically expands onto the panel when unlocked by story.")]
+        public bool hiddenUntilUnlocked = false;
+        [Tooltip("Story twist: when this floor unlocks and the player steps into the lift, the target button presses ITSELF.")]
+        public bool autoSelectNextFloor = false;
+        [Tooltip("Delay (seconds) after stepping inside the lift before the story button auto-presses itself.")]
+        public float autoSelectDelay = 0.75f;
+        [Tooltip("Optional override destination floor index (-1 = next floor in sequence).")]
+        public int overrideTargetFloorIndex = -1;
+        [Tooltip("When true, the target button pulses an eerie anomaly red-amber glow instead of calm safe emerald.")]
+        public bool panelAnomalyPulse = false;
+
         [Header("Optional Spawn Override")]
         public bool overrideSpawnPoint = false;
         public Vector3 spawnWorldPosition = new Vector3(-12.2f, 0.05f, -6.0f);

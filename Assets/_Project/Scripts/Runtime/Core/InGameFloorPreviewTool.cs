@@ -330,6 +330,25 @@ namespace AllOfTheLights
                 }
             });
 
+            var elevRow = CreateRow("ElevatorTwistRow", _panelRoot.transform, 38f);
+            var addBtn = CreateButton("SpawnStoryBtn", elevRow.transform, "+ Add '?' Button", 15, ArtPalette.WallTrimCharcoal, out _);
+            addBtn.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            addBtn.onClick.AddListener(() =>
+            {
+                var elev = FindFirstObjectByType<ElevatorController>();
+                elev?.SpawnStoryFloorButton(999, "?", anomalyPulse: true);
+                SetOpen(false);
+            });
+
+            var autoBtn = CreateButton("AutoPressBtn", elevRow.transform, "Auto-Press Next", 15, ArtPalette.WallTrimCharcoal, out _);
+            autoBtn.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            autoBtn.onClick.AddListener(() =>
+            {
+                var elev = FindFirstObjectByType<ElevatorController>();
+                elev?.TriggerAutoPressStoryButton(0.55f);
+                SetOpen(false);
+            });
+
             var hintText = CreateText("Hint", _panelRoot.transform, "Hotkeys: [Tab] / [F1] / [`] toggle  ·  [Esc] resume", 14, FontStyle.Normal, ArtPalette.UiTextMuted, TextAnchor.MiddleCenter);
             hintText.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
         }

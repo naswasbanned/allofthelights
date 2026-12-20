@@ -12,6 +12,7 @@ namespace AllOfTheLights
         [SerializeField] private LayerMask interactLayerMask = ~0;
 
         private InputAction _interactAction;
+        private InputAction _clickAction;
         private IInteractable _currentTarget;
         private bool _enabled = true;
 
@@ -41,11 +42,26 @@ namespace AllOfTheLights
                 playerCamera = GetComponentInChildren<Camera>();
 
             _interactAction = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            _clickAction = new InputAction("InteractClick", InputActionType.Button, "<Mouse>/leftButton");
         }
 
-        private void OnEnable() => _interactAction?.Enable();
-        private void OnDisable() => _interactAction?.Disable();
-        private void OnDestroy() => _interactAction?.Dispose();
+        private void OnEnable()
+        {
+            _interactAction?.Enable();
+            _clickAction?.Enable();
+        }
+
+        private void OnDisable()
+        {
+            _interactAction?.Disable();
+            _clickAction?.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            _interactAction?.Dispose();
+            _clickAction?.Dispose();
+        }
 
         private void Update()
         {
@@ -54,7 +70,9 @@ namespace AllOfTheLights
 
             ScanTarget();
 
-            if (_currentTarget != null && _interactAction.WasPressedThisFrame())
+            bool pressedE = _interactAction != null && _interactAction.WasPressedThisFrame();
+            bool pressedClickOnButton = _clickAction != null && _clickAction.WasPressedThisFrame() && _currentTarget is ElevatorButton;
+            if (_currentTarget != null && (pressedE || pressedClickOnButton))
             {
                 _currentTarget.Interact(gameObject);
                 EmitPromptIfChanged(_currentTarget.GetPromptText(), _currentTarget.CanInteract());
@@ -66,12 +84,12 @@ namespace AllOfTheLights
             Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
             // 1. Exact center raycast (ignoring Player's own colliders and non-interactable triggers like ElevatorSafeZone)
-            IInteractable found = FindFirstValidInteractable(ray, useSphereCast: false);
+            IInteractable found = FindFirstValidInteractable(ray, useSphereCast: false, out bool hitElevatorPanel);
 
-            // 2. Gentle aim-assist spherecast so small switches feel effortless when standing still
-            if (found == null && assistSphereRadius > 0.01f)
+            // 2. Gentle aim-assist spherecast ONLY when not aiming directly at the dense elevator button panel
+            if (found == null && !hitElevatorPanel && assistSphereRadius > 0.01f)
             {
-                found = FindFirstValidInteractable(ray, useSphereCast: true);
+                found = FindFirstValidInteractable(ray, useSphereCast: true, out _);
             }
 
             _currentTarget = found;
@@ -80,8 +98,9 @@ namespace AllOfTheLights
             EmitPromptIfChanged(prompt, canInteract);
         }
 
-        private IInteractable FindFirstValidInteractable(Ray ray, bool useSphereCast)
+        private IInteractable FindFirstValidInteractable(Ray ray, bool useSphereCast, out bool hitElevatorPanel)
         {
+            hitElevatorPanel = false;
             int count = useSphereCast
                 ? Physics.SphereCastNonAlloc(ray, assistSphereRadius, _rayHits, interactDistance, interactLayerMask, QueryTriggerInteraction.Collide)
                 : Physics.RaycastNonAlloc(ray, _rayHits, interactDistance, interactLayerMask, QueryTriggerInteraction.Collide);
@@ -127,6 +146,10 @@ namespace AllOfTheLights
 
                 // Ignore non-interactable triggers (e.g. ElevatorSafeZone) so they never block switches/buttons behind them
                 if (col.isTrigger) continue;
+
+                // Stop spherecast fallback from accidentally grabbing neighboring floor buttons on the dense elevator panel
+                if (col.GetComponentInParent<ModularElevatorPanel>() != null)
+                    hitElevatorPanel = true;
 
                 // Hit a solid wall or non-interactable surface — stop scanning further
                 return null;

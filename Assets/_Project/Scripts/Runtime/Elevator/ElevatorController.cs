@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,9 +5,13 @@ using UnityEngine;
 namespace AllOfTheLights
 {
     /// <summary>
-    /// Persistent Elevator sanctuary cabin. Supports both:
-    /// - Multi-floor ride sequence (doors close -> rumble + micro-shake + blinking floor indicator -> swap floor prefab -> doors open)
-    /// - Final floor completion (doors close -> PROTOTYPE COMPLETE overlay)
+    /// Persistent hero Elevator sanctuary cabin with modular Car Operating Panel (COP).
+    /// Supports:
+    /// - Individual clickable floor buttons ([LMB] / [E]) with physical plunger travel & LED rings
+    /// - Restricted/wrong-floor rejection buzz + Narrator hook
+    /// - Dynamic runtime panel expansion (new story floors like "?" suddenly appearing on the panel!)
+    /// - Story auto-press (a floor button depressing itself right in front of the player!)
+    /// - Seamless multi-floor ride transition (doors close -> rumble + shake + blinking indicator -> swap -> doors open)
     /// </summary>
     public class ElevatorController : MonoBehaviour
     {
@@ -16,9 +19,10 @@ namespace AllOfTheLights
         [SerializeField] private Transform leftDoor;
         [SerializeField] private Transform rightDoor;
         [SerializeField] private BoxCollider safeZoneTrigger;
-        [SerializeField] private ElevatorButton cabinButton;
+        [SerializeField] private ModularElevatorPanel buttonPanel;
         [SerializeField] private List<Renderer> throughWallHighlightRenderers = new List<Renderer>();
         [SerializeField] private List<ElevatorIndicatorDisplay> floorIndicators = new List<ElevatorIndicatorDisplay>();
+        [SerializeField] private Renderer hallLanternRenderer;
         [SerializeField] private Light cabinLight;
         [SerializeField] private FloorConfigSO config;
 
@@ -33,11 +37,21 @@ namespace AllOfTheLights
 
         private bool _escapeUnlocked;
         private bool _isTransitioning;
+        private int _currentFloorIndex;
+        private int _targetFloorIndex = -1;
+        private bool _targetUsesAnomaly;
+        private bool _autoSelectArmed;
+        private Coroutine _autoSelectRoutine;
         private AudioSource _rideAudioSource;
+        private MaterialPropertyBlock _lanternMpb;
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         public bool IsEscapeUnlocked => _escapeUnlocked;
         public bool IsClosing => _isTransitioning;
         public bool IsTransitioning => _isTransitioning;
+        public int TargetFloorIndex => _targetFloorIndex;
+        public ModularElevatorPanel ButtonPanel => buttonPanel;
 
         public void Configure(
             Transform left,
@@ -47,9 +61,10 @@ namespace AllOfTheLights
             Vector3 rightOpen,
             Vector3 rightClosed,
             BoxCollider safeZone,
-            ElevatorButton button,
+            ModularElevatorPanel panel,
             List<Renderer> highlightRenderers,
             List<ElevatorIndicatorDisplay> indicators,
+            Renderer hallLantern,
             Light lightCabin,
             FloorConfigSO floorConfig)
         {
@@ -60,9 +75,10 @@ namespace AllOfTheLights
             rightDoorOpenPos = rightOpen;
             rightDoorClosedPos = rightClosed;
             safeZoneTrigger = safeZone;
-            cabinButton = button;
+            buttonPanel = panel;
             throughWallHighlightRenderers = highlightRenderers ?? new List<Renderer>();
             floorIndicators = indicators ?? new List<ElevatorIndicatorDisplay>();
+            hallLanternRenderer = hallLantern;
             cabinLight = lightCabin;
             config = floorConfig;
         }
@@ -71,6 +87,7 @@ namespace AllOfTheLights
 
         private void Awake()
         {
+            _lanternMpb = new MaterialPropertyBlock();
             _rideAudioSource = gameObject.AddComponent<AudioSource>();
             _rideAudioSource.clip = ProceduralAudioBank.ElevatorRideLoopClip;
             _rideAudioSource.loop = true;
@@ -80,7 +97,22 @@ namespace AllOfTheLights
 
             SetDoorsOpenInstant();
             SetThroughWallHighlight(false);
-            if (cabinButton != null) cabinButton.SetUnlocked(false);
+            UpdateHallLantern(unlocked: false, anomaly: false);
+        }
+
+        private void Update()
+        {
+            // Story twist: wait until player actually steps inside the elevator cabin so they WATCH the button click itself!
+            if (_autoSelectArmed && !_isTransitioning && _autoSelectRoutine == null)
+            {
+                var glm = GameLoopManager.Instance;
+                if (glm != null && glm.Player != null && IsInsideSafeZone(glm.Player.transform.position))
+                {
+                    _autoSelectArmed = false;
+                    float delay = glm.CurrentFloor != null ? glm.CurrentFloor.autoSelectDelay : 0.75f;
+                    _autoSelectRoutine = StartCoroutine(AutoPressTargetRoutine(delay));
+                }
+            }
         }
 
         public void SetDoorsOpenInstant()
@@ -104,12 +136,20 @@ namespace AllOfTheLights
             }
         }
 
-        public void PrepareForFloor(string floorCode, bool unlockedAtStart)
+        public void PrepareForFloor(string floorCode, bool unlockedAtStart, int currentFloorIndex = -1)
         {
+            StopAutoSelect();
             _isTransitioning = false;
             _escapeUnlocked = unlockedAtStart;
+            if (currentFloorIndex >= 0) _currentFloorIndex = currentFloorIndex;
+
+            buttonPanel?.ResetDynamicButtons();
             SetThroughWallHighlight(false);
-            if (cabinButton != null) cabinButton.SetUnlocked(unlockedAtStart);
+
+            var glm = GameLoopManager.Instance;
+            ResolveNextTarget(glm);
+            RefreshPanelButtonStates();
+            UpdateHallLantern(unlockedAtStart, _targetUsesAnomaly);
             SetFloorDisplay(floorCode, unlockedAtStart ? ArtPalette.LightElevatorCabin : ArtPalette.UiTextMuted);
         }
 
@@ -117,8 +157,270 @@ namespace AllOfTheLights
         {
             _escapeUnlocked = true;
             SetThroughWallHighlight(true);
-            if (cabinButton != null) cabinButton.SetUnlocked(true);
+
+            var glm = GameLoopManager.Instance;
+            ResolveNextTarget(glm);
+
+            // If destination floor is a hidden story button (e.g. Floor 9B "?" exit), expand the modular steel panel NOW!
+            bool spawnedDynamic = false;
+            if (glm != null && _targetFloorIndex >= 0 && glm.FloorSequence != null && _targetFloorIndex < glm.FloorSequence.Count)
+            {
+                var targetDef = glm.FloorSequence[_targetFloorIndex];
+                if (targetDef != null && targetDef.hiddenUntilUnlocked && buttonPanel != null)
+                {
+                    buttonPanel.AddDynamicFloorButton(_targetFloorIndex, targetDef.panelButtonLabel, anomalyPulse: true, playSfx: true);
+                    spawnedDynamic = true;
+                }
+            }
+            else if (glm != null && !glm.HasNextFloor && buttonPanel != null)
+            {
+                // Act 2 Climax (Floor 9B Brick Lobby): spawn ominous crimson "?" button so player presses it to finish Act 2!
+                buttonPanel.AddDynamicFloorButton(999, "?", anomalyPulse: true, playSfx: true);
+                _targetFloorIndex = 999;
+                _targetUsesAnomaly = true;
+                spawnedDynamic = true;
+            }
+
+            RefreshPanelButtonStates();
+            UpdateHallLantern(true, _targetUsesAnomaly || spawnedDynamic);
+
+            // Arm story auto-press (e.g. Floor 9 presses "L" automatically once player steps back in the lift!)
+            if (glm != null && glm.CurrentFloor != null && glm.CurrentFloor.autoSelectNextFloor)
+            {
+                _autoSelectArmed = true;
+            }
+
             ProceduralAudioBank.PlayElevatorDing(transform.position);
+        }
+
+        /// <summary>
+        /// Public hook so story scripts or preview tools can dynamically spawn a new button onto the modular steel panel.
+        /// </summary>
+        public ElevatorButton SpawnStoryFloorButton(int targetFloorIndex, string label, bool anomalyPulse = true)
+        {
+            if (buttonPanel == null) return null;
+            var btn = buttonPanel.AddDynamicFloorButton(targetFloorIndex, label, anomalyPulse, playSfx: true);
+            _targetFloorIndex = targetFloorIndex;
+            _targetUsesAnomaly = anomalyPulse;
+            RefreshPanelButtonStates();
+            return btn;
+        }
+
+        /// <summary>
+        /// Public hook so story scripts or preview tools can trigger a button pressing itself dramatically.
+        /// </summary>
+        public void TriggerAutoPressStoryButton(float delaySeconds = 0.55f)
+        {
+            if (_isTransitioning) return;
+            StopAutoSelect();
+            _escapeUnlocked = true;
+            _autoSelectRoutine = StartCoroutine(AutoPressTargetRoutine(delaySeconds));
+        }
+
+        private void ResolveNextTarget(GameLoopManager glm)
+        {
+            _targetFloorIndex = -1;
+            _targetUsesAnomaly = false;
+            if (glm == null) return;
+
+            var cur = glm.CurrentFloor;
+            if (cur != null && cur.overrideTargetFloorIndex >= 0)
+            {
+                _targetFloorIndex = cur.overrideTargetFloorIndex;
+                _targetUsesAnomaly = cur.panelAnomalyPulse;
+                return;
+            }
+
+            if (glm.HasNextFloor)
+            {
+                _targetFloorIndex = glm.CurrentFloorIndex + 1;
+                var nextDef = glm.FloorSequence[_targetFloorIndex];
+                _targetUsesAnomaly = (cur != null && cur.panelAnomalyPulse) || (nextDef != null && nextDef.panelAnomalyPulse);
+            }
+            else if (cur != null && cur.panelAnomalyPulse)
+            {
+                _targetUsesAnomaly = true;
+            }
+        }
+
+        private void RefreshPanelButtonStates()
+        {
+            if (buttonPanel == null) return;
+
+            buttonPanel.SetPanelUnlockedVisual(_escapeUnlocked, _targetUsesAnomaly);
+
+            var floorBtns = buttonPanel.FloorButtons;
+            for (int i = 0; i < floorBtns.Count; i++)
+            {
+                var btn = floorBtns[i];
+                if (btn == null) continue;
+
+                // Floor 9 -> Lobby? story twist highlights "L" button (index 0) as the button that presses itself!
+                bool isVisualTarget = _escapeUnlocked && (
+                    btn.FloorIndex == _targetFloorIndex ||
+                    (_targetFloorIndex == 10 && btn.FloorIndex == 0));
+
+                if (isVisualTarget)
+                {
+                    btn.SetButtonState(_targetUsesAnomaly ? ElevatorButtonState.TargetAnomaly : ElevatorButtonState.TargetReady);
+                }
+                else if (btn.FloorIndex == _currentFloorIndex || (_currentFloorIndex == 10 && btn.FloorIndex == 0))
+                {
+                    btn.SetButtonState(ElevatorButtonState.CurrentFloor);
+                }
+                else
+                {
+                    btn.SetButtonState(ElevatorButtonState.Idle);
+                }
+            }
+
+            var serviceBtns = buttonPanel.ServiceButtons;
+            for (int i = 0; i < serviceBtns.Count; i++)
+            {
+                var btn = serviceBtns[i];
+                if (btn == null) continue;
+                if (btn.Role == ElevatorButtonRole.DoorClose)
+                    btn.SetButtonState(_escapeUnlocked ? ElevatorButtonState.CurrentFloor : ElevatorButtonState.Idle);
+                else
+                    btn.SetButtonState(ElevatorButtonState.Idle);
+            }
+        }
+
+        private IEnumerator AutoPressTargetRoutine(float delaySeconds)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0.15f, delaySeconds));
+
+            var glm = GameLoopManager.Instance;
+            if (_isTransitioning || !_escapeUnlocked || glm == null)
+            {
+                _autoSelectRoutine = null;
+                yield break;
+            }
+
+            // Visually press the target button ("L" when Floor 9 tricks player back to Fake Lobby!)
+            ElevatorButton btn = buttonPanel != null ? buttonPanel.FindButtonForFloor(_targetFloorIndex) : null;
+            if (btn == null && _targetFloorIndex == 10 && buttonPanel != null)
+                btn = buttonPanel.FindButtonForFloor(0);
+
+            if (btn != null)
+            {
+                btn.SetButtonState(ElevatorButtonState.Pressed, latchedDown: true);
+                btn.AnimatePress(holdDown: true, isAutoPress: true);
+            }
+            else
+            {
+                ProceduralAudioBank.PlayElevatorButtonClick(transform.position, heavy: true);
+            }
+
+            yield return new WaitForSeconds(0.85f);
+            _autoSelectRoutine = null;
+            StartRideOrComplete(glm, _targetFloorIndex, btn);
+        }
+
+        private void StopAutoSelect()
+        {
+            _autoSelectArmed = false;
+            if (_autoSelectRoutine != null)
+            {
+                StopCoroutine(_autoSelectRoutine);
+                _autoSelectRoutine = null;
+            }
+        }
+
+        public void HandleButtonClicked(ElevatorButton btn, GameObject interactor)
+        {
+            if (_isTransitioning || btn == null) return;
+
+            var glm = GameLoopManager.Instance;
+
+            switch (btn.Role)
+            {
+                case ElevatorButtonRole.Alarm:
+                    btn.AnimatePress(false, false);
+                    ProceduralAudioBank.PlayElevatorAlarm(btn.transform.position);
+                    return;
+
+                case ElevatorButtonRole.DoorOpen:
+                    btn.AnimatePress(false, false);
+                    ProceduralAudioBank.PlayElevatorDing(btn.transform.position);
+                    return;
+
+                case ElevatorButtonRole.DoorClose:
+                    if (!_escapeUnlocked)
+                    {
+                        btn.FlashRejected();
+                        ProceduralAudioBank.PlayElevatorLocked(btn.transform.position);
+                        glm?.NotifyElevatorLockedPressed();
+                        return;
+                    }
+                    StopAutoSelect();
+                    btn.AnimatePress(false, false);
+                    StartRideOrComplete(glm, _targetFloorIndex, buttonPanel?.FindButtonForFloor(_targetFloorIndex));
+                    return;
+
+                case ElevatorButtonRole.FloorSelect:
+                default:
+                    if (!_escapeUnlocked)
+                    {
+                        btn.FlashRejected();
+                        ProceduralAudioBank.PlayElevatorLocked(btn.transform.position);
+                        glm?.NotifyElevatorLockedPressed();
+                        return;
+                    }
+
+                    bool isAllowedTarget =
+                        btn.FloorIndex == _targetFloorIndex ||
+                        (_targetFloorIndex == 10 && btn.FloorIndex == 0) ||
+                        (btn.FloorIndex == 999 && glm != null && !glm.HasNextFloor);
+
+                    if (!isAllowedTarget)
+                    {
+                        // Player clicked a restricted/other floor button -> tactile depression, red flash & narrator line NAR-008!
+                        btn.FlashRejected();
+                        ProceduralAudioBank.PlayElevatorLocked(btn.transform.position);
+                        glm?.NotifyElevatorLockedPressed();
+                        return;
+                    }
+
+                    StopAutoSelect();
+                    btn.SetButtonState(ElevatorButtonState.Pressed, latchedDown: true);
+                    btn.AnimatePress(holdDown: true, isAutoPress: false);
+                    StartRideOrComplete(glm, _targetFloorIndex, btn);
+                    return;
+            }
+        }
+
+        private void StartRideOrComplete(GameLoopManager glm, int destFloorIndex, ElevatorButton pressedBtn)
+        {
+            if (_isTransitioning) return;
+
+            if (glm != null && destFloorIndex >= 0 && glm.FloorSequence != null && destFloorIndex < glm.FloorSequence.Count)
+            {
+                StartCoroutine(RideToFloorRoutine(glm, destFloorIndex, pressedBtn));
+            }
+            else if (glm != null && glm.HasNextFloor && destFloorIndex < 900)
+            {
+                StartCoroutine(RideToFloorRoutine(glm, glm.CurrentFloorIndex + 1, pressedBtn));
+            }
+            else
+            {
+                StartCoroutine(CloseAndCompleteRoutine(glm));
+            }
+        }
+
+        public void TryTriggerEscape(GameObject interactor)
+        {
+            if (_isTransitioning) return;
+
+            var glm = GameLoopManager.Instance;
+            if (!_escapeUnlocked)
+            {
+                ProceduralAudioBank.PlayElevatorLocked(transform.position);
+                glm?.NotifyElevatorLockedPressed();
+                return;
+            }
+
+            StartRideOrComplete(glm, _targetFloorIndex, buttonPanel?.FindButtonForFloor(_targetFloorIndex));
         }
 
         public void SetThroughWallHighlight(bool visible)
@@ -128,6 +430,20 @@ namespace AllOfTheLights
                 if (throughWallHighlightRenderers[i] != null)
                     throughWallHighlightRenderers[i].enabled = visible;
             }
+        }
+
+        private void UpdateHallLantern(bool unlocked, bool anomaly)
+        {
+            if (hallLanternRenderer == null) return;
+            if (_lanternMpb == null) _lanternMpb = new MaterialPropertyBlock();
+
+            Color col = !unlocked
+                ? ArtPalette.LightElevatorCabin * 0.45f
+                : (anomaly ? ArtPalette.ElevatorButtonAlert : ArtPalette.SignalSafeExit);
+            hallLanternRenderer.GetPropertyBlock(_lanternMpb);
+            _lanternMpb.SetColor(BaseColorId, col);
+            _lanternMpb.SetColor(EmissionColorId, col * (unlocked ? 2.4f : 0.6f));
+            hallLanternRenderer.SetPropertyBlock(_lanternMpb);
         }
 
         public Bounds GetSafeZoneWorldBounds()
@@ -143,33 +459,16 @@ namespace AllOfTheLights
             return safeZoneTrigger.bounds.Contains(worldPos);
         }
 
-        public void TryTriggerEscape(GameObject interactor)
-        {
-            if (_isTransitioning) return;
-
-            var glm = GameLoopManager.Instance;
-            if (!_escapeUnlocked)
-            {
-                ProceduralAudioBank.PlayElevatorLocked(cabinButton != null ? cabinButton.transform.position : transform.position);
-                glm?.NotifyElevatorLockedPressed();
-                return;
-            }
-
-            if (glm != null && glm.HasNextFloor)
-            {
-                StartCoroutine(RideToNextFloorRoutine(glm));
-            }
-            else
-            {
-                StartCoroutine(CloseAndCompleteRoutine(glm));
-            }
-        }
-
-        private IEnumerator RideToNextFloorRoutine(GameLoopManager glm)
+        private IEnumerator RideToFloorRoutine(GameLoopManager glm, int targetFloorIndex, ElevatorButton pressedBtn)
         {
             _isTransitioning = true;
             SetThroughWallHighlight(false);
-            string nextCode = glm.NextFloorDisplayCode;
+
+            var targetDef = (glm.FloorSequence != null && targetFloorIndex >= 0 && targetFloorIndex < glm.FloorSequence.Count)
+                ? glm.FloorSequence[targetFloorIndex]
+                : null;
+            string nextCode = targetDef != null ? targetDef.floorDisplayCode : glm.NextFloorDisplayCode;
+            bool goingUp = targetFloorIndex >= _currentFloorIndex && targetFloorIndex != 10;
 
             glm.NotifyElevatorRideStarted();
             ProceduralAudioBank.PlayElevatorDing(transform.position);
@@ -177,9 +476,8 @@ namespace AllOfTheLights
 
             yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.3f);
 
-            // Start elevator ride hum & subtle cabin vibration while doors are sealed shut
             for (int i = 0; i < floorIndicators.Count; i++)
-                floorIndicators[i]?.SetMoving(true, goingUp: true, targetCode: nextCode);
+                floorIndicators[i]?.SetMoving(true, goingUp: goingUp, targetCode: nextCode);
 
             if (_rideAudioSource != null)
             {
@@ -198,18 +496,16 @@ namespace AllOfTheLights
                 float shake = Mathf.Sin(u * Mathf.PI) * 0.016f;
                 player?.SetRideShake(shake);
 
-                // Seamlessly swap the exterior floor prefab right at the midpoint while doors are shut!
                 if (!swapped && u >= 0.45f)
                 {
                     swapped = true;
-                    glm.LoadNextFloorMidRide();
+                    glm.LoadFloorByIndexMidRide(targetFloorIndex);
                 }
 
-                // Update digital indicator midway to preview arriving floor
                 if (u >= 0.72f)
                 {
                     for (int i = 0; i < floorIndicators.Count; i++)
-                        floorIndicators[i]?.SetFloorCode(nextCode, ArtPalette.SignalSafeExit);
+                        floorIndicators[i]?.SetFloorCode(nextCode, _targetUsesAnomaly ? ArtPalette.ElevatorButtonAlert : ArtPalette.SignalSafeExit);
                 }
 
                 yield return null;
@@ -222,7 +518,9 @@ namespace AllOfTheLights
                 _rideAudioSource.Stop();
             }
 
-            // Ding + open doors onto the brand new floor!
+            if (pressedBtn != null)
+                pressedBtn.SetButtonState(ElevatorButtonState.CurrentFloor, latchedDown: false);
+
             ProceduralAudioBank.PlayElevatorDing(transform.position);
             ProceduralAudioBank.PlayElevatorDoors(transform.position);
             yield return AnimateDoors(open: true, 1.15f);
