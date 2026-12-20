@@ -1,0 +1,4 @@
+﻿AUDIO CREDITS (CC0 / Public Domain)
+- SFX_SwitchToggle_371372.mp3: "E4_switch on.mp3" by Iamgiorgio
+  Source: https://freesound.org/people/Iamgiorgio/sounds/371372/
+  License: Creative Commons 0 (CC0)

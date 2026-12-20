@@ -61,7 +61,13 @@ namespace AllOfTheLights
             _elevatorAlarmClip = BuildElevatorAlarmClip();
         }
 
-        public static void PlaySwitchOff(Vector3 pos) => Play3D(_switchOffClip, pos, 0.72f, Random.Range(0.95f, 1.05f), 14f);
+        public static void PlaySwitchOff(Vector3 pos, AudioClip overrideClip = null)
+        {
+            if (overrideClip != null)
+                Play3D(overrideClip, pos, 0.90f, Random.Range(0.96f, 1.04f), 16f);
+            else
+                Play3D(_switchOffClip, pos, 0.72f, Random.Range(0.95f, 1.05f), 14f);
+        }
         public static void PlayFlashlightClick(Vector3 pos, bool on) => Play3D(on ? _flashlightOnClip : _flashlightOffClip, pos, 0.5f, 1f, 6f);
         public static void PlayDoor(Vector3 pos, bool opening) => Play3D(opening ? _doorOpenClip : _doorCloseClip, pos, 0.65f, Random.Range(0.94f, 1.06f), 16f);
         public static void PlayLockedRattle(Vector3 pos) => Play3D(_lockedRattleClip, pos, 0.6f, Random.Range(0.96f, 1.04f), 12f);

@@ -91,6 +91,7 @@ namespace AllOfTheLights.Editor
             EnsureDirectories();
             _tex = ArtAssetGenerator.GenerateAll();
             CreateMaterials();
+            PrepareSwitchAssets();
 
             var configs = CreateFloorConfigPresets();
             var narratorLines = CreateNarratorLines();
@@ -1609,23 +1610,20 @@ namespace AllOfTheLights.Editor
             swGo.transform.position = switchWorldPos;
             swGo.transform.rotation = switchRot;
 
-            CreateBox("Plate", swGo.transform, Vector3.zero, new Vector3(0.24f, 0.34f, 0.07f), _matFrame);
-            var leverPivot = new GameObject("LeverPivot").transform;
-            leverPivot.SetParent(swGo.transform, false);
-            leverPivot.localPosition = new Vector3(0f, -0.02f, 0.04f);
-            CreateBox("Lever", leverPivot, new Vector3(0f, 0f, 0.05f), new Vector3(0.05f, 0.11f, 0.08f), _matElevator, collider: false);
+            // Uploaded Industrial Toggle Switch 3D model + PBR + recessed green diffuser lens
+            var (leverPivot, lensRend) = BuildIndustrialSwitchVisual(swGo.transform);
 
-            var led = CreateBox("StatusLED", swGo.transform, new Vector3(0f, 0.11f, 0.042f), new Vector3(0.08f, 0.04f, 0.02f), _matEmissiveGeneric, collider: false);
+            // Unscaled outward-facing shadowed Spot (Patch #1: never parent under scaled SwitchVisual!)
             var indLightGo = new GameObject("IndicatorGlow");
             indLightGo.transform.SetParent(swGo.transform, false);
-            indLightGo.transform.localPosition = new Vector3(0f, 0.11f, 0.11f);
+            indLightGo.transform.localPosition = new Vector3(0f, 0.02f, 0.11f);
             indLightGo.transform.localRotation = Quaternion.Euler(10f, 0f, 0f); // Faces away from mounting wall (+Z)
             var indLight = indLightGo.AddComponent<Light>();
             LightingStandards.ApplyZeroLeakSpot(
                 indLight,
                 ArtPalette.SignalSafeExit,
-                1.05f,
-                1.5f,
+                0.95f,
+                1.45f,
                 LightingStandards.SwitchIndicatorSpotAngle,
                 LightingStandards.SwitchIndicatorInnerSpotAngle,
                 LightShadows.Hard,
@@ -1635,11 +1633,11 @@ namespace AllOfTheLights.Editor
 
             var col = swGo.AddComponent<BoxCollider>();
             col.isTrigger = true;
-            col.center = new Vector3(0f, 0f, 0.10f);
-            col.size = new Vector3(0.62f, 0.80f, 0.36f);
+            col.center = new Vector3(0f, 0f, 0.01f);
+            col.size = new Vector3(0.42f, 0.56f, 0.28f);
 
             var sw = swGo.AddComponent<LightSwitch>();
-            sw.Configure(zone, leverPivot, led.GetComponent<Renderer>(), indLight);
+            sw.Configure(zone, leverPivot, lensRend, indLight, _switchAssets.toggleClip);
             return sw;
         }
 
