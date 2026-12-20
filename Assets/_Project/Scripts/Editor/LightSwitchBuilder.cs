@@ -59,20 +59,21 @@ namespace AllOfTheLights.Editor
 
             Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
 
-            a.matPolymer = CreateOrUpdatePackedMetalMat(
+            // Crisp light off-white matte industrial polymer matching spec sheet (metallic=0, matte diffuse!)
+            a.matPolymer = CreateOrUpdateMat(
                 $"{MatDir}/Mat_SwitchPolymer.mat", urpLit,
-                Color.white, alb, ms, nrm,
-                bumpScale: 0.45f, tiling: new Vector2(1f, 1f), metallicMul: 0.85f, smoothnessMul: 0.90f);
+                ArtPalette.SwitchBodyWhite, smoothness: 0.26f, metallic: 0.0f,
+                baseMap: alb, normalMap: nrm, bumpScale: 0.22f, tiling: new Vector2(1f, 1f), matteDiffuse: true);
 
             a.matScrewMetal = CreateOrUpdateMat(
                 $"{MatDir}/Mat_SwitchScrewMetal.mat", urpLit,
-                ArtPalette.ElevatorChrome, smoothness: 0.78f, metallic: 0.88f);
+                ArtPalette.ElevatorChrome, smoothness: 0.80f, metallic: 0.88f);
 
             a.matIndicatorLens = CreateOrUpdateMat(
                 $"{MatDir}/Mat_SwitchIndicatorLens.mat", urpLit,
-                Color.white, smoothness: 0.82f, metallic: 0.05f, enableEmission: true, baseMap: lensAlb);
+                ArtPalette.SwitchLedGreen, smoothness: 0.84f, metallic: 0.04f, enableEmission: true, baseMap: lensAlb);
             // Non-black initial emission ensures URP keeps the _EMISSION shader variant compiled
-            a.matIndicatorLens.SetColor("_EmissionColor", ArtPalette.SignalSafeExit * 2.8f);
+            a.matIndicatorLens.SetColor("_EmissionColor", ArtPalette.SwitchLedGreen * 3.4f);
             EditorUtility.SetDirty(a.matIndicatorLens);
 
             if (File.Exists(SwitchTrimAPath))
@@ -107,29 +108,48 @@ namespace AllOfTheLights.Editor
             _switchAssets = a;
         }
 
-        private static (Transform leverPivot, Renderer lensRenderer) BuildIndustrialSwitchVisual(Transform swGo)
+        private static (Transform leverPivot, Renderer lensRenderer, Renderer pilotLedRenderer) BuildIndustrialSwitchVisual(Transform swGo)
         {
             if (_switchAssets.faceplate == null)
                 PrepareSwitchAssets();
 
-            // Uniform 2.2x scale -> 16.3cm x 26.0cm industrial wall switch; flush 3mm off mounting wall surface!
+            // Uniform 2.0x scale -> crisp 14.8cm x 23.6cm off-white industrial toggle switch matching spec sheet!
             var vis = new GameObject("SwitchVisual").transform;
             vis.SetParent(swGo, false);
             vis.localPosition = new Vector3(0f, 0f, -0.052f);
             vis.localRotation = Quaternion.identity;
-            vis.localScale = Vector3.one * 2.2f;
+            vis.localScale = Vector3.one * 2.0f;
 
             // castShadows: false on tiny thin faceplate/lever avoids point-blank flashlight self-shadow acne (wall behind casts TwoSided shadows!)
             SpawnSwitchMesh("Switch_Faceplate", vis, _switchAssets.faceplate, _switchAssets.matPolymer, Vector3.zero, Quaternion.identity, castShadows: false);
-            // Top & symmetric bottom mounting screws
-            SpawnSwitchMesh("Switch_Screw_Top", vis, _switchAssets.screw, _switchAssets.matScrewMetal, Vector3.zero, Quaternion.identity, castShadows: false);
-            SpawnSwitchMesh("Switch_Screw_Bot", vis, _switchAssets.screw, _switchAssets.matScrewMetal, Vector3.zero, Quaternion.Euler(0f, 0f, 180f), castShadows: false);
+
+            // User note: "bautnya diganti lampu hijau" -> replace top mounting screw with a sleek recessed green jewel pilot LED!
+            // (No bottom screw either, matching the spec sheet cleanly.)
+            var bezel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            bezel.name = "PilotLed_Bezel";
+            bezel.transform.SetParent(vis, false);
+            bezel.transform.localPosition = new Vector3(0f, 0.038f, 0.0116f);
+            bezel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            bezel.transform.localScale = new Vector3(0.0115f, 0.0014f, 0.0115f);
+            bezel.GetComponent<Renderer>().sharedMaterial = _switchAssets.matScrewMetal;
+            bezel.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            Object.DestroyImmediate(bezel.GetComponent<Collider>());
+
+            var pilot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            pilot.name = "PilotLed_Lens";
+            pilot.transform.SetParent(vis, false);
+            pilot.transform.localPosition = new Vector3(0f, 0.038f, 0.0124f);
+            pilot.transform.localScale = new Vector3(0.0086f, 0.0086f, 0.0046f);
+            var pilotRend = pilot.GetComponent<Renderer>();
+            pilotRend.sharedMaterial = _switchAssets.matIndicatorLens;
+            pilotRend.shadowCastingMode = ShadowCastingMode.Off;
+            Object.DestroyImmediate(pilot.GetComponent<Collider>());
 
             // Hinged paddle lever (local pivot exactly at hinge axis Z = 0.006)
             var leverGo = SpawnSwitchMesh("Switch_Lever", vis, _switchAssets.lever, _switchAssets.matPolymer, new Vector3(0f, 0f, 0.006f), Quaternion.identity, castShadows: false);
             var lensGo = SpawnSwitchMesh("Switch_IndicatorLens", leverGo.transform, _switchAssets.indicatorLens, _switchAssets.matIndicatorLens, Vector3.zero, Quaternion.identity, castShadows: false);
 
-            return (leverGo.transform, lensGo.GetComponent<Renderer>());
+            return (leverGo.transform, lensGo.GetComponent<Renderer>(), pilotRend);
         }
 
         private static GameObject SpawnSwitchMesh(string name, Transform parent, Mesh mesh, Material mat, Vector3 localPos, Quaternion localRot, bool castShadows)

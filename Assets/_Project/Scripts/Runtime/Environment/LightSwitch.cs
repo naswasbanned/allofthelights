@@ -13,12 +13,13 @@ namespace AllOfTheLights
         [SerializeField] private LightZone targetZone;
         [SerializeField] private Transform leverPivot;
         [SerializeField] private Renderer ledRenderer;
+        [SerializeField] private Renderer pilotLedRenderer;
         [SerializeField] private Light localIndicatorLight;
         [SerializeField] private AudioClip switchToggleClip;
 
         [Header("Lever Animation (Local X Degrees)")]
-        [SerializeField] private float onAngleX = -12f;  // Lever upright, glowing curved green lens fully visible!
-        [SerializeField] private float offAngleX = 24f;  // Flipped down, lens completely dead smoked dark
+        [SerializeField] private float onAngleX = 6f;    // Matches spec sheet ON: paddle tilted slightly down, green slot visible!
+        [SerializeField] private float offAngleX = -46f; // Matches spec sheet OFF: paddle flipped up, smoked dark lens!
         [SerializeField] private float flipSpeed = 16f;
 
         private bool _isSwitchedOff;
@@ -32,11 +33,12 @@ namespace AllOfTheLights
         public LightZone TargetZone => targetZone;
         public AudioClip SwitchToggleClip => switchToggleClip;
 
-        public void Configure(LightZone zone, Transform lever, Renderer led, Light indicator, AudioClip customClip = null)
+        public void Configure(LightZone zone, Transform lever, Renderer led, Light indicator, AudioClip customClip = null, Renderer pilotLed = null)
         {
             targetZone = zone;
             leverPivot = lever;
             ledRenderer = led;
+            pilotLedRenderer = pilotLed;
             localIndicatorLight = indicator;
             if (customClip != null) switchToggleClip = customClip;
         }
@@ -91,29 +93,32 @@ namespace AllOfTheLights
 
         private void UpdateSwitchVisuals()
         {
-            if (ledRenderer != null)
-            {
-                if (_mpb == null) _mpb = new MaterialPropertyBlock();
-                ledRenderer.GetPropertyBlock(_mpb);
+            // ON: bright #00E676 glowing emerald; OFF: 100% unlit smoked dark lens
+            Color baseCol = _isSwitchedOff
+                ? new Color(0.05f, 0.08f, 0.06f, 1f)
+                : Color.Lerp(ArtPalette.SwitchLedGreen, Color.black, 0.14f);
+            Color emitCol = _isSwitchedOff
+                ? Color.black
+                : ArtPalette.SwitchLedGreen * 3.6f;
 
-                // ON: glowing emerald diffuser lens; OFF: 100% unlit smoked dark lens
-                Color baseCol = _isSwitchedOff
-                    ? new Color(0.05f, 0.08f, 0.06f, 1f)
-                    : Color.Lerp(ArtPalette.SignalSafeExit, Color.black, 0.25f);
-                Color emitCol = _isSwitchedOff
-                    ? Color.black
-                    : ArtPalette.SignalSafeExit * 3.0f;
-
-                _mpb.SetColor(BaseColorId, baseCol);
-                _mpb.SetColor(ColorId, baseCol);
-                _mpb.SetColor(EmissionColorId, emitCol);
-                ledRenderer.SetPropertyBlock(_mpb);
-            }
+            ApplyLedRenderer(ledRenderer, baseCol, emitCol);
+            ApplyLedRenderer(pilotLedRenderer, baseCol, emitCol);
 
             if (localIndicatorLight != null)
             {
                 localIndicatorLight.enabled = !_isSwitchedOff;
             }
+        }
+
+        private void ApplyLedRenderer(Renderer r, Color baseCol, Color emitCol)
+        {
+            if (r == null) return;
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            r.GetPropertyBlock(_mpb);
+            _mpb.SetColor(BaseColorId, baseCol);
+            _mpb.SetColor(ColorId, baseCol);
+            _mpb.SetColor(EmissionColorId, emitCol);
+            r.SetPropertyBlock(_mpb);
         }
     }
 }

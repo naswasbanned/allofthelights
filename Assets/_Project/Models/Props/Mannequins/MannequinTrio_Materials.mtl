@@ -1,0 +1,17 @@
+# Shared PBR Materials for Mannequin Trio (Assign PBR maps in Unity)
+newmtl Mat_LinenFabric
+Kd 0.90 0.89 0.86
+Ks 0.08 0.08 0.08
+Ns 18.0
+map_Kd ../Textures/LinenFabric_Albedo.png
+
+newmtl Mat_DarkWalnutWood
+Kd 0.24 0.16 0.13
+Ks 0.35 0.35 0.35
+Ns 85.0
+map_Kd ../Textures/DarkWalnut_Albedo.png
+
+newmtl Mat_BrushedChrome
+Kd 0.82 0.84 0.86
+Ks 0.95 0.95 0.95
+Ns 240.0

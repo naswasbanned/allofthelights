@@ -91,6 +91,7 @@ namespace AllOfTheLights.Editor
             EnsureDirectories();
             _tex = ArtAssetGenerator.GenerateAll();
             CreateMaterials();
+            BuildReusablePropPrefabs();
             PrepareSwitchAssets();
 
             var configs = CreateFloorConfigPresets();
@@ -479,6 +480,11 @@ namespace AllOfTheLights.Editor
             CreateBox("ReceptionDesk_Base", props, new Vector3(-7.2f, 0.54f, -0.8f), new Vector3(5.2f, 1.08f, 1.15f), _matWall);
             CreateBox("ReceptionDesk_Counter", props, new Vector3(-7.2f, 1.10f, -0.8f), new Vector3(5.35f, 0.06f, 1.25f), _matTrim, collider: false);
             CreateBox("ReceptionDesk_AeroTrim", props, new Vector3(-7.2f, 0.90f, -1.40f), new Vector3(5.1f, 0.07f, 0.04f), _matWallAccentAero, collider: false);
+            // Reception PC props from reusable DeskAndPC set (top surface = 1.13m)
+            EnsurePropsLoaded();
+            SpawnReusableProp(_props.monitor, "Reception_Monitor", props, new Vector3(-7.4f, 1.13f, -0.92f), Quaternion.identity, keepColliders: false);
+            SpawnReusableProp(_props.keyboard, "Reception_Keyboard", props, new Vector3(-7.4f, 1.13f, -0.60f), Quaternion.identity, keepColliders: false);
+            SpawnReusableProp(_props.mouse, "Reception_Mouse", props, new Vector3(-7.05f, 1.13f, -0.60f), Quaternion.identity, keepColliders: false);
             var hotelPlate = GameObject.CreatePrimitive(PrimitiveType.Quad);
             hotelPlate.name = "HotelSignPlate";
             hotelPlate.transform.SetParent(props, false);
@@ -885,13 +891,11 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_Pantry_W2", env, 8.7f, 12f, 10f, false, addAeroStripe: true);
             allDoors.Add(CreateDoor("Door_F3_Pantry", doorsRoot, new Vector3(10f, 0f, 8.0f), false, 92f));
 
-            // Open-plan workstation pods & executive furniture
-            CreateBox("WorkPod_1", propsRoot, new Vector3(-5.0f, 0.42f, -6.5f), new Vector3(2.8f, 0.84f, 1.3f), _matProp);
-            CreateBox("WorkPod_1_Div", propsRoot, new Vector3(-5.0f, 1.05f, -6.5f), new Vector3(2.75f, 0.42f, 0.06f), _matGlass, collider: false);
-            CreateBox("WorkPod_2", propsRoot, new Vector3(-5.0f, 0.42f, -2.5f), new Vector3(2.8f, 0.84f, 1.3f), _matProp);
-            CreateBox("WorkPod_2_Div", propsRoot, new Vector3(-5.0f, 1.05f, -2.5f), new Vector3(2.75f, 0.42f, 0.06f), _matGlass, collider: false);
-            CreateBox("WorkPod_3", propsRoot, new Vector3(1.2f, 0.42f, -4.5f), new Vector3(1.3f, 0.84f, 3.0f), _matProp);
-            CreateBox("DirectorDesk", propsRoot, new Vector3(9.5f, 0.44f, -6.0f), new Vector3(3.2f, 0.88f, 1.4f), _matWall);
+            // Open-plan workstation pods & executive furniture (real reusable prefabs from Assets/_Project/Prefabs/Props!)
+            SpawnWorkstation("Workstation_Bullpen_1", propsRoot, new Vector3(-5.0f, 0f, -6.5f), 0f, withChair: true, includeTower: true);
+            SpawnWorkstation("Workstation_Bullpen_2", propsRoot, new Vector3(-5.0f, 0f, -2.5f), 180f, withChair: true, includeTower: true);
+            SpawnWorkstation("Workstation_Bullpen_3", propsRoot, new Vector3(1.0f, 0f, -4.5f), -90f, withChair: true, includeTower: true);
+            SpawnWorkstation("Workstation_Director", propsRoot, new Vector3(9.5f, 0f, -6.0f), -90f, withChair: true, includeTower: true);
             CreateBox("BoardroomTable", propsRoot, new Vector3(-10.0f, 0.42f, 7.0f), new Vector3(4.2f, 0.84f, 1.8f), _matProp);
             CreateBox("LoungeSofa", propsRoot, new Vector3(0f, 0.34f, 10.5f), new Vector3(4.6f, 0.68f, 1.0f), _matTrim);
             CreateBox("PantryCounter", propsRoot, new Vector3(13.2f, 0.48f, 6.8f), new Vector3(1.1f, 0.96f, 5.2f), _matProp);
@@ -1264,8 +1268,12 @@ namespace AllOfTheLights.Editor
             _matHotelSignFace = CreateOrUpdateMat($"{MatDir}/Mat_HotelSignFace.mat", urpLit, Color.white, 0.18f, 0f, baseMap: _tex.HotelSign, enableEmission: true, emissionMap: _tex.HotelSign, matteDiffuse: true);
             _matHotelSignFace.SetColor("_EmissionColor", ArtPalette.LightElevatorCabin * 1.45f);
 
-            _matGlass = CreateOrUpdateMat($"{MatDir}/Mat_GlassMoonlight.mat", urpLit, ArtPalette.GlassAeroTint, 0.68f, 0.08f, transparent: true, enableEmission: true);
-            _matGlass.SetColor("_EmissionColor", ArtPalette.GlassAeroEmission);
+            // Lighting-accurate architectural glass: NO self-emission AND NO fake ambient horizon gradient!
+            // Still catches crisp specular highlights from actual ceiling spotlights & flashlight beams.
+            _matGlass = CreateOrUpdateMat($"{MatDir}/Mat_GlassMoonlight.mat", urpLit, ArtPalette.GlassAeroTint, 0.78f, 0.06f, transparent: true, enableEmission: false, matteDiffuse: true);
+            _matGlass.DisableKeyword("_EMISSION");
+            _matGlass.SetColor("_EmissionColor", Color.black);
+            EditorUtility.SetDirty(_matGlass);
 
             Shader highlightShader = Shader.Find("AllOfTheLights/ThroughWallHighlight");
             _matHighlight = CreateOrUpdateCustomMat($"{MatDir}/Mat_ThroughWallHighlight.mat", highlightShader != null ? highlightShader : urpLit);
@@ -1341,6 +1349,12 @@ namespace AllOfTheLights.Editor
                 mat.EnableKeyword("_EMISSION");
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                 if (emissionMap != null) mat.SetTexture("_EmissionMap", emissionMap);
+            }
+            else
+            {
+                mat.DisableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", Color.black);
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
             EditorUtility.SetDirty(mat);
             return mat;
@@ -1610,20 +1624,20 @@ namespace AllOfTheLights.Editor
             swGo.transform.position = switchWorldPos;
             swGo.transform.rotation = switchRot;
 
-            // Uploaded Industrial Toggle Switch 3D model + PBR + recessed green diffuser lens
-            var (leverPivot, lensRend) = BuildIndustrialSwitchVisual(swGo.transform);
+            // Uploaded Industrial Toggle Switch 3D model + crisp matte off-white PBR + top green pilot LED & curved lens
+            var (leverPivot, lensRend, pilotLedRend) = BuildIndustrialSwitchVisual(swGo.transform);
 
             // Unscaled outward-facing shadowed Spot (Patch #1: never parent under scaled SwitchVisual!)
             var indLightGo = new GameObject("IndicatorGlow");
             indLightGo.transform.SetParent(swGo.transform, false);
-            indLightGo.transform.localPosition = new Vector3(0f, 0.02f, 0.11f);
+            indLightGo.transform.localPosition = new Vector3(0f, 0.04f, 0.11f);
             indLightGo.transform.localRotation = Quaternion.Euler(10f, 0f, 0f); // Faces away from mounting wall (+Z)
             var indLight = indLightGo.AddComponent<Light>();
             LightingStandards.ApplyZeroLeakSpot(
                 indLight,
-                ArtPalette.SignalSafeExit,
-                0.95f,
-                1.45f,
+                ArtPalette.SwitchLedGreen,
+                1.05f,
+                1.55f,
                 LightingStandards.SwitchIndicatorSpotAngle,
                 LightingStandards.SwitchIndicatorInnerSpotAngle,
                 LightShadows.Hard,
@@ -1637,7 +1651,7 @@ namespace AllOfTheLights.Editor
             col.size = new Vector3(0.42f, 0.56f, 0.28f);
 
             var sw = swGo.AddComponent<LightSwitch>();
-            sw.Configure(zone, leverPivot, lensRend, indLight, _switchAssets.toggleClip);
+            sw.Configure(zone, leverPivot, lensRend, indLight, _switchAssets.toggleClip, pilotLedRend);
             return sw;
         }
 
@@ -1803,10 +1817,12 @@ namespace AllOfTheLights.Editor
             soPi.FindProperty("playerCamera").objectReferenceValue = cam;
             soPi.ApplyModifiedPropertiesWithoutUndo();
 
+            var flashClip = LoadFlashlightClip();
             var soFc = new SerializedObject(flashlight);
             soFc.FindProperty("spotLight").objectReferenceValue = spot;
             soFc.FindProperty("followTarget").objectReferenceValue = camGo.transform;
             soFc.FindProperty("config").objectReferenceValue = preset;
+            if (flashClip != null) soFc.FindProperty("toggleClip").objectReferenceValue = flashClip;
             soFc.ApplyModifiedPropertiesWithoutUndo();
 
             return (pc, pi, flashlight);

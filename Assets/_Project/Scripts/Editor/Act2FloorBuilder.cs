@@ -220,12 +220,12 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_NEOffice_W2", env, 8.9f, 12f, 5f, false, addAeroStripe: true);
             allDoors.Add(CreateDoor("Door_F5_NEOffice", doorsRoot, new Vector3(5f, 0f, 8.2f), false, 92f, TallDoorH));
 
-            // Uncanny Wrong-Proportion props: desks pressed flush facing solid walls + unnaturally tall skinny cabinets
-            CreateBox("WallFacingDesk_S", propsRoot, new Vector3(0f, 0.44f, -9.35f), new Vector3(2.8f, 0.88f, 0.95f), _matProp);
+            // Uncanny Wrong-Proportion props: real Oak/White desks + PC sets shoved flush facing solid walls + unnaturally tall skinny cabinets!
+            SpawnWorkstation("WallFacingDesk_S", propsRoot, new Vector3(0f, 0f, -9.45f), 0f, withChair: false, includeTower: true);
             BuildOfficeChair("WallFacingChair_S", propsRoot, new Vector3(0f, 0f, -8.55f), Quaternion.Euler(0f, 180f, 0f), _matDarkMetalAct2);
-            CreateBox("WallFacingDesk_M", propsRoot, new Vector3(4.5f, 0.44f, -2.35f), new Vector3(2.6f, 0.88f, 0.95f), _matProp);
+            SpawnWorkstation("WallFacingDesk_M", propsRoot, new Vector3(4.5f, 0f, -2.45f), 0f, withChair: false, includeTower: true);
             BuildOfficeChair("WallFacingChair_M", propsRoot, new Vector3(4.5f, 0f, -1.55f), Quaternion.Euler(0f, 180f, 0f), _matDarkMetalAct2);
-            CreateBox("WallFacingDesk_N", propsRoot, new Vector3(13.35f, 0.44f, 8.2f), new Vector3(0.95f, 0.88f, 2.8f), _matProp);
+            SpawnWorkstation("WallFacingDesk_N", propsRoot, new Vector3(13.45f, 0f, 8.2f), -90f, withChair: false, includeTower: true);
             BuildOfficeChair("WallFacingChair_N", propsRoot, new Vector3(12.55f, 0f, 8.2f), Quaternion.Euler(0f, 90f, 0f), _matDarkMetalAct2);
             CreateBox("TallCabinet_1", propsRoot, new Vector3(13.2f, 1.72f, -6.5f), new Vector3(0.7f, 3.44f, 1.1f), _matDarkMetalAct2);
             CreateBox("TallCabinet_2", propsRoot, new Vector3(-13.2f, 1.72f, 8.5f), new Vector3(0.7f, 3.44f, 1.1f), _matDarkMetalAct2);
@@ -669,9 +669,9 @@ namespace AllOfTheLights.Editor
             CreateWallSegment("Wall_S3_Div2", env, 11.7f, 16.125f, 0f, true);
             allDoors.Add(CreateDoor("Door_F9_Stage3Link", doorsRoot, new Vector3(11f, 0f, 0f), true, 92f));
 
-            // Progressive Dressing: Clean Stage 1 -> Uncanny Stage 2 -> Full Blood & Collapse Stage 3!
+            // Progressive Dressing: Clean Stage 1 Workstation -> Uncanny Stage 2 -> Full Blood & Collapse Stage 3!
             CreateBox("CleanBench_S1", propsRoot, new Vector3(-9.5f, 0.24f, -8.8f), new Vector3(2.8f, 0.48f, 0.65f), _matTrim);
-            CreateBox("CleanDesk_S1", propsRoot, new Vector3(-9.5f, 0.44f, 6.8f), new Vector3(2.8f, 0.88f, 1.1f), _matWall);
+            SpawnWorkstation("CleanWorkstation_S1", propsRoot, new Vector3(-9.5f, 0f, 6.8f), 180f, withChair: true, includeTower: true);
 
             BuildBloodDecal("Blood_S2_1", propsRoot, new Vector3(0.5f, 0.008f, -6.0f), Quaternion.Euler(90f, 12f, 0f), new Vector3(1.8f, 1.4f, 1f));
             BuildOfficeChair("TiltedChair_S2", propsRoot, new Vector3(3.8f, 0.25f, 6.2f), Quaternion.Euler(65f, 40f, 15f), _matDarkMetalAct2);
@@ -841,19 +841,12 @@ namespace AllOfTheLights.Editor
             CreateBox("MugCoffeeSurface", mug.transform, new Vector3(0f, 0.125f, 0f), new Vector3(0.072f, 0.008f, 0.072f), _matDoor, collider: false);
         }
 
+        private static int _mannequinVariantCursor;
+
         private static GameObject BuildOfficeChair(string name, Transform parent, Vector3 localPos, Quaternion localRot, Material mat, bool collider = true)
         {
-            var chair = new GameObject(name);
-            chair.transform.SetParent(parent, false);
-            chair.transform.localPosition = localPos;
-            chair.transform.localRotation = localRot;
-
-            CreateBox("Seat", chair.transform, new Vector3(0f, 0.46f, 0f), new Vector3(0.54f, 0.07f, 0.52f), mat, collider: collider);
-            CreateBox("Backrest", chair.transform, new Vector3(0f, 0.78f, -0.23f), new Vector3(0.52f, 0.56f, 0.06f), mat, collider: false);
-            CreateBox("Pedestal", chair.transform, new Vector3(0f, 0.23f, 0f), new Vector3(0.08f, 0.44f, 0.08f), _matElevator, collider: false);
-            CreateBox("Base_X", chair.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.56f, 0.05f, 0.08f), _matElevator, collider: false);
-            CreateBox("Base_Z", chair.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.08f, 0.05f, 0.56f), _matElevator, collider: false);
-            return chair;
+            EnsurePropsLoaded();
+            return SpawnReusableProp(_props.chair, name, parent, localPos, localRot, keepColliders: collider);
         }
 
         private static void BuildStackedChairTower(Transform parent, Vector3 basePos, int count)
@@ -864,32 +857,16 @@ namespace AllOfTheLights.Editor
 
             for (int i = 0; i < count; i++)
             {
-                float y = i * 0.68f;
-                float yaw = i * 27f;
-                float tilt = (i % 2 == 0 ? 1f : -1f) * (i * 3.5f);
+                float y = i * 0.56f;
+                float yaw = i * 31f;
+                float tilt = (i % 2 == 0 ? 1f : -1f) * (i * 3.0f);
                 BuildOfficeChair($"Chair_{i + 1}", tower.transform, new Vector3(0f, y, 0f), Quaternion.Euler(tilt, yaw, tilt * 0.5f), _matDarkMetalAct2, collider: i == 0);
             }
         }
 
         private static void BuildMannequinSilhouette(string name, Transform parent, Vector3 localPos, float yaw)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-
-            CreateBox("Base", go.transform, new Vector3(0f, 0.04f, 0f), new Vector3(0.45f, 0.08f, 0.45f), _matDarkMetalAct2, collider: true);
-            CreateBox("Pole", go.transform, new Vector3(0f, 0.85f, 0f), new Vector3(0.08f, 1.65f, 0.08f), _matDarkMetalAct2, collider: false);
-            CreateBox("CoatTorso", go.transform, new Vector3(0f, 1.25f, 0f), new Vector3(0.48f, 0.96f, 0.26f), _matMonsterDark, collider: false);
-            CreateBox("Shoulders", go.transform, new Vector3(0f, 1.66f, 0f), new Vector3(0.58f, 0.16f, 0.24f), _matMonsterDark, collider: false);
-            var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            head.name = "HatHead";
-            head.transform.SetParent(go.transform, false);
-            head.transform.localPosition = new Vector3(0f, 1.88f, 0f);
-            head.transform.localScale = new Vector3(0.24f, 0.29f, 0.24f);
-            head.GetComponent<Renderer>().sharedMaterial = _matMonsterDark;
-            head.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.TwoSided;
-            Object.DestroyImmediate(head.GetComponent<Collider>());
+            SpawnMannequin(name, parent, localPos, yaw, _mannequinVariantCursor++);
         }
 
         private static void BuildBloodDecal(string name, Transform parent, Vector3 localPos, Quaternion localRot, Vector3 scale)

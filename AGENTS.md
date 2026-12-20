@@ -33,3 +33,11 @@ Never leave any light unshadowed or allow light to bleed through solid walls, ce
 ## IMPORTANT PATCH #4 — Unique Bespoke Floor Layouts (NO Copy-Paste Shells!)
 - **NEVER reuse the same floor layout shell across floors.** Only the persistent Elevator doorway (`X = -14, Z = -6`) and Locked Exit Stairs (`X = -14, Z = -3.1`) stay aligned.
 - Every floor MUST have its own distinct architectural topology, corridor flow, room sizes, sightlines, and spatial identity (e.g., T-spine, Ring Atrium, Open Bullpen + L-Wing, Parallel Library Stacks, Zig-Zag S-Corridor, H-Shaped Twin Wings, Staggered Pillar Hall, Twin Conference Pavilions, 3-Zone Progressive Collapse).
+
+## IMPORTANT PATCH #5 — Reuse Real 3D Prop Prefabs & Lighting-Accurate Glass
+- **NEVER build primitive cube chairs, desks, computers, or mannequins.** Always reuse prefabs from `Assets/_Project/Prefabs/Props/` (built by `PropLibraryBuilder.cs`, menu `All of the Lights -> Rebuild Reusable Prop Prefabs`):
+  - `Prop_OfficeDesk_OakWhite`, `Prop_OfficeChair`, `Prop_PC_Monitor`, `Prop_PC_Keyboard`, `Prop_PC_Mouse`, `Prop_PC_Tower`, `Prop_Workstation_Full` (composite desk + chair + PC set!).
+  - `Prop_Mannequin_01_TripodArms`, `Prop_Mannequin_02_HeadArmsPedestal`, `Prop_Mannequin_03_ArmlessSquareBase`.
+  - In floor builders, call `SpawnReusableProp(...)`, `SpawnWorkstation(...)`, `SpawnMannequin(...)`, or `BuildOfficeChair(...)`.
+- **Lighting-accurate glass (`Mat_GlassMoonlight`):** Keep `_EMISSION` **disabled** and `_EnvironmentReflections = 0f` (`matteDiffuse: true`) so glass stays dark & transparent in dark rooms and never emits fake cyan haze!
+- **Industrial Toggle Switch (`LightSwitchBuilder.cs`):** Always use crisp off-white matte polymer (`#EAECEF`, `metallic = 0`), green pilot LED (`#00E676` -> pre-ACES `#08FF48`) in top screw slot + curved hinge slot lens, NO bottom screw, outward `Spot` only.

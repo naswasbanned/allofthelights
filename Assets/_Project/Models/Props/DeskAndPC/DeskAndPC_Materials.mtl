@@ -1,0 +1,51 @@
+# Shared PBR Materials for Office Desk & PC Set
+newmtl Mat_LightOakWood
+Kd 0.83 0.72 0.56
+Ks 0.22 0.22 0.22
+Ns 55.0
+map_Kd ../Textures/LightOak_Albedo.png
+
+newmtl Mat_WhiteSteel
+Kd 0.93 0.93 0.94
+Ks 0.45 0.45 0.45
+Ns 95.0
+map_Kd ../Textures/WhiteSteel_Albedo.png
+
+newmtl Mat_DarkRubber
+Kd 0.12 0.12 0.13
+Ks 0.15 0.15 0.15
+Ns 30.0
+
+newmtl Mat_CreamChassis
+Kd 0.92 0.88 0.81
+Ks 0.30 0.30 0.30
+Ns 65.0
+map_Kd ../Textures/CreamMatte_Albedo.png
+
+newmtl Mat_WalnutSlats
+Kd 0.46 0.30 0.19
+Ks 0.28 0.28 0.28
+Ns 70.0
+map_Kd ../Textures/WalnutSlats_Albedo.png
+
+newmtl Mat_TemperedGlass
+Kd 0.12 0.15 0.18
+Ks 0.95 0.95 0.95
+Ns 260.0
+d 0.35
+
+newmtl Mat_DarkInterior
+Kd 0.08 0.09 0.11
+Ks 0.35 0.35 0.35
+Ns 80.0
+
+newmtl Mat_CyanFanLED
+Kd 0.05 0.82 1.00
+Ke 0.05 0.82 1.00
+Ks 0.50 0.50 0.50
+Ns 120.0
+
+newmtl Mat_MonitorScreen
+Kd 0.04 0.04 0.05
+Ks 0.65 0.65 0.65
+Ns 180.0

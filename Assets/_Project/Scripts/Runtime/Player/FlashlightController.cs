@@ -10,6 +10,7 @@ namespace AllOfTheLights
         [SerializeField] private Light spotLight;
         [SerializeField] private Transform followTarget;
         [SerializeField] private FloorConfigSO config;
+        [SerializeField] private AudioClip toggleClip;
 
         [Header("Feel")]
         [SerializeField] private float rotationSmoothSpeed = 16f;
@@ -77,7 +78,7 @@ namespace AllOfTheLights
                 spotLight.enabled = _isOn;
 
             if (!silent)
-                ProceduralAudioBank.PlayFlashlightClick(transform.position, _isOn);
+                ProceduralAudioBank.PlayFlashlightClick(transform.position, _isOn, toggleClip);
 
             OnFlashlightToggled?.Invoke(_isOn);
         }
