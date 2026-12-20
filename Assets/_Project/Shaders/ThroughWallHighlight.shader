@@ -62,7 +62,7 @@ Shader "AllOfTheLights/ThroughWallHighlight"
                 float3 n = normalize(IN.normalWS);
                 float3 v = normalize(IN.viewDirWS);
                 float ndv = saturate(abs(dot(n, v)));
-                float rim = pow(1.0 - ndv, _RimPower);
+                float rim = pow(saturate(1.0 - ndv), _RimPower);
                 float pulse = 0.72 + 0.28 * sin(_Time.y * _PulseSpeed);
                 half alpha = saturate((0.18 + rim * 0.82) * _BaseColor.a * pulse);
                 return half4(_BaseColor.rgb * (1.0 + rim * 0.5), alpha);

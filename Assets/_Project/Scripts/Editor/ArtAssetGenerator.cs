@@ -202,7 +202,8 @@ namespace AllOfTheLights.Editor
                     float n = (Hash(x / 4, y / 4) - 0.5f) * 0.22f + (Hash(x / 10, y / 10) - 0.5f) * 0.28f;
                     float d = Mathf.Min(distMain, Mathf.Min(blob2, blob3)) + n;
 
-                    float alpha = Mathf.Clamp01(Mathf.SmoothStep(0.72f, 0.26f, d)) * 0.86f;
+                    float borderFade = Mathf.SmoothStep(0.96f, 0.62f, Mathf.Max(Mathf.Abs(nx), Mathf.Abs(ny)));
+                    float alpha = Mathf.Clamp01(Mathf.SmoothStep(0.72f, 0.26f, d)) * borderFade * 0.88f;
                     Color c = Color.Lerp(edge, core, Mathf.SmoothStep(0.65f, 0.18f, d));
                     c.a = alpha;
                     tex.SetPixel(x, y, c);

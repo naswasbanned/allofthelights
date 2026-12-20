@@ -18,6 +18,10 @@ namespace AllOfTheLights.Editor
     /// </summary>
     public static partial class GreyboxCoreLoopBuilder
     {
+        // Temporarily hold off spawning MON-02 so Act 2 focuses purely on room dread, lighting & ambience horror.
+        // Flip back to true whenever ready to re-introduce monsters.
+        private const bool SpawnMonstersInAct2 = false;
+
         // =========================================================================
         // HELPER: Reusable West Elevator & Locked Stairs Anchor Wall (ONLY anchor shared!)
         // =========================================================================
@@ -109,31 +113,31 @@ namespace AllOfTheLights.Editor
             allDoors.Add(CreateDoor("Door_Vault_Mid", doorsRoot, new Vector3(10f, 0f, 1.0f), false, 92f));
             allDoors.Add(CreateDoor("Door_Vault_N", doorsRoot, new Vector3(10f, 0f, 8.0f), false, 92f));
 
-            // Dense neat archive shelving lining all 3 parallel library aisles
+            // Dense neat archive shelving lining all 3 parallel library aisles (2.4m modules leave wide 1.8m wall bays!)
             for (int i = 0; i < 3; i++)
             {
                 float sx = -3.2f + i * 4.2f;
-                CreateBox($"Shelf_S_{i + 1}", propsRoot, new Vector3(sx, 1.15f, -3.15f), new Vector3(3.0f, 2.3f, 0.65f), _matProp);
-                CreateBox($"Shelf_M1_{i + 1}", propsRoot, new Vector3(sx, 1.15f, -1.85f), new Vector3(3.0f, 2.3f, 0.65f), _matProp);
-                CreateBox($"Shelf_M2_{i + 1}", propsRoot, new Vector3(sx, 1.15f, 3.85f), new Vector3(3.0f, 2.3f, 0.65f), _matTrim);
-                CreateBox($"Shelf_N_{i + 1}", propsRoot, new Vector3(sx, 1.15f, 5.15f), new Vector3(3.0f, 2.3f, 0.65f), _matProp);
+                CreateBox($"Shelf_S_{i + 1}", propsRoot, new Vector3(sx, 1.15f, -3.15f), new Vector3(2.4f, 2.3f, 0.65f), _matProp);
+                CreateBox($"Shelf_M1_{i + 1}", propsRoot, new Vector3(sx, 1.15f, -1.85f), new Vector3(2.4f, 2.3f, 0.65f), _matProp);
+                CreateBox($"Shelf_M2_{i + 1}", propsRoot, new Vector3(sx, 1.15f, 3.85f), new Vector3(2.4f, 2.3f, 0.65f), _matTrim);
+                CreateBox($"Shelf_N_{i + 1}", propsRoot, new Vector3(sx, 1.15f, 5.15f), new Vector3(2.4f, 2.3f, 0.65f), _matProp);
             }
             CreateBox("FoyerCatalogDesk", propsRoot, new Vector3(-11.2f, 0.48f, 6.5f), new Vector3(2.2f, 0.96f, 4.2f), _matWall);
-            CreateBox("VaultTable_S", propsRoot, new Vector3(12.2f, 0.44f, -6.0f), new Vector3(1.8f, 0.88f, 2.6f), _matProp);
-            CreateBox("VaultTable_M", propsRoot, new Vector3(12.2f, 0.44f, 1.0f), new Vector3(1.8f, 0.88f, 2.6f), _matProp);
-            CreateBox("VaultTable_N", propsRoot, new Vector3(12.2f, 0.44f, 8.0f), new Vector3(1.8f, 0.88f, 2.6f), _matProp);
+            CreateBox("VaultTable_S", propsRoot, new Vector3(13.0f, 0.44f, -6.0f), new Vector3(1.5f, 0.88f, 2.6f), _matProp);
+            CreateBox("VaultTable_M", propsRoot, new Vector3(13.0f, 0.44f, 1.0f), new Vector3(1.5f, 0.88f, 2.6f), _matProp);
+            CreateBox("VaultTable_N", propsRoot, new Vector3(13.0f, 0.44f, 8.0f), new Vector3(1.5f, 0.88f, 2.6f), _matProp);
 
             // Floor 4 Option B Signature: 1 chair silently manifests facing the elevator door on return!
             var returnChair = BuildOfficeChair("UncannyReturnChair", propsRoot, new Vector3(-11.4f, 0f, -6.0f), Quaternion.Euler(0f, -90f, 0f), _matTrim);
             root.AddComponent<DynamicReturnProp>().Configure(returnChair, requiredSwitches: 5, safeDistance: 8.5f);
 
-            // 8 Zones & Switches (3 parallel aisles + 3 East vaults + West North Gallery + East Cross-Aisle)
-            allSwitches.Add(BuildZoneAndSwitch("South Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, -6.2f), new Vector3(3.5f, 3.08f, -6.2f) }, new Vector3(1.0f, 1.45f, -2.68f), Quaternion.Euler(0f, 180f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Center Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, 1.0f), new Vector3(3.5f, 3.08f, 1.0f) }, new Vector3(1.0f, 1.45f, 4.32f), Quaternion.Euler(0f, 180f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("North Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, 8.2f), new Vector3(3.5f, 3.08f, 8.2f) }, new Vector3(1.0f, 1.45f, 4.68f), Quaternion.identity));
-            allSwitches.Add(BuildZoneAndSwitch("Vault South", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, -6.2f) }, new Vector3(13.82f, 1.45f, -6.2f), Quaternion.Euler(0f, -90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Vault Center", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, 1.0f) }, new Vector3(13.82f, 1.45f, 1.0f), Quaternion.Euler(0f, -90f, 0f)));
-            allSwitches.Add(BuildZoneAndSwitch("Vault North", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, 8.2f) }, new Vector3(13.82f, 1.45f, 8.2f), Quaternion.Euler(0f, -90f, 0f)));
+            // 8 Zones & Switches — EVERY switch mounted on wide-open unobstructed walls (zero shelves or tables blocking!)
+            allSwitches.Add(BuildZoneAndSwitch("South Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, -6.2f), new Vector3(3.5f, 3.08f, -6.2f) }, new Vector3(-4.8f, 1.45f, -9.82f), Quaternion.identity));
+            allSwitches.Add(BuildZoneAndSwitch("Center Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, 1.0f), new Vector3(3.5f, 3.08f, 1.0f) }, new Vector3(3.1f, 1.45f, 4.32f), Quaternion.Euler(0f, 180f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("North Stacks", zonesRoot, switchesRoot, new[] { new Vector3(-3.0f, 3.08f, 8.2f), new Vector3(3.5f, 3.08f, 8.2f) }, new Vector3(3.2f, 1.45f, 11.82f), Quaternion.Euler(0f, 180f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("Vault South", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, -6.2f) }, new Vector3(10.18f, 1.45f, -4.4f), Quaternion.Euler(0f, 90f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("Vault Center", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, 1.0f) }, new Vector3(10.18f, 1.45f, 2.6f), Quaternion.Euler(0f, 90f, 0f)));
+            allSwitches.Add(BuildZoneAndSwitch("Vault North", zonesRoot, switchesRoot, new[] { new Vector3(12.0f, 3.08f, 8.2f) }, new Vector3(10.18f, 1.45f, 9.6f), Quaternion.Euler(0f, 90f, 0f)));
             allSwitches.Add(BuildZoneAndSwitch("West Gallery", zonesRoot, switchesRoot, new[] { new Vector3(-11.0f, 3.08f, -6.0f), new Vector3(-11.0f, 3.08f, 1.0f), new Vector3(-11.0f, 3.08f, 8.0f) }, new Vector3(-13.82f, 1.45f, 9.8f), Quaternion.Euler(0f, 90f, 0f)));
             allSwitches.Add(BuildZoneAndSwitch("East Crossway", zonesRoot, switchesRoot, new[] { new Vector3(8.5f, 3.08f, -6.0f), new Vector3(8.5f, 3.08f, 1.0f), new Vector3(8.5f, 3.08f, 8.0f) }, new Vector3(9.82f, 1.45f, -9.0f), Quaternion.Euler(0f, -90f, 0f)));
 
@@ -338,8 +342,9 @@ namespace AllOfTheLights.Editor
             allSwitches.Add(BuildZoneAndSwitch("Blood Closet NE", zonesRoot, switchesRoot, new[] { new Vector3(9.0f, 3.08f, 8.2f) }, new Vector3(13.82f, 1.45f, 9.5f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12.5f, flicker: true));
             allSwitches.Add(BuildZoneAndSwitch("Lightwell Glow", zonesRoot, switchesRoot, new[] { new Vector3(0f, 3.08f, 6.2f), new Vector3(0f, 3.08f, -6.5f) }, new Vector3(4.18f, 1.45f, -3.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 13f));
 
-            // MON-02 Distant Tease across the Glass Skybridge!
-            BuildMonsterMon02(root.transform, new Vector3(8.5f, 0f, 0.0f), new List<Vector3> { new(8.5f, 0f, 0f), new(8.5f, 0f, -3.2f) }, teaseOnly: true);
+            // MON-02 Distant Tease (held off while focusing on pure room & ambience scariness)
+            if (SpawnMonstersInAct2)
+                BuildMonsterMon02(root.transform, new Vector3(8.5f, 0f, 0.0f), new List<Vector3> { new(8.5f, 0f, 0f), new(8.5f, 0f, -3.2f) }, teaseOnly: true);
 
             allVents.Add(BuildFogVent("FogVent_F6_EastHub", ventsRoot, new Vector3(13.84f, 2.25f, 0.0f), Quaternion.Euler(0f, -90f, 0f)));
             allVents.Add(BuildFogVent("FogVent_F6_EastSouth", ventsRoot, new Vector3(13.84f, 2.25f, -8.0f), Quaternion.Euler(0f, -90f, 0f)));
@@ -447,11 +452,12 @@ namespace AllOfTheLights.Editor
             allSwitches.Add(BuildZoneAndSwitch("Alcove East S", zonesRoot, switchesRoot, new[] { new Vector3(11.5f, 3.08f, -6.0f) }, new Vector3(13.82f, 1.45f, -6.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
             allSwitches.Add(BuildZoneAndSwitch("Alcove East N", zonesRoot, switchesRoot, new[] { new Vector3(11.5f, 3.08f, 5.0f) }, new Vector3(13.82f, 1.45f, 5.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 11.0f));
 
-            // FULL ACTIVE MON-02 weaving between the staggered concrete columns!
-            BuildMonsterMon02(root.transform, new Vector3(7.2f, 0f, 0.5f), new List<Vector3>
-            {
-                new(7.2f, 0f, 0.5f), new(3.2f, 0f, 4.5f), new(-1.2f, 0f, 1.5f), new(-6.0f, 0f, -1.5f), new(3.2f, 0f, -5.5f)
-            }, teaseOnly: false, maxSpeed: 4.45f);
+            // FULL ACTIVE MON-02 (held off while focusing on pure room & ambience scariness)
+            if (SpawnMonstersInAct2)
+                BuildMonsterMon02(root.transform, new Vector3(7.2f, 0f, 0.5f), new List<Vector3>
+                {
+                    new(7.2f, 0f, 0.5f), new(3.2f, 0f, 4.5f), new(-1.2f, 0f, 1.5f), new(-6.0f, 0f, -1.5f), new(3.2f, 0f, -5.5f)
+                }, teaseOnly: false, maxSpeed: 4.45f);
 
             allVents.Add(BuildFogVent("FogVent_F7_EastCenter", ventsRoot, new Vector3(8.84f, 2.25f, 0.0f), Quaternion.Euler(0f, -90f, 0f)));
             allVents.Add(BuildFogVent("FogVent_F7_NorthWall", ventsRoot, new Vector3(-3.0f, 2.25f, 6.84f), Quaternion.Euler(0f, 180f, 0f)));
@@ -567,14 +573,15 @@ namespace AllOfTheLights.Editor
 
             var movingSw = BuildZoneAndSwitch("Grand Promenade", zonesRoot, switchesRoot,
                 new[] { new Vector3(-10.0f, 3.08f, -5.5f), new Vector3(-10.0f, 3.08f, 0.0f), new Vector3(-2.0f, 3.08f, 0.0f), new Vector3(5.0f, 3.08f, 0.0f), new Vector3(11.0f, 3.08f, 0.0f) },
-                new Vector3(-6.18f, 1.45f, 1.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 14f, flicker: true);
+                new Vector3(-4.8f, 1.45f, -2.82f), Quaternion.identity, ArtPalette.LightUncannyDim, 14f, flicker: true);
             movingSw.gameObject.AddComponent<RelocatingLightSwitch>().Configure(new Vector3(13.82f, 1.45f, -1.2f), new Vector3(0f, -90f, 0f), distance: 2.8f, minSw: 3);
             allSwitches.Add(movingSw);
 
-            BuildMonsterMon02(root.transform, new Vector3(10.5f, 0f, 0.0f), new List<Vector3>
-            {
-                new(10.5f, 0f, 0.0f), new(-8.5f, 0f, 0.0f), new(6.5f, 0f, 0.0f), new(6.5f, 0f, 6.5f), new(6.5f, 0f, -6.5f)
-            }, teaseOnly: false, maxSpeed: 4.7f);
+            if (SpawnMonstersInAct2)
+                BuildMonsterMon02(root.transform, new Vector3(10.5f, 0f, 0.0f), new List<Vector3>
+                {
+                    new(10.5f, 0f, 0.0f), new(-8.5f, 0f, 0.0f), new(6.5f, 0f, 0.0f), new(6.5f, 0f, 6.5f), new(6.5f, 0f, -6.5f)
+                }, teaseOnly: false, maxSpeed: 4.7f);
 
             allVents.Add(BuildFogVent("FogVent_F8_PromenadeE", ventsRoot, new Vector3(13.84f, 2.25f, 0.5f), Quaternion.Euler(0f, -90f, 0f)));
             allVents.Add(BuildFogVent("FogVent_F8_ConfNorth", ventsRoot, new Vector3(8.84f, 2.25f, 10.2f), Quaternion.Euler(0f, -90f, 0f)));
@@ -615,10 +622,9 @@ namespace AllOfTheLights.Editor
             var allExitSigns = new List<ExitSignController>();
             var allMoonLights = new List<Light>();
 
-            // 3 Distinct Non-Overlapping Progressive Floor Slabs (West Clean -> Mid Dirty Tiles -> East Damp Concrete!)
-            CreateBox("FloorSlab", env, new Vector3(-9.06f, -0.1f, 0f), new Vector3(10.12f, 0.2f, 20.5f), _matFloor);
-            CreateBox("FloorSlab_Stage2", env, new Vector3(1.0f, -0.1f, 0f), new Vector3(10.0f, 0.2f, 20.5f), _matTilesDirtyAct2);
-            CreateBox("FloorSlab_Stage3", env, new Vector3(11.12f, -0.1f, 0f), new Vector3(10.24f, 0.2f, 20.5f), _matFloorAct2);
+            // Single seamless FloorSlab across full 30m footprint (consistent Act 2 weathered tile scale & zero jarring seam!)
+            // Progressive Stage 1 -> Stage 2 -> Stage 3 collapse is driven by walls, lighting, blood & twisted props.
+            CreateBox("FloorSlab", env, new Vector3(1.06f, -0.1f, 0f), new Vector3(30.36f, 0.2f, 20.5f), _matTilesDirtyAct2);
             CreateBox("CeilingSlab", env, new Vector3(1.06f, WallH + 0.1f, 0f), new Vector3(30.36f, 0.2f, 20.5f), _matCeilingAct2);
 
             // STAGE 1 (West X=-14..-4) — Spotless Clean Act 1 Corporate Reception!
@@ -691,10 +697,11 @@ namespace AllOfTheLights.Editor
             allSwitches.Add(BuildZoneAndSwitch("Stage 3 Ruin NW", zonesRoot, switchesRoot, new[] { new Vector3(8.5f, 3.08f, 5.2f) }, new Vector3(6.18f, 1.45f, 8.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyGreen, 12.5f));
             allSwitches.Add(BuildZoneAndSwitch("Stage 3 Ruin NE", zonesRoot, switchesRoot, new[] { new Vector3(13.5f, 3.08f, 5.2f) }, new Vector3(15.82f, 1.45f, 8.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyGreen, 12.0f, flicker: true));
 
-            BuildMonsterMon02(root.transform, new Vector3(11.0f, 0f, -5.0f), new List<Vector3>
-            {
-                new(11.0f, 0f, -5.0f), new(11.0f, 0f, 5.0f), new(3.5f, 0f, 5.0f), new(3.5f, 0f, -5.5f), new(-2.5f, 0f, -5.5f)
-            }, teaseOnly: false, maxSpeed: 4.85f);
+            if (SpawnMonstersInAct2)
+                BuildMonsterMon02(root.transform, new Vector3(11.0f, 0f, -5.0f), new List<Vector3>
+                {
+                    new(11.0f, 0f, -5.0f), new(11.0f, 0f, 5.0f), new(3.5f, 0f, 5.0f), new(3.5f, 0f, -5.5f), new(-2.5f, 0f, -5.5f)
+                }, teaseOnly: false, maxSpeed: 4.85f);
 
             allVents.Add(BuildFogVent("FogVent_F9_EastS", ventsRoot, new Vector3(15.84f, 2.25f, -4.5f), Quaternion.Euler(0f, -90f, 0f)));
             allVents.Add(BuildFogVent("FogVent_F9_EastN", ventsRoot, new Vector3(15.84f, 2.25f, 4.5f), Quaternion.Euler(0f, -90f, 0f)));

@@ -61,9 +61,15 @@ namespace AllOfTheLights
             }
             else
             {
-                float n = Mathf.PerlinNoise(_seed, t * flickerRate);
+                // Clamp01 is MANDATORY: Unity's Mathf.PerlinNoise can return slightly negative values,
+                // and Mathf.Pow(negative, 0.65f) produces NaN -> poisons URP HDR Bloom into a 1-frame white screen flash!
+                float n = Mathf.Clamp01(Mathf.PerlinNoise(_seed, t * flickerRate));
                 scale = Mathf.Lerp(minScale, maxScale, Mathf.Pow(n, 0.65f));
             }
+
+            if (!float.IsFinite(scale))
+                scale = 1f;
+            scale = Mathf.Clamp(scale, 0.05f, 1.2f);
 
             for (int i = 0; i < targetLights.Count; i++)
             {

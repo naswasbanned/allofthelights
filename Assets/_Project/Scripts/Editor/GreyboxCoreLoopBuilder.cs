@@ -1896,6 +1896,7 @@ namespace AllOfTheLights.Editor
             bloom.threshold.Override(1.05f);
             bloom.intensity.Override(0.38f);
             bloom.scatter.Override(0.62f);
+            bloom.clamp.Override(6.5f);
 
             if (!profile.TryGet<Vignette>(out var vig)) vig = profile.Add<Vignette>(true);
             vig.color.Override(ArtPalette.AmbientDarkGround);

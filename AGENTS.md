@@ -28,6 +28,7 @@ Never leave any light unshadowed or allow light to bleed through solid walls, ce
 - **Clean Act 1 vs. Weathered Act 2 Floors:** Keep Act 1 floors (`Lobby`, `Floors 1–4`) crisp, clean, and tidy (`Tiles107` clean matte tile); reserve dirty/weathered stone tiles (`Tiles141`) and damp dark concrete (`Concrete033`) for Act 2+.
 - Mount `FogVent` shafts strictly on solid door-free walls (`>= 2.0m` from doorways).
 - Run `console status` (`0` errors) and keep Unity scratch scripts in `AgentScripts/` and captures in `Screenshots/` (both gitignored).
+- **Zero NaN Bloom Flashes & Unobstructed Switches:** Always clamp `Mathf.PerlinNoise(...)` with `Mathf.Clamp01(...)` before `Mathf.Pow` (unclamped negative Perlin values create `NaN` light intensities that flash URP HDR Bloom solid white for 1 frame!). Never place `LightSwitch` behind shelves, tables, or props — always verify clear wall mounting & raycast reachability.
 
 ## IMPORTANT PATCH #4 — Unique Bespoke Floor Layouts (NO Copy-Paste Shells!)
 - **NEVER reuse the same floor layout shell across floors.** Only the persistent Elevator doorway (`X = -14, Z = -6`) and Locked Exit Stairs (`X = -14, Z = -3.1`) stay aligned.
