@@ -69,47 +69,47 @@ def build_materials():
 
 
 # ---------------------------------------------------------------------------
-# Heavy-Duty 4D-Cell Security Guard Flashlight (0.345m long, 0.094m bezel!)
-# Local axis: +Z = lens forward, +Y = TOP switch face (under right thumb!)
-# Origin (0,0,0) = exact center of palm grip section!
+# Chunky Tactical Security Guard Flashlight (0.265m long, 0.042m grip, 0.078m bezel!)
+# Proportioned to sit SNUGLY inside the fist just like the reference photo:
+#   - Tailcap ends neatly ~1cm past pinky (z = -0.095)
+#   - Grip spans the 4 curled fingers (z = -0.065 .. +0.025)
+#   - Raised power switch sits directly under the flat right thumb (z = +0.048, +Y top)
+#   - Chunky flared bezel head projects cleanly ahead of thumb (z = +0.085 .. +0.170)
 # ---------------------------------------------------------------------------
 def build_heavy_flashlight(name, mats):
     bm = bmesh.new()
     segs = 32
 
     # (z, radius, mat_index: 0=Body, 1=Metal, 2=Rubber, 3=Lens)
-    # Grip zone centered at z = -0.04..+0.03 (r = 0.0235m -> 4.7cm thick barrel!)
-    # Total length: -0.155 to +0.190 = 0.345m (authentic heavy Maglite D-cell torch!)
     profile = [
-        (-0.155, 0.002, 2),
-        (-0.155, 0.0242, 2),
-        (-0.148, 0.0268, 2),   # Chamfered rubber tailcap
-        (-0.120, 0.0268, 2),
-        (-0.116, 0.0238, 0),
-        (-0.098, 0.0238, 0),
-        (-0.095, 0.0254, 2),   # Rear grip band (knurled feel)
-        (-0.068, 0.0254, 2),
-        (-0.065, 0.0235, 0),   # Smooth center barrel under palm
-        (-0.002, 0.0235, 0),
-        ( 0.002, 0.0252, 2),   # Forward grip band
-        ( 0.028, 0.0252, 2),
-        ( 0.032, 0.0242, 0),   # Switch deck neck
-        ( 0.066, 0.0242, 0),
-        ( 0.072, 0.0285, 0),   # Cooling fin 1
-        ( 0.079, 0.0264, 0),
-        ( 0.086, 0.0310, 0),   # Cooling fin 2
-        ( 0.093, 0.0288, 0),
-        ( 0.101, 0.0345, 0),   # Flared head cone start
-        ( 0.126, 0.0442, 0),
-        ( 0.132, 0.0468, 1),   # Thick brushed-steel bezel collar (9.36cm diameter!)
-        ( 0.158, 0.0472, 1),
-        ( 0.168, 0.0476, 1),
-        ( 0.186, 0.0460, 1),   # Front crown chamfer
-        ( 0.190, 0.0430, 1),
-        ( 0.172, 0.0398, 1),   # Deep parabolic inner reflector wall
-        ( 0.152, 0.0310, 1),
-        ( 0.146, 0.0120, 1),
-        ( 0.145, 0.0020, 1),
+        (-0.095, 0.002, 2),
+        (-0.095, 0.0205, 2),
+        (-0.089, 0.0226, 2),   # Chamfered rubber tailcap (tucks right at pinky!)
+        (-0.068, 0.0226, 2),
+        (-0.065, 0.0208, 0),
+        (-0.056, 0.0208, 0),
+        (-0.053, 0.0220, 2),   # Rear grip band under ring/pinky
+        (-0.028, 0.0220, 2),
+        (-0.025, 0.0208, 0),   # Smooth center barrel under middle/index
+        ( 0.012, 0.0208, 0),
+        ( 0.015, 0.0222, 2),   # Forward grip band under index
+        ( 0.032, 0.0222, 2),
+        ( 0.036, 0.0218, 0),   # Switch deck neck
+        ( 0.068, 0.0218, 0),
+        ( 0.074, 0.0258, 0),   # Cooling fin 1
+        ( 0.080, 0.0240, 0),
+        ( 0.086, 0.0282, 0),   # Cooling fin 2
+        ( 0.092, 0.0265, 0),
+        ( 0.100, 0.0320, 0),   # Flared tactical head cone
+        ( 0.122, 0.0382, 0),
+        ( 0.127, 0.0398, 1),   # Brushed-steel bezel crown (~8.0cm wide!)
+        ( 0.150, 0.0400, 1),
+        ( 0.165, 0.0386, 1),   # Front crown chamfer
+        ( 0.168, 0.0360, 1),
+        ( 0.152, 0.0332, 1),   # Deep parabolic reflector dish
+        ( 0.136, 0.0255, 1),
+        ( 0.130, 0.0100, 1),
+        ( 0.129, 0.0020, 1),
     ]
 
     rings = []
@@ -129,35 +129,21 @@ def build_heavy_flashlight(name, mats):
             f.material_index = mi
             f.smooth = True
 
-    # Subtle recessed flat glass lens sitting inside the steel crown (z = +0.174)
+    # Subtle recessed glass LED lens inside steel crown (z = +0.154)
     lens_ring = []
-    lens_r = 0.0402
+    lens_r = 0.0336
     for s in range(segs):
         ang = 2.0 * math.pi * s / segs
-        lens_ring.append(bm.verts.new((math.cos(ang) * lens_r, math.sin(ang) * lens_r, 0.173)))
-    lens_center = bm.verts.new((0.0, 0.0, 0.176))
+        lens_ring.append(bm.verts.new((math.cos(ang) * lens_r, math.sin(ang) * lens_r, 0.153)))
+    lens_center = bm.verts.new((0.0, 0.0, 0.156))
     for s in range(segs):
         sn = (s + 1) % segs
         f = bm.faces.new((lens_ring[s], lens_ring[sn], lens_center))
         f.material_index = 3
         f.smooth = True
 
-    # Subtle tailcap lanyard ring (adds guard-torch silhouette charm)
-    for k in range(3):
-        z_ring = -0.090 + k * 0.008
-        for sign in (1,):
-            res = bmesh.ops.create_cube(bm, size=1.0)
-            for v in res["verts"]:
-                v.co.x *= 0.0525
-                v.co.y *= 0.0022
-                v.co.z = v.co.z * 0.0022 + z_ring
-            for f in bm.faces:
-                if all(v in res["verts"] for v in f.verts):
-                    f.material_index = 2
-                    f.smooth = False
-
-    # Raised power-switch housing on +Y (TOP of barrel right under thumb!)
-    def add_beveled_box(center, size, mat_idx, bevel_w=0.0022):
+    # Raised power-switch housing on +Y (TOP of barrel directly under right thumb pad!)
+    def add_beveled_box(center, size, mat_idx, bevel_w=0.0020):
         res = bmesh.ops.create_cube(bm, size=1.0)
         verts = res["verts"]
         for v in verts:
@@ -171,11 +157,10 @@ def build_heavy_flashlight(name, mats):
             f.smooth = True
         bmesh.ops.bevel(bm, geom=edges, offset=bevel_w, segments=2, affect='EDGES', clamp_overlap=True)
 
-    # Switch deck + tactile rubber button on +Y (+0.025..+0.036)!
-    add_beveled_box((0.0, 0.0258, 0.049), (0.020, 0.010, 0.038), 2, bevel_w=0.0025)
-    add_beveled_box((0.0, 0.0320, 0.050), (0.013, 0.007, 0.020), 2, bevel_w=0.0022)
-    # Brushed steel collar ring framing switch
-    add_beveled_box((0.0, 0.0298, 0.050), (0.016, 0.003, 0.024), 1, bevel_w=0.0012)
+    # Switch deck + tactile rubber button on +Y (+0.022..+0.031) at z = +0.048!
+    add_beveled_box((0.0, 0.0235, 0.048), (0.018, 0.009, 0.034), 2, bevel_w=0.0022)
+    add_beveled_box((0.0, 0.0292, 0.049), (0.012, 0.006, 0.018), 2, bevel_w=0.0020)
+    add_beveled_box((0.0, 0.0272, 0.049), (0.015, 0.0025, 0.022), 1, bevel_w=0.0010)
 
     mesh = bpy.data.meshes.new(name + "_Mesh")
     bm.normal_update()
@@ -265,14 +250,19 @@ def build_rig():
         for bb in (tb1, tb2, tb3):
             bb.align_roll(Vector((0, 0, 1)))
 
-        # Right-hand Flashlight Prop socket bone sitting cleanly INSIDE the curled palm!
-        # In grip pose, Hand.R palm faces +X (inward), dorsal faces -X (outward), thumb points +Z (UP)!
+        # Right-hand Flashlight Prop socket bone sitting DIAGONALLY ACROSS THE CURLED PALM!
+        # Matches reference photo (media_1797870199778_e16924cd.png):
+        #   - Tailcap emerges at pinky side (-X in Hand.R rest space)
+        #   - Barrel runs diagonally across the palm toward index/thumb (+X, -Y)
+        #   - 4 curled fingers wrap UNDERNEATH the barrel; thumb lies FLAT ON TOP of the switch!
         if tag == "R":
-            p_head = wrist + Vector((0.006, -0.068, -0.044))
-            p_tail = p_head + Vector((0.0, -0.120, 0.0))
+            p_head = wrist + Vector((0.006, -0.068, -0.036))
+            # Diagonal palm grip axis: +X (toward thumb/index) and -Y (slightly forward)
+            barrel_dir = Vector((0.86, -0.50, 0.05)).normalized()
+            p_tail = p_head + barrel_dir * 0.120
             pr = add_bone("Prop.R", p_head, p_tail, parent="Hand.R")
-            # Align Prop.R dorsal (+Z) toward thumb side (+X in rest pose -> becomes +Z UP in grip!)
-            pr.align_roll(Vector((1, 0, 0)))
+            # Align Prop.R dorsal (+Z) toward thumb/wrist-top side so flash +Y switch faces thumb!
+            pr.align_roll(Vector((0.28, 0.85, 0.44)).normalized())
 
     bpy.ops.object.mode_set(mode='OBJECT')
     for pb in rig.pose.bones:
@@ -325,7 +315,7 @@ def add_lofted_tube(bm, sections, mat_idx, vgroup_weights_fn, dlayer, segs=12, c
     if cap_start:
         make_cap(rings[0], sections[0][0], flip=True, sec_idx=0)
     if cap_end:
-        make_cap(rings[-1], sections[-1][0], flip=False, dom_offset=Vector((0, -0.004, 0)), sec_idx=len(sections) - 1)
+        make_cap(rings[-1], sections[-1][0], flip=False, dom_offset=Vector((0, -0.0012, 0)), sec_idx=len(sections) - 1)
 
 
 def build_arms_mesh(rig, mats):
@@ -413,25 +403,14 @@ def build_arms_mesh(rig, mats):
             return {g_hd: 1.0}
 
         palm_secs = [
-            (wrist + Vector((0, 0.012, 0)), 0.033, 0.024, None),
-            (wrist + Vector((0, -0.012, 0)), 0.035, 0.023, None),
-            (wrist + Vector((medial_dir * 0.004, -0.036, -0.001)), 0.043, 0.021, None),
-            (wrist + Vector((medial_dir * 0.002, -0.064, -0.001)), 0.047, 0.020, None),
+            (wrist + Vector((0, 0.012, 0)), 0.034, 0.024, None),
+            (wrist + Vector((0, -0.012, 0)), 0.037, 0.023, None),
+            (wrist + Vector((medial_dir * 0.008, -0.036, -0.003)), 0.046, 0.022, None),
+            (wrist + Vector((medial_dir * 0.004, -0.064, -0.002)), 0.048, 0.020, None),
             (wrist + Vector((0.0, -0.088, 0.001)), 0.045, 0.0175, None),   # Knuckle bridge
             (wrist + Vector((0.0, -0.095, 0.000)), 0.040, 0.014, None),
         ]
         add_lofted_tube(bm, palm_secs, mi["Skin"], palm_w, dlayer, segs=16, cap_start=True, cap_end=True)
-
-        # Thenar (thumb meat pad) subtle organic swell
-        res_pad = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
-        for v in res_pad["verts"]:
-            v.co = Vector((v.co.x * 0.021, v.co.y * 0.028, v.co.z * 0.018)) + wrist + Vector((medial_dir * 0.032, -0.028, -0.008))
-            v[dlayer][g_hd] = 0.85
-            v[dlayer][vg_idx[f"Thumb1.{tag}"]] = 0.15
-        for f in bm.faces:
-            if all(v in res_pad["verts"] for v in f.verts):
-                f.material_index = mi["Skin"]
-                f.smooth = True
 
         # 5. Four sculpted rounded fingers (12-sided, smooth rounded knuckle bands & domed fingertips!)
         for fname, med_off, palm_len, l1, l2, l3, r0 in FINGER_DEFS:
@@ -589,46 +568,62 @@ def key_all_bones(rig, frame):
 # ---------------------------------------------------------------------------
 # Poses
 # ---------------------------------------------------------------------------
-def pose_right_flashlight_grip(rig, pos_off=Vector((0, 0, 0)), pitch_deg=0.0, yaw_deg=0.0, thumb_press=0.0):
+def pose_right_flashlight_grip(rig, flash, pos_off=Vector((0, 0, 0)), pitch_deg=0.0, yaw_deg=0.0, thumb_press=0.0):
     """
-    Matches AllOfTheLights_Trailer3 bottom-right POV cleanly!
-    Heavy 0.345m torch rests squarely INSIDE the wrapped right hand with TOP power switch right under thumb!
+    EXACT match to reference photo (media_1797870199778_e16924cd.png):
+      - Forearm enters from bottom-right angled inward toward the grip.
+      - Hand wraps AROUND the flashlight barrel from outer-right UNDERNEATH so all 4 curled
+        fingertips hug the bottom-left underside of the barrel, tailcap tucked neatly at pinky.
+      - Flashlight points forward-left into the corridor (NOT parallel to wrist!).
+      - Right thumb lies FLAT directly ON TOP of the raised power switch button!
     """
-    # Torch forward vector slightly inward-left & gently up (matches Trailer3 corridor beam!)
-    base_dir = Vector((0.24, -0.966, 0.082)).normalized()
     rot_q = Euler((math.radians(pitch_deg), 0.0, math.radians(yaw_deg)), 'XYZ').to_quaternion()
-    fwd = (rot_q @ base_dir).normalized()
-    dorsal = (rot_q @ Vector((-0.95, -0.22, 0.16))).normalized()  # Back of right hand faces OUTWARD RIGHT!
 
-    # Wrist lifted slightly closer into lower-right quadrant so torch bezel, switch, hand & cuff ALL read clearly!
-    wrist_pos = Vector((-0.180, -0.312, -0.156)) + pos_off
-    elbow_pos = wrist_pos - fwd * 0.285 + Vector((-0.078, 0.025, -0.052))
+    # Exact Hand.R world orientation so all 4 curled fingers run PARALLEL along the underside of the barrel
+    hand_fwd = (rot_q @ Vector((-0.34, -0.80, -0.49))).normalized()
+    hand_dorsal = (rot_q @ Vector((-0.88, -0.16, 0.45))).normalized()
 
-    set_bone_world(rig, "Forearm.R", elbow_pos, (wrist_pos - elbow_pos).normalized(), dorsal)
-    set_bone_world(rig, "Hand.R", wrist_pos, fwd, dorsal)
+    wrist_pos = Vector((-0.145, -0.315, -0.108)) + pos_off
+    elbow_pos = wrist_pos + (rot_q @ Vector((-0.255, 0.130, -0.055)))
 
-    # Fingers hug the OUTSIDE of the 0.047m barrel (r=0.0235m) snugly with ZERO clipping!
-    curl_bone(rig, "Index1.R", -42, 0, -4)
-    curl_bone(rig, "Index2.R", -68, 0, 0)
-    curl_bone(rig, "Index3.R", -40, 0, 0)
+    set_bone_world(rig, "Forearm.R", elbow_pos, (wrist_pos - elbow_pos).normalized(), (rot_q @ Vector((-0.68, -0.14, 0.72))).normalized())
+    set_bone_world(rig, "Hand.R", wrist_pos, hand_fwd, hand_dorsal)
 
-    curl_bone(rig, "Middle1.R", -48, 0, 0)
-    curl_bone(rig, "Middle2.R", -72, 0, 0)
-    curl_bone(rig, "Middle3.R", -42, 0, 0)
+    # Explicitly aim Prop.R straight forward-left into the corridor with its +Z (switch face!) pointing UP!
+    bpy.context.view_layer.update()
+    prop_pb = rig.pose.bones["Prop.R"]
+    # Nudge barrel slightly outward (+X) & down (-Z) into the cradle of the 4 curled fingers (zero finger poke!)
+    prop_pos = (rig.matrix_world @ prop_pb.matrix).translation + (rot_q @ Vector((0.014, 0.002, 0.000)))
+    torch_fwd = (rot_q @ Vector((0.20, -0.978, 0.055))).normalized()
+    torch_up = (rot_q @ Vector((0.12, 0.05, 0.99))).normalized()
+    set_bone_world(rig, "Prop.R", prop_pos, torch_fwd, torch_up)
 
-    curl_bone(rig, "Ring1.R", -54, 0, 3)
-    curl_bone(rig, "Ring2.R", -74, 0, 0)
-    curl_bone(rig, "Ring3.R", -40, 0, 0)
+    # Wrap all 4 fingers SNUGLY underneath and around the 0.042m barrel — all 4 fingertips visible on bottom-left!
+    curl_bone(rig, "Index1.R", -62, 0, -4)
+    curl_bone(rig, "Index2.R", -74, 0, 0)
+    curl_bone(rig, "Index3.R", -46, 0, 0)
 
-    curl_bone(rig, "Pinky1.R", -58, 0, 6)
-    curl_bone(rig, "Pinky2.R", -70, 0, 0)
-    curl_bone(rig, "Pinky3.R", -38, 0, 0)
+    curl_bone(rig, "Middle1.R", -66, 0, -1)
+    curl_bone(rig, "Middle2.R", -78, 0, 0)
+    curl_bone(rig, "Middle3.R", -48, 0, 0)
 
-    # RIGHT THUMB: relaxed forward resting directly ABOVE/ON the raised rubber power switch!
-    # Pressing thumb_press 0 -> 1 smoothly dips Thumb2/3 straight DOWN onto the button!
-    curl_bone(rig, "Thumb1.R", -2 - thumb_press * 4, 16, -24)
-    curl_bone(rig, "Thumb2.R", -4 - thumb_press * 18, 0, -4)
-    curl_bone(rig, "Thumb3.R", -2 - thumb_press * 14, 0, 0)
+    curl_bone(rig, "Ring1.R", -70, 0, 2)
+    curl_bone(rig, "Ring2.R", -80, 0, 0)
+    curl_bone(rig, "Ring3.R", -48, 0, 0)
+
+    curl_bone(rig, "Pinky1.R", -72, 0, 5)
+    curl_bone(rig, "Pinky2.R", -76, 0, 0)
+    curl_bone(rig, "Pinky3.R", -44, 0, 0)
+
+    # Aim RIGHT THUMB directly forward onto the ACTUAL world position of the raised TOP power switch!
+    # (Using flash.matrix_world eliminates any bone-tail offset ambiguity!)
+    bpy.context.view_layer.update()
+    switch_world = flash.matrix_world @ Vector((0.0, 0.036 - thumb_press * 0.006, 0.046))
+    t1_head = (rig.matrix_world @ rig.pose.bones["Thumb1.R"].matrix).translation
+    t_dir = (switch_world - t1_head).normalized()
+    set_bone_world(rig, "Thumb1.R", t1_head, t_dir, torch_up)
+    curl_bone(rig, "Thumb2.R", -8 - thumb_press * 16)
+    curl_bone(rig, "Thumb3.R", -6 - thumb_press * 12)
     bpy.context.view_layer.update()
 
 
@@ -760,8 +755,8 @@ def main():
     # Exact orthonormal rotation matrix with columns: col0(X)=(-1,0,0), col1(Y)=(0,0,1), col2(Z)=(0,1,0) => det = +1!
     flash_rot_mat = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0)))
     flash.matrix_parent_inverse = Matrix.Identity(4)
-    # Place TOP switch deck (+0.050 in flash space) right in front of index knuckle under Thumb3.R pad!
-    flash.location = Vector((0.0, -0.096, 0.0))
+    # Slide barrel squarely into the 4-finger fist: tailcap sits right at pinky, TOP switch sits right under thumb!
+    flash.location = Vector((0.0, -0.088, 0.0))
     flash.rotation_euler = flash_rot_mat.to_euler('XYZ')
 
     # Check exact forward direction in world space after rotation!
@@ -770,7 +765,7 @@ def main():
     socket.empty_display_size = 0.04
     scene.collection.objects.link(socket)
     socket.parent = flash
-    socket.location = Vector((0.0, 0.0, 0.190))
+    socket.location = Vector((0.0, 0.0, 0.168))
 
     # Export standalone Prop_Flashlight.fbx cleanly centered at origin (lens pointing +Z)
     bpy.ops.object.select_all(action='DESELECT')
@@ -811,7 +806,7 @@ def main():
     a_idle = create_action(rig, "FPS_Idle")
     for f, dz, pitch in ((1, 0.0, 0.0), (23, 0.0045, 0.55), (45, 0.001, 0.2), (68, -0.0045, -0.55), (90, 0.0, 0.0)):
         reset_pose(rig)
-        pose_right_flashlight_grip(rig, pos_off=Vector((0, 0, dz)), pitch_deg=pitch)
+        pose_right_flashlight_grip(rig, flash, pos_off=Vector((0, 0, dz)), pitch_deg=pitch)
         pose_left_tucked(rig)
         key_all_bones(rig, f)
     actions.append(a_idle)
@@ -826,7 +821,7 @@ def main():
         (15, Vector((0.0, 0.0, 0.0)),        0.0, 0.0),
     ):
         reset_pose(rig)
-        pose_right_flashlight_grip(rig, pos_off=dp, pitch_deg=pitch, thumb_press=tp)
+        pose_right_flashlight_grip(rig, flash, pos_off=dp, pitch_deg=pitch, thumb_press=tp)
         pose_left_tucked(rig)
         key_all_bones(rig, f)
     actions.append(a_click)
@@ -841,7 +836,7 @@ def main():
         (16, Vector((0.30, -0.18, -0.44)), Vector((-0.1, -0.95, 0.1)),   0.0, False),
     ):
         reset_pose(rig)
-        pose_right_flashlight_grip(rig, pos_off=Vector((-0.01 * press, 0.008 * press, -0.008 * press)))
+        pose_right_flashlight_grip(rig, flash, pos_off=Vector((-0.01 * press, 0.008 * press, -0.008 * press)))
         if active:
             pose_left_reach(rig, wpos, fdir, press=press)
         else:
@@ -861,7 +856,7 @@ def main():
         (22, Vector((0.30, -0.18, -0.44)), Vector((-0.1, -0.95, 0.1)),    0.0, Vector((0, 0, 0))),
     ):
         reset_pose(rig)
-        pose_right_flashlight_grip(rig, pos_off=roff, pitch_deg=-2.0 * curl)
+        pose_right_flashlight_grip(rig, flash, pos_off=roff, pitch_deg=-2.0 * curl)
         if f in (1, 22):
             pose_left_tucked(rig)
         else:
@@ -881,7 +876,7 @@ def main():
         (25, Vector((0.30, -0.18, -0.44)), Vector((-0.1, -0.95, 0.1)),    0.0, Vector((0, 0, 0))),
     ):
         reset_pose(rig)
-        pose_right_flashlight_grip(rig, pos_off=roff, pitch_deg=-3.2 * curl)
+        pose_right_flashlight_grip(rig, flash, pos_off=roff, pitch_deg=-3.2 * curl)
         if f in (1, 25):
             pose_left_tucked(rig)
         else:
@@ -961,14 +956,14 @@ def main():
     scene.camera = cam
 
     render_shot(scene, cam, rig, a_idle, 1, os.path.join(SHOT_DIR, "blender_v3_01_idle_pov.png"), door_obj=door_obj, show_door=False)
-    # Close-up inside/above right hand looking at thumb on TOP switch!
+    # EXACT side-angle match to user's reference photo (media_1797870199778_e16924cd.png)!
     render_shot(scene, cam, rig, a_idle, 1, os.path.join(SHOT_DIR, "blender_v3_02_grip_top_side.png"),
-                cam_pos=Vector((0.06, -0.22, 0.05)), cam_target=Vector((-0.17, -0.39, -0.145)), fov_deg=42.0, door_obj=door_obj, show_door=False)
+                cam_pos=Vector((0.24, -0.34, -0.10)), cam_target=Vector((-0.16, -0.34, -0.15)), fov_deg=44.0, door_obj=door_obj, show_door=False)
     # Front-quarter beauty shot of heavy flashlight & curled fingers
     render_shot(scene, cam, rig, a_idle, 1, os.path.join(SHOT_DIR, "blender_v3_03_grip_front.png"),
-                cam_pos=Vector((-0.30, -0.66, -0.02)), cam_target=Vector((-0.16, -0.38, -0.15)), fov_deg=42.0, door_obj=door_obj, show_door=False)
+                cam_pos=Vector((-0.30, -0.64, -0.02)), cam_target=Vector((-0.15, -0.34, -0.14)), fov_deg=42.0, door_obj=door_obj, show_door=False)
     render_shot(scene, cam, rig, a_click, 7, os.path.join(SHOT_DIR, "blender_v3_04_flash_click.png"),
-                cam_pos=Vector((0.06, -0.22, 0.05)), cam_target=Vector((-0.17, -0.39, -0.145)), fov_deg=42.0, door_obj=door_obj, show_door=False)
+                cam_pos=Vector((0.24, -0.34, -0.10)), cam_target=Vector((-0.16, -0.34, -0.15)), fov_deg=44.0, door_obj=door_obj, show_door=False)
     render_shot(scene, cam, rig, a_int, 7, os.path.join(SHOT_DIR, "blender_v3_05_interact_tap.png"), door_obj=door_obj, show_door=False)
     render_shot(scene, cam, rig, a_fail, 5, os.path.join(SHOT_DIR, "blender_v3_06_bash_windup.png"), door_obj=door_obj, show_door=True)
     render_shot(scene, cam, rig, a_fail, 9, os.path.join(SHOT_DIR, "blender_v3_07_bash_impact.png"), door_obj=door_obj, show_door=True)
