@@ -238,18 +238,34 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
 
                     float3 pos = camPos + rayDir * t;
                     float3 fw = SampleFillWallCeil(pos, invVolSize);
-                    // Half-step wall & overhead doorway-header check guarantees rays NEVER bleed through
-                    // thin 0.25m walls, shut Exit Stairs doors, or doorway headers (Header_Stairs etc.)!
+                    float effStep = stepSize;
+                    bool hitWallStop = false;
+                    // Smooth binary-refined wall & header contact eliminates BOTH wall side gaps
+                    // AND jitter halftone dot bands while keeping zero bleed through solid 0.24m walls!
                     if (t > 0.18)
                     {
-                        float3 midPos = pos - rayDir * (stepSize * 0.5);
-                        float3 fwMid = SampleFillWallCeil(midPos, invVolSize);
-                        if (fwMid.g > 0.50 || fw.g > 0.50)
-                            break;
-                        if (fwMid.b < 0.90 && midPos.y > lerp(_VolumeMin.y, _VolumeMax.y, fwMid.b))
-                            break;
-                        if (fw.b < 0.90 && pos.y > lerp(_VolumeMin.y, _VolumeMax.y, fw.b))
-                            break;
+                        bool blockedAtPos = fw.g > 0.72 || (fw.b < 0.90 && pos.y > lerp(_VolumeMin.y, _VolumeMax.y, fw.b));
+                        if (blockedAtPos)
+                        {
+                            float tLo = max(tStart, t - stepSize);
+                            float tHi = t;
+                            [unroll]
+                            for (int bi = 0; bi < 4; bi++)
+                            {
+                                float tMid = (tLo + tHi) * 0.5;
+                                float3 pMid = camPos + rayDir * tMid;
+                                float3 fwM = SampleFillWallCeil(pMid, invVolSize);
+                                bool blkM = fwM.g > 0.72 || (fwM.b < 0.90 && pMid.y > lerp(_VolumeMin.y, _VolumeMax.y, fwM.b));
+                                if (blkM) tHi = tMid;
+                                else tLo = tMid;
+                            }
+                            effStep = max(0.0, tLo - (t - stepSize));
+                            pos = camPos + rayDir * tLo;
+                            fw = SampleFillWallCeil(pos, invVolSize);
+                            hitWallStop = true;
+                            if (effStep <= 0.005)
+                                break;
+                        }
                     }
                     float billow;
                     float dens = fw.r > 0.015 ? SampleSmokeDensity(pos, invVolSize, animTime, billow) : 0.0;
@@ -302,11 +318,14 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                             }
                         }
 
-                        float stepOptical = clamp(dens * stepSize, 0.0, 2.2);
+                        float stepOptical = clamp(dens * effStep, 0.0, 2.2);
                         float stepAlpha = 1.0 - exp(-stepOptical);
                         accumLight += transmittance * clamp(sampleColor, 0.0, 3.5) * stepAlpha;
                         transmittance *= (1.0 - stepAlpha);
                     }
+
+                    if (hitWallStop)
+                        break;
 
                     t += stepSize;
                 }

@@ -40,7 +40,7 @@ namespace AllOfTheLights
         public void Interact(GameObject interactor)
         {
             if (!CanInteract()) return;
-            panel?.AnimateWildcardPressAll();
+            panel?.AnimateWildcardPressRandom();
             elevator?.HandleWildcardPanelClicked(interactor);
         }
     }

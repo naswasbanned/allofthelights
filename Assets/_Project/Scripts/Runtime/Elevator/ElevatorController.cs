@@ -36,6 +36,7 @@ namespace AllOfTheLights
         [SerializeField] private float rideTravelDuration = 2.6f;
 
         private bool _escapeUnlocked;
+        private bool _highlightRequested;
         private bool _isJammed;
         private bool _isTransitioning;
         private int _currentFloorIndex;
@@ -111,6 +112,8 @@ namespace AllOfTheLights
 
         private void Update()
         {
+            SyncHighlightVisibility();
+
             // Story twist: wait until player actually steps inside the elevator cabin so they WATCH the button click itself!
             if (_autoSelectArmed && !_isTransitioning && _autoSelectRoutine == null)
             {
@@ -568,10 +571,29 @@ namespace AllOfTheLights
 
         public void SetThroughWallHighlight(bool visible)
         {
+            _highlightRequested = visible;
+            SyncHighlightVisibility();
+        }
+
+        private void SyncHighlightVisibility()
+        {
+            bool show = _highlightRequested;
+            if (show)
+            {
+                var glm = GameLoopManager.Instance;
+                var cam = glm?.Player?.PlayerCamera;
+                Vector3 checkPos = cam != null ? cam.transform.position : (glm?.Player != null ? glm.Player.transform.position : Vector3.one * 9999f);
+                // Hide the through-wall beacon when player is inside (or right inside the mouth of) the Elevator cabin
+                // so the green ZTest-Always box never paints over the cabin frame, COP buttons, or billowing smoke!
+                Bounds hideBounds = GetSafeZoneWorldBounds();
+                hideBounds.Expand(0.85f);
+                if (hideBounds.Contains(checkPos))
+                    show = false;
+            }
             for (int i = 0; i < throughWallHighlightRenderers.Count; i++)
             {
-                if (throughWallHighlightRenderers[i] != null)
-                    throughWallHighlightRenderers[i].enabled = visible;
+                if (throughWallHighlightRenderers[i] != null && throughWallHighlightRenderers[i].enabled != show)
+                    throughWallHighlightRenderers[i].enabled = show;
             }
         }
 

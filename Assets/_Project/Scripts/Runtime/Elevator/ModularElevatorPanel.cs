@@ -57,6 +57,7 @@ namespace AllOfTheLights
         private ElevatorWildcardTrigger _wildcardTrigger;
         private BoxCollider _wildcardCollider;
         private bool _wildcardActive;
+        private int _lastWildcardBtnIndex = -1;
         private MaterialPropertyBlock _statusMpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -186,20 +187,34 @@ namespace AllOfTheLights
                 _wildcardCollider.enabled = active;
         }
 
-        public void AnimateWildcardPressAll()
+        public void AnimateWildcardPressRandom()
         {
-            bool playClick = true;
+            if (floorButtons == null || floorButtons.Count == 0) return;
+
+            int chosenIdx = Random.Range(0, floorButtons.Count);
+            if (floorButtons.Count > 1 && chosenIdx == _lastWildcardBtnIndex)
+                chosenIdx = (chosenIdx + Random.Range(1, floorButtons.Count)) % floorButtons.Count;
+            _lastWildcardBtnIndex = chosenIdx;
+
             for (int i = 0; i < floorButtons.Count; i++)
             {
                 var btn = floorButtons[i];
                 if (btn == null) continue;
-                btn.SetButtonState(ElevatorButtonState.Pressed, latchedDown: true);
-                if (playClick)
+                if (i == chosenIdx)
                 {
+                    btn.SetButtonState(ElevatorButtonState.Pressed, latchedDown: true);
                     btn.AnimatePress(holdDown: true, isAutoPress: true);
-                    playClick = false;
+                }
+                else
+                {
+                    btn.SetButtonState(ElevatorButtonState.Idle, latchedDown: false);
                 }
             }
+        }
+
+        public void AnimateWildcardPressAll()
+        {
+            AnimateWildcardPressRandom();
         }
 
         public void BuildInitialGrid(List<ButtonEntry> initialFloors, bool includeServiceButtons = true)

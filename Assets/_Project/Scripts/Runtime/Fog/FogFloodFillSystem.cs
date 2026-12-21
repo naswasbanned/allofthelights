@@ -314,11 +314,8 @@ namespace AllOfTheLights
                 var l = sign.GetComponentInChildren<Light>(true);
                 if (l != null) _trackedPointLights.Add(l);
             }
-            if (elevator != null)
-            {
-                var l = elevator.GetComponentInChildren<Light>(true);
-                if (l != null) _trackedPointLights.Add(l);
-            }
+            // Note: Elevator CabinLight (int=11.8) intentionally excluded from volumetric scatter
+            // so smoke right outside the open lift stays thick & dark instead of washing out bright beige!
         }
 
         private void SetupVolumeResources()
@@ -477,8 +474,10 @@ namespace AllOfTheLights
                 _subTexelCeiling[i] = 255;
 
             float subSize = cellSize / SubRes;
-            Vector3 subExtents = new Vector3(subSize * 0.52f, 0.55f, subSize * 0.52f);
-            Vector3 headExtents = new Vector3(subSize * 0.52f, 0.30f, subSize * 0.52f);
+            // Tight 0.36x half-extent (0.18m box on 0.25m sub-grid) marks ONLY the true wall center
+            // so walls never bloat to 0.50m and leave side gaps beside corridors/doorways!
+            Vector3 subExtents = new Vector3(subSize * 0.36f, 0.55f, subSize * 0.36f);
+            Vector3 headExtents = new Vector3(subSize * 0.42f, 0.30f, subSize * 0.42f);
             for (int pz = 0; pz < texH; pz++)
             {
                 float wz = gridOrigin.z + (pz + 0.5f) * subSize;
@@ -490,9 +489,7 @@ namespace AllOfTheLights
                     for (int i = 0; i < hits.Length; i++)
                     {
                         var col = hits[i];
-                        if (col == null) continue;
-                        if (col.name.Contains("Glass") || col.name.Contains("Window")) continue;
-                        if (IsSolidWallCollider(col))
+                        if (IsOpaqueFogOccluder(col))
                         {
                             _subTexelWall[rowOffset + px] = 255;
                             break;
@@ -522,33 +519,23 @@ namespace AllOfTheLights
                     }
                 }
             }
+        }
 
-            // Also seal thin-wall cell edges strictly where no door exists (guards against ultra-thin < 0.05m dividers)
-            for (int z = 0; z < gridDepth; z++)
-            {
-                for (int x = 0; x < gridWidth; x++)
-                {
-                    int idx = z * gridWidth + x;
-                    ref Cell c = ref _cells[idx];
-                    if (c.blocked || c.safeZone) continue;
-
-                    int baseX = x * SubRes;
-                    int baseZ = z * SubRes;
-                    for (int d = 0; d < 4; d++)
-                    {
-                        if (c.IsEdgeOpen(d) || c.GetEdgeDoor(d) != null || c.GetEdgeKickDoor(d) != null) continue;
-                        int nx = x + DirX[d];
-                        int nz = z + DirZ[d];
-                        if (!InBounds(nx, nz)) continue;
-                        if (_cells[nz * gridWidth + nx].blocked || _cells[nz * gridWidth + nx].safeZone) continue;
-
-                        if (d == 0) for (int sz = 0; sz < SubRes; sz++) _subTexelWall[(baseZ + sz) * texW + (baseX + SubRes - 1)] = 255;
-                        else if (d == 1) for (int sz = 0; sz < SubRes; sz++) _subTexelWall[(baseZ + sz) * texW + baseX] = 255;
-                        else if (d == 2) for (int sx = 0; sx < SubRes; sx++) _subTexelWall[(baseZ + SubRes - 1) * texW + (baseX + sx)] = 255;
-                        else for (int sx = 0; sx < SubRes; sx++) _subTexelWall[baseZ * texW + (baseX + sx)] = 255;
-                    }
-                }
-            }
+        private static bool IsOpaqueFogOccluder(Collider col)
+        {
+            if (col == null || col.isTrigger) return false;
+            string n = col.name;
+            if (n.Contains("Glass") || n.Contains("Window")) return false;
+            // See-through chain-link wire fences (Floor 11) must NEVER block fog visibility!
+            if (n.StartsWith("Fence_")) return false;
+            var r = col.GetComponentInChildren<Renderer>(true);
+            if (r != null && r.sharedMaterial != null && r.sharedMaterial.name.Contains("ChainLink"))
+                return false;
+            // Open Elevator doorway pocket doors must not narrow the doorway sightline into smoke!
+            // Keep InteriorJamb_L / InteriorJamb_R / COP_BackingFrame solid so fog NEVER paints over cabin metal framing.
+            if (n == "Door_Left" || n == "Door_Right")
+                return false;
+            return IsSolidWallCollider(col);
         }
 
         private void CheckEdgeSegment(Vector3 origin, Vector3 dir, float dist, ref bool hitWall, ref DoorController foundDoor, ref ExitStairsKickOpen foundKickDoor)
@@ -919,7 +906,11 @@ namespace AllOfTheLights
 
                 Vector3 p = l.transform.position;
                 _lightPosRangeBuffer[count] = new Vector4(p.x, p.y, p.z, l.range);
-                Color c = l.color * l.intensity;
+                // Soft-cap scatter intensity so bright EXIT signs cast a subtle eerie halo inside smoke
+                // instead of flooding the entire Elevator doorway with flat solid green!
+                float cap = l.name.Contains("Exit") ? 0.55f : 1.6f;
+                float scatterInt = Mathf.Min(l.intensity, cap);
+                Color c = l.color * scatterInt;
                 _lightColorBuffer[count] = new Vector4(c.r, c.g, c.b, 1f);
                 count++;
             }

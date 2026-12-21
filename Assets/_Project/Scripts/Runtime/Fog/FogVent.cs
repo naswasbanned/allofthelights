@@ -128,8 +128,26 @@ namespace AllOfTheLights
         {
             if (_sharedPlumeMaterial != null) return _sharedPlumeMaterial;
 
+            // Load real serialized material asset from Resources so standalone builds NEVER strip
+            // URP Particles/Unlit (fixes magenta smoke & ArgumentNullException in Player.log!).
+            Material resMat = Resources.Load<Material>("Materials/Mat_FogVentPlume");
+            if (resMat != null)
+            {
+                _sharedPlumeMaterial = resMat;
+                if (_sharedPlumeMaterial.mainTexture == null)
+                    _sharedPlumeMaterial.mainTexture = BuildSoftRadialSmokeTexture();
+                return _sharedPlumeMaterial;
+            }
+
             Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                Debug.LogWarning("[FogVent] No particle shader available; smoke plume disabled.");
+                return null;
+            }
+
             _sharedPlumeMaterial = new Material(shader);
             _sharedPlumeMaterial.SetFloat("_Surface", 1f);
             _sharedPlumeMaterial.SetFloat("_Blend", 0f);
@@ -137,8 +155,12 @@ namespace AllOfTheLights
             _sharedPlumeMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             _sharedPlumeMaterial.SetInt("_ZWrite", 0);
             _sharedPlumeMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            _sharedPlumeMaterial.mainTexture = BuildSoftRadialSmokeTexture();
+            return _sharedPlumeMaterial;
+        }
 
-            // Soft radial smoke texture
+        private static Texture2D BuildSoftRadialSmokeTexture()
+        {
             const int sz = 64;
             var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
             tex.wrapMode = TextureWrapMode.Clamp;
@@ -154,8 +176,7 @@ namespace AllOfTheLights
                 }
             }
             tex.Apply();
-            _sharedPlumeMaterial.mainTexture = tex;
-            return _sharedPlumeMaterial;
+            return tex;
         }
     }
 }

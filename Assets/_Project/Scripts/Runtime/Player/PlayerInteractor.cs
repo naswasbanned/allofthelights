@@ -74,8 +74,12 @@ namespace AllOfTheLights
             bool pressedClickOnButton = _clickAction != null && _clickAction.WasPressedThisFrame() && _currentTarget is ElevatorButton;
             if (_currentTarget != null && (pressedE || pressedClickOnButton))
             {
-                _currentTarget.Interact(gameObject);
-                EmitPromptIfChanged(_currentTarget.GetPromptText(), _currentTarget.CanInteract());
+                var target = _currentTarget;
+                target.Interact(gameObject);
+                if (target != null && !target.Equals(null))
+                    EmitPromptIfChanged(target.GetPromptText(), target.CanInteract());
+                else
+                    EmitPromptIfChanged(string.Empty, false);
             }
         }
 
