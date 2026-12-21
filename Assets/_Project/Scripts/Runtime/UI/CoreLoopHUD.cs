@@ -291,6 +291,12 @@ namespace AllOfTheLights
                 ShowActOverlay("ACT III", "—", "III", AeroUiSprites.OrbBrass);
                 return;
             }
+            if (idx == 15 && _lastShownAct < 4)
+            {
+                _lastShownAct = 4;
+                ShowActOverlay("ACT IV", "—", "IV", AeroUiSprites.OrbSage);
+                return;
+            }
 
             // Minimal quiet floor pill for normal numbered floors ONLY (NEVER leak numbers on "?" floors!)
             bool isWildcard = floor.useWildcardQuestionPanel || floor.floorId == "lobby_return";

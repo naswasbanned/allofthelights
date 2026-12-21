@@ -621,6 +621,22 @@ namespace AllOfTheLights
             OnPhaseChanged?.Invoke(_phase);
         }
 
+        /// <summary>
+        /// Seamless on-foot transition (e.g. Floor 13 ascending Exit Stairs door -> Floor 14 Act 4 Reveal).
+        /// Loads the next floor in sequence at its spawn point without going through the elevator.
+        /// </summary>
+        public void ProceedToNextFloorOnFoot()
+        {
+            if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
+            if (!HasNextFloor)
+            {
+                TriggerAct3Complete();
+                return;
+            }
+            LoadFloor(_currentFloorIndex + 1, spawnInsideElevator: false);
+            NotifyFloorDoorsOpened();
+        }
+
         public void TriggerPlayerDeath()
         {
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;

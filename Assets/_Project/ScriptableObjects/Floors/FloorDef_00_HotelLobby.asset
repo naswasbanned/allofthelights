@@ -35,6 +35,7 @@ MonoBehaviour:
   useWildcardQuestionPanel: 0
   jamElevatorOnEscape: 0
   unlockExitStairsOnEscape: 0
+  freeFallClimaxOnCloses: 0
   overrideSpawnPoint: 1
   spawnWorldPosition: {x: 1.5, y: 0.05, z: -6}
   spawnYaw: -90

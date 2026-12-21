@@ -272,7 +272,7 @@ namespace AllOfTheLights
                 var targetDef = glm.FloorSequence[_targetFloorIndex];
                 if (targetDef != null && targetDef.hiddenUntilUnlocked && buttonPanel != null)
                 {
-                    buttonPanel.AddDynamicFloorButton(_targetFloorIndex, targetDef.panelButtonLabel, anomalyPulse: true, playSfx: true);
+                    buttonPanel.AddDynamicFloorButton(_targetFloorIndex, targetDef.panelButtonLabel, anomalyPulse: targetDef.panelAnomalyPulse, playSfx: true);
                     spawnedDynamic = true;
                 }
             }
@@ -708,6 +708,13 @@ namespace AllOfTheLights
 
         private IEnumerator CloseAndCompleteRoutine(GameLoopManager glm)
         {
+            // Floor 19 Climax (Idea #7): False Ground-Floor 'G' Ding -> doors crack to blackness -> cables snap -> Freefall into Act 5!
+            if (glm?.CurrentFloor != null && glm.CurrentFloor.freeFallClimaxOnCloses)
+            {
+                yield return FreefallClimaxRoutine(glm);
+                yield break;
+            }
+
             _isTransitioning = true;
             SetThroughWallHighlight(false);
             if (glm?.Flashlight != null && glm.Flashlight.IsOn)
@@ -716,6 +723,104 @@ namespace AllOfTheLights
             ProceduralAudioBank.PlayElevatorDoors(transform.position);
 
             yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.4f);
+
+            glm?.TriggerFloorEscaped();
+        }
+
+        private IEnumerator FreefallClimaxRoutine(GameLoopManager glm)
+        {
+            _isTransitioning = true;
+            SetThroughWallHighlight(false);
+            if (glm?.Flashlight != null && glm.Flashlight.IsOn)
+                glm.Flashlight.SetState(false, silent: false);
+
+            var player = glm?.Player;
+            glm?.NotifyElevatorRideStarted();
+            PlayerController.LockCursor(true);
+
+            // 1. Doors close smoothly in the "lone" elevator.
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+            yield return AnimateDoors(open: false, 0.85f);
+
+            // 2. False Ground-Floor ding: display softly chimes 'G'.
+            SetFloorDisplay("G", ArtPalette.LightElevatorCabin);
+            ProceduralAudioBank.PlayElevatorDing(transform.position);
+            yield return new WaitForSeconds(0.95f);
+
+            // 3. Doors crack open to sheer blackness (just a sliver of void).
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+            Vector3 lClosed = leftDoor != null ? leftDoorClosedPos : Vector3.zero;
+            Vector3 rClosed = rightDoor != null ? rightDoorClosedPos : Vector3.zero;
+            Vector3 lCrack = leftDoor != null ? Vector3.Lerp(leftDoorClosedPos, leftDoorOpenPos, 0.13f) : lClosed;
+            Vector3 rCrack = rightDoor != null ? Vector3.Lerp(rightDoorClosedPos, rightDoorOpenPos, 0.13f) : rClosed;
+            float crackT = 0f;
+            while (crackT < 0.32f)
+            {
+                crackT += Time.deltaTime;
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(crackT / 0.32f));
+                if (leftDoor != null) leftDoor.localPosition = Vector3.Lerp(lClosed, lCrack, k);
+                if (rightDoor != null) rightDoor.localPosition = Vector3.Lerp(rClosed, rCrack, k);
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.75f);
+
+            // 4. CABLES SNAP -> doors slam shut, cabin drops violently!
+            ProceduralAudioBank.PlayPowerDown(transform.position, 1.0f);
+            ProceduralAudioBank.PlayElevatorLocked(transform.position);
+            ProceduralAudioBank.PlayElevatorAlarm(transform.position);
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+
+            float slamT = 0f;
+            while (slamT < 0.14f)
+            {
+                slamT += Time.deltaTime;
+                float k = Mathf.Clamp01(slamT / 0.14f);
+                if (leftDoor != null) leftDoor.localPosition = Vector3.Lerp(lCrack, lClosed, k);
+                if (rightDoor != null) rightDoor.localPosition = Vector3.Lerp(rCrack, rClosed, k);
+                yield return null;
+            }
+            if (leftDoor != null) leftDoor.localPosition = leftDoorClosedPos;
+            if (rightDoor != null) rightDoor.localPosition = rightDoorClosedPos;
+
+            if (_rideAudioSource != null)
+            {
+                _rideAudioSource.pitch = 0.55f;
+                _rideAudioSource.volume = 0.85f;
+                _rideAudioSource.Play();
+            }
+
+            string[] spinCodes = { "G", "19", "14", "404", "999", "-0", "??", "666" };
+            Color[] spinColors = { ArtPalette.LightElevatorCabin, ArtPalette.SignalDanger, ArtPalette.ElevatorButtonAmber, ArtPalette.SignalDanger };
+
+            float dropT = 0f;
+            const float dropDur = 2.8f;
+            int lastCode = -1;
+            while (dropT < dropDur)
+            {
+                dropT += Time.deltaTime;
+                float u = Mathf.Clamp01(dropT / dropDur);
+                float intensity = Mathf.Lerp(0.02f, 0.16f, u) + Mathf.Sin(dropT * 38f) * 0.045f * u;
+                player?.SetRideShake(Mathf.Abs(intensity));
+                if (_rideAudioSource != null) _rideAudioSource.pitch = Mathf.Lerp(0.6f, 1.5f, u);
+
+                int codeIdx = Mathf.FloorToInt(dropT / 0.085f) % spinCodes.Length;
+                if (codeIdx != lastCode)
+                {
+                    lastCode = codeIdx;
+                    SetFloorDisplay(spinCodes[codeIdx], spinColors[Mathf.FloorToInt(dropT / 0.17f) % spinColors.Length]);
+                }
+                yield return null;
+            }
+
+            player?.SetRideShake(0f);
+            if (_rideAudioSource != null)
+            {
+                _rideAudioSource.volume = 0f;
+                _rideAudioSource.Stop();
+                _rideAudioSource.pitch = 1f;
+            }
+            SetFloorDisplay("?", ArtPalette.SignalDanger);
+            yield return new WaitForSeconds(0.35f);
 
             glm?.TriggerFloorEscaped();
         }

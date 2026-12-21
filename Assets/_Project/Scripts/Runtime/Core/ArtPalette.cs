@@ -49,6 +49,26 @@ namespace AllOfTheLights
         public static readonly Color AmbientAct3DarkEquator= Hex("#04060A");
         public static readonly Color AmbientAct3DarkGround = Hex("#020306");
 
+        // --- Act 4 The Reveal (Overgrown Megastructure, Open Sky & Distant Skyline) ---
+        public static readonly Color Act4ConcreteSunlit     = Hex("#C9C2AF");
+        public static readonly Color Act4ConcreteShade      = Hex("#8F9189");
+        public static readonly Color Act4MossOvergrowth     = Hex("#5E7846");
+        public static readonly Color Act4MossDeep           = Hex("#35472C");
+        public static readonly Color Act4SkyPale            = Hex("#A9C4DA");
+        public static readonly Color Act4SkyDusk            = Hex("#4F6487");
+        public static readonly Color Act4SkylineNear        = Hex("#40566E");
+        public static readonly Color Act4SkylineFar         = Hex("#7E97B0");
+        public static readonly Color Act4SunbeamWarm        = Hex("#FFE8B5");
+        public static readonly Color Act4LightDaylight      = Hex("#FFEBC8");
+        public static readonly Color Act4LightColdSky       = Hex("#BFD8EA");
+        public static readonly Color Act4ExitGlow           = Hex("#FFE2A8");
+        public static readonly Color AmbientAct4LitSky      = Hex("#8FA9BE");
+        public static readonly Color AmbientAct4LitEquator  = Hex("#6E7F8B");
+        public static readonly Color AmbientAct4LitGround   = Hex("#4D5354");
+        public static readonly Color AmbientAct4DarkSky     = Hex("#0B1524");
+        public static readonly Color AmbientAct4DarkEquator = Hex("#07101B");
+        public static readonly Color AmbientAct4DarkGround  = Hex("#03070C");
+
         // --- Act 2 Darker Shadow Ambience ---
         public static readonly Color AmbientAct2LitSky      = Hex("#525E5B");
         public static readonly Color AmbientAct2LitEquator  = Hex("#3B4341");

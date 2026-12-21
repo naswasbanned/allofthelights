@@ -55,6 +55,8 @@ namespace AllOfTheLights
         public bool jamElevatorOnEscape = false;
         [Tooltip("When true (Floor 13 Climax / Idea #3), turning off the last switch unlocks the Emergency Exit Stairs door for kick-open.")]
         public bool unlockExitStairsOnEscape = false;
+        [Tooltip("When true (Floor 19 Climax / Idea #7), completing the final elevator ride plays the False Ground-Floor 'G' Freefall sequence instead of a normal ride.")]
+        public bool freeFallClimaxOnCloses = false;
 
         [Header("Optional Spawn Override")]
         public bool overrideSpawnPoint = false;

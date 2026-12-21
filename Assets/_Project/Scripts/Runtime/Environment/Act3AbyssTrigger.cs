@@ -33,7 +33,7 @@ namespace AllOfTheLights
             _triggered = true;
             ProceduralAudioBank.PlayDoor(transform.position, opening: true);
             ProceduralAudioBank.PlayElevatorDing(transform.position);
-            GameLoopManager.Instance?.TriggerAct3Complete();
+            GameLoopManager.Instance?.ProceedToNextFloorOnFoot();
         }
     }
 }
