@@ -67,15 +67,14 @@ namespace AllOfTheLights
         private Text _floorBannerTitle;
         private Coroutine _floorBannerRoutine;
 
-        // Translucent Act Transition Overlay (ACT I / II / III — ZERO plot spoilers!)
+        // Translucent Act / Welcome Transition Overlay (NO act dots, ZERO plot spoilers!)
         private CanvasGroup _actOverlayGroup;
         private Image _actOrbImage;
         private Text _actOrbText;
         private Text _actTitleText;
         private Text _actSubText;
-        private Image[] _actDots;
         private Coroutine _actOverlayRoutine;
-        private int _lastShownAct = 0;
+        private int _lastShownAct = -1;
 
         // Quiet Flashlight Hint Capsule
         private CanvasGroup _flashlightHintGroup;
@@ -216,7 +215,7 @@ namespace AllOfTheLights
 
             if (show)
             {
-                _lastShownAct = 0;
+                _lastShownAct = -1;
                 if (_actOverlayGroup != null) _actOverlayGroup.alpha = 0f;
                 if (_tutorialGroup != null) _tutorialGroup.alpha = 0f;
                 _tutorialActive = false;
@@ -265,28 +264,35 @@ namespace AllOfTheLights
                 }
             }
 
-            // Spoiler-free Act Transition Overlay (ACT I / ACT II / ACT III ONLY!)
+            // Welcome & Act Transition Overlays (ZERO plot spoilers, ZERO total-act dots!)
+            if (idx == 0 && floor.isSafeLobby && _lastShownAct < 0)
+            {
+                _lastShownAct = 0;
+                ShowActOverlay("WELCOME", "Hotel Lobby.", "L", AeroUiSprites.OrbAqua);
+                return;
+            }
             if (idx == 1 && _lastShownAct < 1)
             {
                 _lastShownAct = 1;
-                ShowActOverlay("ACT I", "First shift.", "I", AeroUiSprites.OrbAqua, AquaLight, 0);
+                ShowActOverlay("ACT I", "First shift.", "I", AeroUiSprites.OrbAqua);
                 return;
             }
             if (idx == 5 && _lastShownAct < 2)
             {
                 _lastShownAct = 2;
-                ShowActOverlay("ACT II", "Something changed.", "II", AeroUiSprites.OrbSage, SageIos, 1);
+                ShowActOverlay("ACT II", "Shift continues.", "II", AeroUiSprites.OrbSage);
                 return;
             }
             if (idx == 11 && _lastShownAct < 3)
             {
                 _lastShownAct = 3;
-                ShowActOverlay("ACT III", "No going back.", "III", AeroUiSprites.OrbBrass, PatinaBrass, 2);
+                ShowActOverlay("ACT III", "—", "III", AeroUiSprites.OrbBrass);
                 return;
             }
 
-            // Minimal quiet floor pill for normal floors
-            if (_floorBannerTitle != null && !floor.isSafeLobby)
+            // Minimal quiet floor pill for normal numbered floors ONLY (NEVER leak numbers on "?" floors!)
+            bool isWildcard = floor.useWildcardQuestionPanel || floor.floorId == "lobby_return";
+            if (_floorBannerTitle != null && !floor.isSafeLobby && !isWildcard)
             {
                 _floorBannerTitle.text = $"Floor {floor.floorDisplayCode}";
                 if (_floorBannerRoutine != null) StopCoroutine(_floorBannerRoutine);
@@ -294,22 +300,13 @@ namespace AllOfTheLights
             }
         }
 
-        private void ShowActOverlay(string actTitle, string tinyLine, string roman, Sprite orbSprite, Color dotAccent, int dotIndex)
+        private void ShowActOverlay(string actTitle, string tinyLine, string roman, Sprite orbSprite)
         {
             if (_actOverlayGroup == null) return;
             _actTitleText.text = actTitle;
             _actSubText.text = tinyLine;
             _actOrbImage.sprite = orbSprite;
             _actOrbText.text = roman;
-
-            for (int i = 0; i < _actDots.Length; i++)
-            {
-                bool active = i == dotIndex;
-                _actDots[i].rectTransform.sizeDelta = active ? new Vector2(11f, 11f) : new Vector2(7f, 7f);
-                _actDots[i].color = active
-                    ? dotAccent
-                    : new Color(DimPlaster.r, DimPlaster.g, DimPlaster.b, i < dotIndex ? 0.55f : 0.28f);
-            }
 
             if (_actOverlayRoutine != null) StopCoroutine(_actOverlayRoutine);
             _actOverlayRoutine = StartCoroutine(ActOverlayRoutine());
@@ -347,7 +344,11 @@ namespace AllOfTheLights
         private void HandlePromptChanged(string rawPrompt, bool canInteract)
         {
             if (_promptCapsule == null) return;
-            bool show = !string.IsNullOrEmpty(rawPrompt) && (GameLoopManager.Instance == null || !GameLoopManager.Instance.IsInMainMenu);
+            var glm = GameLoopManager.Instance;
+            bool suppress = string.IsNullOrEmpty(rawPrompt)
+                || (glm != null && (glm.IsInMainMenu || glm.CurrentPhase == FloorPhase.Riding))
+                || rawPrompt.ToLowerInvariant().Contains("in motion");
+            bool show = !suppress;
             _promptCapsule.SetActive(show);
 
             if (show)
@@ -359,12 +360,26 @@ namespace AllOfTheLights
                 bool hasKey = !string.IsNullOrEmpty(keyBadge) && !isLockedTone;
                 _promptKeycapObj.SetActive(hasKey);
                 _promptDot.gameObject.SetActive(!hasKey);
-                if (hasKey) _promptKeyText.text = keyBadge;
-                else _promptDot.color = isLockedTone ? RustBrick : WarmPlaster;
 
-                float keyExtra = hasKey ? (keyBadge.Length >= 3 ? 52f : 36f) : 22f;
-                float textW = Mathf.Max(60f, _promptLabelText.preferredWidth + 8f);
-                _promptCapsule.GetComponent<RectTransform>().sizeDelta = new Vector2(keyExtra + textW + 26f, 44f);
+                float leftPad;
+                if (hasKey)
+                {
+                    _promptKeyText.text = keyBadge;
+                    float kW = keyBadge.Length >= 5 ? 74f : (keyBadge.Length >= 3 ? 52f : 32f);
+                    _promptKeycapObj.GetComponent<RectTransform>().sizeDelta = new Vector2(kW, 28f);
+                    leftPad = 9f + kW + 12f;
+                }
+                else
+                {
+                    _promptDot.color = isLockedTone ? RustBrick : WarmPlaster;
+                    leftPad = 34f;
+                }
+
+                _promptLabelText.rectTransform.offsetMin = new Vector2(leftPad, 0f);
+                _promptLabelText.rectTransform.offsetMax = new Vector2(-20f, 0f);
+
+                float textW = Mathf.Ceil(_promptLabelText.preferredWidth) + 8f;
+                _promptCapsule.GetComponent<RectTransform>().sizeDelta = new Vector2(Mathf.Max(120f, leftPad + textW + 24f), 44f);
             }
 
             if (_reticle != null)
@@ -390,12 +405,25 @@ namespace AllOfTheLights
             }
 
             string low = raw.ToLowerInvariant();
-            if (low.Contains("sealed") || low.Contains("locked") || low.Contains("jammed"))
+            if (low.Contains("hold back the fog"))
             {
                 isLocked = true;
                 bg = AeroUiSprites.CapsuleRust;
-                if (low.Contains("sealed")) label = "Sealed · Hold Fog";
-                else if (low.Contains("stairs")) label = "Locked";
+                label = "Sealed · Hold Fog";
+                return;
+            }
+            if (low.Contains("sealed") || low.Contains("boarded"))
+            {
+                isLocked = true;
+                bg = AeroUiSprites.CapsuleRust;
+                label = low.Contains("boarded") ? "Boarded" : "Sealed";
+                return;
+            }
+            if (low.Contains("locked") || low.Contains("jammed"))
+            {
+                isLocked = true;
+                bg = AeroUiSprites.CapsuleRust;
+                label = low.Contains("jammed") ? "Jammed" : "Locked";
                 return;
             }
             if (low.Contains("kick"))
@@ -407,7 +435,8 @@ namespace AllOfTheLights
             if (low.Contains("switch") || low.Contains("light"))
             {
                 bg = AeroUiSprites.CapsuleAero;
-                label = "Lights Off";
+                label = low.Contains("first") || low.Contains("left") ? "Lights Still On" : "Lights Off";
+                if (low.Contains("first") || low.Contains("left")) isLocked = true;
                 return;
             }
             if (low.Contains("exit door") || low.Contains("next floor"))
@@ -416,11 +445,12 @@ namespace AllOfTheLights
                 label = "Exit";
                 return;
             }
-            if (low.Contains("select floor") || low.Contains("floor") || low.Contains("elevator") || low.Contains("close"))
+            if (low.Contains("select floor") || low.Contains("press floor") || low.Contains("close doors") || low.Contains("hold doors"))
             {
                 bg = AeroUiSprites.CapsuleAero;
-                if (low.Contains("close door")) label = "Close Door";
-                else if (low.Contains("floor")) label = "Select Floor";
+                if (low.Contains("hold doors")) label = "Hold Open";
+                else if (low.Contains("close doors")) label = "Close Doors";
+                else label = "Select Floor";
                 return;
             }
             if (low.Contains("flashlight"))
@@ -433,6 +463,12 @@ namespace AllOfTheLights
             {
                 bg = AeroUiSprites.CapsuleFrost;
                 label = "Open Door";
+                return;
+            }
+            if (low.Contains("close door"))
+            {
+                bg = AeroUiSprites.CapsuleFrost;
+                label = "Close Door";
             }
         }
 
@@ -592,25 +628,26 @@ namespace AllOfTheLights
             if (_reticle != null) _reticle.enabled = false;
 
             var glm = GameLoopManager.Instance;
-            string floorCode = glm?.CurrentFloor != null ? glm.CurrentFloor.floorDisplayCode : "?";
+            bool hideNum = glm?.CurrentFloor != null && (glm.CurrentFloor.useWildcardQuestionPanel || glm.CurrentFloor.floorId == "lobby_return");
+            string floorTag = hideNum ? "?" : (glm?.CurrentFloor != null ? $"Floor {glm.CurrentFloor.floorDisplayCode}" : "?");
             float totalRun = glm != null ? glm.TotalRunTime : 0f;
             int mins = Mathf.FloorToInt(totalRun / 60f);
             int secs = Mathf.FloorToInt(totalRun % 60f);
 
             if (phase == FloorPhase.Escaped)
             {
-                _endWindowTitleText.text = $"System Notice  —  Floor {floorCode}";
+                _endWindowTitleText.text = $"System Notice  —  {floorTag}";
                 _endWindowDot.color = AquaLight;
                 _endOrbImage.sprite = AeroUiSprites.OrbAqua;
                 _endOrbGlyph.sprite = AeroUiSprites.CheckGlyph;
                 _endTitleText.text = "Shift Complete";
-                _endSubtitleText.text = "Follow the stairwell upward.";
+                _endSubtitleText.text = "—";
                 _endStatsText.text = $"{glm?.SwitchedOffCount ?? 0} / {glm?.TotalSwitches ?? 0} Switches   ·   {mins:00}:{secs:00}";
                 _endPrimaryBtnLabel.text = "Replay";
             }
             else
             {
-                _endWindowTitleText.text = $"System Notice  —  Floor {floorCode}";
+                _endWindowTitleText.text = $"System Notice  —  {floorTag}";
                 _endWindowDot.color = RustBrick;
                 _endOrbImage.sprite = AeroUiSprites.OrbRust;
                 _endOrbGlyph.sprite = AeroUiSprites.ExclamGlyph;
@@ -719,7 +756,7 @@ namespace AllOfTheLights
             fL.rectTransform.pivot = new Vector2(0f, 0f); fL.rectTransform.anchoredPosition = new Vector2(80f, 36f);
             fL.rectTransform.sizeDelta = new Vector2(320f, 24f);
 
-            var fR = CreateTxt("FootR", _mainMenuRoot.transform, "v0.7.7", _fontRegular, 14, DimPlaster, TextAnchor.LowerRight);
+            var fR = CreateTxt("FootR", _mainMenuRoot.transform, "v0.8.1", _fontRegular, 14, DimPlaster, TextAnchor.LowerRight);
             fR.rectTransform.anchorMin = new Vector2(1f, 0f); fR.rectTransform.anchorMax = new Vector2(1f, 0f);
             fR.rectTransform.pivot = new Vector2(1f, 0f); fR.rectTransform.anchoredPosition = new Vector2(-80f, 36f);
             fR.rectTransform.sizeDelta = new Vector2(160f, 24f);
@@ -1036,18 +1073,6 @@ namespace AllOfTheLights
             _actSubText = CreateTxt("ActSub", card.transform, "First shift.", _fontRegular, 17, MutedPlaster, TextAnchor.UpperLeft);
             _actSubText.rectTransform.anchorMin = new Vector2(0f, 0.14f); _actSubText.rectTransform.anchorMax = new Vector2(1f, 0.44f);
             _actSubText.rectTransform.offsetMin = new Vector2(148f, 0f); _actSubText.rectTransform.offsetMax = new Vector2(-28f, 0f);
-
-            // Minimal 4-dot rail bottom-center
-            _actDots = new Image[4];
-            for (int i = 0; i < 4; i++)
-            {
-                var d = CreateImg($"ActDot_{i}", root.transform, AeroUiSprites.SoftCircle, false);
-                d.rectTransform.anchorMin = new Vector2(0.5f, 0f); d.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-                d.rectTransform.anchoredPosition = new Vector2((i - 1.5f) * 24f, 64f);
-                d.rectTransform.sizeDelta = new Vector2(8f, 8f);
-                d.raycastTarget = false;
-                _actDots[i] = d;
-            }
         }
 
         private void BuildEndScreen(Transform parent)

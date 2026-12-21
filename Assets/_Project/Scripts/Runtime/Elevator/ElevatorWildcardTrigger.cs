@@ -22,7 +22,7 @@ namespace AllOfTheLights
         public string GetPromptText()
         {
             if (elevator == null) return string.Empty;
-            if (elevator.IsTransitioning) return "Elevator in motion...";
+            if (elevator.IsTransitioning) return string.Empty;
             if (elevator.IsJammed) return "[ERR] Elevator Jammed";
             if (!elevator.IsEscapeUnlocked)
             {

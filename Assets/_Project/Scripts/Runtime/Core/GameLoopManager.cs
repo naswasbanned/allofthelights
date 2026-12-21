@@ -56,6 +56,8 @@ namespace AllOfTheLights
 
         private AudioSource _roomToneSource;
         private bool _isInMainMenu;
+        private bool _isMenuTransitioning;
+        private Coroutine _menuTransitionRoutine;
 
         private FloorInstanceRoot _activeFloorRoot;
         private int _currentFloorIndex;
@@ -227,6 +229,8 @@ namespace AllOfTheLights
         public void EnterMainMenu()
         {
             if (floorSequence == null || floorSequence.Count == 0) return;
+            if (_menuTransitionRoutine != null) { StopCoroutine(_menuTransitionRoutine); _menuTransitionRoutine = null; }
+            _isMenuTransitioning = false;
             _isInMainMenu = true;
             LoadFloor(0, spawnInsideElevator: false);
             elevator?.SetDoorsOpenInstant();
@@ -245,43 +249,78 @@ namespace AllOfTheLights
 
         public void StartFromMenu()
         {
-            if (!_isInMainMenu) return;
-            _isInMainMenu = false;
-            _totalRunTime = 0f;
-
-            Vector3 spawnPos = (_currentFloorDef != null && _currentFloorDef.overrideSpawnPoint)
-                ? _currentFloorDef.spawnWorldPosition
-                : (_activeFloorRoot != null && _activeFloorRoot.CustomSpawnPoint != null
-                    ? _activeFloorRoot.CustomSpawnPoint.position
-                    : new Vector3(-4.0f, 0.05f, -6.0f));
-            float spawnYaw = (_currentFloorDef != null && _currentFloorDef.overrideSpawnPoint)
-                ? _currentFloorDef.spawnYaw
-                : (_activeFloorRoot != null && _activeFloorRoot.CustomSpawnPoint != null
-                    ? _activeFloorRoot.CustomSpawnPoint.eulerAngles.y
-                    : -90f);
-
-            player?.ReleaseCutsceneCamera(spawnPos, spawnYaw, 0f, player.DefaultFov);
-            flashlight?.SetInputEnabled(true);
-            interactor?.SetInteractionEnabled(true);
-            OnMainMenuStateChanged?.Invoke(false);
-            NotifyFloorDoorsOpened();
+            if (!_isInMainMenu || _isMenuTransitioning) return;
+            _menuTransitionRoutine = StartCoroutine(MenuDoorCloseTransitionRoutine(targetIndex: 0));
         }
 
         public void ContinueFromMenu()
         {
-            if (!_isInMainMenu) return;
+            if (!_isInMainMenu || _isMenuTransitioning) return;
             int target = SavedFloorIndex;
-            if (target <= 0)
+            _menuTransitionRoutine = StartCoroutine(MenuDoorCloseTransitionRoutine(targetIndex: Mathf.Max(0, target)));
+        }
+
+        private System.Collections.IEnumerator MenuDoorCloseTransitionRoutine(int targetIndex)
+        {
+            _isMenuTransitioning = true;
+            OnMainMenuStateChanged?.Invoke(false);
+
+            Vector3 startCam = new Vector3(-8.80f, 1.44f, -6.00f);
+            Vector3 endCam = new Vector3(-9.35f, 1.44f, -6.00f);
+            Vector3 lookTarget = new Vector3(-14.20f, 1.38f, -6.00f);
+            Quaternion lookRot = Quaternion.LookRotation(lookTarget - startCam);
+
+            // Physically close the live 3D Elevator double doors with subtle forward push-in!
+            const float closeDur = 0.85f;
+            if (elevator != null)
+                elevator.PlayMenuDoorClose(closeDur);
+
+            float t = 0f;
+            while (t < closeDur)
             {
-                StartFromMenu();
-                return;
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / closeDur);
+                float e = u * u * (3f - 2f * u);
+                player?.SetCutsceneCameraOverride(Vector3.Lerp(startCam, endCam, e), lookRot, Mathf.Lerp(48f, 45f, e));
+                yield return null;
             }
+
+            yield return new WaitForSeconds(0.22f);
+
             _isInMainMenu = false;
             _totalRunTime = 0f;
-            player?.ReleaseCutsceneCamera(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f, player.DefaultFov);
-            LoadFloor(target, spawnInsideElevator: true);
-            OnMainMenuStateChanged?.Invoke(false);
-            NotifyFloorDoorsOpened();
+
+            if (targetIndex <= 0)
+            {
+                Vector3 spawnPos = (_currentFloorDef != null && _currentFloorDef.overrideSpawnPoint)
+                    ? _currentFloorDef.spawnWorldPosition
+                    : (_activeFloorRoot != null && _activeFloorRoot.CustomSpawnPoint != null
+                        ? _activeFloorRoot.CustomSpawnPoint.position
+                        : new Vector3(-4.0f, 0.05f, -6.0f));
+                float spawnYaw = (_currentFloorDef != null && _currentFloorDef.overrideSpawnPoint)
+                    ? _currentFloorDef.spawnYaw
+                    : (_activeFloorRoot != null && _activeFloorRoot.CustomSpawnPoint != null
+                        ? _activeFloorRoot.CustomSpawnPoint.eulerAngles.y
+                        : -90f);
+
+                player?.ReleaseCutsceneCamera(spawnPos, spawnYaw, 0f, player.DefaultFov);
+                elevator?.SetDoorsOpenInstant();
+                flashlight?.SetInputEnabled(true);
+                interactor?.SetInteractionEnabled(true);
+                NotifyFloorDoorsOpened();
+            }
+            else
+            {
+                player?.ReleaseCutsceneCamera(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f, player.DefaultFov);
+                LoadFloor(targetIndex, spawnInsideElevator: true);
+                elevator?.SetDoorsClosedInstant();
+                if (elevator != null)
+                    yield return elevator.PlayMenuDoorOpen(0.85f);
+                NotifyFloorDoorsOpened();
+            }
+
+            _isMenuTransitioning = false;
+            _menuTransitionRoutine = null;
         }
 
         public void ReturnToMainMenu()
@@ -608,8 +647,10 @@ namespace AllOfTheLights
             if (floorSequence == null || index < 0 || index >= floorSequence.Count)
                 return;
 
-            if (_isInMainMenu)
+            if (_isInMainMenu || _isMenuTransitioning)
             {
+                if (_menuTransitionRoutine != null) { StopCoroutine(_menuTransitionRoutine); _menuTransitionRoutine = null; }
+                _isMenuTransitioning = false;
                 _isInMainMenu = false;
                 player?.ReleaseCutsceneCamera(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f, player.DefaultFov);
                 OnMainMenuStateChanged?.Invoke(false);

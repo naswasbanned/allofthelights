@@ -179,7 +179,7 @@ namespace AllOfTheLights
         {
             var glm = GameLoopManager.Instance;
             if (elevator != null && elevator.IsTransitioning)
-                return "Elevator in motion...";
+                return string.Empty;
 
             switch (role)
             {

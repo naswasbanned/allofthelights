@@ -136,6 +136,19 @@ namespace AllOfTheLights
             if (rightDoor != null) rightDoor.localPosition = rightDoorClosedPos;
         }
 
+        public Coroutine PlayMenuDoorClose(float duration = 0.78f)
+        {
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+            return StartCoroutine(AnimateDoors(open: false, duration));
+        }
+
+        public Coroutine PlayMenuDoorOpen(float duration = 0.85f)
+        {
+            ProceduralAudioBank.PlayElevatorDing(transform.position);
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+            return StartCoroutine(AnimateDoors(open: true, duration));
+        }
+
         public void SetFloorDisplay(string code, Color? accent = null)
         {
             for (int i = 0; i < floorIndicators.Count; i++)
