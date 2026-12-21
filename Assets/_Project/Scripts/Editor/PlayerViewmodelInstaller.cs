@@ -11,6 +11,9 @@ namespace AllOfTheLights.Editor
     public static class PlayerViewmodelInstaller
     {
         private const string ArmsFbxPath = "Assets/_Project/Models/Player/FPS_GuardArms_Flashlight.fbx";
+        private const string SkinBaseTexPath = "Assets/_Project/Textures/Player/Hand_CleanSkin_BaseColor.png";
+        private const string SkinMsTexPath = "Assets/_Project/Textures/Player/Hand_CleanSkin_MetallicSmoothness.png";
+        private const string SkinMatPath = "Assets/_Project/Materials/Player/FPS_M_Skin.mat";
         private const string FlashPropFbxPath = "Assets/_Project/Models/Player/Prop_Flashlight.fbx";
         private const string FlashPropPrefabPath = "Assets/_Project/Prefabs/Props/Prop_Flashlight.prefab";
         private const string ControllerPath = "Assets/_Project/Animations/Player/AC_FPS_GuardArms.controller";
@@ -20,14 +23,75 @@ namespace AllOfTheLights.Editor
         [MenuItem("All of the Lights/Setup FPS Guard Arms & Flashlight")]
         public static string InstallAll()
         {
+            AssetDatabase.Refresh();
             EnsureViewmodelLayer();
-            ConfigureArmsClipLooping();
+            var skinMat = BuildCleanSkinMaterial();
+            ConfigureArmsClipLooping(skinMat);
             var controller = BuildAnimatorController();
             SaveReusableFlashlightPrefab();
-            string sceneMsg = WirePlayerInScene(controller);
+            string sceneMsg = WirePlayerInScene(controller, skinMat);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            return $"OK: controller={ControllerPath} prefab={FlashPropPrefabPath} | {sceneMsg}";
+            return $"OK: controller={ControllerPath} skinMat={(skinMat != null)} prefab={FlashPropPrefabPath} | {sceneMsg}";
+        }
+
+        private static Material BuildCleanSkinMaterial()
+        {
+            var baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkinBaseTexPath);
+            var msTex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkinMsTexPath);
+            if (msTex != null)
+            {
+                var msImp = AssetImporter.GetAtPath(SkinMsTexPath) as TextureImporter;
+                if (msImp != null && msImp.sRGBTexture)
+                {
+                    msImp.sRGBTexture = false;
+                    msImp.alphaSource = TextureImporterAlphaSource.FromInput;
+                    msImp.SaveAndReimport();
+                    msTex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkinMsTexPath);
+                }
+            }
+            if (baseTex != null)
+            {
+                var bcImp = AssetImporter.GetAtPath(SkinBaseTexPath) as TextureImporter;
+                if (bcImp != null && (!bcImp.sRGBTexture || bcImp.wrapMode != TextureWrapMode.Clamp))
+                {
+                    bcImp.sRGBTexture = true;
+                    bcImp.wrapMode = TextureWrapMode.Clamp;
+                    bcImp.SaveAndReimport();
+                    baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkinBaseTexPath);
+                }
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(SkinMatPath));
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(SkinMatPath);
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, SkinMatPath);
+            }
+            else if (shader != null && mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+
+            mat.name = "FPS_M_Skin";
+            mat.SetColor("_BaseColor", Color.white);
+            if (baseTex != null) mat.SetTexture("_BaseMap", baseTex);
+            mat.SetFloat("_Metallic", 0.0f);
+            if (msTex != null)
+            {
+                mat.SetTexture("_MetallicGlossMap", msTex);
+                mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                mat.SetFloat("_Smoothness", 1.0f);
+            }
+            else
+            {
+                mat.SetFloat("_Smoothness", 0.34f);
+            }
+            mat.SetFloat("_EnvironmentReflections", 0.28f);
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         private static void EnsureViewmodelLayer()
@@ -56,10 +120,15 @@ namespace AllOfTheLights.Editor
             return rawName;
         }
 
-        private static void ConfigureArmsClipLooping()
+        private static void ConfigureArmsClipLooping(Material skinMat)
         {
             var importer = AssetImporter.GetAtPath(ArmsFbxPath) as ModelImporter;
             if (importer == null) return;
+
+            if (skinMat != null)
+            {
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "FPS_M_Skin"), skinMat);
+            }
 
             // Always reset from fresh defaultClipAnimations so updated FBX takes are never masked by stale metadata!
             var defaults = importer.defaultClipAnimations;
@@ -180,7 +249,7 @@ namespace AllOfTheLights.Editor
             Object.DestroyImmediate(inst);
         }
 
-        private static string WirePlayerInScene(RuntimeAnimatorController controller)
+        private static string WirePlayerInScene(RuntimeAnimatorController controller, Material skinMat)
         {
             var scene = EditorSceneManager.GetActiveScene();
             if (scene.name != "Greybox_CoreLoop")
@@ -211,7 +280,7 @@ namespace AllOfTheLights.Editor
             vmCam.cullingMask = 1 << ViewmodelLayer;
             vmCam.nearClipPlane = 0.03f;
             vmCam.farClipPlane = 4.0f;
-            vmCam.fieldOfView = 50f;
+            vmCam.fieldOfView = 64f;
             vmCam.depth = mainCam.depth + 1;
             var vmData = vmCam.GetUniversalAdditionalCameraData();
             vmData.renderType = CameraRenderType.Overlay;
@@ -237,10 +306,38 @@ namespace AllOfTheLights.Editor
 
             Renderer flashRend = null;
             int lensMatIdx = 3;
+            Transform bone003 = null;
+            Transform boneSpine = null;
+            foreach (var t in armsGo.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Bone.003") bone003 = t;
+                if (t.name == "frArms_skinMale_Spine") boneSpine = t;
+            }
             foreach (var r in armsGo.GetComponentsInChildren<Renderer>(true))
             {
                 r.shadowCastingMode = ShadowCastingMode.Off;
                 r.receiveShadows = true;
+                if (r is SkinnedMeshRenderer smr)
+                {
+                    // Prevent frustum-culling flicker (e.g. when Bone.002 left hand moves away during Interact/Bash)!
+                    smr.updateWhenOffscreen = true;
+                    if (smr.name == "FPS_Flashlight" && bone003 != null) smr.rootBone = bone003;
+                    else if (smr.name == "FPS_Arms" && boneSpine != null) smr.rootBone = boneSpine;
+                }
+                if (skinMat != null)
+                {
+                    var mats = r.sharedMaterials;
+                    bool changed = false;
+                    for (int m = 0; m < mats.Length; m++)
+                    {
+                        if (mats[m] != null && mats[m].name.Contains("FPS_M_Skin"))
+                        {
+                            mats[m] = skinMat;
+                            changed = true;
+                        }
+                    }
+                    if (changed) r.sharedMaterials = mats;
+                }
                 if (r.name == "FPS_Flashlight")
                 {
                     flashRend = r;

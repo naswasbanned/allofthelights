@@ -26,14 +26,18 @@ namespace AllOfTheLights
         [SerializeField] private Camera viewmodelCamera;
         [SerializeField] private PlayerController player;
 
-        [Header("Procedural Pose Tuning (Framing authored natively in Blender!)")]
-        [SerializeField] private float viewmodelFov = 50f;
-        [SerializeField] private Vector3 baseLocalPos = Vector3.zero;
+        [Header("Procedural Pose Tuning (In-game framing adjustment)")]
+        [SerializeField] private float viewmodelFov = 64f;
+        [SerializeField] private Vector3 baseLocalPos = new Vector3(0.075f, -0.085f, 0.035f);
         [SerializeField] private Vector3 baseLocalEuler = Vector3.zero;
         [SerializeField] private Vector3 offPosOffset = new Vector3(0.01f, -0.025f, -0.012f);
         [SerializeField] private Vector3 offEulerOffset = new Vector3(5.5f, -1f, 0.8f);
         [SerializeField] private Vector3 abyssPosOffset = new Vector3(0.02f, -0.14f, -0.06f);
         [SerializeField] private Vector3 abyssEulerOffset = new Vector3(18f, 0f, 0f);
+        [Tooltip("Subtle upward lift applied during Interact so the reaching hand stays clearly visible even while sprinting, without exposing the shoulder edge.")]
+        [SerializeField] private Vector3 interactPosOffset = new Vector3(0.0f, 0.042f, -0.035f);
+        [SerializeField] private Vector3 interactEulerOffset = new Vector3(-4.5f, 0.0f, 0.0f);
+        [SerializeField] private float interactLiftDuration = 0.50f;
 
         private MaterialPropertyBlock _lensMpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
@@ -43,6 +47,9 @@ namespace AllOfTheLights
         private bool _abyssLowered;
         private float _onBlend;
         private float _abyssBlend;
+        private float _interactTimer;
+        private float _interactBlend;
+        private float _interactPreviewOverride = -1f;
         private float _bobTime;
         private Vector3 _swayPos;
         private Vector3 _swayRot;
@@ -84,7 +91,7 @@ namespace AllOfTheLights
 
         private void CacheRigBones()
         {
-            // Rig poses, thumb grip & door-bash punches are now authored natively inside Blender.
+            // Rig poses, thumb grip & door-bash punches are authored natively in Blender.
         }
 
         public void SetFlashlightState(bool isOn, bool playClickAnim)
@@ -100,7 +107,13 @@ namespace AllOfTheLights
         public void PlayInteract()
         {
             if (animator == null || _isBashing || visualRoot == null || !visualRoot.activeInHierarchy) return;
+            _interactTimer = interactLiftDuration;
             animator.CrossFadeInFixedTime("Interact", 0.03f, 0, 0f);
+        }
+
+        public void SetInteractLiftPreview(float blend01)
+        {
+            _interactPreviewOverride = blend01;
         }
 
         public void SetAbyssStarePose(bool lowered)
@@ -175,6 +188,22 @@ namespace AllOfTheLights
             _onBlend = Mathf.MoveTowards(_onBlend, _flashlightOn ? 1f : 0f, dt * 6.5f);
             _abyssBlend = Mathf.MoveTowards(_abyssBlend, _abyssLowered ? 1f : 0f, dt * 2.5f);
 
+            if (_interactPreviewOverride >= 0f)
+            {
+                _interactBlend = Mathf.Clamp01(_interactPreviewOverride);
+            }
+            else if (_interactTimer > 0f)
+            {
+                _interactTimer -= dt;
+                // Smooth bell curve matching FPS_Interact (quick rise -> hold at tap -> soft return)
+                float t = 1f - Mathf.Clamp01(_interactTimer / Mathf.Max(0.01f, interactLiftDuration));
+                _interactBlend = Mathf.Sin(t * Mathf.PI);
+            }
+            else
+            {
+                _interactBlend = Mathf.MoveTowards(_interactBlend, 0f, dt * 8f);
+            }
+
             // Walk/sprint/crouch bob + subtle camera-turn sway (suppressed during bash punch so strike is crisp!)
             Vector3 bobPos = Vector3.zero;
             Vector3 bobRot = Vector3.zero;
@@ -189,8 +218,9 @@ namespace AllOfTheLights
                     bobPos.y = Mathf.Sin(_bobTime) * amp;
                     if (player.IsSprinting)
                     {
-                        bobRot.x = 6f + Mathf.Sin(_bobTime) * 2.5f;
-                        bobRot.z = Mathf.Cos(_bobTime * 0.5f) * 3.0f;
+                        float sprintPitchScale = 1f - (_interactBlend * 0.75f);
+                        bobRot.x = (6f + Mathf.Sin(_bobTime) * 2.5f) * sprintPitchScale;
+                        bobRot.z = Mathf.Cos(_bobTime * 0.5f) * 3.0f * sprintPitchScale;
                     }
                 }
                 else
@@ -217,8 +247,12 @@ namespace AllOfTheLights
                 _swayRot = Vector3.Lerp(_swayRot, Vector3.zero, dt * 12f);
             }
 
-            Vector3 posePos = Vector3.Lerp(offPosOffset, Vector3.zero, _onBlend) + Vector3.Lerp(Vector3.zero, abyssPosOffset, _abyssBlend);
-            Vector3 poseRot = Vector3.Lerp(offEulerOffset, Vector3.zero, _onBlend) + Vector3.Lerp(Vector3.zero, abyssEulerOffset, _abyssBlend);
+            Vector3 posePos = Vector3.Lerp(offPosOffset, Vector3.zero, _onBlend)
+                + Vector3.Lerp(Vector3.zero, abyssPosOffset, _abyssBlend)
+                + Vector3.Lerp(Vector3.zero, interactPosOffset, _interactBlend);
+            Vector3 poseRot = Vector3.Lerp(offEulerOffset, Vector3.zero, _onBlend)
+                + Vector3.Lerp(Vector3.zero, abyssEulerOffset, _abyssBlend)
+                + Vector3.Lerp(Vector3.zero, interactEulerOffset, _interactBlend);
 
             visualRoot.transform.localPosition = baseLocalPos + posePos + bobPos + _swayPos;
             visualRoot.transform.localRotation = Quaternion.Euler(baseLocalEuler + poseRot + bobRot + _swayRot);
