@@ -53,18 +53,19 @@ def make_mat(name, color, metallic=0.0, roughness=0.7, emission=None, emission_s
 
 
 def build_materials():
+    # Grounded cinematic psychological-horror PBR palette — never blows out white under URP room spots!
     return {
-        "Sleeve": make_mat("FPS_M_Sleeve", (0.16, 0.21, 0.26), metallic=0.0, roughness=0.86),
-        "Cuff": make_mat("FPS_M_Cuff", (0.78, 0.80, 0.82), metallic=0.0, roughness=0.82),
-        "Skin": make_mat("FPS_M_Skin", (0.74, 0.55, 0.43), metallic=0.0, roughness=0.66),
-        "Watch": make_mat("FPS_M_Watch", (0.09, 0.10, 0.115), metallic=0.68, roughness=0.35),
-        "WatchFace": make_mat("FPS_M_WatchFace", (0.80, 0.86, 0.88), metallic=0.10, roughness=0.18),
-        "Nail": make_mat("FPS_M_Nail", (0.82, 0.67, 0.59), metallic=0.0, roughness=0.45),
-        "FlashBody": make_mat("FPS_M_FlashBody", (0.095, 0.102, 0.115), metallic=0.84, roughness=0.34),
-        "FlashMetal": make_mat("FPS_M_FlashMetal", (0.74, 0.76, 0.79), metallic=0.95, roughness=0.20),
-        "FlashRubber": make_mat("FPS_M_FlashRubber", (0.042, 0.044, 0.048), metallic=0.0, roughness=0.88),
-        "FlashLens": make_mat("FPS_M_FlashLens", (0.94, 0.92, 0.86), metallic=0.05, roughness=0.08,
-                              emission=(0.95, 0.92, 0.82), emission_strength=0.15),
+        "Sleeve": make_mat("FPS_M_Sleeve", (0.075, 0.095, 0.125), metallic=0.0, roughness=0.88),
+        "Cuff": make_mat("FPS_M_Cuff", (0.48, 0.50, 0.52), metallic=0.0, roughness=0.84),
+        "Skin": make_mat("FPS_M_Skin", (0.54, 0.38, 0.29), metallic=0.0, roughness=0.76),
+        "Watch": make_mat("FPS_M_Watch", (0.06, 0.065, 0.075), metallic=0.72, roughness=0.38),
+        "WatchFace": make_mat("FPS_M_WatchFace", (0.58, 0.64, 0.66), metallic=0.10, roughness=0.22),
+        "Nail": make_mat("FPS_M_Nail", (0.60, 0.46, 0.39), metallic=0.0, roughness=0.52),
+        "FlashBody": make_mat("FPS_M_FlashBody", (0.052, 0.056, 0.064), metallic=0.76, roughness=0.38),
+        "FlashMetal": make_mat("FPS_M_FlashMetal", (0.28, 0.30, 0.33), metallic=0.88, roughness=0.34),
+        "FlashRubber": make_mat("FPS_M_FlashRubber", (0.026, 0.028, 0.032), metallic=0.0, roughness=0.92),
+        "FlashLens": make_mat("FPS_M_FlashLens", (0.64, 0.66, 0.68), metallic=0.05, roughness=0.12,
+                              emission=(0.85, 0.82, 0.72), emission_strength=0.10),
     }
 
 
@@ -78,7 +79,7 @@ def build_materials():
 # ---------------------------------------------------------------------------
 def build_heavy_flashlight(name, mats):
     bm = bmesh.new()
-    segs = 32
+    segs = 40
 
     # (z, radius, mat_index: 0=Body, 1=Metal, 2=Rubber, 3=Lens)
     profile = [
@@ -102,9 +103,9 @@ def build_heavy_flashlight(name, mats):
         ( 0.092, 0.0265, 0),
         ( 0.100, 0.0320, 0),   # Flared tactical head cone
         ( 0.122, 0.0382, 0),
-        ( 0.127, 0.0398, 1),   # Brushed-steel bezel crown (~8.0cm wide!)
-        ( 0.150, 0.0400, 1),
-        ( 0.165, 0.0386, 1),   # Front crown chamfer
+        ( 0.127, 0.0398, 1),   # Dark brushed titanium bezel crown (~8.0cm wide)
+        ( 0.150, 0.0402, 1),
+        ( 0.165, 0.0388, 1),   # Front crown chamfer
         ( 0.168, 0.0360, 1),
         ( 0.152, 0.0332, 1),   # Deep parabolic reflector dish
         ( 0.136, 0.0255, 1),
@@ -129,7 +130,7 @@ def build_heavy_flashlight(name, mats):
             f.material_index = mi
             f.smooth = True
 
-    # Subtle recessed glass LED lens inside steel crown (z = +0.154)
+    # Subtle recessed glass LED lens inside crown (z = +0.154)
     lens_ring = []
     lens_r = 0.0336
     for s in range(segs):
@@ -142,8 +143,8 @@ def build_heavy_flashlight(name, mats):
         f.material_index = 3
         f.smooth = True
 
-    # Raised power-switch housing on +Y (TOP of barrel directly under right thumb pad!)
-    def add_beveled_box(center, size, mat_idx, bevel_w=0.0020):
+    # Sleek low-profile recessed rubber power switch on +Y (hugs barrel smoothly, never bulky!)
+    def add_beveled_box(center, size, mat_idx, bevel_w=0.0022):
         res = bmesh.ops.create_cube(bm, size=1.0)
         verts = res["verts"]
         for v in verts:
@@ -155,12 +156,12 @@ def build_heavy_flashlight(name, mats):
         for f in faces:
             f.material_index = mat_idx
             f.smooth = True
-        bmesh.ops.bevel(bm, geom=edges, offset=bevel_w, segments=2, affect='EDGES', clamp_overlap=True)
+        bmesh.ops.bevel(bm, geom=edges, offset=bevel_w, segments=3, affect='EDGES', clamp_overlap=True)
 
-    # Switch deck + tactile rubber button on +Y (+0.022..+0.031) at z = +0.048!
-    add_beveled_box((0.0, 0.0235, 0.048), (0.018, 0.009, 0.034), 2, bevel_w=0.0022)
-    add_beveled_box((0.0, 0.0292, 0.049), (0.012, 0.006, 0.018), 2, bevel_w=0.0020)
-    add_beveled_box((0.0, 0.0272, 0.049), (0.015, 0.0025, 0.022), 1, bevel_w=0.0010)
+    # Smooth flush switch bezel + low-profile tactile rubber dome pad
+    add_beveled_box((0.0, 0.0222, 0.049), (0.017, 0.007, 0.032), 2, bevel_w=0.0026)
+    add_beveled_box((0.0, 0.0260, 0.050), (0.011, 0.004, 0.016), 2, bevel_w=0.0018)
+    add_beveled_box((0.0, 0.0246, 0.050), (0.014, 0.0018, 0.020), 1, bevel_w=0.0008)
 
     mesh = bpy.data.meshes.new(name + "_Mesh")
     bm.normal_update()
@@ -344,28 +345,30 @@ def build_arms_mesh(rig, mats):
         g_fa = vg_idx[f"Forearm.{tag}"]
         g_hd = vg_idx[f"Hand.{tag}"]
 
-        # 1. Tailored Dark Slate Guard Sleeve (extends well behind elbow so wide FPS FOV never sees end cap!)
+        # 1. Tailored Dark Charcoal-Navy Guard Sleeve (28-sided smooth silhouette + soft beveled cuff!)
         sleeve_secs = [
-            (elbow + Vector((0, 0.340, 0)), 0.082, 0.076, None),   # Deep past camera shoulder edge!
-            (elbow + Vector((0, 0.210, 0)), 0.076, 0.071, None),
-            (elbow + Vector((0, 0.085, 0)), 0.068, 0.064, None),
-            (elbow + Vector((0, 0.020, 0)), 0.064, 0.060, None),
-            (elbow + Vector((0, -0.065, 0)), 0.056, 0.052, None),
-            (elbow + Vector((0, -0.150, 0)), 0.050, 0.045, None),
-            (wrist + Vector((0, 0.058, 0)), 0.045, 0.039, None),
-            (wrist + Vector((0, 0.034, 0)), 0.047, 0.041, None),   # Crisp folded sleeve cuff rim
-            (wrist + Vector((0, 0.020, 0)), 0.046, 0.040, None),
-            (wrist + Vector((0, 0.018, 0)), 0.035, 0.027, None),   # Inner step down to cuff
+            (elbow + Vector((0, 0.340, 0)), 0.080, 0.074, None),   # Deep past camera shoulder edge!
+            (elbow + Vector((0, 0.210, 0)), 0.074, 0.069, None),
+            (elbow + Vector((0, 0.085, 0)), 0.066, 0.062, None),
+            (elbow + Vector((0, 0.020, 0)), 0.062, 0.058, None),
+            (elbow + Vector((0, -0.065, 0)), 0.054, 0.050, None),
+            (elbow + Vector((0, -0.150, 0)), 0.048, 0.043, None),
+            (wrist + Vector((0, 0.060, 0)), 0.043, 0.037, None),
+            (wrist + Vector((0, 0.038, 0)), 0.045, 0.039, None),   # Soft rounded sleeve cuff hem
+            (wrist + Vector((0, 0.024, 0)), 0.045, 0.039, None),
+            (wrist + Vector((0, 0.019, 0)), 0.043, 0.037, None),   # Beveled roll inward
+            (wrist + Vector((0, 0.018, 0)), 0.035, 0.027, None),
         ]
-        add_lofted_tube(bm, sleeve_secs, mi["Sleeve"], lambda i, s, a, co: {g_fa: 1.0}, dlayer, segs=16, cap_start=True, cap_end=True)
+        add_lofted_tube(bm, sleeve_secs, mi["Sleeve"], lambda i, s, a, co: {g_fa: 1.0}, dlayer, segs=28, cap_start=True, cap_end=True)
 
-        # 2. Crisp Cool Off-White Dress Shirt Inner Cuff peeking slightly past the jacket sleeve!
+        # 2. Smooth Muted Off-White Inner Shirt Cuff peeking subtly past jacket sleeve
         cuff_secs = [
-            (wrist + Vector((0, 0.024, 0)), 0.040, 0.033, None),
-            (wrist + Vector((0, 0.008, 0)), 0.039, 0.031, None),
-            (wrist + Vector((0, 0.005, 0)), 0.032, 0.024, None),
+            (wrist + Vector((0, 0.022, 0)), 0.039, 0.032, None),
+            (wrist + Vector((0, 0.010, 0)), 0.038, 0.030, None),
+            (wrist + Vector((0, 0.006, 0)), 0.036, 0.028, None),
+            (wrist + Vector((0, 0.004, 0)), 0.032, 0.024, None),
         ]
-        add_lofted_tube(bm, cuff_secs, mi["Cuff"], lambda i, s, a, co: {g_fa: 0.85, g_hd: 0.15}, dlayer, segs=14, cap_start=False, cap_end=True)
+        add_lofted_tube(bm, cuff_secs, mi["Cuff"], lambda i, s, a, co: {g_fa: 0.85, g_hd: 0.15}, dlayer, segs=28, cap_start=False, cap_end=True)
 
         # 3. Tactical Black Wristwatch on LEFT wrist (clearly forward of crisp white cuff!)
         if tag == "L":
@@ -403,14 +406,29 @@ def build_arms_mesh(rig, mats):
             return {g_hd: 1.0}
 
         palm_secs = [
-            (wrist + Vector((0, 0.012, 0)), 0.034, 0.024, None),
-            (wrist + Vector((0, -0.012, 0)), 0.037, 0.023, None),
-            (wrist + Vector((medial_dir * 0.008, -0.036, -0.003)), 0.046, 0.022, None),
-            (wrist + Vector((medial_dir * 0.004, -0.064, -0.002)), 0.048, 0.020, None),
-            (wrist + Vector((0.0, -0.088, 0.001)), 0.045, 0.0175, None),   # Knuckle bridge
-            (wrist + Vector((0.0, -0.095, 0.000)), 0.040, 0.014, None),
+            (wrist + Vector((0, 0.014, 0)), 0.035, 0.025, None),
+            (wrist + Vector((0, -0.010, -0.001)), 0.039, 0.025, None),
+            (wrist + Vector((medial_dir * 0.010, -0.036, -0.005)), 0.049, 0.026, None),
+            (wrist + Vector((medial_dir * 0.006, -0.064, -0.004)), 0.050, 0.024, None),
+            (wrist + Vector((0.0, -0.088, 0.000)), 0.046, 0.019, None),    # Rounded knuckle bridge
+            (wrist + Vector((0.0, -0.096, 0.000)), 0.040, 0.014, None),
         ]
-        add_lofted_tube(bm, palm_secs, mi["Skin"], palm_w, dlayer, segs=16, cap_start=True, cap_end=True)
+        add_lofted_tube(bm, palm_secs, mi["Skin"], palm_w, dlayer, segs=24, cap_start=True, cap_end=True)
+
+        # Smooth fleshy thumb-to-index web bridge (seals the web completely so zero background gap ever shows!)
+        web_secs = [
+            (wrist + Vector((medial_dir * 0.016, -0.022, -0.008)), 0.018, 0.015, None),
+            (wrist + Vector((medial_dir * 0.028, -0.048, -0.010)), 0.021, 0.016, None),
+            (wrist + Vector((medial_dir * 0.030, -0.072, -0.008)), 0.017, 0.013, None),
+            (wrist + Vector((medial_dir * 0.026, -0.086, -0.004)), 0.011, 0.009, None),
+        ]
+        g_t1 = vg_idx[f"Thumb1.{tag}"]
+        def web_w(idx, s, a, co, g_hd=g_hd, g_t1=g_t1):
+            if idx == 0: return {g_hd: 0.85, g_t1: 0.15}
+            if idx == 1: return {g_hd: 0.60, g_t1: 0.40}
+            if idx == 2: return {g_hd: 0.72, g_t1: 0.28}
+            return {g_hd: 0.90, g_t1: 0.10}
+        add_lofted_tube(bm, web_secs, mi["Skin"], web_w, dlayer, segs=16, cap_start=True, cap_end=True)
 
         # 5. Four sculpted rounded fingers (12-sided, smooth rounded knuckle bands & domed fingertips!)
         for fname, med_off, palm_len, l1, l2, l3, r0 in FINGER_DEFS:
@@ -449,7 +467,7 @@ def build_arms_mesh(rig, mats):
                 if idx == 9: return {g2: 0.48, g3: 0.52}
                 return {g3: 1.0}
 
-            add_lofted_tube(bm, f_secs, mi["Skin"], fw, dlayer, segs=12, cap_start=True, cap_end=True)
+            add_lofted_tube(bm, f_secs, mi["Skin"], fw, dlayer, segs=16, cap_start=True, cap_end=True)
 
             # Subtle recessed oval nail cap flush inside the rounded dorsal fingertip (zero boxy stick-out!)
             res_n = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
@@ -497,7 +515,7 @@ def build_arms_mesh(rig, mats):
             if idx == 8: return {tg2: 0.48, tg3: 0.52}
             return {tg3: 1.0}
 
-        add_lofted_tube(bm, t_secs, mi["Skin"], tw, dlayer, segs=12, cap_start=True, cap_end=True)
+        add_lofted_tube(bm, t_secs, mi["Skin"], tw, dlayer, segs=16, cap_start=True, cap_end=True)
 
         # Subtle flush oval thumbnail
         res_tn = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
@@ -514,11 +532,16 @@ def build_arms_mesh(rig, mats):
     bm.to_mesh(mesh)
     bm.free()
 
+    # Apply Subdivision Surface level 1 BEFORE adding Armature so smooth organic skin & weights bake cleanly into FBX!
+    sub = obj.modifiers.new("SmoothOrganic", type='SUBSURF')
+    sub.levels = 1
+    sub.render_levels = 1
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier="SmoothOrganic")
+
     obj.parent = rig
     arm_mod = obj.modifiers.new("Armature", type='ARMATURE')
     arm_mod.object = rig
-    es = obj.modifiers.new("CrispEdges", type='EDGE_SPLIT')
-    es.split_angle = math.radians(52.0)
     return obj
 
 
@@ -570,60 +593,57 @@ def key_all_bones(rig, frame):
 # ---------------------------------------------------------------------------
 def pose_right_flashlight_grip(rig, flash, pos_off=Vector((0, 0, 0)), pitch_deg=0.0, yaw_deg=0.0, thumb_press=0.0):
     """
-    EXACT match to reference photo (media_1797870199778_e16924cd.png):
-      - Forearm enters from bottom-right angled inward toward the grip.
-      - Hand wraps AROUND the flashlight barrel from outer-right UNDERNEATH so all 4 curled
-        fingertips hug the bottom-left underside of the barrel, tailcap tucked neatly at pinky.
-      - Flashlight points forward-left into the corridor (NOT parallel to wrist!).
-      - Right thumb lies FLAT directly ON TOP of the raised power switch button!
+    Aesthetic bottom-right FPS grip (Zero gap between palm/thumb & barrel; tricky lower fingers & tailcap
+    tucked naturally past the bottom-right screen edge so ONLY the hero silhouette is visible!):
+      - Flashlight sits solidly EMBEDDED against the palm cradle & thumb web (ZERO hollow floor peek!).
+      - Thumb lays naturally smooth & flush along the top of the barrel (static sculpted grip — no twitchy thumb anim!).
+      - Positioned further RIGHT & LOWER into the corner for clean horror framing.
     """
     rot_q = Euler((math.radians(pitch_deg), 0.0, math.radians(yaw_deg)), 'XYZ').to_quaternion()
 
-    # Exact Hand.R world orientation so all 4 curled fingers run PARALLEL along the underside of the barrel
     hand_fwd = (rot_q @ Vector((-0.34, -0.80, -0.49))).normalized()
     hand_dorsal = (rot_q @ Vector((-0.88, -0.16, 0.45))).normalized()
 
-    wrist_pos = Vector((-0.145, -0.315, -0.108)) + pos_off
+    # Pushed MORE TO THE RIGHT (-X) & LOWER (-Z) so underside fingers & tailcap drop neatly off bottom-right!
+    wrist_pos = Vector((-0.215, -0.340, -0.172)) + pos_off
     elbow_pos = wrist_pos + (rot_q @ Vector((-0.255, 0.130, -0.055)))
 
     set_bone_world(rig, "Forearm.R", elbow_pos, (wrist_pos - elbow_pos).normalized(), (rot_q @ Vector((-0.68, -0.14, 0.72))).normalized())
     set_bone_world(rig, "Hand.R", wrist_pos, hand_fwd, hand_dorsal)
 
-    # Explicitly aim Prop.R straight forward-left into the corridor with its +Z (switch face!) pointing UP!
+    # Seat Prop.R SOLIDLY INTO the palm cradle (zero gap between barrel & palm/thumb web!)
     bpy.context.view_layer.update()
     prop_pb = rig.pose.bones["Prop.R"]
-    # Nudge barrel slightly outward (+X) & down (-Z) into the cradle of the 4 curled fingers (zero finger poke!)
-    prop_pos = (rig.matrix_world @ prop_pb.matrix).translation + (rot_q @ Vector((0.014, 0.002, 0.000)))
-    torch_fwd = (rot_q @ Vector((0.20, -0.978, 0.055))).normalized()
+    prop_pos = (rig.matrix_world @ prop_pb.matrix).translation + (rot_q @ Vector((-0.002, 0.004, 0.012)))
+    torch_fwd = (rot_q @ Vector((0.24, -0.968, 0.065))).normalized()
     torch_up = (rot_q @ Vector((0.12, 0.05, 0.99))).normalized()
     set_bone_world(rig, "Prop.R", prop_pos, torch_fwd, torch_up)
 
-    # Wrap all 4 fingers SNUGLY underneath and around the 0.042m barrel — all 4 fingertips visible on bottom-left!
-    curl_bone(rig, "Index1.R", -62, 0, -4)
-    curl_bone(rig, "Index2.R", -74, 0, 0)
-    curl_bone(rig, "Index3.R", -46, 0, 0)
+    # Fingers hug tightly underneath the barrel with zero gaps
+    curl_bone(rig, "Index1.R", -68, 0, -4)
+    curl_bone(rig, "Index2.R", -78, 0, 0)
+    curl_bone(rig, "Index3.R", -48, 0, 0)
 
-    curl_bone(rig, "Middle1.R", -66, 0, -1)
-    curl_bone(rig, "Middle2.R", -78, 0, 0)
-    curl_bone(rig, "Middle3.R", -48, 0, 0)
+    curl_bone(rig, "Middle1.R", -72, 0, -1)
+    curl_bone(rig, "Middle2.R", -82, 0, 0)
+    curl_bone(rig, "Middle3.R", -50, 0, 0)
 
-    curl_bone(rig, "Ring1.R", -70, 0, 2)
-    curl_bone(rig, "Ring2.R", -80, 0, 0)
-    curl_bone(rig, "Ring3.R", -48, 0, 0)
+    curl_bone(rig, "Ring1.R", -76, 0, 2)
+    curl_bone(rig, "Ring2.R", -84, 0, 0)
+    curl_bone(rig, "Ring3.R", -50, 0, 0)
 
-    curl_bone(rig, "Pinky1.R", -72, 0, 5)
-    curl_bone(rig, "Pinky2.R", -76, 0, 0)
-    curl_bone(rig, "Pinky3.R", -44, 0, 0)
+    curl_bone(rig, "Pinky1.R", -78, 0, 5)
+    curl_bone(rig, "Pinky2.R", -80, 0, 0)
+    curl_bone(rig, "Pinky3.R", -46, 0, 0)
 
-    # Aim RIGHT THUMB directly forward onto the ACTUAL world position of the raised TOP power switch!
-    # (Using flash.matrix_world eliminates any bone-tail offset ambiguity!)
+    # Sculpted static flush thumb resting seamlessly along the top barrel (NO interactive thumb twitch!)
     bpy.context.view_layer.update()
-    switch_world = flash.matrix_world @ Vector((0.0, 0.036 - thumb_press * 0.006, 0.046))
+    switch_world = flash.matrix_world @ Vector((0.0, 0.028, 0.044))
     t1_head = (rig.matrix_world @ rig.pose.bones["Thumb1.R"].matrix).translation
     t_dir = (switch_world - t1_head).normalized()
     set_bone_world(rig, "Thumb1.R", t1_head, t_dir, torch_up)
-    curl_bone(rig, "Thumb2.R", -8 - thumb_press * 16)
-    curl_bone(rig, "Thumb3.R", -6 - thumb_press * 12)
+    curl_bone(rig, "Thumb2.R", -12)
+    curl_bone(rig, "Thumb3.R", -10)
     bpy.context.view_layer.update()
 
 
@@ -811,14 +831,14 @@ def main():
         key_all_bones(rig, f)
     actions.append(a_idle)
 
-    # 2. FPS_FlashClick (f1..15, 0.50s crisp thumb press!)
+    # 2. FPS_FlashClick (f1..15, 0.50s — clean subtle wrist/torch recoil nudge, zero thumb distortion!)
     a_click = create_action(rig, "FPS_FlashClick")
     for f, dp, pitch, tp in (
-        (1,  Vector((0.0, 0.0, 0.0)),        0.0, 0.0),
-        (4,  Vector((0.012, -0.01, 0.016)),  2.0, 0.15),
-        (7,  Vector((0.016, -0.014, 0.014)), 3.8, 1.0),
-        (10, Vector((0.008, -0.006, 0.008)), 1.2, 0.25),
-        (15, Vector((0.0, 0.0, 0.0)),        0.0, 0.0),
+        (1,  Vector((0.0, 0.0, 0.0)),         0.0, 0.0),
+        (4,  Vector((0.004, -0.004, 0.006)),  1.2, 0.0),
+        (7,  Vector((0.002, -0.002, 0.002)), -1.4, 0.0),
+        (10, Vector((0.001, -0.001, 0.003)),  0.5, 0.0),
+        (15, Vector((0.0, 0.0, 0.0)),         0.0, 0.0),
     ):
         reset_pose(rig)
         pose_right_flashlight_grip(rig, flash, pos_off=dp, pitch_deg=pitch, thumb_press=tp)
