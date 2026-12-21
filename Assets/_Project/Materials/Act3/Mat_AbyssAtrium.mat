@@ -25,10 +25,10 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BottomY: -36
+    - _BottomY: 40
     - _FadePower: 1.45
     - _RoomSeed: 0.42
-    - _TopY: 3.2
+    - _TopY: 1.6
     m_Colors:
     - _MidColor: {r: 0.24, g: 0.23, b: 0.13, a: 1}
     - _TopColor: {r: 0.69, g: 0.65, b: 0.42, a: 1}

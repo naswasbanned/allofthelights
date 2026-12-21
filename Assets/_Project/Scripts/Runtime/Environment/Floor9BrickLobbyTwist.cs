@@ -61,10 +61,14 @@ namespace AllOfTheLights
         private bool _sideGlassHidden;
 
         private bool _midHorrorShown;
-        private bool _lateHorrorShown;
+        private bool _jumpscareShown;
         private bool _signKilled;
         private bool _bricksTriggered;
         private bool _previewOverride;
+        private float _jumpscareFlashTimer;
+        private Vector3 _jumpscareStartPos;
+        private Vector3 _jumpscareTargetPos;
+        private float _jumpscareLungeT = 1f;
 
         public bool BricksTriggered => _bricksTriggered;
         public bool HasEnteredLobby => _hasEnteredLobby;
@@ -286,8 +290,8 @@ namespace AllOfTheLights
             else if (glm.CurrentPhase != FloorPhase.Riding)
                 glm.Player.SetRideShake(0f);
 
-            // Silent horror beats only after player physically walks deeper into Lobby?
-            if (!_midHorrorShown && _touchCount >= 6 && _maxXReached >= -7.8f)
+            // Silent horror beats ONLY AFTER player has walked PAST them (columns at x=-1.3, desk at x=-6.2)!
+            if (!_midHorrorShown && pPos.x >= 0.4f)
             {
                 _midHorrorShown = true;
                 SetActiveList(midStageHorrorObjects, true);
@@ -301,12 +305,44 @@ namespace AllOfTheLights
                 ProceduralAudioBank.PlayFlashlightClick(new Vector3(-7.2f, 2.35f, 0.8f), false);
             }
 
-            if (!_lateHorrorShown && _maxXReached >= -2.2f)
+            // FINAL JUMPSCARE mannequin right as the player gets close to the brick-morphing East exit!
+            if (!_jumpscareShown && pPos.x >= 2.9f)
             {
-                _lateHorrorShown = true;
-                SetActiveList(lateStageHorrorObjects, true);
-                ProceduralAudioBank.PlayDoor(new Vector3(-7f, 1.5f, -13f), opening: false);
+                _jumpscareShown = true;
+                _jumpscareFlashTimer = 0.65f;
+                _jumpscareLungeT = 0f;
+
+                if (lateStageHorrorObjects != null && lateStageHorrorObjects.Count > 0 && lateStageHorrorObjects[0] != null)
+                {
+                    var mGo = lateStageHorrorObjects[0];
+                    float spawnX = Mathf.Min(5.25f, pPos.x + 1.95f);
+                    float targetX = Mathf.Min(5.05f, pPos.x + 1.25f);
+                    _jumpscareStartPos = new Vector3(spawnX, 0f, pPos.z);
+                    _jumpscareTargetPos = new Vector3(targetX, 0f, pPos.z);
+                    mGo.transform.position = _jumpscareStartPos;
+                    mGo.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
+                    mGo.SetActive(true);
+                }
+                else
+                {
+                    SetActiveList(lateStageHorrorObjects, true);
+                }
+
+                glm.Player.PlayJumpscareJolt();
+                ProceduralAudioBank.PlayElevatorPanelExpand(pPos + Vector3.right * 1.3f);
+                ProceduralAudioBank.PlayPowerDown(pPos + Vector3.right * 1.3f, 0.95f);
+                ProceduralAudioBank.PlayLockedRattle(new Vector3(5.8f, 1.5f, pPos.z));
+                ProceduralAudioBank.PlayVentRelease(pPos + Vector3.right * 1.5f);
             }
+
+            if (_jumpscareLungeT < 1f && lateStageHorrorObjects != null && lateStageHorrorObjects.Count > 0 && lateStageHorrorObjects[0] != null)
+            {
+                _jumpscareLungeT = Mathf.Min(1f, _jumpscareLungeT + Time.deltaTime / 0.11f);
+                float e = 1f - Mathf.Pow(1f - _jumpscareLungeT, 3f);
+                lateStageHorrorObjects[0].transform.position = Vector3.Lerp(_jumpscareStartPos, _jumpscareTargetPos, e);
+            }
+            if (_jumpscareFlashTimer > 0f)
+                _jumpscareFlashTimer = Mathf.Max(0f, _jumpscareFlashTimer - Time.deltaTime);
         }
 
         private void AddTouchStamp(float x, float z, float startRadius)
@@ -355,7 +391,13 @@ namespace AllOfTheLights
                     ? Mathf.Lerp(1f, 0.74f + 0.26f * Mathf.Pow(nRaw, 1.4f), Mathf.Clamp01((_twistFactor - 0.22f) / 0.55f))
                     : 1f;
                 float dimCurve = Mathf.Lerp(1f, 0.92f, _twistFactor);
-                l.intensity = _baseIntensities[i] * dimCurve * flicker;
+                float strobe = (_jumpscareFlashTimer > 0f && i == 3)
+                    ? (1f + 0.85f * Mathf.Abs(Mathf.Sin(_jumpscareFlashTimer * 42f)))
+                    : 1f;
+                if (_jumpscareFlashTimer > 0f && i == 3)
+                    targetCol = Color.Lerp(targetCol, ArtPalette.SignalDanger, 0.65f);
+                l.color = targetCol;
+                l.intensity = _baseIntensities[i] * dimCurve * flicker * strobe;
 
                 if (i < fixtureRenderers.Count && fixtureRenderers[i] != null)
                 {

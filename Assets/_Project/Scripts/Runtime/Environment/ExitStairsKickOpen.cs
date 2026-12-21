@@ -6,11 +6,10 @@ namespace AllOfTheLights
     /// <summary>
     /// Floor 13 Climax Setpiece (UPD-008 / Idea #3):
     /// Dramatic 2-kick Emergency Exit Stairs door:
-    /// - Locked during patrol like every earlier floor.
-    /// - Unlocks once the last switch goes out & the elevator jams shut.
-    /// - Kick #1 FAILS with heavy shudder, door rattle, and violent camera bounce-back recoil.
-    /// - Kick #2 BREAKS THROUGH, violently slamming the door open INTO the stairwell chamber
-    ///   and arming the first-person endless atrium abyss cutscene.
+    /// - Kick #1 (gameplay) FAILS with heavy shudder, door rattle, and violent camera bounce-back recoil.
+    /// - Kick #2 IS THE START OF THE FULL CUTSCENE: seamlessly smashes the door open, lunges in to the
+    ///   parapet edge, looks down into the endless LOWER abyss, tilts UP to the MIRRORED UPPER abyss,
+    ///   and drops control mid-way up the ascending stairs facing the Next-Floor Exit Door!
     /// </summary>
     public class ExitStairsKickOpen : MonoBehaviour, IInteractable
     {
@@ -21,7 +20,7 @@ namespace AllOfTheLights
         [SerializeField] private Light climaxBeaconLight;
         [SerializeField] private Material unlockedSignMaterial;
         [SerializeField] private AbyssCutsceneTrigger abyssCutsceneTrigger;
-        [SerializeField] private float kickOpenAngleY = 112f; // +Y rotates -Z leaf toward -X (INWARD into stairwell!)
+        [SerializeField] private float kickOpenAngleY = -96f;
 
         private bool _unlocked;
         private bool _kickedOpen;
@@ -42,7 +41,7 @@ namespace AllOfTheLights
             Renderer highlightShell,
             Light beacon,
             Material unlockedSignMat,
-            float openAngleY = 112f,
+            float openAngleY = -96f,
             AbyssCutsceneTrigger cutsceneTrigger = null)
         {
             doorHingePivot = hinge;
@@ -86,6 +85,13 @@ namespace AllOfTheLights
 
         public bool CanInteract() => !_kickedOpen && !_isKicking;
 
+        public void SetDoorAngleImmediate(float angleY)
+        {
+            _currentAngleY = angleY;
+            if (doorHingePivot != null)
+                doorHingePivot.localRotation = Quaternion.Euler(0f, angleY, 0f);
+        }
+
         public void Interact(GameObject interactor)
         {
             if (_kickedOpen || _isKicking) return;
@@ -103,10 +109,27 @@ namespace AllOfTheLights
             }
             else
             {
+                // Final kick IS part of the unbroken abyss cutscene -> lands player mid-stairs!
                 _kicksRemaining = 0;
                 _kickedOpen = true;
-                StartCoroutine(KickBreakthroughRoutine());
+                _isKicking = true;
+                if (abyssCutsceneTrigger != null)
+                {
+                    abyssCutsceneTrigger.BeginFromFinalKick(this, blockingDoorCollider, highlightShellRenderer, kickOpenAngleY);
+                }
+                else
+                {
+                    if (blockingDoorCollider != null) blockingDoorCollider.enabled = false;
+                    if (highlightShellRenderer != null) highlightShellRenderer.enabled = false;
+                    SetDoorAngleImmediate(kickOpenAngleY);
+                    _isKicking = false;
+                }
             }
+        }
+
+        public void MarkCutsceneFinished()
+        {
+            _isKicking = false;
         }
 
         private IEnumerator KickFailRoutine()
@@ -115,13 +138,11 @@ namespace AllOfTheLights
             var player = GameLoopManager.Instance?.Player;
             player?.PlayDoorKickMotion(isBreakthrough: false);
 
-            // Sync steel slam with the forward apex of the boot lunge
             yield return new WaitForSeconds(0.12f);
 
             ProceduralAudioBank.PlayLockedRattle(transform.position);
             ProceduralAudioBank.PlayDoor(transform.position, opening: false);
 
-            // Heavy rattle & tiny inward give before snapping hard back shut against the jammed latch
             float sign = Mathf.Sign(kickOpenAngleY == 0f ? 1f : kickOpenAngleY);
             float[] keys = { 0f, sign * 11f, sign * 1.5f, sign * 5f, 0f, sign * 1.8f, 0f };
             float[] durs = { 0.055f, 0.065f, 0.055f, 0.055f, 0.045f, 0.045f };
@@ -134,72 +155,12 @@ namespace AllOfTheLights
                 while (t < durs[k])
                 {
                     t += Time.deltaTime;
-                    _currentAngleY = Mathf.Lerp(a, b, Mathf.Clamp01(t / durs[k]));
-                    if (doorHingePivot != null)
-                        doorHingePivot.localRotation = Quaternion.Euler(0f, _currentAngleY, 0f);
+                    SetDoorAngleImmediate(Mathf.Lerp(a, b, Mathf.Clamp01(t / durs[k])));
                     yield return null;
                 }
             }
 
-            _currentAngleY = 0f;
-            if (doorHingePivot != null)
-                doorHingePivot.localRotation = Quaternion.identity;
-            _isKicking = false;
-        }
-
-        private IEnumerator KickBreakthroughRoutine()
-        {
-            _isKicking = true;
-            var player = GameLoopManager.Instance?.Player;
-            player?.PlayDoorKickMotion(isBreakthrough: true);
-
-            // Wait for explosive impact frame
-            yield return new WaitForSeconds(0.14f);
-
-            if (blockingDoorCollider != null) blockingDoorCollider.enabled = false;
-            if (highlightShellRenderer != null) highlightShellRenderer.enabled = false;
-
-            ProceduralAudioBank.PlayLockedRattle(transform.position);
-            ProceduralAudioBank.PlayDoor(transform.position, opening: true);
-            ProceduralAudioBank.PlayElevatorPanelExpand(transform.position);
-            ProceduralAudioBank.PlayPowerDown(transform.position, 0.72f);
-
-            // Violent slam open inward with slight steel overshoot bounce
-            float overshootY = kickOpenAngleY + Mathf.Sign(kickOpenAngleY) * 6f;
-            float dur = 0.20f;
-            float elapsed = 0f;
-            float startY = _currentAngleY;
-
-            while (elapsed < dur)
-            {
-                elapsed += Time.deltaTime;
-                float u = Mathf.Clamp01(elapsed / dur);
-                float eased = 1f - Mathf.Pow(1f - u, 3f);
-                _currentAngleY = Mathf.Lerp(startY, overshootY, eased);
-                if (doorHingePivot != null)
-                    doorHingePivot.localRotation = Quaternion.Euler(0f, _currentAngleY, 0f);
-                yield return null;
-            }
-
-            float settleDur = 0.14f;
-            elapsed = 0f;
-            while (elapsed < settleDur)
-            {
-                elapsed += Time.deltaTime;
-                float u = Mathf.Clamp01(elapsed / settleDur);
-                _currentAngleY = Mathf.Lerp(overshootY, kickOpenAngleY, u * u * (3f - 2f * u));
-                if (doorHingePivot != null)
-                    doorHingePivot.localRotation = Quaternion.Euler(0f, _currentAngleY, 0f);
-                yield return null;
-            }
-
-            _currentAngleY = kickOpenAngleY;
-            if (doorHingePivot != null)
-                doorHingePivot.localRotation = Quaternion.Euler(0f, kickOpenAngleY, 0f);
-
-            if (abyssCutsceneTrigger != null)
-                abyssCutsceneTrigger.SetArmed(true);
-
+            SetDoorAngleImmediate(0f);
             _isKicking = false;
         }
     }

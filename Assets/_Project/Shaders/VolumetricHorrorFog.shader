@@ -32,7 +32,6 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             TEXTURE2D(_DensityTex);
             SAMPLER(sampler_DensityTex);
@@ -131,12 +130,17 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 return saturate(puff1 * puff1 * 0.62 + puff2 * 0.38);
             }
 
-            float SampleBaseFill(float3 pos, float3 invVolSize)
+            float2 SampleFillAndWall(float3 pos, float3 invVolSize)
             {
                 float2 uv = (pos.xz - _VolumeMin.xz) * invVolSize.xz;
                 if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
-                    return 0.0;
-                return SAMPLE_TEXTURE2D_LOD(_DensityTex, sampler_DensityTex, uv, 0).r;
+                    return float2(0.0, 0.0);
+                return SAMPLE_TEXTURE2D_LOD(_DensityTex, sampler_DensityTex, uv, 0).rg;
+            }
+
+            float SampleBaseFill(float3 pos, float3 invVolSize)
+            {
+                return SampleFillAndWall(pos, invVolSize).r;
             }
 
             // Ultra-cheap 1-octave shadow proxy (saves ~70% ALU vs full FBM on every shadow check!)
@@ -167,13 +171,13 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float billow = BillowFBM(pos, t);
                 outBillow = billow;
 
-                float heightMask = smoothstep(maxHeight + 0.18, maxHeight - 0.30, hNorm - (billow - 0.5) * 0.48);
+                float heightMask = 1.0 - smoothstep(maxHeight - 0.30, maxHeight + 0.18, hNorm - (billow - 0.5) * 0.48);
                 float floorWeight = lerp(1.22, 0.85, hNorm);
 
                 float softFill = smoothstep(0.02, 0.60, baseFill);
                 float puffMask = smoothstep(0.24, 0.72, billow * 0.82 + softFill * 0.38);
 
-                return softFill * heightMask * puffMask * floorWeight * _DensityScale * 0.82;
+                return clamp(softFill * heightMask * puffMask * floorWeight * _DensityScale * 0.78, 0.0, 3.2);
             }
 
             float InterleavedGradientNoise(float2 pixelPos)
@@ -185,23 +189,23 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
             half4 frag(Varyings IN) : SV_Target
             {
                 float2 screenUV = GetNormalizedScreenSpaceUV(IN.positionHCS);
-                float rawDepth = SampleSceneDepth(screenUV);
-
-                #if !UNITY_REVERSED_Z
-                    rawDepth = rawDepth * 2.0 - 1.0;
+                // Reconstruct ray direction strictly from camera far plane (zero _CameraDepthTexture dependency!)
+                #if UNITY_REVERSED_Z
+                    float farDepth = 0.0;
+                #else
+                    float farDepth = 1.0;
                 #endif
-
-                float3 sceneWorldPos = ComputeWorldSpacePosition(screenUV, rawDepth, UNITY_MATRIX_I_VP);
+                float3 farWorldPos = ComputeWorldSpacePosition(screenUV, farDepth, UNITY_MATRIX_I_VP);
                 float3 camPos = _WorldSpaceCameraPos;
-                float3 toScene = sceneWorldPos - camPos;
-                float sceneDist = length(toScene);
-                float3 rayDir = toScene / max(sceneDist, 1e-5);
+                float3 rayDir = normalize(farWorldPos - camPos);
 
                 float3 invDir = 1.0 / (abs(rayDir) < 1e-5 ? float3(1e-5, 1e-5, 1e-5) : rayDir);
                 float2 boxHit = RayAABB(camPos, invDir, _VolumeMin, _VolumeMax);
 
+                // Keep tEnd bounded cleanly to the fog volume box while the G-channel wall mask
+                // stops rays at solid walls (0 wall bleed AND 0 depth-prepass hole cutouts!).
                 float tStart = max(0.02, boxHit.x);
-                float tEnd = min(sceneDist, min(boxHit.y, 40.0)); // Long range so smoke erupting from far vents is clearly visible!
+                float tEnd = min(boxHit.y, 40.0);
                 if (tEnd <= tStart)
                     discard;
 
@@ -229,8 +233,16 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                         break;
 
                     float3 pos = camPos + rayDir * t;
+                    float2 fw = SampleFillAndWall(pos, invVolSize);
+                    // Half-step wall check guarantees rays can NEVER step over thin 0.25m interior walls!
+                    if (t > 0.18)
+                    {
+                        float wallMid = SampleFillAndWall(pos - rayDir * (stepSize * 0.5), invVolSize).g;
+                        if (wallMid > 0.50 || fw.g > 0.50)
+                            break;
+                    }
                     float billow;
-                    float dens = SampleSmokeDensity(pos, invVolSize, animTime, billow);
+                    float dens = fw.r > 0.015 ? SampleSmokeDensity(pos, invVolSize, animTime, billow) : 0.0;
 
                     if (dens > 0.01)
                     {
@@ -275,14 +287,14 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                                 float dist = sqrt(distSq);
                                 float atten = saturate(1.0 - dist / lr);
                                 atten = atten * atten;
-                                float lShad = exp(-dens * 0.14);
-                                sampleColor += _FogLightColors[li].rgb * (atten * lShad * (0.42 + 0.58 * billow) * _PointLightScatter * 0.46);
+                                float lShad = max(0.24, exp(-dens * 0.22));
+                                sampleColor += _FogLightColors[li].rgb * (atten * lShad * (0.42 + 0.58 * billow) * _PointLightScatter * 0.14);
                             }
                         }
 
-                        float stepOptical = dens * stepSize;
+                        float stepOptical = clamp(dens * stepSize, 0.0, 2.2);
                         float stepAlpha = 1.0 - exp(-stepOptical);
-                        accumLight += transmittance * sampleColor * stepAlpha;
+                        accumLight += transmittance * clamp(sampleColor, 0.0, 3.5) * stepAlpha;
                         transmittance *= (1.0 - stepAlpha);
                     }
 
@@ -293,6 +305,7 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 if (alpha <= 0.004)
                     discard;
 
+                accumLight = clamp(accumLight, 0.0, 2.6);
                 return half4(accumLight, alpha);
             }
             ENDHLSL

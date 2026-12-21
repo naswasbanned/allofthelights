@@ -1146,6 +1146,7 @@ Transform:
   m_Children:
   - {fileID: 2696113572797342031}
   - {fileID: 3300689292509461789}
+  - {fileID: 7261197227203145404}
   m_Father: {fileID: 4324540057523353642}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1266908852217124353
@@ -9919,39 +9920,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &7790378993852108972
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6301679373776118519}
-  m_Layer: 0
-  m_Name: LateStage_Horror
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6301679373776118519
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7790378993852108972}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7261197227203145404}
-  - {fileID: 1815585647270172437}
-  m_Father: {fileID: 4324540057523353642}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7881935520668055096
 GameObject:
   m_ObjectHideFlags: 0
@@ -10015,7 +9983,7 @@ MonoBehaviour:
   midStageHorrorObjects:
   - {fileID: 1161709635785483231}
   lateStageHorrorObjects:
-  - {fileID: 7790378993852108972}
+  - {fileID: 3780185901312952561}
   hotelSignObject: {fileID: 8443623779428868212}
   lobbyLights:
   - {fileID: 8810294020765086612}
@@ -10922,7 +10890,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2258352681882754340}
-  - {fileID: 6301679373776118519}
+  - {fileID: 1815585647270172437}
   m_Father: {fileID: 1692275995363815776}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8395906307254339181
@@ -12847,7 +12815,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 6301679373776118519}
+    m_TransformParent: {fileID: 2258352681882754340}
     m_Modifications:
     - target: {fileID: 6326790893601064636, guid: a4c486a265e13b241ad7fdf7d7f38a15, type: 3}
       propertyPath: m_Name
@@ -13095,11 +13063,11 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 6301679373776118519}
+    m_TransformParent: {fileID: 4324540057523353642}
     m_Modifications:
     - target: {fileID: 4655871596096157568, guid: f4cd20851aa3f8e4a96b7e8f4891215f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.3
+      value: 4.5
       objectReference: {fileID: 0}
     - target: {fileID: 4655871596096157568, guid: f4cd20851aa3f8e4a96b7e8f4891215f, type: 3}
       propertyPath: m_LocalPosition.y
@@ -13149,6 +13117,11 @@ PrefabInstance:
 --- !u!4 &1815585647270172437 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4655871596096157568, guid: f4cd20851aa3f8e4a96b7e8f4891215f, type: 3}
+  m_PrefabInstance: {fileID: 6462308169664323733}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &3780185901312952561 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7916008757425907812, guid: f4cd20851aa3f8e4a96b7e8f4891215f, type: 3}
   m_PrefabInstance: {fileID: 6462308169664323733}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7199577223403806996

@@ -96,8 +96,12 @@ namespace AllOfTheLights
         // Volumetric Raymarch resources
         private Texture2D _densityTexture;
         private Color32[] _densityPixels;
+        private byte[] _subTexelWall;
         private Mesh _volumeBoxMesh;
         private Matrix4x4 _volumeMatrix;
+        private GameObject _volumeGo;
+        private MeshFilter _volumeMf;
+        private MeshRenderer _volumeMr;
         private Light _flashlightSpot;
         private readonly List<Light> _trackedPointLights = new List<Light>();
         private readonly Vector4[] _lightPosRangeBuffer = new Vector4[MaxFogLights];
@@ -212,6 +216,7 @@ namespace AllOfTheLights
                 _heartbeatSource.Stop();
             }
 
+            if (_volumeMr != null) _volumeMr.enabled = false;
             if (_densityTexture != null && _densityPixels != null)
             {
                 System.Array.Clear(_densityPixels, 0, _densityPixels.Length);
@@ -250,7 +255,7 @@ namespace AllOfTheLights
             if (_densityTexture == null || _densityTexture.width != texW || _densityTexture.height != texH)
             {
                 if (_densityTexture != null) Destroy(_densityTexture);
-                _densityTexture = new Texture2D(texW, texH, TextureFormat.R8, false, true)
+                _densityTexture = new Texture2D(texW, texH, TextureFormat.RGBA32, false, true)
                 {
                     name = "FogDensityVolume",
                     filterMode = FilterMode.Bilinear,
@@ -267,6 +272,7 @@ namespace AllOfTheLights
             Vector3 volSize = new Vector3(gridWidth * cellSize, ceilingHeight, gridDepth * cellSize);
             Vector3 volCenter = gridOrigin + volSize * 0.5f;
             _volumeMatrix = Matrix4x4.TRS(volCenter, Quaternion.identity, volSize);
+            SyncVolumeRenderer(volCenter, volSize);
 
             if (fogCellMaterial != null)
             {
@@ -309,7 +315,7 @@ namespace AllOfTheLights
             int texW = gridWidth * SubRes;
             int texH = gridDepth * SubRes;
 
-            _densityTexture = new Texture2D(texW, texH, TextureFormat.R8, false, true)
+            _densityTexture = new Texture2D(texW, texH, TextureFormat.RGBA32, false, true)
             {
                 name = "FogDensityVolume",
                 filterMode = FilterMode.Bilinear,
@@ -323,6 +329,7 @@ namespace AllOfTheLights
             Vector3 volSize = new Vector3(gridWidth * cellSize, ceilingHeight, gridDepth * cellSize);
             Vector3 volCenter = gridOrigin + volSize * 0.5f;
             _volumeMatrix = Matrix4x4.TRS(volCenter, Quaternion.identity, volSize);
+            SyncVolumeRenderer(volCenter, volSize);
 
             if (fogCellMaterial != null)
             {
@@ -432,6 +439,66 @@ namespace AllOfTheLights
                         {
                             _cells[idx].SetEdgeOpen(d, true);
                         }
+                    }
+                }
+            }
+
+            // Pass 3: Sub-texel (0.25m) wall-occlusion mask baked into _DensityTex.g so thin 0.25m walls
+            // stop volumetric raymarch dead with zero wall bleed AND zero depth-prepass holes!
+            int texW = gridWidth * SubRes;
+            int texH = gridDepth * SubRes;
+            if (_subTexelWall == null || _subTexelWall.Length != texW * texH)
+                _subTexelWall = new byte[texW * texH];
+            else
+                System.Array.Clear(_subTexelWall, 0, _subTexelWall.Length);
+
+            float subSize = cellSize / SubRes;
+            Vector3 subExtents = new Vector3(subSize * 0.52f, 0.55f, subSize * 0.52f);
+            for (int pz = 0; pz < texH; pz++)
+            {
+                float wz = gridOrigin.z + (pz + 0.5f) * subSize;
+                int rowOffset = pz * texW;
+                for (int px = 0; px < texW; px++)
+                {
+                    float wx = gridOrigin.x + (px + 0.5f) * subSize;
+                    Collider[] hits = Physics.OverlapBox(new Vector3(wx, 1.55f, wz), subExtents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < hits.Length; i++)
+                    {
+                        var col = hits[i];
+                        if (col == null) continue;
+                        if (col.name.Contains("Glass") || col.name.Contains("Window")) continue;
+                        if (IsSolidWallCollider(col))
+                        {
+                            _subTexelWall[rowOffset + px] = 255;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Also seal thin-wall cell edges strictly where no door exists (guards against ultra-thin < 0.05m dividers)
+            for (int z = 0; z < gridDepth; z++)
+            {
+                for (int x = 0; x < gridWidth; x++)
+                {
+                    int idx = z * gridWidth + x;
+                    ref Cell c = ref _cells[idx];
+                    if (c.blocked || c.safeZone) continue;
+
+                    int baseX = x * SubRes;
+                    int baseZ = z * SubRes;
+                    for (int d = 0; d < 4; d++)
+                    {
+                        if (c.IsEdgeOpen(d) || c.GetEdgeDoor(d) != null) continue;
+                        int nx = x + DirX[d];
+                        int nz = z + DirZ[d];
+                        if (!InBounds(nx, nz)) continue;
+                        if (_cells[nz * gridWidth + nx].blocked || _cells[nz * gridWidth + nx].safeZone) continue;
+
+                        if (d == 0) for (int sz = 0; sz < SubRes; sz++) _subTexelWall[(baseZ + sz) * texW + (baseX + SubRes - 1)] = 255;
+                        else if (d == 1) for (int sz = 0; sz < SubRes; sz++) _subTexelWall[(baseZ + sz) * texW + baseX] = 255;
+                        else if (d == 2) for (int sx = 0; sx < SubRes; sx++) _subTexelWall[(baseZ + SubRes - 1) * texW + (baseX + sx)] = 255;
+                        else for (int sx = 0; sx < SubRes; sx++) _subTexelWall[baseZ * texW + (baseX + sx)] = 255;
                     }
                 }
             }
@@ -663,7 +730,13 @@ namespace AllOfTheLights
 
                             float val = (vx + vz) * 0.5f;
                             byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(val * 255f), 0, 255);
-                            _densityPixels[rowOffset + sx] = new Color32(b, 0, 0, 255);
+                            // G = 255 strictly on baked solid wall sub-texels (catches thin 0.25m interior walls too!)
+                            // (zero wall bleed AND zero URP 17 depth-prepass hole cutouts!)
+                            int pIdx = rowOffset + sx;
+                            byte wallByte = (_subTexelWall != null && pIdx < _subTexelWall.Length)
+                                ? _subTexelWall[pIdx]
+                                : (c.blocked ? (byte)255 : (byte)0);
+                            _densityPixels[pIdx] = new Color32(b, wallByte, 0, 255);
                         }
                     }
                 }
@@ -718,10 +791,38 @@ namespace AllOfTheLights
             fogCellMaterial.SetVectorArray(FogLightColorsId, _lightColorBuffer);
         }
 
+        private void SyncVolumeRenderer(Vector3 center, Vector3 size)
+        {
+            if (_volumeGo == null)
+            {
+                _volumeGo = new GameObject("VolumetricFogVolume");
+                _volumeGo.transform.SetParent(transform, false);
+                _volumeMf = _volumeGo.AddComponent<MeshFilter>();
+                _volumeMr = _volumeGo.AddComponent<MeshRenderer>();
+                _volumeMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _volumeMr.receiveShadows = false;
+                _volumeMr.enabled = false;
+            }
+            _volumeGo.transform.position = center;
+            _volumeGo.transform.rotation = Quaternion.identity;
+            _volumeGo.transform.localScale = size;
+            _volumeMf.sharedMesh = _volumeBoxMesh;
+            _volumeMr.sharedMaterial = fogCellMaterial;
+        }
+
         private void RenderVolumetricBox()
         {
             if (fogCellMaterial == null || _volumeBoxMesh == null) return;
-            Graphics.DrawMesh(_volumeBoxMesh, _volumeMatrix, fogCellMaterial, 0);
+            if (_volumeMr == null)
+            {
+                Vector3 volSize = new Vector3(gridWidth * cellSize, ceilingHeight, gridDepth * cellSize);
+                SyncVolumeRenderer(gridOrigin + volSize * 0.5f, volSize);
+            }
+            if (_volumeMr != null)
+            {
+                _volumeMr.sharedMaterial = fogCellMaterial;
+                _volumeMr.enabled = true;
+            }
         }
 
         private void EvaluatePlayerDrain(float dt)

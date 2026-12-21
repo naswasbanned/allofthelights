@@ -805,18 +805,18 @@ namespace AllOfTheLights.Editor
             BuildOfficeChair("LobbyQ_Chair_S2", props, new Vector3(-5.2f, 0f, -11.4f), Quaternion.Euler(0f, -12f, 0f), _matTrim);
             BuildOfficeChair("LobbyQ_Chair_N1", props, new Vector3(2.8f, 0f, -10.8f), Quaternion.Euler(0f, -125f, 0f), _matTrim);
 
-            // Staged headless mannequins materializing silently as walls decay into Act 3!
+            // Staged headless mannequins:
+            // - midGroup (Cols + Desk) ONLY appear AFTER player walks past them (x >= 0.4f) so turning back surprises them!
+            // - lateGroup (EastExit) is the FINAL JUMPSCARE leaping right in front of the player at the brick-morphing door!
             var midGroup = new GameObject("MidStage_Mannequins");
             midGroup.transform.SetParent(horror, false);
             SpawnMannequin("LobbyQ_Mannequin_ColS", midGroup.transform, new Vector3(-1.3f, 0f, -8.8f), -78f, 0);
             SpawnMannequin("LobbyQ_Mannequin_ColN", midGroup.transform, new Vector3(-1.3f, 0f, -3.2f), -102f, 1);
+            SpawnMannequin("LobbyQ_Mannequin_Desk", midGroup.transform, new Vector3(-6.2f, 0f, 0.1f), 180f, 2);
             midHorrorList.Add(midGroup);
 
-            var lateGroup = new GameObject("LateStage_Horror");
-            lateGroup.transform.SetParent(horror, false);
-            SpawnMannequin("LobbyQ_Mannequin_Desk", lateGroup.transform, new Vector3(-6.2f, 0f, 0.1f), 180f, 2);
-            SpawnMannequin("LobbyQ_Mannequin_EastExit", lateGroup.transform, new Vector3(4.3f, 0f, -6.0f), -90f, 1);
-            lateHorrorList.Add(lateGroup);
+            var jumpscareMannequin = SpawnMannequin("LobbyQ_Mannequin_EastExit", horror, new Vector3(4.5f, 0f, -6.0f), -90f, 1);
+            lateHorrorList.Add(jumpscareMannequin);
 
             var hotelPlate = GameObject.CreatePrimitive(PrimitiveType.Quad);
             hotelPlate.name = "HotelSignPlate";

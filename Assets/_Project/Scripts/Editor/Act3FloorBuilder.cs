@@ -626,7 +626,7 @@ namespace AllOfTheLights.Editor
                 stairFill, Color.Lerp(ArtPalette.LightOffice, ArtPalette.SignalSafeExit, 0.22f), 18.0f, 10.5f, 125f, 70f, LightShadows.Soft,
                 UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
 
-            // 4) FIRST-PERSON ABYSS CUTSCENE TRIGGER (arms once Kick #2 smashes door open!)
+            // 4) FULL UNBROKEN KICK #2 + LOWER/UPPER MIRRORED ABYSS CUTSCENE (lands player mid-stairs!)
             var cutGo = new GameObject("AbyssCutsceneTrigger");
             cutGo.transform.SetParent(chamber, false);
             cutGo.transform.localPosition = new Vector3(-1.15f, 1.40f, 0.15f);
@@ -634,25 +634,49 @@ namespace AllOfTheLights.Editor
             cutCol.isTrigger = true;
             cutCol.size = new Vector3(1.65f, 2.8f, 2.15f);
             var cutTrig = cutGo.AddComponent<AbyssCutsceneTrigger>();
-            // Vantage leaning chest-over the open cream parapet (Z=+0.35..+1.65) diagonally across NW corner into pitch void!
             cutTrig.Configure(
                 root.transform,
                 localParapet: new Vector3(-2.46f, 1.98f, 1.00f),
                 yawAbyss: -50f,
-                pitchAbyss: -60f,
+                pitchDownAbyss: -60f,
+                pitchUpAbyss: 60f,
                 fovAbyss: 84f,
-                localEndPlayer: new Vector3(-1.15f, 0.05f, 0.90f),
+                localEndPlayer: new Vector3(-1.15f, 1.28f, 3.30f),
                 yawEnd: 0f,
-                pitchEnd: 14f);
+                pitchEnd: 11f);
 
-            // 5) Trigger at the top landing to finish Act 3 -> tease Act 4!
-            var trigGo = new GameObject("Act3CompleteTrigger");
-            trigGo.transform.SetParent(chamber, false);
-            trigGo.transform.localPosition = new Vector3(-1.15f, rise + 1.35f, 5.75f);
-            var tc = trigGo.AddComponent<BoxCollider>();
+            // 5) Next-Floor Exit Door at top landing (player climbs the remaining steps after cutscene to enter!)
+            var exitDoorGo = new GameObject("NextFloorExitDoor");
+            exitDoorGo.transform.SetParent(chamber, false);
+            exitDoorGo.transform.localPosition = new Vector3(-1.15f, rise, 6.26f);
+            CreateBox("ExitFrame_L", exitDoorGo.transform, new Vector3(-0.74f, 1.15f, 0f), new Vector3(0.10f, 2.30f, 0.18f), _matFrame, collider: false, castShadows: true);
+            CreateBox("ExitFrame_R", exitDoorGo.transform, new Vector3( 0.74f, 1.15f, 0f), new Vector3(0.10f, 2.30f, 0.18f), _matFrame, collider: false, castShadows: true);
+            CreateBox("ExitFrame_T", exitDoorGo.transform, new Vector3(0f, 2.30f, 0f), new Vector3(1.58f, 0.10f, 0.18f), _matFrame, collider: false, castShadows: true);
+            var nextLeaf = CreateBox("ExitDoorLeaf", exitDoorGo.transform, new Vector3(0f, 1.12f, 0.02f), new Vector3(1.38f, 2.24f, 0.09f), _matDarkMetalAct2, collider: false, castShadows: true);
+            CreateBox("ExitDoorBar", exitDoorGo.transform, new Vector3(0f, 1.02f, -0.06f), new Vector3(0.95f, 0.07f, 0.07f), _matElevator, collider: false);
+            var nextSign = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            nextSign.name = "NextFloorExitSign";
+            nextSign.transform.SetParent(exitDoorGo.transform, false);
+            nextSign.transform.localPosition = new Vector3(0f, 2.74f, -0.04f);
+            nextSign.transform.localRotation = Quaternion.identity; // Faces -Z (straight down the stairs toward player!)
+            nextSign.transform.localScale = new Vector3(1.05f, 0.34f, 1f);
+            nextSign.GetComponent<Renderer>().sharedMaterial = _matExitSignFace;
+            Object.DestroyImmediate(nextSign.GetComponent<Collider>());
+            var tc = exitDoorGo.AddComponent<BoxCollider>();
             tc.isTrigger = true;
-            tc.size = new Vector3(1.85f, 2.7f, 1.25f);
-            trigGo.AddComponent<Act3AbyssTrigger>();
+            tc.center = new Vector3(0f, 1.25f, -0.35f);
+            tc.size = new Vector3(1.65f, 2.5f, 1.05f);
+            exitDoorGo.AddComponent<Act3AbyssTrigger>();
+
+            // Warm-emerald Spot accent highlighting the Next-Floor Exit Door (unscaled parent per Patch #1!)
+            var exitDoorLightGo = new GameObject("NextFloorExitDoor_Glow");
+            exitDoorLightGo.transform.SetParent(chamber, false);
+            exitDoorLightGo.transform.localPosition = new Vector3(-1.15f, rise + 2.45f, 5.45f);
+            exitDoorLightGo.transform.localRotation = Quaternion.Euler(52f, 0f, 0f);
+            var exitDoorLight = exitDoorLightGo.AddComponent<Light>();
+            LightingStandards.ApplyZeroLeakSpot(
+                exitDoorLight, ArtPalette.SignalSafeExit, 14.0f, 7.5f, 115f, 60f, LightShadows.Soft,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
 
             var kick = root.AddComponent<ExitStairsKickOpen>();
             kick.Configure(
@@ -700,11 +724,11 @@ namespace AllOfTheLights.Editor
             {
                 mat.shader = shader;
             }
-            mat.SetColor("_TopColor", new Color(0.69f, 0.65f, 0.42f, 1f));  // Muted liminal yellow-ochre
-            mat.SetColor("_MidColor", new Color(0.24f, 0.23f, 0.13f, 1f));  // Murky olive descent
-            mat.SetColor("_VoidColor", new Color(0.010f, 0.010f, 0.008f, 1f)); // Pitch void bottom
-            mat.SetFloat("_TopY", 3.2f);
-            mat.SetFloat("_BottomY", -36.0f);
+            mat.SetColor("_TopColor", new Color(0.69f, 0.65f, 0.42f, 1f));  // Muted liminal yellow-ochre horizon
+            mat.SetColor("_MidColor", new Color(0.24f, 0.23f, 0.13f, 1f));  // Murky olive descent & ascent
+            mat.SetColor("_VoidColor", new Color(0.010f, 0.010f, 0.008f, 1f)); // Symmetrical pitch void top & bottom
+            mat.SetFloat("_TopY", 1.6f);    // Horizon Y center
+            mat.SetFloat("_BottomY", 40.0f); // Symmetrical half-void distance down & up!
             mat.SetFloat("_FadePower", 1.45f);
             mat.SetFloat("_RoomSeed", 0.42f);
             UnityEditor.EditorUtility.SetDirty(mat);
@@ -734,14 +758,15 @@ namespace AllOfTheLights.Editor
             var tris = new List<int>(24576);
 
             // Shaft interior clear opening: X in [-14.35, -2.35] (12m), Z in [+0.35, +12.35] (12m)
+            // MIRRORED VERTICAL ABYSS: 18 LOWER tiers + 18 UPPER tiers = 36 tiers (Y = -52.8m .. +55.2m)!
             // With recess=1.15 + backwall=0.20, outer South face is local Z = -1.00 (world Z = -4.10 -> 20cm clear of Elevator Z=-4.30!)
             const float xMin = -14.35f;
             const float xMax = -2.35f;
             const float zMin = 0.35f;
             const float zMax = 12.35f;
-            const int tiers = 18;
+            const int tiers = 36;
             const float tierH = 3.0f;
-            const float topY = 4.2f;
+            const float topY = 55.2f;
             const float slabT = 0.24f;
             const float recess = 1.15f;
             const float pierW = 0.22f;
@@ -784,12 +809,14 @@ namespace AllOfTheLights.Editor
                 float yMid = yBot + tierH * 0.5f;
                 float ySlab = yBot + slabT * 0.5f;
 
+                bool overlapsStairOpening = (yBot < 7.0f) && (yBot + tierH > -1.8f);
+
                 // --- Continuous balcony ledge slabs on all 4 sides ---
                 AddBox(new Vector3(xMin - recess * 0.5f, ySlab, (zMin + zMax) * 0.5f), new Vector3(recess, slabT, 12.0f + recess * 2f));
                 AddBox(new Vector3((xMin + xMax) * 0.5f, ySlab, zMax + recess * 0.5f), new Vector3(12.0f, slabT, recess));
                 AddBox(new Vector3((xMin + xMax) * 0.5f, ySlab, zMin - recess * 0.5f), new Vector3(12.0f, slabT, recess));
-                // Skip East balcony slab across vestibule doorway & ascending stairwell (Z=-0.95..+6.70) on upper 2 tiers (t=0,1)
-                if (t >= 2)
+                // Skip East balcony slab ONLY where vestibule doorway & ascending stairwell intersect (-1.8..+7.0m, Z < 6.70)
+                if (!overlapsStairOpening)
                     AddBox(new Vector3(xMax + recess * 0.5f, ySlab, (zMin + zMax) * 0.5f), new Vector3(recess, slabT, 12.0f));
                 else
                     AddBox(new Vector3(xMax + recess * 0.5f, ySlab, (6.70f + zMax) * 0.5f), new Vector3(recess, slabT, zMax - 6.70f));
@@ -798,7 +825,7 @@ namespace AllOfTheLights.Editor
                 AddBox(new Vector3(xMin - recess - 0.10f, yMid, (zMin + zMax) * 0.5f), new Vector3(0.20f, tierH, 12.0f + recess * 2f + 0.4f));
                 AddBox(new Vector3((xMin + xMax) * 0.5f, yMid, zMax + recess + 0.10f), new Vector3(12.0f + recess * 2f + 0.4f, tierH, 0.20f));
                 AddBox(new Vector3((xMin + xMax) * 0.5f, yMid, zMin - recess - 0.10f), new Vector3(12.0f + recess * 2f + 0.4f, tierH, 0.20f));
-                if (t >= 2)
+                if (!overlapsStairOpening)
                     AddBox(new Vector3(xMax + recess + 0.10f, yMid, (zMin + zMax) * 0.5f), new Vector3(0.20f, tierH, 12.0f + recess * 2f + 0.4f));
                 else
                     AddBox(new Vector3(xMax + recess + 0.10f, yMid, (6.70f + zMax) * 0.5f), new Vector3(0.20f, tierH, zMax - 6.70f + 0.2f));
@@ -815,14 +842,13 @@ namespace AllOfTheLights.Editor
                     AddBox(new Vector3(bx, yMid, zMax + recess * 0.5f), new Vector3(pierW, tierH, recess));
                     // South wall mullions
                     AddBox(new Vector3(bx, yMid, zMin - recess * 0.5f), new Vector3(pierW, tierH, recess));
-                    // East wall mullions (keep doorway + stair parapet opening clear on top 2 tiers)
-                    if (t >= 2 || bz > 6.35f)
+                    // East wall mullions (keep doorway + stair parapet opening clear)
+                    if (!overlapsStairOpening || bz > 6.35f)
                         AddBox(new Vector3(xMax + recess * 0.5f, yMid, bz), new Vector3(recess, tierH, pierW));
                 }
 
-                // --- Subtle interior liminal rail/knee-wall lip at bottom of every 2nd bay? Wait: photo has crisp open rooms!
-                //     Add tiny desk/column silhouettes in upper tiers for eerie architectural scale! ---
-                if (t <= 6)
+                // Subtle desk/column silhouettes in tiers nearest eye horizon for eerie architectural scale!
+                if (Mathf.Abs(yMid - 1.5f) < 18.0f)
                 {
                     for (int b = 0; b < bays; b++)
                     {
@@ -840,11 +866,11 @@ namespace AllOfTheLights.Editor
                 }
             }
 
-            // Bottom pitch-black void floor cap & upper atrium ceiling cap (strictly bounded within recess outer face so NEVER clips Elevator!)
+            // Bottom pitch-black void floor cap & upper pitch-black void ceiling cap (symmetrical, clear of Elevator!)
             float botY = topY - tiers * tierH;
             float capSpan = 12.0f + (recess + 0.20f) * 2f;
             AddBox(new Vector3((xMin + xMax) * 0.5f, botY - 0.15f, (zMin + zMax) * 0.5f), new Vector3(capSpan, 0.30f, capSpan));
-            AddBox(new Vector3((xMin + xMax) * 0.5f, topY + 2.85f, (zMin + zMax) * 0.5f), new Vector3(capSpan, 0.30f, capSpan));
+            AddBox(new Vector3((xMin + xMax) * 0.5f, topY + 0.15f, (zMin + zMax) * 0.5f), new Vector3(capSpan, 0.30f, capSpan));
 
             var existing = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
             if (existing != null)

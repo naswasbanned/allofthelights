@@ -2,13 +2,13 @@ Shader "AllOfTheLights/AbyssAtriumLiminal"
 {
     Properties
     {
-        _TopColor ("Top Ochre Color", Color) = (0.72, 0.68, 0.45, 1)
-        _MidColor ("Mid Olive Color", Color) = (0.28, 0.27, 0.16, 1)
-        _VoidColor ("Deep Void Color", Color) = (0.012, 0.012, 0.010, 1)
-        _TopY ("Top Y", Float) = 4.2
-        _BottomY ("Bottom Y", Float) = -46.0
-        _FadePower ("Depth Fade Power", Range(0.5, 4.0)) = 1.65
-        _RoomSeed ("Bay Variation Strength", Range(0.0, 1.0)) = 0.35
+        _TopColor ("Horizon Ochre Color", Color) = (0.69, 0.65, 0.42, 1)
+        _MidColor ("Mid Olive Color", Color) = (0.24, 0.23, 0.13, 1)
+        _VoidColor ("Deep Void Color", Color) = (0.010, 0.010, 0.008, 1)
+        _TopY ("Horizon Center Y", Float) = 1.6
+        _BottomY ("Half Void Distance", Float) = 42.0
+        _FadePower ("Depth Fade Power", Range(0.5, 4.0)) = 1.45
+        _RoomSeed ("Bay Variation Strength", Range(0.0, 1.0)) = 0.42
     }
 
     SubShader
@@ -72,8 +72,9 @@ Shader "AllOfTheLights/AbyssAtriumLiminal"
             {
                 float3 n = normalize(IN.normalWS);
 
-                // Normalized depth down the endless atrium shaft (0 = top bright tiers, 1 = pitch void)
-                float depthT = saturate((_TopY - IN.posWS.y) / max(0.001, _TopY - _BottomY));
+                // Symmetrical depth fade: fades identically DOWNWARD (-Y) AND UPWARD (+Y) from eye horizon into pitch void!
+                float distFromHorizon = abs(IN.posWS.y - _TopY);
+                float depthT = saturate(distFromHorizon / max(1.0, abs(_BottomY)));
                 float curvedT = pow(depthT, _FadePower);
 
                 // Two-stop liminal yellow-ochre -> murky olive -> pitch black void gradient

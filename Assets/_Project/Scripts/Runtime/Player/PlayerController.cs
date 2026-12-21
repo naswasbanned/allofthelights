@@ -92,6 +92,51 @@ namespace AllOfTheLights
             return _kickCoroutine;
         }
 
+        public void PlayJumpscareJolt()
+        {
+            if (_cutsceneOverride || cameraPivot == null) return;
+            if (_playerCam == null)
+            {
+                _playerCam = cameraPivot.GetComponent<Camera>() ?? GetComponentInChildren<Camera>();
+                if (_playerCam != null) _defaultFov = _playerCam.fieldOfView;
+            }
+            if (_kickCoroutine != null) StopCoroutine(_kickCoroutine);
+            _kickCoroutine = StartCoroutine(JumpscareJoltRoutine());
+        }
+
+        private System.Collections.IEnumerator JumpscareJoltRoutine()
+        {
+            _isKickAnimating = true;
+            float baseFov = _defaultFov > 1f ? _defaultFov : 72f;
+            float dur = 0.58f;
+            float t = 0f;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float decay = 1f - u;
+                float snapFov = u < 0.14f
+                    ? Mathf.Lerp(baseFov, baseFov - 14f, u / 0.14f)
+                    : (u < 0.30f ? Mathf.Lerp(baseFov - 14f, baseFov + 9f, (u - 0.14f) / 0.16f) : Mathf.Lerp(baseFov + 9f, baseFov, (u - 0.30f) / 0.70f));
+                if (_playerCam != null) _playerCam.fieldOfView = snapFov;
+
+                _kickPosOffset = new Vector3(
+                    Mathf.Sin(u * 92f) * 0.11f * decay,
+                    Mathf.Cos(u * 78f) * 0.08f * decay,
+                    -0.14f * Mathf.Sin(u * Mathf.PI) * decay);
+                _kickRotOffset = Quaternion.Euler(
+                    Mathf.Sin(u * 68f) * 4.5f * decay,
+                    Mathf.Cos(u * 83f) * 3.8f * decay,
+                    Mathf.Sin(u * 97f) * 6.5f * decay);
+                yield return null;
+            }
+            _kickPosOffset = Vector3.zero;
+            _kickRotOffset = Quaternion.identity;
+            if (_playerCam != null) _playerCam.fieldOfView = baseFov;
+            _isKickAnimating = false;
+            _kickCoroutine = null;
+        }
+
         private System.Collections.IEnumerator DoorKickRoutine(bool isBreakthrough)
         {
             _isKickAnimating = true;
