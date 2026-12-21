@@ -466,6 +466,8 @@ namespace AllOfTheLights
         public void NotifyElevatorRideStarted()
         {
             _phase = FloorPhase.Riding;
+            if (flashlight != null && flashlight.IsOn)
+                flashlight.SetState(false, silent: false);
             fogSystem?.StopFogAndClearVolume();
             narrator?.Trigger(NarratorTrigger.ElevatorRideStart);
             OnPhaseChanged?.Invoke(_phase);

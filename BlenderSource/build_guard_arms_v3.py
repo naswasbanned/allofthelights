@@ -165,6 +165,7 @@ def build_heavy_flashlight(name, mats):
 
     mesh = bpy.data.meshes.new(name + "_Mesh")
     bm.normal_update()
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)
     bm.free()
 
@@ -361,14 +362,15 @@ def build_arms_mesh(rig, mats):
         ]
         add_lofted_tube(bm, sleeve_secs, mi["Sleeve"], lambda i, s, a, co: {g_fa: 1.0}, dlayer, segs=28, cap_start=True, cap_end=True)
 
-        # 2. Smooth Muted Off-White Inner Shirt Cuff peeking subtly past jacket sleeve
+        # 2. Smooth Muted Off-White Inner Shirt Cuff seated deeply inside jacket sleeve (zero backface gap!)
         cuff_secs = [
-            (wrist + Vector((0, 0.022, 0)), 0.039, 0.032, None),
+            (wrist + Vector((0, 0.044, 0)), 0.039, 0.033, None),
+            (wrist + Vector((0, 0.024, 0)), 0.039, 0.032, None),
             (wrist + Vector((0, 0.010, 0)), 0.038, 0.030, None),
             (wrist + Vector((0, 0.006, 0)), 0.036, 0.028, None),
             (wrist + Vector((0, 0.004, 0)), 0.032, 0.024, None),
         ]
-        add_lofted_tube(bm, cuff_secs, mi["Cuff"], lambda i, s, a, co: {g_fa: 0.85, g_hd: 0.15}, dlayer, segs=28, cap_start=False, cap_end=True)
+        add_lofted_tube(bm, cuff_secs, mi["Cuff"], lambda i, s, a, co: {g_fa: 1.0}, dlayer, segs=28, cap_start=True, cap_end=True)
 
         # 3. Tactical Black Wristwatch on LEFT wrist (clearly forward of crisp white cuff!)
         if tag == "L":
@@ -529,6 +531,7 @@ def build_arms_mesh(rig, mats):
                 f.smooth = True
 
     bm.normal_update()
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)
     bm.free()
 
@@ -642,6 +645,49 @@ def pose_right_flashlight_grip(rig, flash, pos_off=Vector((0, 0, 0)), pitch_deg=
     t1_head = (rig.matrix_world @ rig.pose.bones["Thumb1.R"].matrix).translation
     t_dir = (switch_world - t1_head).normalized()
     set_bone_world(rig, "Thumb1.R", t1_head, t_dir, torch_up)
+    curl_bone(rig, "Thumb2.R", -12)
+    curl_bone(rig, "Thumb3.R", -10)
+    bpy.context.view_layer.update()
+
+
+def pose_right_door_slam(rig, flash, wrist_pos, elbow_pos, torch_fwd, torch_up, hand_dorsal, grip_curl=1.0):
+    """
+    Poses the right arm swinging firmly forward/left to SLAM the steel Exit Stairs door shut,
+    while keeping the heavy flashlight securely locked inside the right palm cradle (zero wrist clip!).
+    """
+    fwd_arm = (wrist_pos - elbow_pos).normalized()
+    set_bone_world(rig, "Forearm.R", elbow_pos, fwd_arm, hand_dorsal)
+
+    # Keep wrist & palm aligned smoothly with the flashlight grip axis so tailcap never clips wrist skin
+    hand_fwd = (fwd_arm * 0.38 + torch_fwd * 0.62 + Vector((0, 0, -0.20))).normalized()
+    set_bone_world(rig, "Hand.R", wrist_pos, hand_fwd, hand_dorsal)
+
+    # Keep Prop.R + heavy flashlight solidly seated inside the right palm cradle!
+    bpy.context.view_layer.update()
+    prop_pb = rig.pose.bones["Prop.R"]
+    prop_pos = (rig.matrix_world @ prop_pb.matrix).translation + Vector((0.008, 0.004, 0.008))
+    set_bone_world(rig, "Prop.R", prop_pos, torch_fwd.normalized(), torch_up.normalized())
+
+    c = grip_curl
+    curl_bone(rig, "Index1.R", -68 * c, 0, -4)
+    curl_bone(rig, "Index2.R", -78 * c, 0, 0)
+    curl_bone(rig, "Index3.R", -48 * c, 0, 0)
+    curl_bone(rig, "Middle1.R", -72 * c, 0, -1)
+    curl_bone(rig, "Middle2.R", -82 * c, 0, 0)
+    curl_bone(rig, "Middle3.R", -50 * c, 0, 0)
+    curl_bone(rig, "Ring1.R", -76 * c, 0, 2)
+    curl_bone(rig, "Ring2.R", -84 * c, 0, 0)
+    curl_bone(rig, "Ring3.R", -50 * c, 0, 0)
+    curl_bone(rig, "Pinky1.R", -78 * c, 0, 5)
+    curl_bone(rig, "Pinky2.R", -80 * c, 0, 0)
+    curl_bone(rig, "Pinky3.R", -46 * c, 0, 0)
+
+    # Keep sculpted thumb seated cleanly on top of the barrel (zero twitch!)
+    bpy.context.view_layer.update()
+    switch_world = flash.matrix_world @ Vector((0.0, 0.028, 0.044))
+    t1_head = (rig.matrix_world @ rig.pose.bones["Thumb1.R"].matrix).translation
+    t_dir = (switch_world - t1_head).normalized()
+    set_bone_world(rig, "Thumb1.R", t1_head, t_dir, torch_up.normalized())
     curl_bone(rig, "Thumb2.R", -12)
     curl_bone(rig, "Thumb3.R", -10)
     bpy.context.view_layer.update()
@@ -904,10 +950,35 @@ def main():
         key_all_bones(rig, f)
     actions.append(a_brk)
 
+    # 6. FPS_DoorSlam (f1..26, 0.83s — RIGHT arm drives across to SLAM the steel Exit Door shut!)
+    a_slam = create_action(rig, "FPS_DoorSlam")
+    slam_keys = [
+        # (frame, wrist_pos, elbow_pos, torch_fwd, torch_up, hand_dorsal)
+        (5,  Vector((-0.26, -0.25, -0.06)), Vector((-0.42,  0.02, -0.14)), Vector((0.32, -0.92, 0.20)), Vector((0.16, 0.18, 0.97)), Vector((-0.82, -0.18, 0.54))),   # Coiled back-right & high!
+        (8,  Vector((-0.16, -0.35, -0.01)), Vector((-0.37, -0.06, -0.10)), Vector((0.40, -0.90, 0.12)), Vector((0.18, 0.10, 0.98)), Vector((-0.74, -0.20, 0.64))),   # Accelerating swing in!
+        (11, Vector((-0.04, -0.43, -0.02)), Vector((-0.32, -0.18, -0.10)), Vector((0.44, -0.89, 0.03)), Vector((0.14, 0.04, 0.99)), Vector((-0.64, -0.20, 0.74))),   # HARD DOOR SLAM IMPACT!
+        (14, Vector((-0.07, -0.41, -0.03)), Vector((-0.33, -0.16, -0.11)), Vector((0.42, -0.90, 0.04)), Vector((0.14, 0.05, 0.99)), Vector((-0.66, -0.20, 0.72))),   # Recoil shudder hold!
+        (19, Vector((-0.17, -0.35, -0.11)), Vector((-0.41, -0.12, -0.17)), Vector((0.30, -0.95, 0.05)), Vector((0.12, 0.05, 0.99)), Vector((-0.78, -0.16, 0.60))),   # Controlled pull back
+    ]
+    reset_pose(rig)
+    pose_right_flashlight_grip(rig, flash)
+    pose_left_tucked(rig)
+    key_all_bones(rig, 1)
+    for f, wp, ep, tf, tu, hd in slam_keys:
+        reset_pose(rig)
+        pose_right_door_slam(rig, flash, wp, ep, tf, tu, hd)
+        pose_left_tucked(rig)
+        key_all_bones(rig, f)
+    reset_pose(rig)
+    pose_right_flashlight_grip(rig, flash)
+    pose_left_tucked(rig)
+    key_all_bones(rig, 26)
+    actions.append(a_slam)
+
     bpy.ops.object.mode_set(mode='OBJECT')
 
-    # Push all 5 Actions to NLA tracks (muted so FPS_Idle previews cleanly on open)
-    # and export via bake_anim_use_all_actions=True so Blender 5.3 exports ALL 5 AnimationStacks!
+    # Push all 6 Actions to NLA tracks (muted so FPS_Idle previews cleanly on open)
+    # and export via bake_anim_use_all_actions=True so Blender 5.3 exports ALL 6 AnimationStacks!
     for act in actions:
         push_to_nla(rig, act)
     rig.animation_data.action = a_idle
@@ -988,6 +1059,10 @@ def main():
     render_shot(scene, cam, rig, a_fail, 5, os.path.join(SHOT_DIR, "blender_v3_06_bash_windup.png"), door_obj=door_obj, show_door=True)
     render_shot(scene, cam, rig, a_fail, 9, os.path.join(SHOT_DIR, "blender_v3_07_bash_impact.png"), door_obj=door_obj, show_door=True)
     render_shot(scene, cam, rig, a_brk, 10, os.path.join(SHOT_DIR, "blender_v3_08_bash_break.png"), door_obj=door_obj, show_door=True)
+    # Right-hand Door Slam renders at Unity-matched horizontal FOV (~78 deg H = 50 deg V)
+    render_shot(scene, cam, rig, a_slam, 5, os.path.join(SHOT_DIR, "blender_slam_01_windup.png"), fov_deg=78.0, door_obj=door_obj, show_door=True)
+    render_shot(scene, cam, rig, a_slam, 11, os.path.join(SHOT_DIR, "blender_slam_02_impact.png"), fov_deg=78.0, door_obj=door_obj, show_door=True)
+    render_shot(scene, cam, rig, a_slam, 19, os.path.join(SHOT_DIR, "blender_slam_03_recover.png"), fov_deg=78.0, door_obj=door_obj, show_door=True)
 
     # Remove temp door plane before saving clean .blend!
     bpy.data.objects.remove(door_obj, do_unlink=True)

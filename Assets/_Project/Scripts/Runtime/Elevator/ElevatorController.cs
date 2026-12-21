@@ -43,6 +43,7 @@ namespace AllOfTheLights
         private int _targetFloorIndex = -1;
         private bool _targetUsesAnomaly;
         private bool _autoSelectArmed;
+        private bool _wasInsideSafeZone;
         private Coroutine _autoSelectRoutine;
         private Coroutine _displayFlashRoutine;
         private AudioSource _rideAudioSource;
@@ -114,11 +115,20 @@ namespace AllOfTheLights
         {
             SyncHighlightVisibility();
 
-            // Story twist: wait until player actually steps inside the elevator cabin so they WATCH the button click itself!
-            if (_autoSelectArmed && !_isTransitioning && _autoSelectRoutine == null)
+            var glm = GameLoopManager.Instance;
+            if (glm != null && glm.Player != null && !_isTransitioning)
             {
-                var glm = GameLoopManager.Instance;
-                if (glm != null && glm.Player != null && IsInsideSafeZone(glm.Player.transform.position))
+                bool insideNow = IsInsideSafeZone(glm.Player.transform.position);
+                if (insideNow && !_wasInsideSafeZone)
+                {
+                    // Auto-turn flashlight OFF when player returns back into the lit elevator cabin
+                    if (glm.Flashlight != null && glm.Flashlight.IsOn)
+                        glm.Flashlight.SetState(false, silent: false);
+                }
+                _wasInsideSafeZone = insideNow;
+
+                // Story twist: wait until player actually steps inside the elevator cabin so they WATCH the button click itself!
+                if (_autoSelectArmed && _autoSelectRoutine == null && insideNow)
                 {
                     _autoSelectArmed = false;
                     float delay = glm.CurrentFloor != null ? glm.CurrentFloor.autoSelectDelay : 0.75f;
@@ -174,6 +184,7 @@ namespace AllOfTheLights
             SetThroughWallHighlight(false);
 
             var glm = GameLoopManager.Instance;
+            _wasInsideSafeZone = glm != null && glm.Player != null && IsInsideSafeZone(glm.Player.transform.position);
             ResolveNextTarget(glm);
 
             // On Floors 10–13 (NOT Lobby? before the brick reveal!), buttons stay "?" right from floor arrival.
@@ -230,6 +241,7 @@ namespace AllOfTheLights
             SetThroughWallHighlight(true);
 
             var glm = GameLoopManager.Instance;
+            _wasInsideSafeZone = glm != null && glm.Player != null && IsInsideSafeZone(glm.Player.transform.position);
             ResolveNextTarget(glm);
 
             var cur = glm != null ? glm.CurrentFloor : null;
@@ -698,6 +710,8 @@ namespace AllOfTheLights
         {
             _isTransitioning = true;
             SetThroughWallHighlight(false);
+            if (glm?.Flashlight != null && glm.Flashlight.IsOn)
+                glm.Flashlight.SetState(false, silent: false);
             ProceduralAudioBank.PlayElevatorDing(transform.position);
             ProceduralAudioBank.PlayElevatorDoors(transform.position);
 

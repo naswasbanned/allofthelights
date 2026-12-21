@@ -164,6 +164,7 @@ namespace AllOfTheLights
             if (highlightShellRenderer != null) highlightShellRenderer.enabled = false;
             glm?.FogSystem?.SetCutscenePaused(true);
             glm?.Interactor?.SetInteractionEnabled(false);
+            glm?.Flashlight?.SetInputEnabled(false);
 
             Transform camTr = player.CameraPivot;
             Vector3 startPos = camTr != null ? camTr.position : player.transform.position + Vector3.up * 1.62f;
@@ -263,6 +264,7 @@ namespace AllOfTheLights
             // 5. Return control cleanly right in front of the door until player presses [E] again!
             if (highlightShellRenderer != null && !_kickedOpen) highlightShellRenderer.enabled = true;
             player.ReleaseCutsceneCamera(restPlayerWorld, faceYaw, 0f, baseFov);
+            glm?.Flashlight?.SetInputEnabled(true);
             glm?.Interactor?.SetInteractionEnabled(true);
             glm?.FogSystem?.SetCutscenePaused(false);
             _isKicking = false;

@@ -49,6 +49,7 @@ namespace AllOfTheLights.Editor
         {
             if (rawName.Contains("FPS_DoorBash_Break")) return "FPS_DoorBash_Break";
             if (rawName.Contains("FPS_DoorBash_Fail")) return "FPS_DoorBash_Fail";
+            if (rawName.Contains("FPS_DoorSlam")) return "FPS_DoorSlam";
             if (rawName.Contains("FPS_FlashClick")) return "FPS_FlashClick";
             if (rawName.Contains("FPS_Interact")) return "FPS_Interact";
             if (rawName.Contains("FPS_Idle")) return "FPS_Idle";
@@ -94,8 +95,9 @@ namespace AllOfTheLights.Editor
             ac.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("DoorBashFail", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("DoorBashBreak", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("DoorSlam", AnimatorControllerParameterType.Trigger);
 
-            AnimationClip idle = null, click = null, interact = null, bashFail = null, bashBreak = null;
+            AnimationClip idle = null, click = null, interact = null, bashFail = null, bashBreak = null, doorSlam = null;
             foreach (var a in AssetDatabase.LoadAllAssetsAtPath(ArmsFbxPath))
             {
                 if (a is AnimationClip c && !c.name.StartsWith("__preview__"))
@@ -106,6 +108,7 @@ namespace AllOfTheLights.Editor
                     else if (key == "FPS_Interact") interact = c;
                     else if (key == "FPS_DoorBash_Fail") bashFail = c;
                     else if (key == "FPS_DoorBash_Break") bashBreak = c;
+                    else if (key == "FPS_DoorSlam") doorSlam = c;
                 }
             }
 
@@ -113,7 +116,8 @@ namespace AllOfTheLights.Editor
                       $"Click={(click != null ? click.length.ToString("F2") : "NULL")}s, " +
                       $"Interact={(interact != null ? interact.length.ToString("F2") : "NULL")}s, " +
                       $"BashFail={(bashFail != null ? bashFail.length.ToString("F2") : "NULL")}s, " +
-                      $"BashBreak={(bashBreak != null ? bashBreak.length.ToString("F2") : "NULL")}s");
+                      $"BashBreak={(bashBreak != null ? bashBreak.length.ToString("F2") : "NULL")}s, " +
+                      $"DoorSlam={(doorSlam != null ? doorSlam.length.ToString("F2") : "NULL")}s");
 
             var sm = ac.layers[0].stateMachine;
             var stIdle = sm.AddState("Idle");
@@ -136,6 +140,10 @@ namespace AllOfTheLights.Editor
             stBashBreak.motion = bashBreak;
             stBashBreak.speed = 1.0f;
 
+            var stDoorSlam = sm.AddState("DoorSlam");
+            stDoorSlam.motion = doorSlam;
+            stDoorSlam.speed = 1.0f;
+
             void WireOneShot(AnimatorState st, string triggerName, float backExitTime = 0.94f, float backDur = 0.08f)
             {
                 var to = stIdle.AddTransition(st);
@@ -153,6 +161,7 @@ namespace AllOfTheLights.Editor
             WireOneShot(stInteract, "Interact");
             WireOneShot(stBashFail, "DoorBashFail");
             WireOneShot(stBashBreak, "DoorBashBreak");
+            WireOneShot(stDoorSlam, "DoorSlam");
 
             EditorUtility.SetDirty(ac);
             return ac;

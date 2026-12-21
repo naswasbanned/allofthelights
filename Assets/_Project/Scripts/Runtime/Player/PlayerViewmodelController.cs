@@ -111,15 +111,20 @@ namespace AllOfTheLights
         public Coroutine PlayDoorBash(bool isBreakthrough)
         {
             if (_bashRoutine != null) StopCoroutine(_bashRoutine);
-            _bashRoutine = StartCoroutine(DoorBashRoutine(isBreakthrough));
+            _bashRoutine = StartCoroutine(OneShotActionRoutine(isBreakthrough ? "DoorBash_Break" : "DoorBash_Fail", isBreakthrough ? 0.80f : 0.70f));
             return _bashRoutine;
         }
 
-        private IEnumerator DoorBashRoutine(bool isBreakthrough)
+        public Coroutine PlayDoorSlam()
+        {
+            if (_bashRoutine != null) StopCoroutine(_bashRoutine);
+            _bashRoutine = StartCoroutine(OneShotActionRoutine("DoorSlam", 0.83f));
+            return _bashRoutine;
+        }
+
+        private IEnumerator OneShotActionRoutine(string stateName, float lockDur)
         {
             _isBashing = true;
-            string stateName = isBreakthrough ? "DoorBash_Break" : "DoorBash_Fail";
-            float lockDur = isBreakthrough ? 0.80f : 0.70f;
 
             if (animator != null && visualRoot != null && visualRoot.activeInHierarchy)
             {

@@ -113,6 +113,7 @@ namespace AllOfTheLights
             var vm = player.GetComponentInChildren<PlayerViewmodelController>(true);
             glm?.FogSystem?.SetCutscenePaused(true);
             glm?.Interactor?.SetInteractionEnabled(false);
+            glm?.Flashlight?.SetInputEnabled(false);
 
             Transform camTr = player.CameraPivot;
             Vector3 startPos = camTr != null ? camTr.position : player.transform.position + Vector3.up * 1.62f;
@@ -228,6 +229,7 @@ namespace AllOfTheLights
             if (kickDoor != null)
             {
                 glm?.FogSystem?.SurgeFogTowardDoorwayForClimax(doorWorldPos);
+                bool slamAnimPlayed = false;
                 bool slammedShut = false;
                 t = 0f;
                 while (t < whipAndSlamDuration)
@@ -237,6 +239,12 @@ namespace AllOfTheLights
                     Vector3 p = landingPos;
                     Quaternion r = doorBackRot;
                     float f = baseFov + 8f;
+
+                    if (!slamAnimPlayed && u >= 0.25f)
+                    {
+                        slamAnimPlayed = true;
+                        vm?.PlayDoorSlam();
+                    }
 
                     if (u < 0.20f)
                     {
@@ -315,6 +323,9 @@ namespace AllOfTheLights
             }
 
             // 4. [SLOW] Deliberate dread creep onto the cream parapet ledge peering DOWN into the LOWER abyss
+            // Turn flashlight OFF during the abyss reveal so no white spot cone washes out the void!
+            if (glm?.Flashlight != null && glm.Flashlight.IsOn)
+                glm.Flashlight.SetState(false, silent: false);
             vm?.SetAbyssStarePose(true);
             t = 0f;
             while (t < glideToLedgeDuration)
@@ -386,6 +397,7 @@ namespace AllOfTheLights
 
             vm?.SetAbyssStarePose(false);
             player.ReleaseCutsceneCamera(endPlayerWorld, worldEndYaw, -endPitchDeg, baseFov);
+            glm?.Flashlight?.SetInputEnabled(true);
             glm?.Interactor?.SetInteractionEnabled(true);
             glm?.FogSystem?.SetCutscenePaused(false);
             kickDoor?.MarkCutsceneFinished();
