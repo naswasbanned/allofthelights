@@ -718,9 +718,12 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // PREFAB 10: FAKE-RETURN HOTEL LOBBY (User's Floor 9 Dev Note Climax!)
-        // Deliberately mirrors Hotel Lobby until player walks East toward the main exit,
-        // twisting ambience & sealing the glass exit into SOLID RED BRICKS!
+        // PREFAB 10: LIVING MORPHING LOBBY? (Act 2 -> Act 3 Transition Setpiece!)
+        // Mirrors Hotel Lobby right at the Elevator. Every step away pulls an organic
+        // world-space decay wave across walls, floors, ceiling, columns, carpet & trim —
+        // transforming clean Hotel architecture into brutalist Act 3 decay!
+        // Headless mannequins appear, side windows seal into brick/concrete, HOTEL sign dies,
+        // and the East main exit slams into SOLID BRICKS forcing the player back to "?"!
         // =========================================================================
         private static GameObject BuildAndSaveFloor9BFakeLobbyPrefab()
         {
@@ -728,13 +731,19 @@ namespace AllOfTheLights.Editor
             var root = new GameObject("Floor_09B_FakeLobby_Layout");
             var env = new GameObject("Environment").transform; env.SetParent(root.transform, false);
             var props = new GameObject("Props").transform; props.SetParent(root.transform, false);
+            var horror = new GameObject("HorrorReveals").transform; horror.SetParent(root.transform, false);
             var lights = new GameObject("LobbyLights").transform; lights.SetParent(root.transform, false);
             var moonRoot = new GameObject("Moonlight").transform; moonRoot.SetParent(root.transform, false);
             var moonList = new List<Light>();
 
             var glassSwapList = new List<GameObject>();
             var brickSwapList = new List<GameObject>();
+            var sideGlassList = new List<GameObject>();
+            var sideShutterList = new List<GameObject>();
+            var midHorrorList = new List<GameObject>();
+            var lateHorrorList = new List<GameObject>();
             var twistLights = new List<Light>();
+            var fixRenderers = new List<Renderer>();
 
             CreateBox("FloorSlab", env, new Vector3(-3.91f, -0.1f, -6f), new Vector3(20.42f, 0.2f, 14.6f), _matFloor);
             CreateBox("CeilingSlab", env, new Vector3(-3.91f, WallH + 0.1f, -6f), new Vector3(20.42f, 0.2f, 14.6f), _matCeiling);
@@ -758,10 +767,21 @@ namespace AllOfTheLights.Editor
             brickSwapList.Add(brickGroup);
 
             CreateWallSegment("Wall_South_W", env, -14.125f, -10f, -13f, true, addAeroStripe: true);
-            CreateWindowWall("Window_South_Lobby", env, moonRoot, new Vector3(-7.0f, 0f, -13f), 6.0f, true, Vector3.forward, moonList);
+            var winSouth = new GameObject("SouthWindow_Glass"); winSouth.transform.SetParent(env, false);
+            CreateWindowWall("Window_South_Lobby", winSouth.transform, moonRoot, new Vector3(-7.0f, 0f, -13f), 6.0f, true, Vector3.forward, moonList);
+            sideGlassList.Add(winSouth);
+            var shutSouth = new GameObject("SouthWindow_BrickSeal"); shutSouth.transform.SetParent(env, false);
+            CreateBox("Wall_BrickSeal_South", shutSouth.transform, new Vector3(-7.0f, WallH * 0.5f, -13f), new Vector3(6.12f, WallH, 0.30f), _matBrickWall);
+            sideShutterList.Add(shutSouth);
             CreateWallSegment("Wall_South_E", env, -4f, 6.125f, -13f, true, addAeroStripe: true);
+
             CreateWallSegment("Wall_North_W", env, -14.125f, -6f, 1f, true, addAeroStripe: true);
-            CreateWindowWall("Window_North_Lobby", env, moonRoot, new Vector3(-3.0f, 0f, 1f), 6.0f, true, Vector3.back, moonList);
+            var winNorth = new GameObject("NorthWindow_Glass"); winNorth.transform.SetParent(env, false);
+            CreateWindowWall("Window_North_Lobby", winNorth.transform, moonRoot, new Vector3(-3.0f, 0f, 1f), 6.0f, true, Vector3.back, moonList);
+            sideGlassList.Add(winNorth);
+            var shutNorth = new GameObject("NorthWindow_BrickSeal"); shutNorth.transform.SetParent(env, false);
+            CreateBox("Wall_BrickSeal_North", shutNorth.transform, new Vector3(-3.0f, WallH * 0.5f, 1f), new Vector3(6.12f, WallH, 0.30f), _matBrickWall);
+            sideShutterList.Add(shutNorth);
             CreateWallSegment("Wall_North_E", env, 0f, 6.125f, 1f, true, addAeroStripe: true);
 
             Vector3[] colPos = { new(-9.5f, 1.6f, -9.2f), new(-9.5f, 1.6f, -2.8f), new(-2.5f, 1.6f, -9.2f), new(-2.5f, 1.6f, -2.8f) };
@@ -777,6 +797,25 @@ namespace AllOfTheLights.Editor
             CreateBox("LobbyGuideStrip_L", props, new Vector3(-7.875f, 0.004f, -7.68f), new Vector3(11.25f, 0.008f, 0.06f), _matWallAccentAero, collider: false);
             CreateBox("LobbyGuideStrip_R", props, new Vector3(-7.875f, 0.004f, -4.32f), new Vector3(11.25f, 0.008f, 0.06f), _matWallAccentAero, collider: false);
 
+            // Real 3D reusable props (AGENTS.md Patch #5 — NO bare empty box lobby!)
+            SpawnWorkstation("LobbyQ_Workstation", props, new Vector3(-7.2f, 0f, -2.55f), 180f);
+            BuildOfficeChair("LobbyQ_Chair_S1", props, new Vector3(-8.8f, 0f, -11.4f), Quaternion.Euler(0f, 18f, 0f), _matTrim);
+            BuildOfficeChair("LobbyQ_Chair_S2", props, new Vector3(-5.2f, 0f, -11.4f), Quaternion.Euler(0f, -12f, 0f), _matTrim);
+            BuildOfficeChair("LobbyQ_Chair_N1", props, new Vector3(2.8f, 0f, -10.8f), Quaternion.Euler(0f, -125f, 0f), _matTrim);
+
+            // Staged headless mannequins materializing silently as walls decay into Act 3!
+            var midGroup = new GameObject("MidStage_Mannequins");
+            midGroup.transform.SetParent(horror, false);
+            SpawnMannequin("LobbyQ_Mannequin_ColS", midGroup.transform, new Vector3(-1.3f, 0f, -8.8f), -78f, 0);
+            SpawnMannequin("LobbyQ_Mannequin_ColN", midGroup.transform, new Vector3(-1.3f, 0f, -3.2f), -102f, 1);
+            midHorrorList.Add(midGroup);
+
+            var lateGroup = new GameObject("LateStage_Horror");
+            lateGroup.transform.SetParent(horror, false);
+            SpawnMannequin("LobbyQ_Mannequin_Desk", lateGroup.transform, new Vector3(-6.2f, 0f, 0.1f), 180f, 2);
+            SpawnMannequin("LobbyQ_Mannequin_EastExit", lateGroup.transform, new Vector3(4.3f, 0f, -6.0f), -90f, 1);
+            lateHorrorList.Add(lateGroup);
+
             var hotelPlate = GameObject.CreatePrimitive(PrimitiveType.Quad);
             hotelPlate.name = "HotelSignPlate";
             hotelPlate.transform.SetParent(props, false);
@@ -786,6 +825,10 @@ namespace AllOfTheLights.Editor
             hotelPlate.GetComponent<Renderer>().sharedMaterial = _matHotelSignFace;
             Object.DestroyImmediate(hotelPlate.GetComponent<Collider>());
 
+            // Swap clean Hotel lobby materials strictly inside Floor_09B_FakeLobby to our real-time
+            // world-space morphing PBR materials (clean Hotel -> Act 3 brutalist decay!)
+            ApplyLobbyMorphMaterials(root);
+
             Vector3[] lobbyLights = { new(-11.2f, 3.08f, -6.0f), new(-6.0f, 3.08f, -6.0f), new(-0.5f, 3.08f, -6.0f), new(3.8f, 3.08f, -6.0f), new(-6.0f, 3.08f, -1.6f) };
             for (int i = 0; i < lobbyLights.Length; i++)
             {
@@ -794,7 +837,9 @@ namespace AllOfTheLights.Editor
                 var mpb = new MaterialPropertyBlock();
                 mpb.SetColor("_BaseColor", ArtPalette.LightElevatorCabin);
                 mpb.SetColor("_EmissionColor", ArtPalette.LightElevatorCabin * 2.15f);
-                fix.GetComponent<Renderer>().SetPropertyBlock(mpb);
+                var fixRend = fix.GetComponent<Renderer>();
+                fixRend.SetPropertyBlock(mpb);
+                fixRenderers.Add(fixRend);
 
                 var lGo = new GameObject($"LobbyLight_{i + 1}");
                 lGo.transform.SetParent(lights, false);
@@ -813,11 +858,119 @@ namespace AllOfTheLights.Editor
             dreadHum.transform.localPosition = new Vector3(4.5f, 1.6f, -6.0f);
             dreadHum.AddComponent<AmbientHumSource>().Configure(58f, 0.14f, 12f, is3D: true);
 
-            root.AddComponent<Floor9BrickLobbyTwist>().Configure(glassSwapList, brickSwapList, twistLights);
+            var twist = root.AddComponent<Floor9BrickLobbyTwist>();
+            twist.Configure(glassSwapList, brickSwapList, twistLights);
+            twist.ConfigureExtended(sideGlassList, sideShutterList, midHorrorList, lateHorrorList, moonList, fixRenderers, hotelPlate);
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(null, null, null, null, moonList);
             return SaveAndDestroyPrefab(root, $"{PrefabDir}/Floor_09B_FakeLobby.prefab");
+        }
+
+        private static void ApplyLobbyMorphMaterials(GameObject root)
+        {
+            Shader morphShader = Shader.Find("AllOfTheLights/LobbyTransitionMorph");
+            if (morphShader == null)
+            {
+                Debug.LogWarning("[LobbyMorph] Shader AllOfTheLights/LobbyTransitionMorph not found!");
+                return;
+            }
+            EnsureDirectory("Assets/_Project/Materials/Act3/LobbyMorph");
+
+            var mWall = CreateMorphMat(
+                "Assets/_Project/Materials/Act3/LobbyMorph/Mat_Morph_LobbyWall.mat", morphShader,
+                texA: _tex.PbrAct1Wall.Albedo, normA: _tex.PbrAct1Wall.Normal, colA: ArtPalette.WallSterileWhite, smoothA: 0.05f, metA: 0f, tileA: 0.34f, bumpA: 0.42f,
+                texB: _tex.PbrAct2Floor.Albedo, normB: _tex.PbrAct2Floor.Normal, colB: new Color(0.95f, 0.96f, 0.94f), smoothB: 0.11f, metB: 0f, tileB: 0.44f, bumpB: 0.74f,
+                edgeTint: new Color(0.36f, 0.10f, 0.07f), edgeDarken: 0.72f);
+
+            var mFloor = CreateMorphMat(
+                "Assets/_Project/Materials/Act3/LobbyMorph/Mat_Morph_LobbyFloor.mat", morphShader,
+                texA: _tex.PbrAct2DirtyTiles.Albedo != null ? _tex.PbrAct2DirtyTiles.Albedo : _tex.FloorTiles,
+                normA: _tex.PbrAct2DirtyTiles.Normal,
+                colA: ArtPalette.FloorLinoleum, smoothA: 0.11f, metA: 0f, tileA: 0.48f, bumpA: 0.36f,
+                texB: _tex.PbrAct2Floor.Albedo, normB: _tex.PbrAct2Floor.Normal,
+                colB: new Color(0.90f, 0.92f, 0.93f), smoothB: 0.24f, metB: 0.04f, tileB: 0.46f, bumpB: 0.82f,
+                edgeTint: new Color(0.30f, 0.09f, 0.06f), edgeDarken: 0.74f);
+
+            var mCeiling = CreateMorphMat(
+                "Assets/_Project/Materials/Act3/LobbyMorph/Mat_Morph_LobbyCeiling.mat", morphShader,
+                texA: _tex.PbrAct1Ceiling.Albedo != null ? _tex.PbrAct1Ceiling.Albedo : _tex.CeilingGrid,
+                normA: _tex.PbrAct1Ceiling.Normal,
+                colA: ArtPalette.CeilingAcoustic, smoothA: 0.04f, metA: 0f, tileA: 0.46f, bumpA: 0.45f,
+                texB: _tex.PbrAct2Floor.Albedo, normB: _tex.PbrAct2Floor.Normal,
+                colB: new Color(0.68f, 0.70f, 0.71f), smoothB: 0.08f, metB: 0f, tileB: 0.42f, bumpB: 0.68f,
+                edgeTint: new Color(0.20f, 0.10f, 0.08f), edgeDarken: 0.58f);
+
+            var mTrim = CreateMorphMat(
+                "Assets/_Project/Materials/Act3/LobbyMorph/Mat_Morph_LobbyTrim.mat", morphShader,
+                texA: _tex.PbrAct1Wall.Albedo, normA: _tex.PbrAct1Wall.Normal, colA: ArtPalette.WallTrimCharcoal, smoothA: 0.16f, metA: 0.12f, tileA: 0.6f, bumpA: 0.25f,
+                texB: _tex.PbrAct2Rust.Albedo, normB: _tex.PbrAct2Rust.Normal, colB: new Color(0.88f, 0.50f, 0.36f), smoothB: 0.14f, metB: 0.28f, tileB: 0.72f, bumpB: 0.78f,
+                edgeTint: new Color(0.36f, 0.12f, 0.06f), edgeDarken: 0.52f);
+
+            var mAccent = CreateMorphMat(
+                "Assets/_Project/Materials/Act3/LobbyMorph/Mat_Morph_LobbyAccent.mat", morphShader,
+                texA: _tex.PbrAct1Wall.Albedo, normA: _tex.PbrAct1Wall.Normal, colA: ArtPalette.WallAccentAero, smoothA: 0.24f, metA: 0.08f, tileA: 0.6f, bumpA: 0.18f,
+                texB: _tex.PbrAct2Rust.Albedo, normB: _tex.PbrAct2Rust.Normal, colB: new Color(0.80f, 0.38f, 0.26f), smoothB: 0.12f, metB: 0.24f, tileB: 0.72f, bumpB: 0.80f,
+                edgeTint: new Color(0.35f, 0.08f, 0.06f), edgeDarken: 0.58f);
+
+            var mRug = CreateMorphMat(
+                "Assets/_Project/Materials/Act3/LobbyMorph/Mat_Morph_LobbyRug.mat", morphShader,
+                texA: _tex.PbrAct1Carpet.Albedo, normA: _tex.PbrAct1Carpet.Normal, colA: new Color(0.72f, 0.77f, 0.84f), smoothA: 0.06f, metA: 0f, tileA: 0.65f, bumpA: 0.55f,
+                texB: _tex.PbrAct2Floor.Albedo, normB: _tex.PbrAct2Floor.Normal, colB: new Color(0.56f, 0.48f, 0.46f), smoothB: 0.24f, metB: 0f, tileB: 0.50f, bumpB: 0.82f,
+                edgeTint: new Color(0.30f, 0.07f, 0.06f), edgeDarken: 0.68f);
+
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var sm = r.sharedMaterial;
+                if (sm == null) continue;
+                if (sm == _matWall) r.sharedMaterial = mWall;
+                else if (sm == _matFloor) r.sharedMaterial = mFloor;
+                else if (sm == _matCeiling) r.sharedMaterial = mCeiling;
+                else if (sm == _matTrim) r.sharedMaterial = mTrim;
+                else if (sm == _matWallAccentAero) r.sharedMaterial = mAccent;
+                else if (sm == _matCarpetLobby) r.sharedMaterial = mRug;
+            }
+        }
+
+        private static Material CreateMorphMat(
+            string path, Shader shader,
+            Texture2D texA, Texture2D normA, Color colA, float smoothA, float metA, float tileA, float bumpA,
+            Texture2D texB, Texture2D normB, Color colB, float smoothB, float metB, float tileB, float bumpB,
+            Color edgeTint, float edgeDarken)
+        {
+            var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                UnityEditor.AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+
+            if (texA != null) mat.SetTexture("_BaseMapA", texA);
+            if (normA != null) mat.SetTexture("_BumpMapA", normA);
+            mat.SetColor("_ColorA", colA);
+            mat.SetFloat("_SmoothnessA", smoothA);
+            mat.SetFloat("_MetallicA", metA);
+            mat.SetFloat("_TileScaleA", tileA);
+            mat.SetFloat("_BumpScaleA", bumpA);
+
+            if (texB != null) mat.SetTexture("_BaseMapB", texB);
+            if (normB != null) mat.SetTexture("_BumpMapB", normB);
+            mat.SetColor("_ColorB", colB);
+            mat.SetFloat("_SmoothnessB", smoothB);
+            mat.SetFloat("_MetallicB", metB);
+            mat.SetFloat("_TileScaleB", tileB);
+            mat.SetFloat("_BumpScaleB", bumpB);
+
+            mat.SetColor("_EdgeTint", edgeTint);
+            mat.SetFloat("_EdgeDarken", edgeDarken);
+            mat.SetFloat("_NoiseScale", 0.58f);
+            mat.SetFloat("_NoiseAmplitude", 3.8f);
+            UnityEditor.EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         // =========================================================================
