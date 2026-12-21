@@ -11,7 +11,7 @@ namespace AllOfTheLights
         [SerializeField] private Light warningLight;
         [SerializeField] private Renderer warningStripRenderer;
         [SerializeField] private ParticleSystem smokePlume;
-        [SerializeField] private float emitForwardOffset = 0.75f;
+        [SerializeField] private float emitForwardOffset = 0.65f;
         [SerializeField] private Color activeWarningColor = ArtPalette.SignalDanger * 2.8f;
 
         private MaterialPropertyBlock _mpb;
@@ -81,7 +81,7 @@ namespace AllOfTheLights
 
             var plumeGo = new GameObject("VentSmokePlume");
             plumeGo.transform.SetParent(transform, false);
-            plumeGo.transform.localPosition = new Vector3(0f, -0.05f, 0.16f);
+            plumeGo.transform.localPosition = new Vector3(0f, -0.04f, 0.08f);
             plumeGo.transform.localRotation = Quaternion.identity;
 
             smokePlume = plumeGo.AddComponent<ParticleSystem>();
@@ -103,7 +103,7 @@ namespace AllOfTheLights
 
             var shape = smokePlume.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(1.15f, 0.45f, 0.12f);
+            shape.scale = new Vector3(0.76f, 0.66f, 0.08f);
 
             var sizeOverLifetime = smokePlume.sizeOverLifetime;
             sizeOverLifetime.enabled = true;

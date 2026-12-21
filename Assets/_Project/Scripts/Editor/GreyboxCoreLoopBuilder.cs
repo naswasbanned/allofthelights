@@ -69,6 +69,11 @@ namespace AllOfTheLights.Editor
         private static Material _matChainLink;
         private static Material _matStairsOpenFace;
 
+        // HD Weathered Poison Wall Vent (uploaded Unity_WallVent_Poison_Prop.zip)
+        private static GameObject _hdVentModel;
+        private static Material _matWallVentGrille;
+        private static Material _matVentDarkInterior;
+
         // Active material swap context so CreateWallSegment/CreateDoor/CreateWindowWall can build clean Act 1 OR Act 2 geometry!
         private static Material _activeWallMat;
         private static Material _activeDoorMat;
@@ -99,6 +104,7 @@ namespace AllOfTheLights.Editor
             CreateMaterials();
             BuildReusablePropPrefabs();
             PrepareSwitchAssets();
+            PrepareHdVentAssets();
 
             var configs = CreateFloorConfigPresets();
             var narratorLines = CreateNarratorLines();
@@ -371,6 +377,7 @@ namespace AllOfTheLights.Editor
                 d.overrideTargetFloorIndex = 11; // Routes straight into Act 3 Floor 10!
                 d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.floorConfig = configs.lobby;
@@ -398,6 +405,7 @@ namespace AllOfTheLights.Editor
                 d.overrideTargetFloorIndex = -1;
                 d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.floorConfig = configs.act3Fast10;
@@ -424,6 +432,7 @@ namespace AllOfTheLights.Editor
                 d.overrideTargetFloorIndex = -1;
                 d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.floorConfig = configs.act3Fast11;
@@ -450,6 +459,7 @@ namespace AllOfTheLights.Editor
                 d.overrideTargetFloorIndex = -1;
                 d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.floorConfig = configs.act3Spiral12;
@@ -476,6 +486,7 @@ namespace AllOfTheLights.Editor
                 d.overrideTargetFloorIndex = -1;
                 d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = true;
                 d.unlockExitStairsOnEscape = true;
                 d.floorConfig = configs.act3Climax13;
@@ -1426,7 +1437,7 @@ namespace AllOfTheLights.Editor
             _matProp = CreateOrUpdateMat($"{MatDir}/Mat_Prop.mat", urpLit, ArtPalette.PropMutedSlate, 0.12f, 0.02f,
                 baseMap: _tex.PbrAct1DoorWood.Albedo, normalMap: _tex.PbrAct1DoorWood.Normal, bumpScale: 0.22f, matteDiffuse: true);
 
-            _matVent = CreateOrUpdateMat($"{MatDir}/Mat_VentWarning.mat", urpLit, Color.white, 0.16f, 0.08f, baseMap: _tex.HazardStripes, tiling: new Vector2(4f, 1f), matteDiffuse: true);
+            _matVent = CreateOrUpdateMat($"{MatDir}/Mat_VentWarning.mat", urpLit, Color.white, 0.16f, 0.08f, baseMap: _tex.HazardStripes, tiling: new Vector2(3.0f, 0.28f), matteDiffuse: true);
             _matFixture = CreateOrUpdateMat($"{MatDir}/Mat_FixtureEmissive.mat", urpLit, ArtPalette.LightOffice, 0.10f, 0.0f, enableEmission: true, matteDiffuse: true);
             _matEmissiveGeneric = CreateOrUpdateMat($"{MatDir}/Mat_EmissivePanel.mat", urpLit, ArtPalette.UiTextPrimary, 0.16f, 0.0f, enableEmission: true, matteDiffuse: true);
 
@@ -1878,38 +1889,93 @@ namespace AllOfTheLights.Editor
             return sw;
         }
 
+        private static void PrepareHdVentAssets()
+        {
+            const string ventTexDir = "Assets/_Project/Textures/FogVent";
+            const string ventObjPath = "Assets/_Project/Models/FogVent/WallVent_PoisonGrille.obj";
+            if (!File.Exists(ventObjPath)) return;
+
+            ConfigureElevTexture($"{ventTexDir}/WallVent_Albedo.png", isNormal: false, isLinear: false);
+            ConfigureElevTexture($"{ventTexDir}/WallVent_MetallicSmoothness.png", isNormal: false, isLinear: true);
+            ConfigureElevTexture($"{ventTexDir}/WallVent_Normal.png", isNormal: true, isLinear: true);
+
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            _matWallVentGrille = CreateOrUpdatePackedMetalMat(
+                $"{MatDir}/Mat_WallVentGrille.mat", urpLit,
+                Color.white,
+                LoadTex($"{ventTexDir}/WallVent_Albedo.png"),
+                LoadTex($"{ventTexDir}/WallVent_MetallicSmoothness.png"),
+                LoadTex($"{ventTexDir}/WallVent_Normal.png"),
+                bumpScale: 0.72f, tiling: Vector2.one, metallicMul: 0.90f, smoothnessMul: 0.85f);
+
+            _matVentDarkInterior = CreateOrUpdateMat(
+                $"{MatDir}/Mat_VentDarkInterior.mat", urpLit,
+                new Color(0.04f, 0.04f, 0.04f, 1f), smoothness: 0.12f, metallic: 0.0f, matteDiffuse: true);
+
+            AssetDatabase.ImportAsset(ventObjPath, ImportAssetOptions.ForceSynchronousImport);
+            var importer = AssetImporter.GetAtPath(ventObjPath) as ModelImporter;
+            if (importer != null)
+            {
+                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+                importer.isReadable = true;
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "Mat_WallVentGrille"), _matWallVentGrille);
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "Mat_VentDarkInterior"), _matVentDarkInterior);
+                importer.SaveAndReimport();
+            }
+            _hdVentModel = AssetDatabase.LoadAssetAtPath<GameObject>(ventObjPath);
+        }
+
         private static FogVent BuildFogVent(string name, Transform parent, Vector3 pos, Quaternion rot, bool wideWarningSignage = false)
         {
+            if (_hdVentModel == null) PrepareHdVentAssets();
+
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.position = pos;
             go.transform.rotation = rot;
 
-            CreateBox("DuctCollar", go.transform, new Vector3(0f, 0f, 0.08f), new Vector3(1.52f, 0.84f, 0.24f), _matElevator, collider: false);
-            CreateBox("DarkShaftInterior", go.transform, new Vector3(0f, 0f, 0.14f), new Vector3(1.30f, 0.62f, 0.16f), _matFrame, collider: false);
-
-            for (int i = 0; i < 5; i++)
+            // Uploaded HD weathered rusted twin-louver wall vent (32cm x 32cm x 1.5cm -> scaled 3.25x = 1.04m x 1.04m x 0.05m flush!)
+            if (_hdVentModel != null)
             {
-                float yOff = Mathf.Lerp(-0.22f, 0.22f, i / 4f);
-                var slat = CreateBox($"Louver_{i + 1}", go.transform, new Vector3(0f, yOff, 0.21f), new Vector3(1.28f, 0.035f, 0.10f), _matElevator, collider: false);
-                slat.transform.localRotation = Quaternion.Euler(28f, 0f, 0f);
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(_hdVentModel);
+                inst.name = "Vent_HD_Grille";
+                inst.transform.SetParent(go.transform, false);
+                inst.transform.localPosition = new Vector3(0f, 0f, -0.042f); // Flush against solid wall behind!
+                inst.transform.localRotation = Quaternion.identity;
+                inst.transform.localScale = Vector3.one * 3.25f;
+
+                foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.shadowCastingMode = ShadowCastingMode.Off; // Wall behind already casts TwoSided shadows!
+                    var sm = r.sharedMaterials;
+                    bool changed = false;
+                    for (int i = 0; i < sm.Length; i++)
+                    {
+                        if (sm[i] == null) continue;
+                        string mn = sm[i].name.Replace(" (Instance)", "").Trim();
+                        if (mn == "Mat_WallVentGrille") { sm[i] = _matWallVentGrille; changed = true; }
+                        else if (mn == "Mat_VentDarkInterior") { sm[i] = _matVentDarkInterior; changed = true; }
+                    }
+                    if (changed) r.sharedMaterials = sm;
+                }
             }
 
-            float barW = wideWarningSignage ? 2.40f : 1.58f;
-            float barH = wideWarningSignage ? 0.15f : 0.11f;
-            CreateBox("WarningBar_Top", go.transform, new Vector3(0f, 0.48f, 0.12f), new Vector3(barW, barH, 0.20f), _matVent, collider: false);
-            CreateBox("WarningBar_Bottom", go.transform, new Vector3(0f, -0.48f, 0.12f), new Vector3(barW, barH * 0.85f, 0.20f), _matVent, collider: false);
-            if (wideWarningSignage)
-            {
-                CreateBox("WarningWing_L", go.transform, new Vector3(-1.05f, 0f, 0.08f), new Vector3(0.28f, 0.88f, 0.06f), _matVent, collider: false);
-                CreateBox("WarningWing_R", go.transform, new Vector3(1.05f, 0f, 0.08f), new Vector3(0.28f, 0.88f, 0.06f), _matVent, collider: false);
-            }
+            // Clean flush industrial mounting — exact width matching the 1.04m weathered poison vent (zero stretched barcode wings!)
+            float ventSpan = 1.06f;
+            float barW = wideWarningSignage ? 1.08f : 1.04f;
+            float barH = wideWarningSignage ? 0.095f : 0.075f;
+            CreateBox("WarningBar_Top", go.transform, new Vector3(0f, 0.56f, -0.020f), new Vector3(barW, barH, 0.045f), _matVent, collider: false);
+            CreateBox("WarningBar_Bottom", go.transform, new Vector3(0f, -0.56f, -0.020f), new Vector3(barW, barH, 0.045f), _matVent, collider: false);
+            // Thin dark steel gasket trim framing left & right edges cleanly so vent sits recessed & grounded
+            CreateBox("VentTrim_L", go.transform, new Vector3(-ventSpan * 0.5f, 0f, -0.032f), new Vector3(0.035f, 1.06f, 0.030f), _matFrame, collider: false);
+            CreateBox("VentTrim_R", go.transform, new Vector3(ventSpan * 0.5f, 0f, -0.032f), new Vector3(0.035f, 1.06f, 0.030f), _matFrame, collider: false);
 
-            var strip = CreateBox("WarningBeacon", go.transform, new Vector3(0f, -0.56f, 0.16f), new Vector3(0.68f, 0.09f, 0.09f), _matEmissiveGeneric, collider: false);
+            var strip = CreateBox("WarningBeacon", go.transform, new Vector3(0f, -0.635f, -0.005f), new Vector3(0.54f, 0.055f, 0.05f), _matFrame, collider: false);
 
             var lGo = new GameObject("WarningLight");
             lGo.transform.SetParent(go.transform, false);
-            lGo.transform.localPosition = new Vector3(0f, -0.45f, 0.42f);
+            lGo.transform.localPosition = new Vector3(0f, -0.50f, 0.28f);
             lGo.transform.localRotation = Quaternion.Euler(32f, 0f, 0f); // Aims outward & down into room, away from wall
             var l = lGo.AddComponent<Light>();
             LightingStandards.ApplyZeroLeakSpot(

@@ -33,6 +33,7 @@ MonoBehaviour:
   overrideTargetFloorIndex: -1
   panelAnomalyPulse: 1
   lockOutLobbyButton: 1
+  useWildcardQuestionPanel: 1
   jamElevatorOnEscape: 1
   unlockExitStairsOnEscape: 1
   overrideSpawnPoint: 0

@@ -133,7 +133,7 @@ namespace AllOfTheLights.Editor
                 mannequin1 = BuildSinglePropPrefab("Prop_Mannequin_01_TripodArms", $"{PropsModelDir}/Mannequins/Mannequin_01_TripodArms.obj", mats,
                     addCapsuleCol: true, capHeight: 1.61f, capRadius: 0.24f),
                 mannequin2 = BuildSinglePropPrefab("Prop_Mannequin_02_HeadArmsPedestal", $"{PropsModelDir}/Mannequins/Mannequin_02_HeadArmsPedestal.obj", mats,
-                    addCapsuleCol: true, capHeight: 1.73f, capRadius: 0.24f),
+                    addCapsuleCol: true, capHeight: 1.52f, capRadius: 0.24f, addWalnutNeckCap: true),
                 mannequin3 = BuildSinglePropPrefab("Prop_Mannequin_03_ArmlessSquareBase", $"{PropsModelDir}/Mannequins/Mannequin_03_ArmlessSquareBase.obj", mats,
                     addCapsuleCol: true, capHeight: 1.61f, capRadius: 0.22f)
             };
@@ -210,7 +210,8 @@ namespace AllOfTheLights.Editor
             Vector3 colSize = default,
             bool addCapsuleCol = false,
             float capHeight = 1.65f,
-            float capRadius = 0.24f)
+            float capRadius = 0.24f,
+            bool addWalnutNeckCap = false)
         {
             // 1. Copy/import .mtl files & clear old remaps, then split multi-material slots cleanly!
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -257,6 +258,20 @@ namespace AllOfTheLights.Editor
                     }
                 }
                 if (changed) r.sharedMaterials = sm;
+            }
+
+            if (addWalnutNeckCap && mats.TryGetValue("Mat_DarkWalnutWood", out var walnutMat))
+            {
+                // Sleek flat dress-form neck plug sealing the headless torso cleanly!
+                var neckCap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                neckCap.name = "NeckCap";
+                neckCap.transform.SetParent(root.transform, false);
+                neckCap.transform.localPosition = new Vector3(0f, 1.498f, 0f);
+                neckCap.transform.localScale = new Vector3(0.095f, 0.012f, 0.095f);
+                var ncr = neckCap.GetComponent<Renderer>();
+                ncr.sharedMaterial = walnutMat;
+                ncr.shadowCastingMode = ShadowCastingMode.TwoSided;
+                Object.DestroyImmediate(neckCap.GetComponent<Collider>());
             }
 
             if (addBoxCol)

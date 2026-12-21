@@ -159,9 +159,15 @@ namespace AllOfTheLights
 
             var glm = GameLoopManager.Instance;
             ResolveNextTarget(glm);
+
+            // On Floors 10–13 (NOT Lobby? before the brick reveal!), buttons stay "?" right from floor arrival.
+            var cur = glm != null ? glm.CurrentFloor : null;
+            bool startWildcard = cur != null && cur.useWildcardQuestionPanel && !cur.isSafeLobby;
+            buttonPanel?.SetWildcardQuestionMode(startWildcard, unlockedAtStart, jammed: false);
+
             RefreshPanelButtonStates();
             UpdateHallLantern(unlockedAtStart, _targetUsesAnomaly);
-            SetFloorDisplay(floorCode, unlockedAtStart ? ArtPalette.LightElevatorCabin : ArtPalette.UiTextMuted);
+            SetFloorDisplay(startWildcard ? "?" : floorCode, unlockedAtStart ? ArtPalette.LightElevatorCabin : ArtPalette.UiTextMuted);
         }
 
         /// <summary>
@@ -174,6 +180,7 @@ namespace AllOfTheLights
             _isJammed = true;
             _escapeUnlocked = false;
             SetThroughWallHighlight(false);
+            buttonPanel?.SetWildcardQuestionMode(true, unlocked: false, jammed: true);
             buttonPanel?.SetPanelUnlockedVisual(false, anomalyMode: true);
             UpdateHallLantern(true, anomaly: true);
             SetFloorDisplay("ERR", ArtPalette.SignalDanger);
@@ -209,7 +216,28 @@ namespace AllOfTheLights
             var glm = GameLoopManager.Instance;
             ResolveNextTarget(glm);
 
-            // If destination floor is a hidden story button (e.g. Floor 9B "?" exit), expand the modular steel panel NOW!
+            var cur = glm != null ? glm.CurrentFloor : null;
+            bool wildcardMode = cur != null && cur.useWildcardQuestionPanel;
+            if (!wildcardMode && glm != null && _targetFloorIndex >= 0 && glm.FloorSequence != null && _targetFloorIndex < glm.FloorSequence.Count)
+            {
+                var targetDef = glm.FloorSequence[_targetFloorIndex];
+                if (targetDef != null && targetDef.useWildcardQuestionPanel)
+                    wildcardMode = true;
+            }
+
+            if (wildcardMode && buttonPanel != null)
+            {
+                // User revision: NEVER add extra buttons/rows after Lobby? — morph ALL 10 existing buttons into "?" with ONE big trigger!
+                buttonPanel.SetWildcardQuestionMode(true, unlocked: true, jammed: false);
+                _targetUsesAnomaly = true;
+                SetFloorDisplay("?", ArtPalette.ElevatorButtonAlert);
+                ProceduralAudioBank.PlayElevatorPanelExpand(transform.position);
+                UpdateHallLantern(true, true);
+                ProceduralAudioBank.PlayElevatorDing(transform.position);
+                return;
+            }
+
+            // If destination floor is a hidden story button (non-wildcard), expand panel normally
             bool spawnedDynamic = false;
             if (glm != null && _targetFloorIndex >= 0 && glm.FloorSequence != null && _targetFloorIndex < glm.FloorSequence.Count)
             {
@@ -222,7 +250,6 @@ namespace AllOfTheLights
             }
             else if (glm != null && !glm.HasNextFloor && buttonPanel != null)
             {
-                // Act 2 Climax (Floor 9B Brick Lobby): spawn ominous crimson "?" button so player presses it to finish Act 2!
                 buttonPanel.AddDynamicFloorButton(999, "?", anomalyPulse: true, playSfx: true);
                 _targetFloorIndex = 999;
                 _targetUsesAnomaly = true;
@@ -233,12 +260,35 @@ namespace AllOfTheLights
             UpdateHallLantern(true, _targetUsesAnomaly || spawnedDynamic);
 
             // Arm story auto-press (e.g. Floor 9 presses "L" automatically once player steps back in the lift!)
-            if (glm != null && glm.CurrentFloor != null && glm.CurrentFloor.autoSelectNextFloor)
+            if (cur != null && cur.autoSelectNextFloor)
             {
                 _autoSelectArmed = true;
             }
 
             ProceduralAudioBank.PlayElevatorDing(transform.position);
+        }
+
+        public void HandleWildcardPanelClicked(GameObject interactor)
+        {
+            if (_isTransitioning) return;
+            var glm = GameLoopManager.Instance;
+
+            if (_isJammed)
+            {
+                ProceduralAudioBank.PlayElevatorLocked(transform.position);
+                FlashIndicatorRejected("ERR");
+                return;
+            }
+
+            if (!_escapeUnlocked)
+            {
+                ProceduralAudioBank.PlayElevatorLocked(transform.position);
+                glm?.NotifyElevatorLockedPressed();
+                return;
+            }
+
+            StopAutoSelect();
+            StartRideOrComplete(glm, _targetFloorIndex, null);
         }
 
         /// <summary>
@@ -296,6 +346,7 @@ namespace AllOfTheLights
             if (buttonPanel == null) return;
 
             buttonPanel.SetPanelUnlockedVisual(_escapeUnlocked, _targetUsesAnomaly);
+            if (buttonPanel.IsWildcardActive) return;
 
             var floorBtns = buttonPanel.FloorButtons;
             for (int i = 0; i < floorBtns.Count; i++)

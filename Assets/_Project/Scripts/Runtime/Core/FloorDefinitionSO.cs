@@ -49,6 +49,8 @@ namespace AllOfTheLights
         [Header("Act 3 / Story Override Hooks")]
         [Tooltip("When true, pressing Lobby 'L' button on the elevator flashes red and refuses/locks out (UPD-004).")]
         public bool lockOutLobbyButton = false;
+        [Tooltip("When true (Lobby? reveal onward through Act 3), all existing elevator floor buttons turn into '?' with ONE big combined click trigger (no extra rows added!).")]
+        public bool useWildcardQuestionPanel = false;
         [Tooltip("When true (Floor 13 Climax / Idea #3), turning off the last switch jams the elevator closed instead of opening it.")]
         public bool jamElevatorOnEscape = false;
         [Tooltip("When true (Floor 13 Climax / Idea #3), turning off the last switch unlocks the Emergency Exit Stairs door for kick-open.")]

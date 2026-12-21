@@ -53,12 +53,17 @@ namespace AllOfTheLights
 
         private int _initialButtonCount;
         private readonly List<int> _initialFloorIndices = new List<int>();
+        private readonly List<string> _originalFloorLabels = new List<string>();
+        private ElevatorWildcardTrigger _wildcardTrigger;
+        private BoxCollider _wildcardCollider;
+        private bool _wildcardActive;
         private MaterialPropertyBlock _statusMpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         public IReadOnlyList<ElevatorButton> FloorButtons => floorButtons;
         public IReadOnlyList<ElevatorButton> ServiceButtons => serviceButtons;
+        public bool IsWildcardActive => _wildcardActive;
 
         public void ConfigureAssets(
             ElevatorController elev,
@@ -97,10 +102,103 @@ namespace AllOfTheLights
             _statusMpb = new MaterialPropertyBlock();
             _initialButtonCount = floorButtons.Count;
             _initialFloorIndices.Clear();
+            _originalFloorLabels.Clear();
             for (int i = 0; i < floorButtons.Count; i++)
             {
                 if (floorButtons[i] != null)
+                {
                     _initialFloorIndices.Add(floorButtons[i].FloorIndex);
+                    _originalFloorLabels.Add(floorButtons[i].ButtonLabel);
+                }
+            }
+            EnsureWildcardTrigger();
+            if (_wildcardCollider != null) _wildcardCollider.enabled = false;
+        }
+
+        private void EnsureWildcardTrigger()
+        {
+            if (_wildcardTrigger != null && _wildcardCollider != null) return;
+            Transform existing = transform.Find("WildcardPanelTrigger");
+            GameObject go;
+            if (existing != null)
+            {
+                go = existing.gameObject;
+            }
+            else
+            {
+                go = new GameObject("WildcardPanelTrigger");
+                go.transform.SetParent(transform, false);
+            }
+
+            int rows = Mathf.Max(1, Mathf.CeilToInt(floorButtons.Count / (float)columns));
+            float totalW = columns * columnSpacing + 0.012f;
+            float totalH = rows * rowHeight + 0.012f;
+            float centerY = -((rows - 1) * rowHeight) * 0.5f;
+
+            go.transform.localPosition = new Vector3(0f, centerY, panelFrontZ + 0.008f);
+            go.transform.localRotation = Quaternion.identity;
+
+            _wildcardCollider = go.GetComponent<BoxCollider>();
+            if (_wildcardCollider == null) _wildcardCollider = go.AddComponent<BoxCollider>();
+            _wildcardCollider.center = Vector3.zero;
+            _wildcardCollider.size = new Vector3(totalW, totalH, 0.022f);
+
+            _wildcardTrigger = go.GetComponent<ElevatorWildcardTrigger>();
+            if (_wildcardTrigger == null) _wildcardTrigger = go.AddComponent<ElevatorWildcardTrigger>();
+            _wildcardTrigger.Configure(elevator, this);
+        }
+
+        /// <summary>
+        /// Transforms all existing floor buttons into "?" with ONE single large clickable trigger
+        /// (no extra rows or buttons added!). Restores original L, 1..9 labels when turned off.
+        /// </summary>
+        public void SetWildcardQuestionMode(bool active, bool unlocked, bool jammed)
+        {
+            _wildcardActive = active;
+            EnsureWildcardTrigger();
+
+            for (int i = 0; i < floorButtons.Count; i++)
+            {
+                var btn = floorButtons[i];
+                if (btn == null) continue;
+
+                var col = btn.GetComponent<BoxCollider>();
+                if (col != null) col.enabled = !active;
+
+                if (active)
+                {
+                    btn.SetLabel("?");
+                    if (jammed)
+                        btn.SetButtonState(ElevatorButtonState.TargetAnomaly);
+                    else if (unlocked)
+                        btn.SetButtonState(ElevatorButtonState.TargetAnomaly);
+                    else
+                        btn.SetButtonState(ElevatorButtonState.Idle);
+                }
+                else
+                {
+                    if (i < _originalFloorLabels.Count)
+                        btn.SetLabel(_originalFloorLabels[i]);
+                }
+            }
+
+            if (_wildcardCollider != null)
+                _wildcardCollider.enabled = active;
+        }
+
+        public void AnimateWildcardPressAll()
+        {
+            bool playClick = true;
+            for (int i = 0; i < floorButtons.Count; i++)
+            {
+                var btn = floorButtons[i];
+                if (btn == null) continue;
+                btn.SetButtonState(ElevatorButtonState.Pressed, latchedDown: true);
+                if (playClick)
+                {
+                    btn.AnimatePress(holdDown: true, isAutoPress: true);
+                    playClick = false;
+                }
             }
         }
 
