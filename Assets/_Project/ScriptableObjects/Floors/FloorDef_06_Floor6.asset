@@ -16,7 +16,7 @@ MonoBehaviour:
   floorDisplayCode: 6
   floorTitle: "Floor 6 \xB7 Uncanny Hall"
   description: 'Act 2 (Option A): H-Shaped Twin Wings + Glass Skybridge, stacked
-    chair towers, flickering green lights, blood drag closet, MON-02 tease.'
+    chair towers, flickering green lights, blood drag closet.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: ea7ac130341e5204eba2d28890a9d882, type: 2}
@@ -32,6 +32,9 @@ MonoBehaviour:
   autoSelectDelay: 0.75
   overrideTargetFloorIndex: -1
   panelAnomalyPulse: 0
+  lockOutLobbyButton: 0
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
   overrideSpawnPoint: 0
   spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
   spawnYaw: 90

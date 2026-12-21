@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e006f10d41ff90e45a508b40491e7f47, type: 3}
+  m_Name: FloorConfig_Act3_F11
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
+  presetName: Act3_F11 (Chain-Link Maze)
+  description: See-through wire cage labyrinth with fast fog (2.05 c/s).
+  walkSpeed: 3.5
+  sprintSpeed: 6.3
+  crouchSpeed: 1.9
+  mouseSensitivity: 0.14
+  standHeight: 1.8
+  crouchHeight: 1.05
+  standCameraY: 1.62
+  crouchCameraY: 0.9
+  ambientLitSky: {r: 0.32941177, g: 0.36862746, b: 0.4, a: 1}
+  ambientLitEquator: {r: 0.23529412, g: 0.26666668, b: 0.29411766, a: 1}
+  ambientLitGround: {r: 0.13333334, g: 0.15294118, b: 0.16862746, a: 1}
+  ambientDarkSky: {r: 0.023529412, g: 0.03529412, b: 0.05490196, a: 1}
+  ambientDarkEquator: {r: 0.015686275, g: 0.023529412, b: 0.039215688, a: 1}
+  ambientDarkGround: {r: 0.007843138, g: 0.011764706, b: 0.023529412, a: 1}
+  moonlightIntensity: 6.2
+  flashlightIntensity: 42
+  flashlightRange: 24
+  flashlightSpotAngle: 60
+  fogSpreadSpeed: 2.05
+  closedDoorDelaySeconds: 2.2
+  fogDrainSecondsToDeath: 4
+  fogBodyColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}
+  fogEdgeColor: {r: 0.08627451, g: 0.12941177, b: 0.14901961, a: 1}
+  elevatorDoorCloseDuration: 1.4
+  switchHudRevealSeconds: 2.3
+  spawnMonstersAtStart: 0
+  activeRuleIds: []

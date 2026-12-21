@@ -262,9 +262,9 @@ namespace AllOfTheLights
 
             if (phase == FloorPhase.Escaped)
             {
-                _endTitleText.text = "SHIFT PROTOTYPE COMPLETE";
+                _endTitleText.text = "ACT 3 COMPLETE";
                 _endTitleText.color = ArtPalette.SignalSafeExit;
-                _endSubtitleText.text = "Lobby → Floor 1 → Floor 2 → Floor 3 cleared.";
+                _endSubtitleText.text = "The elevator jammed. The stairs lead UP — next: Act 4 · The Reveal.";
                 _endStatsText.text =
                     $"Final Floor: {floorName} ({preset})\n" +
                     $"Total Shift Time: {totalRun:F1}s   |   Last Sprint: {escapeTime:F1}s\n" +

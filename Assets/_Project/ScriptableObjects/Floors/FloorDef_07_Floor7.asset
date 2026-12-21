@@ -16,7 +16,7 @@ MonoBehaviour:
   floorDisplayCode: 7
   floorTitle: "Floor 7 \xB7 Shadows"
   description: 'Act 2 (Option C): Staggered Pillar Shadow Hall + 6 Perimeter Alcoves,
-    mannequin silhouettes, active MON-02 hunter.'
+    mannequin silhouettes (self-driven dread).'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: a734a2729e6add24d850a285857501ed, type: 2}
@@ -32,6 +32,9 @@ MonoBehaviour:
   autoSelectDelay: 0.75
   overrideTargetFloorIndex: -1
   panelAnomalyPulse: 0
+  lockOutLobbyButton: 0
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
   overrideSpawnPoint: 0
   spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
   spawnYaw: 90

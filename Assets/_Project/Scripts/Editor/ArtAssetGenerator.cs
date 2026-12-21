@@ -48,6 +48,11 @@ namespace AllOfTheLights.Editor
             public PbrMapSet PbrAct2Rust;
             public PbrMapSet PbrAct2DarkMetal;
             public PbrMapSet PbrBrickWall;
+
+            // Act 3 Lockdown Textures
+            public Texture2D ChainLink;
+            public Texture2D WoodPlanks;
+            public Texture2D StairsOpen;
         }
 
         public static GeneratedTextures GenerateAll()
@@ -64,6 +69,9 @@ namespace AllOfTheLights.Editor
             string cookiePath = $"{TexDir}/Tex_FlashlightCookie.png";
             string bloodPath = $"{TexDir}/Tex_BloodStain.png";
             string printsPath = $"{TexDir}/Tex_BloodPrints.png";
+            string chainPath = $"{TexDir}/Tex_ChainLink.png";
+            string plankPath = $"{TexDir}/Tex_WoodPlanks.png";
+            string stairsOpenPath = $"{TexDir}/Tex_StairsOpen.png";
 
             SavePng(floorPath, BuildFloorTiles(512));
             SavePng(ceilingPath, BuildCeilingGrid(512));
@@ -71,10 +79,13 @@ namespace AllOfTheLights.Editor
             SavePng(hazardPath, BuildHazardStripes(256));
             SavePng(exitPath, BuildSignTexture(512, 128, "EXIT", ArtPalette.WallTrimCharcoal, ArtPalette.SignalSafeExit, drawBorder: true));
             SavePng(stairsPath, BuildSignTexture(512, 128, "LOCKED", ArtPalette.WallTrimCharcoal, ArtPalette.SignalDanger, drawBorder: true));
+            SavePng(stairsOpenPath, BuildSignTexture(512, 128, "STAIRS", ArtPalette.WallTrimCharcoal, ArtPalette.SignalSafeExit, drawBorder: true));
             SavePng(hotelPath, BuildSignTexture(512, 128, "HOTEL", ArtPalette.WallTrimCharcoal, ArtPalette.LightElevatorCabin, drawBorder: true));
             SavePng(cookiePath, BuildFlashlightCookie(256));
             SavePng(bloodPath, BuildBloodStainDecal(256));
             SavePng(printsPath, BuildBloodPrintsDecal(256));
+            SavePng(chainPath, BuildChainLinkTexture(256));
+            SavePng(plankPath, BuildWoodPlanksTexture(256));
 
             AssetDatabase.Refresh();
 
@@ -84,10 +95,13 @@ namespace AllOfTheLights.Editor
             ConfigureTexture(hazardPath, TextureWrapMode.Repeat, isCookie: false);
             ConfigureTexture(exitPath, TextureWrapMode.Clamp, isCookie: false);
             ConfigureTexture(stairsPath, TextureWrapMode.Clamp, isCookie: false);
+            ConfigureTexture(stairsOpenPath, TextureWrapMode.Clamp, isCookie: false);
             ConfigureTexture(hotelPath, TextureWrapMode.Clamp, isCookie: false);
             ConfigureTexture(cookiePath, TextureWrapMode.Clamp, isCookie: true);
             ConfigureTexture(bloodPath, TextureWrapMode.Clamp, isCookie: false, alphaIsTransparency: true);
             ConfigureTexture(printsPath, TextureWrapMode.Repeat, isCookie: false, alphaIsTransparency: true);
+            ConfigureTexture(chainPath, TextureWrapMode.Repeat, isCookie: false, alphaIsTransparency: true);
+            ConfigureTexture(plankPath, TextureWrapMode.Repeat, isCookie: false);
 
             return new GeneratedTextures
             {
@@ -114,7 +128,11 @@ namespace AllOfTheLights.Editor
                 PbrAct2DirtyTiles = LoadAndConfigurePbr("Tiles107"),
                 PbrAct2Rust = LoadAndConfigurePbr("Rust004"),
                 PbrAct2DarkMetal = LoadAndConfigurePbr("Metal027"),
-                PbrBrickWall = LoadAndConfigurePbr("Bricks059")
+                PbrBrickWall = LoadAndConfigurePbr("Bricks059"),
+
+                ChainLink = AssetDatabase.LoadAssetAtPath<Texture2D>(chainPath),
+                WoodPlanks = AssetDatabase.LoadAssetAtPath<Texture2D>(plankPath),
+                StairsOpen = AssetDatabase.LoadAssetAtPath<Texture2D>(stairsOpenPath)
             };
         }
 
@@ -449,6 +467,64 @@ namespace AllOfTheLights.Editor
             return ((n ^ (n >> 16)) & 0x7fffffff) / 2147483647f;
         }
 
+        private static Texture2D BuildChainLinkTexture(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color wire = ArtPalette.ChainLinkSteel;
+            int cell = 32;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int d1 = (x + y) % cell;
+                    int d2 = ((x - y) % cell + cell) % cell;
+                    bool onWire = d1 < 6 || d1 >= cell - 2 || d2 < 6 || d2 >= cell - 2;
+                    if (onWire)
+                    {
+                        float shade = 0.78f + 0.22f * ((d1 == 1 || d2 == 1) ? 1f : 0.4f);
+                        tex.SetPixel(x, y, new Color(wire.r * shade, wire.g * shade, wire.b * shade, 1f));
+                    }
+                    else
+                    {
+                        tex.SetPixel(x, y, new Color(0f, 0f, 0f, 0f));
+                    }
+                }
+            }
+            tex.Apply();
+            return tex;
+        }
+
+        private static Texture2D BuildWoodPlanksTexture(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color baseWood = ArtPalette.PlankTimberTint;
+            for (int y = 0; y < size; y++)
+            {
+                int plank = y / 64;
+                int ly = y % 64;
+                float plankTone = ((plank * 17) % 5 - 2) * 0.04f;
+                bool seam = ly < 3 || ly >= 62;
+                for (int x = 0; x < size; x++)
+                {
+                    if (seam)
+                    {
+                        tex.SetPixel(x, y, new Color(0.14f, 0.10f, 0.07f, 1f));
+                        continue;
+                    }
+                    float grain = Mathf.Sin((y + plank * 13) * 0.55f + Hash(x / 16, y / 2) * 2.2f) * 0.045f;
+                    float noise = (Hash(x / 2, y) - 0.5f) * 0.05f;
+                    float d = plankTone + grain + noise;
+                    tex.SetPixel(x, y, new Color(
+                        Mathf.Clamp01(baseWood.r + d),
+                        Mathf.Clamp01(baseWood.g + d * 0.85f),
+                        Mathf.Clamp01(baseWood.b + d * 0.72f),
+                        1f));
+                }
+            }
+            tex.Apply();
+            return tex;
+        }
+
         private static readonly Dictionary<char, string[]> Font5x7 = new Dictionary<char, string[]>
         {
             ['E'] = new[] { "#####", "#....", "#....", "####.", "#....", "#....", "#####" },
@@ -460,7 +536,10 @@ namespace AllOfTheLights.Editor
             ['C'] = new[] { ".###.", "#...#", "#....", "#....", "#....", "#...#", ".###." },
             ['K'] = new[] { "#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#" },
             ['D'] = new[] { "####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####." },
-            ['H'] = new[] { "#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" }
+            ['H'] = new[] { "#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" },
+            ['S'] = new[] { ".####", "#....", "#....", ".###.", "....#", "....#", "####." },
+            ['A'] = new[] { ".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#" },
+            ['R'] = new[] { "####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#" }
         };
     }
 }

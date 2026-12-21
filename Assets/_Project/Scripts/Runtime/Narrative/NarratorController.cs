@@ -11,7 +11,11 @@ namespace AllOfTheLights
     /// </summary>
     public class NarratorController : MonoBehaviour
     {
+        [Header("Master Toggle (UPD-002: Dumped for Self-Driven Story Pivot)")]
+        [SerializeField] private bool narratorEnabled = false;
         [SerializeField] private List<NarratorLineSO> lines = new List<NarratorLineSO>();
+
+        public bool IsEnabled => narratorEnabled;
 
         private readonly HashSet<string> _playedThisFloor = new HashSet<string>();
         private readonly Queue<NarratorLineSO> _queue = new Queue<NarratorLineSO>();
@@ -40,6 +44,18 @@ namespace AllOfTheLights
             _voiceSource.volume = 0.85f;
         }
 
+        public void SetEnabled(bool enabled)
+        {
+            narratorEnabled = enabled;
+            if (!enabled)
+            {
+                _queue.Clear();
+                if (_playbackRoutine != null) { StopCoroutine(_playbackRoutine); _playbackRoutine = null; }
+                ActiveSubtitle = string.Empty;
+                OnSubtitleHide?.Invoke();
+            }
+        }
+
         public void NotifyFloorEntered(string floorId)
         {
             _currentFloorId = floorId ?? string.Empty;
@@ -57,11 +73,13 @@ namespace AllOfTheLights
             ActiveSubtitle = string.Empty;
             OnSubtitleHide?.Invoke();
 
+            if (!narratorEnabled) return;
             Trigger(NarratorTrigger.FloorStart);
         }
 
         public void Trigger(NarratorTrigger trigger)
         {
+            if (!narratorEnabled) return;
             for (int i = 0; i < lines.Count; i++)
             {
                 var line = lines[i];

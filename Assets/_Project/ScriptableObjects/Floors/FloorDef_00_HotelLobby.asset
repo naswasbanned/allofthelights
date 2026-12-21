@@ -31,6 +31,9 @@ MonoBehaviour:
   autoSelectDelay: 0.75
   overrideTargetFloorIndex: -1
   panelAnomalyPulse: 0
+  lockOutLobbyButton: 0
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
   overrideSpawnPoint: 1
   spawnWorldPosition: {x: 1.5, y: 0.05, z: -6}
   spawnYaw: -90

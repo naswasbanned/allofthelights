@@ -36,18 +36,21 @@ namespace AllOfTheLights
         [SerializeField] private float rideTravelDuration = 2.6f;
 
         private bool _escapeUnlocked;
+        private bool _isJammed;
         private bool _isTransitioning;
         private int _currentFloorIndex;
         private int _targetFloorIndex = -1;
         private bool _targetUsesAnomaly;
         private bool _autoSelectArmed;
         private Coroutine _autoSelectRoutine;
+        private Coroutine _displayFlashRoutine;
         private AudioSource _rideAudioSource;
         private MaterialPropertyBlock _lanternMpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         public bool IsEscapeUnlocked => _escapeUnlocked;
+        public bool IsJammed => _isJammed;
         public bool IsClosing => _isTransitioning;
         public bool IsTransitioning => _isTransitioning;
         public int TargetFloorIndex => _targetFloorIndex;
@@ -84,6 +87,12 @@ namespace AllOfTheLights
         }
 
         public void SetConfig(FloorConfigSO floorConfig) => config = floorConfig;
+
+        public void RefreshAudioClips()
+        {
+            if (_rideAudioSource != null)
+                _rideAudioSource.clip = ProceduralAudioBank.ElevatorRideLoopClip;
+        }
 
         private void Awake()
         {
@@ -139,7 +148,9 @@ namespace AllOfTheLights
         public void PrepareForFloor(string floorCode, bool unlockedAtStart, int currentFloorIndex = -1)
         {
             StopAutoSelect();
+            if (_displayFlashRoutine != null) { StopCoroutine(_displayFlashRoutine); _displayFlashRoutine = null; }
             _isTransitioning = false;
+            _isJammed = false;
             _escapeUnlocked = unlockedAtStart;
             if (currentFloorIndex >= 0) _currentFloorIndex = currentFloorIndex;
 
@@ -151,6 +162,43 @@ namespace AllOfTheLights
             RefreshPanelButtonStates();
             UpdateHallLantern(unlockedAtStart, _targetUsesAnomaly);
             SetFloorDisplay(floorCode, unlockedAtStart ? ArtPalette.LightElevatorCabin : ArtPalette.UiTextMuted);
+        }
+
+        /// <summary>
+        /// Floor 13 Climax (UPD-008 / Idea #3): slams elevator doors shut and permanently jams them closed
+        /// while the Emergency Exit Stairs door unlocks for kick-open escape!
+        /// </summary>
+        public void JamClosedForClimax()
+        {
+            StopAutoSelect();
+            _isJammed = true;
+            _escapeUnlocked = false;
+            SetThroughWallHighlight(false);
+            buttonPanel?.SetPanelUnlockedVisual(false, anomalyMode: true);
+            UpdateHallLantern(true, anomaly: true);
+            SetFloorDisplay("ERR", ArtPalette.SignalDanger);
+            ProceduralAudioBank.PlayElevatorLocked(transform.position);
+            ProceduralAudioBank.PlayElevatorAlarm(transform.position);
+            StartCoroutine(AnimateDoors(open: false, 0.35f));
+        }
+
+        private void FlashIndicatorRejected(string msg)
+        {
+            if (_displayFlashRoutine != null) StopCoroutine(_displayFlashRoutine);
+            _displayFlashRoutine = StartCoroutine(FlashIndicatorRoutine(msg));
+        }
+
+        private IEnumerator FlashIndicatorRoutine(string msg)
+        {
+            var glm = GameLoopManager.Instance;
+            string restore = glm?.CurrentFloor != null ? glm.CurrentFloor.floorDisplayCode : "L";
+            SetFloorDisplay(msg, ArtPalette.SignalDanger);
+            yield return new WaitForSeconds(0.95f);
+            if (_isJammed)
+                SetFloorDisplay("ERR", ArtPalette.SignalDanger);
+            else
+                SetFloorDisplay(restore, _escapeUnlocked ? ArtPalette.LightElevatorCabin : ArtPalette.UiTextMuted);
+            _displayFlashRoutine = null;
         }
 
         public void UnlockEscape()
@@ -341,15 +389,23 @@ namespace AllOfTheLights
                     return;
 
                 case ElevatorButtonRole.DoorOpen:
+                    if (_isJammed)
+                    {
+                        btn.FlashRejected();
+                        ProceduralAudioBank.PlayElevatorLocked(btn.transform.position);
+                        FlashIndicatorRejected("ERR");
+                        return;
+                    }
                     btn.AnimatePress(false, false);
                     ProceduralAudioBank.PlayElevatorDing(btn.transform.position);
                     return;
 
                 case ElevatorButtonRole.DoorClose:
-                    if (!_escapeUnlocked)
+                    if (_isJammed || !_escapeUnlocked)
                     {
                         btn.FlashRejected();
                         ProceduralAudioBank.PlayElevatorLocked(btn.transform.position);
+                        if (_isJammed) FlashIndicatorRejected("ERR");
                         glm?.NotifyElevatorLockedPressed();
                         return;
                     }
@@ -360,6 +416,23 @@ namespace AllOfTheLights
 
                 case ElevatorButtonRole.FloorSelect:
                 default:
+                    if (_isJammed)
+                    {
+                        btn.FlashRejected();
+                        ProceduralAudioBank.PlayElevatorLocked(btn.transform.position);
+                        FlashIndicatorRejected("ERR");
+                        return;
+                    }
+
+                    // UPD-004: Act 3 Lobby 'L' button lockout (flashes crimson red, refuses & shows "NO"!)
+                    if (btn.FloorIndex == 0 && glm?.CurrentFloor != null && glm.CurrentFloor.lockOutLobbyButton)
+                    {
+                        btn.FlashRejected();
+                        ProceduralAudioBank.PlayElevatorLocked(btn.transform.position);
+                        FlashIndicatorRejected("NO");
+                        return;
+                    }
+
                     if (!_escapeUnlocked)
                     {
                         btn.FlashRejected();
@@ -413,6 +486,12 @@ namespace AllOfTheLights
             if (_isTransitioning) return;
 
             var glm = GameLoopManager.Instance;
+            if (_isJammed)
+            {
+                ProceduralAudioBank.PlayElevatorLocked(transform.position);
+                FlashIndicatorRejected("ERR");
+                return;
+            }
             if (!_escapeUnlocked)
             {
                 ProceduralAudioBank.PlayElevatorLocked(transform.position);

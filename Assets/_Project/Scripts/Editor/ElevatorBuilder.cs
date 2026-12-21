@@ -515,12 +515,12 @@ namespace AllOfTheLights.Editor
             copRoot.transform.localPosition = new Vector3(1.176f, 1.56f, -1.26f);
             copRoot.transform.localRotation = Quaternion.Euler(0f, -90f, 0f); // Local +Z faces -X straight into cabin!
 
-            // Slim brushed-steel & brass decorative surround framing the modular panel
-            CreateBox("COP_BackingFrame", copRoot.transform, new Vector3(0f, -0.18f, -0.010f), new Vector3(0.32f, 1.16f, 0.022f), a.matDarkRecess, collider: true, castShadows: false);
-            CreateBox("COP_TrimL", copRoot.transform, new Vector3(-0.162f, -0.18f, -0.004f), new Vector3(0.010f, 1.17f, 0.026f), a.matBrassTrim, collider: false);
-            CreateBox("COP_TrimR", copRoot.transform, new Vector3(0.162f, -0.18f, -0.004f), new Vector3(0.010f, 1.17f, 0.026f), a.matBrassTrim, collider: false);
+            // Slim brushed-steel & brass decorative surround framing the modular panel (sized for L..9 + Act 3 rows!)
+            CreateBox("COP_BackingFrame", copRoot.transform, new Vector3(0f, -0.22f, -0.010f), new Vector3(0.32f, 1.24f, 0.022f), a.matDarkRecess, collider: true, castShadows: false);
+            CreateBox("COP_TrimL", copRoot.transform, new Vector3(-0.162f, -0.22f, -0.004f), new Vector3(0.010f, 1.25f, 0.026f), a.matBrassTrim, collider: false);
+            CreateBox("COP_TrimR", copRoot.transform, new Vector3(0.162f, -0.22f, -0.004f), new Vector3(0.010f, 1.25f, 0.026f), a.matBrassTrim, collider: false);
             CreateBox("COP_TrimT", copRoot.transform, new Vector3(0f, 0.405f, -0.004f), new Vector3(0.334f, 0.012f, 0.026f), a.matBrassTrim, collider: false);
-            CreateBox("COP_TrimB", copRoot.transform, new Vector3(0f, -0.765f, -0.004f), new Vector3(0.334f, 0.012f, 0.026f), a.matBrassTrim, collider: false);
+            CreateBox("COP_TrimB", copRoot.transform, new Vector3(0f, -0.845f, -0.004f), new Vector3(0.334f, 0.012f, 0.026f), a.matBrassTrim, collider: false);
 
             // Header Status LED Strip + Engraved "FLOOR SELECT" World-Space plaque
             var statusStrip = CreateBox("COP_StatusStrip", copRoot.transform, new Vector3(0f, 0.255f, 0.005f), new Vector3(0.22f, 0.016f, 0.008f), a.matLantern, collider: false);
@@ -557,24 +557,24 @@ namespace AllOfTheLights.Editor
             }
             CreateBox("IntercomPlate", copRoot.transform, new Vector3(0f, 0.593f, -0.006f), new Vector3(0.24f, 0.13f, 0.016f), a.matPanelSteel, collider: false);
 
-            // Keyed Emergency Plate low below expandable zone (leaves plenty of room for dynamic story rows!)
-            CreateBox("KeyPlate", copRoot.transform, new Vector3(0f, -0.88f, -0.006f), new Vector3(0.24f, 0.12f, 0.016f), a.matPanelSteel, collider: false);
+            // Keyed Emergency Plate low below expandable zone (leaves plenty of room for Act 3 dynamic rows!)
+            CreateBox("KeyPlate", copRoot.transform, new Vector3(0f, -0.96f, -0.006f), new Vector3(0.24f, 0.12f, 0.016f), a.matPanelSteel, collider: false);
             var keyCyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             keyCyl.name = "FireKeyCylinder";
             keyCyl.transform.SetParent(copRoot.transform, false);
-            keyCyl.transform.localPosition = new Vector3(0f, -0.88f, 0.006f);
+            keyCyl.transform.localPosition = new Vector3(0f, -0.96f, 0.006f);
             keyCyl.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             keyCyl.transform.localScale = new Vector3(0.032f, 0.006f, 0.032f);
             keyCyl.GetComponent<Renderer>().sharedMaterial = a.matBrassTrim;
             keyCyl.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             Object.DestroyImmediate(keyCyl.GetComponent<Collider>());
 
-            // Scaled Modular Panel Root (1.42x real-world metric -> crisp 5.8cm tactile buttons for effortless FPS aiming!)
+            // Scaled Modular Panel Root (1.28x -> fits L..9 + Act 3 10..13 + ServiceRow comfortably inside brass frame!)
             var panelGo = new GameObject("ModularButtonPanel");
             panelGo.transform.SetParent(copRoot.transform, false);
-            panelGo.transform.localPosition = new Vector3(0f, 0.145f, 0.001f);
+            panelGo.transform.localPosition = new Vector3(0f, 0.155f, 0.001f);
             panelGo.transform.localRotation = Quaternion.identity;
-            panelGo.transform.localScale = Vector3.one * 1.42f;
+            panelGo.transform.localScale = Vector3.one * 1.28f;
 
             var floorGrid = new GameObject("FloorGrid").transform;
             floorGrid.SetParent(panelGo.transform, false);

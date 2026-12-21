@@ -266,14 +266,14 @@ namespace AllOfTheLights
             {
                 for (int i = 0; i < seq.Count; i += 2)
                 {
-                    var row = CreateRow($"FloorRow_{i}", _panelRoot.transform, 38f);
+                    var row = CreateRow($"FloorRow_{i}", _panelRoot.transform, 33f);
                     for (int j = 0; j < 2 && (i + j) < seq.Count; j++)
                     {
                         int idx = i + j;
                         var def = seq[idx];
                         if (def == null) continue;
                         string caption = $"[{def.floorDisplayCode}] {def.floorTitle}";
-                        var btn = CreateButton($"FloorBtn_{idx}", row.transform, caption, 15, ArtPalette.WallTrimCharcoal, out _);
+                        var btn = CreateButton($"FloorBtn_{idx}", row.transform, caption, 14, ArtPalette.WallTrimCharcoal, out _);
                         btn.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
                         btn.onClick.AddListener(() => JumpTo(idx));
                         _floorBtnImages.Add(btn.GetComponent<Image>());

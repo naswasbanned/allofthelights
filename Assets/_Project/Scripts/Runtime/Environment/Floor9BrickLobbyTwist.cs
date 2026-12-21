@@ -52,7 +52,7 @@ namespace AllOfTheLights
         {
             // Keep elevator locked until player walks out toward the main exit and discovers the brick wall trap!
             var elev = FindFirstObjectByType<ElevatorController>();
-            elev?.PrepareForFloor("L", unlockedAtStart: false);
+            elev?.PrepareForFloor("L", unlockedAtStart: false, currentFloorIndex: 10);
         }
 
         private void Update()

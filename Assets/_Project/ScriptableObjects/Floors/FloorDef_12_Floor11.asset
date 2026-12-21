@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_12_Floor11
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: floor_11
+  floorDisplayCode: 11
+  floorTitle: "Floor 11 \xB7 Cages"
+  description: 'Act 3 (UPD-006): Chain-Link Labyrinth (10 switches). See switches
+    & fog through cages; padlocked gates force loops.'
+  isSafeLobby: 0
+  enableFog: 1
+  floorConfig: {fileID: 11400000, guid: f38a2198c9e3fa642891f3f1a0b61ce9, type: 2}
+  layoutPrefab: {fileID: 3525917629473162013, guid: 9997108e9cb14004ba52c20d8c984576, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridWidth: 33
+  fogGridDepth: 24
+  fogCellSize: 1
+  fogCeilingHeight: 3.2
+  panelButtonLabel: 11
+  hiddenUntilUnlocked: 1
+  autoSelectNextFloor: 0
+  autoSelectDelay: 0.75
+  overrideTargetFloorIndex: -1
+  panelAnomalyPulse: 1
+  lockOutLobbyButton: 1
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
+  overrideSpawnPoint: 0
+  spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
+  spawnYaw: 90

@@ -42,6 +42,14 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip[] footstepClips;
         [SerializeField] private AudioClip doorClip;
         [SerializeField] private AudioClip gasReleaseClip;
+        [SerializeField] private AudioClip powerDownClip;
+        [SerializeField] private AudioClip elevatorDingClip;
+        [SerializeField] private AudioClip elevatorRideLoopClip;
+        [SerializeField] private AudioClip fogHissLoopClip;
+        [SerializeField] private AudioClip quietOfficeLoopClip;
+        [SerializeField] private AudioClip heartbeatLoopClip;
+
+        private AudioSource _roomToneSource;
 
         private FloorInstanceRoot _activeFloorRoot;
         private int _currentFloorIndex;
@@ -111,11 +119,26 @@ namespace AllOfTheLights
             narrator = narr;
         }
 
-        public void ConfigureCustomAudio(AudioClip[] footsteps, AudioClip door, AudioClip gasRelease)
+        public void ConfigureCustomAudio(
+            AudioClip[] footsteps,
+            AudioClip door,
+            AudioClip gasRelease,
+            AudioClip powerDown = null,
+            AudioClip elevatorDing = null,
+            AudioClip elevatorRideLoop = null,
+            AudioClip fogHissLoop = null,
+            AudioClip quietOfficeLoop = null,
+            AudioClip heartbeatLoop = null)
         {
             footstepClips = footsteps;
             doorClip = door;
             gasReleaseClip = gasRelease;
+            powerDownClip = powerDown;
+            elevatorDingClip = elevatorDing;
+            elevatorRideLoopClip = elevatorRideLoop;
+            fogHissLoopClip = fogHissLoop;
+            quietOfficeLoopClip = quietOfficeLoop;
+            heartbeatLoopClip = heartbeatLoop;
         }
 
         private void Awake()
@@ -126,7 +149,21 @@ namespace AllOfTheLights
                 return;
             }
             Instance = this;
-            ProceduralAudioBank.RegisterCustomClips(footstepClips, doorClip, gasReleaseClip);
+            ProceduralAudioBank.RegisterCustomClips(
+                footstepClips, doorClip, gasReleaseClip,
+                powerDownClip, elevatorDingClip, elevatorRideLoopClip,
+                fogHissLoopClip, quietOfficeLoopClip, heartbeatLoopClip);
+
+            if (ProceduralAudioBank.QuietOfficeLoopClip != null)
+            {
+                _roomToneSource = gameObject.AddComponent<AudioSource>();
+                _roomToneSource.clip = ProceduralAudioBank.QuietOfficeLoopClip;
+                _roomToneSource.loop = true;
+                _roomToneSource.spatialBlend = 0f;
+                _roomToneSource.volume = 0.14f;
+                _roomToneSource.playOnAwake = false;
+                _roomToneSource.Play();
+            }
 
 #if UNITY_EDITOR
             // Safety guard: destroy any leftover Editor Floor Preview root before runtime loads floor 0
@@ -146,6 +183,9 @@ namespace AllOfTheLights
             if (fogSystem == null) fogSystem = FindFirstObjectByType<FogFloodFillSystem>();
             if (elevator == null) elevator = FindFirstObjectByType<ElevatorController>();
             if (narrator == null) narrator = FindFirstObjectByType<NarratorController>();
+            elevator?.RefreshAudioClips();
+            fogSystem?.RefreshAudioClips();
+            narrator?.SetEnabled(false); // UPD-002: self-driven story pivot (no narrator PA/subtitles)
             if (floorContainer == null)
             {
                 var go = new GameObject("ActiveFloorContainer");
@@ -385,7 +425,23 @@ namespace AllOfTheLights
                     _exitSigns[i].SetEscapeActive(true);
             }
 
-            elevator?.UnlockEscape();
+            ProceduralAudioBank.PlayPowerDown(player != null ? player.transform.position : Vector3.zero, 0.72f);
+
+            // Floor 13 Climax (UPD-008 / Idea #3): jam elevator shut & unlock Emergency Exit Stairs kick-open!
+            if (_currentFloorDef != null && _currentFloorDef.jamElevatorOnEscape)
+            {
+                elevator?.JamClosedForClimax();
+            }
+            else
+            {
+                elevator?.UnlockEscape();
+            }
+
+            if (_currentFloorDef != null && _currentFloorDef.unlockExitStairsOnEscape && _activeFloorRoot != null)
+            {
+                var kickStairs = _activeFloorRoot.GetComponentInChildren<ExitStairsKickOpen>(true);
+                kickStairs?.UnlockForClimax();
+            }
 
             if (_currentFloorDef != null && _currentFloorDef.enableFog)
             {
@@ -422,6 +478,15 @@ namespace AllOfTheLights
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
             _phase = FloorPhase.Escaped;
             narrator?.Trigger(NarratorTrigger.ElevatorEscape);
+            LockPlayerForEndScreen();
+            OnPhaseChanged?.Invoke(_phase);
+        }
+
+        public void TriggerAct3Complete()
+        {
+            if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
+            _phase = FloorPhase.Escaped;
+            fogSystem?.StopFogAndClearVolume();
             LockPlayerForEndScreen();
             OnPhaseChanged?.Invoke(_phase);
         }

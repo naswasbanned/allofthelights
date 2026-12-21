@@ -14,3 +14,21 @@
 - SFX_GasRelease_555745_raw.mp3 (trimmed to SFX_GasRelease.wav): "Gas Pressure Release.wav" by MGA95
   Source: https://freesound.org/people/MGA95/sounds/555745/
   License: Creative Commons Attribution 4.0 (CC BY 4.0)
+- SFX_PowerDown.wav (from 187326): "PowerDown2.wav" by duckduckpony
+  Source: https://freesound.org/people/duckduckpony/sounds/187326/
+  License: Creative Commons Attribution 4.0 (CC BY 4.0)
+- SFX_ElevatorDing.wav (from 634327): "Elevator_DingDong.wav" by uniuniversal
+  Source: https://freesound.org/people/uniuniversal/sounds/634327/
+  License: Creative Commons 0 (CC0)
+- SFX_ElevatorRide_Loop.wav (from 341196): "elevator travel 7b" by Yoyodaman234
+  Source: https://freesound.org/people/Yoyodaman234/sounds/341196/
+  License: Creative Commons 0 (CC0)
+- SFX_FogHiss_Loop.wav (from 869194): "Deep_Space_Hiss_14" by SignatureSoundsOrg
+  Source: https://freesound.org/people/SignatureSoundsOrg/sounds/869194/
+  License: Creative Commons 0 (CC0)
+- SFX_QuietOffice_Loop.wav (from 474861): "Quiet office" by richwise
+  Source: https://freesound.org/people/richwise/sounds/474861/
+  License: Creative Commons 0 (CC0)
+- SFX_Heartbeat_Loop.wav (from 332820): "heartbeat-80bpm.wav" by loudernoises
+  Source: https://freesound.org/people/loudernoises/sounds/332820/
+  License: Creative Commons 0 (CC0)

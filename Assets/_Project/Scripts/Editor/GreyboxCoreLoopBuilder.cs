@@ -63,6 +63,12 @@ namespace AllOfTheLights.Editor
         private static Material _matMonsterEye;
         private static Material _matWarmMug;
 
+        // Act 3 Brutalist Lockdown Materials (Floors 10–13)
+        private static Material _matBrutalistWall;
+        private static Material _matPlankWood;
+        private static Material _matChainLink;
+        private static Material _matStairsOpenFace;
+
         // Active material swap context so CreateWallSegment/CreateDoor/CreateWindowWall can build clean Act 1 OR Act 2 geometry!
         private static Material _activeWallMat;
         private static Material _activeDoorMat;
@@ -111,6 +117,10 @@ namespace AllOfTheLights.Editor
             var floor8Prefab = BuildAndSaveFloor8Prefab();
             var floor9Prefab = BuildAndSaveFloor9Prefab();
             var floor9BLobbyPrefab = BuildAndSaveFloor9BFakeLobbyPrefab();
+            var floor10Prefab = BuildAndSaveFloor10Prefab();
+            var floor11Prefab = BuildAndSaveFloor11Prefab();
+            var floor12Prefab = BuildAndSaveFloor12Prefab();
+            var floor13Prefab = BuildAndSaveFloor13Prefab();
             UseAct1Theme();
 
             // 2. Create FloorDefinitionSO sequence: Hotel Lobby -> Floor 1 (Tutorial) -> Floor 2 (Tutorial) -> Floor 3 (First Slow Fog!)
@@ -259,7 +269,7 @@ namespace AllOfTheLights.Editor
                 d.floorId = "floor_6";
                 d.floorDisplayCode = "6";
                 d.floorTitle = "Floor 6 · Uncanny Hall";
-                d.description = "Act 2 (Option A): H-Shaped Twin Wings + Glass Skybridge, stacked chair towers, flickering green lights, blood drag closet, MON-02 tease.";
+                d.description = "Act 2 (Option A): H-Shaped Twin Wings + Glass Skybridge, stacked chair towers, flickering green lights, blood drag closet.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
                 d.panelButtonLabel = "6";
@@ -282,7 +292,7 @@ namespace AllOfTheLights.Editor
                 d.floorId = "floor_7";
                 d.floorDisplayCode = "7";
                 d.floorTitle = "Floor 7 · Shadows";
-                d.description = "Act 2 (Option C): Staggered Pillar Shadow Hall + 6 Perimeter Alcoves, mannequin silhouettes, active MON-02 hunter.";
+                d.description = "Act 2 (Option C): Staggered Pillar Shadow Hall + 6 Perimeter Alcoves, mannequin silhouettes (self-driven dread).";
                 d.isSafeLobby = false;
                 d.enableFog = true;
                 d.panelButtonLabel = "7";
@@ -305,7 +315,7 @@ namespace AllOfTheLights.Editor
                 d.floorId = "floor_8";
                 d.floorDisplayCode = "8";
                 d.floorTitle = "Floor 8 · Upside-Down";
-                d.description = "Act 2 (Option B): Twin Giant Conference Pavilions with upside-down ceiling furniture, ceiling blood prints, relocating switch + MON-02.";
+                d.description = "Act 2 (Option B): Twin Giant Conference Pavilions with upside-down ceiling furniture, ceiling blood prints, relocating switch.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
                 d.panelButtonLabel = "8";
@@ -328,7 +338,7 @@ namespace AllOfTheLights.Editor
                 d.floorId = "floor_9";
                 d.floorDisplayCode = "9";
                 d.floorTitle = "Floor 9 · Collapse";
-                d.description = "Act 2 Climax (Option C): 30m 3-Stage West-to-East Progressive Collapse (Clean -> Uncanny -> Blood-Stained Ruin) + MON-02.";
+                d.description = "Act 2 Climax (Option C): 30m 3-Stage West-to-East Progressive Collapse (Clean -> Uncanny -> Blood-Stained Ruin) + auto-pressed L.";
                 d.isSafeLobby = false;
                 d.enableFog = true;
                 d.panelButtonLabel = "9";
@@ -352,19 +362,127 @@ namespace AllOfTheLights.Editor
                 d.floorId = "lobby_return";
                 d.floorDisplayCode = "L";
                 d.floorTitle = "Lobby? (Act 2 End)";
-                d.description = "Floor 9 Dev Note Climax: Looks like Hotel Lobby, but walking away from the lift twists ambience & turns main exit into BRICKS.";
+                d.description = "Floor 9 Dev Note Climax: Looks like Hotel Lobby, turns exit into BRICKS. Pressing 'L' refuses & dynamic button '10' forces Act 3!";
                 d.isSafeLobby = true;
                 d.enableFog = false;
                 d.panelButtonLabel = "?";
-                d.hiddenUntilUnlocked = true; // Hidden until brick wall slams shut & expands the modular panel!
+                d.hiddenUntilUnlocked = true;
                 d.autoSelectNextFloor = false;
-                d.overrideTargetFloorIndex = -1;
+                d.overrideTargetFloorIndex = 11; // Routes straight into Act 3 Floor 10!
                 d.panelAnomalyPulse = true;
+                d.lockOutLobbyButton = true;
+                d.jamElevatorOnEscape = false;
+                d.unlockExitStairsOnEscape = false;
                 d.floorConfig = configs.lobby;
                 d.layoutPrefab = floor9BLobbyPrefab;
                 d.fogGridOrigin = new Vector3(-18f, 0f, -14f);
                 d.fogGridWidth = 28;
                 d.fogGridDepth = 18;
+                d.fogCellSize = 1.0f;
+                d.fogCeilingHeight = WallH;
+                d.overrideSpawnPoint = false;
+            });
+
+            // Act 3 ("The Realization", Floors 10–13, UPD-004..UPD-008)
+            var defFloor10 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_11_Floor10.asset", d =>
+            {
+                d.floorId = "floor_10";
+                d.floorDisplayCode = "10";
+                d.floorTitle = "Floor 10 · Barricade";
+                d.description = "Act 3 Opener (UPD-005): Brutalist courtyard with diagonal wood-boarded shortcuts forcing long detours. Fast fog.";
+                d.isSafeLobby = false;
+                d.enableFog = true;
+                d.panelButtonLabel = "10";
+                d.hiddenUntilUnlocked = true;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = true;
+                d.lockOutLobbyButton = true;
+                d.jamElevatorOnEscape = false;
+                d.unlockExitStairsOnEscape = false;
+                d.floorConfig = configs.act3Fast10;
+                d.layoutPrefab = floor10Prefab;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
+                d.fogGridWidth = 33;
+                d.fogGridDepth = 24;
+                d.fogCellSize = 1.0f;
+                d.fogCeilingHeight = WallH;
+                d.overrideSpawnPoint = false;
+            });
+
+            var defFloor11 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_12_Floor11.asset", d =>
+            {
+                d.floorId = "floor_11";
+                d.floorDisplayCode = "11";
+                d.floorTitle = "Floor 11 · Cages";
+                d.description = "Act 3 (UPD-006): Chain-Link Labyrinth (10 switches). See switches & fog through cages; padlocked gates force loops.";
+                d.isSafeLobby = false;
+                d.enableFog = true;
+                d.panelButtonLabel = "11";
+                d.hiddenUntilUnlocked = true;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = true;
+                d.lockOutLobbyButton = true;
+                d.jamElevatorOnEscape = false;
+                d.unlockExitStairsOnEscape = false;
+                d.floorConfig = configs.act3Fast11;
+                d.layoutPrefab = floor11Prefab;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
+                d.fogGridWidth = 33;
+                d.fogGridDepth = 24;
+                d.fogCellSize = 1.0f;
+                d.fogCeilingHeight = WallH;
+                d.overrideSpawnPoint = false;
+            });
+
+            var defFloor12 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_13_Floor12.asset", d =>
+            {
+                d.floorId = "floor_12";
+                d.floorDisplayCode = "12";
+                d.floorTitle = "Floor 12 · Spiral";
+                d.description = "Act 3 (UPD-007): Concentric No-Exit Spiral (9 switches) with dual-vent fast fog squeezing from Core Vault & NE.";
+                d.isSafeLobby = false;
+                d.enableFog = true;
+                d.panelButtonLabel = "12";
+                d.hiddenUntilUnlocked = true;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = true;
+                d.lockOutLobbyButton = true;
+                d.jamElevatorOnEscape = false;
+                d.unlockExitStairsOnEscape = false;
+                d.floorConfig = configs.act3Spiral12;
+                d.layoutPrefab = floor12Prefab;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
+                d.fogGridWidth = 33;
+                d.fogGridDepth = 24;
+                d.fogCellSize = 1.0f;
+                d.fogCeilingHeight = WallH;
+                d.overrideSpawnPoint = false;
+            });
+
+            var defFloor13 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_14_Floor13.asset", d =>
+            {
+                d.floorId = "floor_13";
+                d.floorDisplayCode = "13";
+                d.floorTitle = "Floor 13 · Exit Stairs";
+                d.description = "Act 3 Climax (UPD-008 / Idea #3): Elevator jams shut on last switch! Kick open Exit Stairs -> impossible abyss -> sprint UP to Act 4.";
+                d.isSafeLobby = false;
+                d.enableFog = true;
+                d.panelButtonLabel = "13";
+                d.hiddenUntilUnlocked = true;
+                d.autoSelectNextFloor = false;
+                d.overrideTargetFloorIndex = -1;
+                d.panelAnomalyPulse = true;
+                d.lockOutLobbyButton = true;
+                d.jamElevatorOnEscape = true;
+                d.unlockExitStairsOnEscape = true;
+                d.floorConfig = configs.act3Climax13;
+                d.layoutPrefab = floor13Prefab;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
+                d.fogGridWidth = 33;
+                d.fogGridDepth = 24;
                 d.fogCellSize = 1.0f;
                 d.fogCeilingHeight = WallH;
                 d.overrideSpawnPoint = false;
@@ -382,7 +500,8 @@ namespace AllOfTheLights.Editor
             var floorSequence = new List<FloorDefinitionSO>
             {
                 defLobby, defFloor1, defFloor2, defFloor3, defFloor4,
-                defFloor5, defFloor6, defFloor7, defFloor8, defFloor9, defFloor9BLobby
+                defFloor5, defFloor6, defFloor7, defFloor8, defFloor9, defFloor9BLobby,
+                defFloor10, defFloor11, defFloor12, defFloor13
             };
 
             var elevator = BuildPersistentElevator(null, configs.lobby, floorSequence);
@@ -400,6 +519,7 @@ namespace AllOfTheLights.Editor
 
             var narrator = systemsGo.AddComponent<NarratorController>();
             narrator.SetLines(narratorLines);
+            narrator.SetEnabled(false); // UPD-002: Dumped for self-driven story pivot
 
             var loopManager = systemsGo.AddComponent<GameLoopManager>();
             loopManager.ConfigureMultiFloor(
@@ -420,7 +540,13 @@ namespace AllOfTheLights.Editor
                     LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Footstep_04.wav")
                 },
                 LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Door.wav"),
-                LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_GasRelease.wav"));
+                LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_GasRelease.wav"),
+                LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_PowerDown.wav"),
+                LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_ElevatorDing.wav"),
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_ElevatorRide_Loop.wav"),
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_FogHiss_Loop.wav"),
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_QuietOffice_Loop.wav"),
+                LoadPcmAudioClip("Assets/_Project/Audio/SFX/SFX_Heartbeat_Loop.wav"));
 
             systemsGo.AddComponent<CoreLoopHUD>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -953,6 +1079,10 @@ namespace AllOfTheLights.Editor
             public FloorConfigSO act2Med;
             public FloorConfigSO act2Dark;
             public FloorConfigSO act2Fast;
+            public FloorConfigSO act3Fast10;
+            public FloorConfigSO act3Fast11;
+            public FloorConfigSO act3Spiral12;
+            public FloorConfigSO act3Climax13;
             public FloorConfigSO tenseChase;
         }
 
@@ -1050,6 +1180,70 @@ namespace AllOfTheLights.Editor
                 ApplyPaletteToConfig(cfg);
             });
 
+            var act3Fast10 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act3_F10.asset", cfg =>
+            {
+                cfg.presetName = "Act3_F10 (Plank Wing)";
+                cfg.description = "Brutalist plank-barricaded containment wing with fast flood-fill fog (1.95 c/s).";
+                cfg.fogSpreadSpeed = 1.95f;
+                cfg.closedDoorDelaySeconds = 2.2f;
+                cfg.fogDrainSecondsToDeath = 4.0f;
+                ApplyPaletteToConfig(cfg);
+                cfg.ambientLitSky = ArtPalette.AmbientAct3LitSky;
+                cfg.ambientLitEquator = ArtPalette.AmbientAct3LitEquator;
+                cfg.ambientLitGround = ArtPalette.AmbientAct3LitGround;
+                cfg.ambientDarkSky = ArtPalette.AmbientAct3DarkSky;
+                cfg.ambientDarkEquator = ArtPalette.AmbientAct3DarkEquator;
+                cfg.ambientDarkGround = ArtPalette.AmbientAct3DarkGround;
+            });
+
+            var act3Fast11 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act3_F11.asset", cfg =>
+            {
+                cfg.presetName = "Act3_F11 (Chain-Link Maze)";
+                cfg.description = "See-through wire cage labyrinth with fast fog (2.05 c/s).";
+                cfg.fogSpreadSpeed = 2.05f;
+                cfg.closedDoorDelaySeconds = 2.2f;
+                cfg.fogDrainSecondsToDeath = 4.0f;
+                ApplyPaletteToConfig(cfg);
+                cfg.ambientLitSky = ArtPalette.AmbientAct3LitSky;
+                cfg.ambientLitEquator = ArtPalette.AmbientAct3LitEquator;
+                cfg.ambientLitGround = ArtPalette.AmbientAct3LitGround;
+                cfg.ambientDarkSky = ArtPalette.AmbientAct3DarkSky;
+                cfg.ambientDarkEquator = ArtPalette.AmbientAct3DarkEquator;
+                cfg.ambientDarkGround = ArtPalette.AmbientAct3DarkGround;
+            });
+
+            var act3Spiral12 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act3_F12.asset", cfg =>
+            {
+                cfg.presetName = "Act3_F12 (No-Exit Spiral)";
+                cfg.description = "Dual-vent fast fog (2.15 c/s) squeezing through a concentric concrete spiral.";
+                cfg.fogSpreadSpeed = 2.15f;
+                cfg.closedDoorDelaySeconds = 2.0f;
+                cfg.fogDrainSecondsToDeath = 4.0f;
+                ApplyPaletteToConfig(cfg);
+                cfg.ambientLitSky = ArtPalette.AmbientAct3LitSky;
+                cfg.ambientLitEquator = ArtPalette.AmbientAct3LitEquator;
+                cfg.ambientLitGround = ArtPalette.AmbientAct3LitGround;
+                cfg.ambientDarkSky = ArtPalette.AmbientAct3DarkSky;
+                cfg.ambientDarkEquator = ArtPalette.AmbientAct3DarkEquator;
+                cfg.ambientDarkGround = ArtPalette.AmbientAct3DarkGround;
+            });
+
+            var act3Climax13 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act3_F13.asset", cfg =>
+            {
+                cfg.presetName = "Act3_F13 (Exit Stairs Climax)";
+                cfg.description = "Jammed elevator + fast dual-vent fog (2.25 c/s) — break open Exit Stairs!";
+                cfg.fogSpreadSpeed = 2.25f;
+                cfg.closedDoorDelaySeconds = 2.0f;
+                cfg.fogDrainSecondsToDeath = 4.0f;
+                ApplyPaletteToConfig(cfg);
+                cfg.ambientLitSky = ArtPalette.AmbientAct3LitSky;
+                cfg.ambientLitEquator = ArtPalette.AmbientAct3LitEquator;
+                cfg.ambientLitGround = ArtPalette.AmbientAct3LitGround;
+                cfg.ambientDarkSky = ArtPalette.AmbientAct3DarkSky;
+                cfg.ambientDarkEquator = ArtPalette.AmbientAct3DarkEquator;
+                cfg.ambientDarkGround = ArtPalette.AmbientAct3DarkGround;
+            });
+
             return new ConfigSet
             {
                 lobby = lobby,
@@ -1058,6 +1252,10 @@ namespace AllOfTheLights.Editor
                 act2Med = act2Med,
                 act2Dark = act2Dark,
                 act2Fast = act2Fast,
+                act3Fast10 = act3Fast10,
+                act3Fast11 = act3Fast11,
+                act3Spiral12 = act3Spiral12,
+                act3Climax13 = act3Climax13,
                 tenseChase = tense
             };
         }
@@ -1274,6 +1472,21 @@ namespace AllOfTheLights.Editor
 
             _matStairsLockedFace = CreateOrUpdateMat($"{MatDir}/Mat_StairsLockedFace.mat", urpLit, Color.white, 0.18f, 0f, baseMap: _tex.StairsLocked, enableEmission: true, emissionMap: _tex.StairsLocked, matteDiffuse: true);
             _matStairsLockedFace.SetColor("_EmissionColor", ArtPalette.SignalDanger * 1.35f);
+
+            _matStairsOpenFace = CreateOrUpdateMat($"{MatDir}/Mat_StairsOpenFace.mat", urpLit, Color.white, 0.18f, 0f, baseMap: _tex.StairsOpen, enableEmission: true, emissionMap: _tex.StairsOpen, matteDiffuse: true);
+            _matStairsOpenFace.SetColor("_EmissionColor", ArtPalette.SignalSafeExit * 1.85f);
+
+            // Act 3 Brutalist Lockdown Materials (Concrete033 raw brutalist, weathered barricade timber, alpha-cutout chain-link!)
+            _matBrutalistWall = CreateOrUpdateMat($"{MatDir}/Mat_BrutalistWall.mat", urpLit, ArtPalette.WallBrutalistConcrete, 0.06f, 0.0f,
+                baseMap: _tex.PbrAct2Floor.Albedo, normalMap: _tex.PbrAct2Floor.Normal, bumpScale: 0.62f, tiling: new Vector2(3.0f, 1.5f), matteDiffuse: true);
+
+            _matPlankWood = CreateOrUpdateMat($"{MatDir}/Mat_PlankWood.mat", urpLit, Color.white, 0.08f, 0.0f,
+                baseMap: _tex.WoodPlanks, normalMap: _tex.PbrAct1DoorWood.Normal, bumpScale: 0.45f, tiling: new Vector2(1.5f, 1f), matteDiffuse: true);
+
+            _matChainLink = CreateOrUpdateMat($"{MatDir}/Mat_ChainLink.mat", urpLit, Color.white, 0.35f, 0.15f,
+                transparent: false, baseMap: _tex.ChainLink, tiling: new Vector2(6f, 6f), alphaClipCutoff: 0.30f);
+            _matChainLink.SetFloat("_Cull", 0f); // Render chain-link diamond wire from BOTH sides!
+            EditorUtility.SetDirty(_matChainLink);
 
             _matHotelSignFace = CreateOrUpdateMat($"{MatDir}/Mat_HotelSignFace.mat", urpLit, Color.white, 0.18f, 0f, baseMap: _tex.HotelSign, enableEmission: true, emissionMap: _tex.HotelSign, matteDiffuse: true);
             _matHotelSignFace.SetColor("_EmissionColor", ArtPalette.LightElevatorCabin * 1.45f);

@@ -46,6 +46,14 @@ namespace AllOfTheLights
         [Tooltip("When true, the target button pulses an eerie anomaly red-amber glow instead of calm safe emerald.")]
         public bool panelAnomalyPulse = false;
 
+        [Header("Act 3 / Story Override Hooks")]
+        [Tooltip("When true, pressing Lobby 'L' button on the elevator flashes red and refuses/locks out (UPD-004).")]
+        public bool lockOutLobbyButton = false;
+        [Tooltip("When true (Floor 13 Climax / Idea #3), turning off the last switch jams the elevator closed instead of opening it.")]
+        public bool jamElevatorOnEscape = false;
+        [Tooltip("When true (Floor 13 Climax / Idea #3), turning off the last switch unlocks the Emergency Exit Stairs door for kick-open.")]
+        public bool unlockExitStairsOnEscape = false;
+
         [Header("Optional Spawn Override")]
         public bool overrideSpawnPoint = false;
         public Vector3 spawnWorldPosition = new Vector3(-12.2f, 0.05f, -6.0f);

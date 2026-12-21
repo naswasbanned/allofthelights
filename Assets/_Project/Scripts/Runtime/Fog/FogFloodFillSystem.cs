@@ -156,6 +156,14 @@ namespace AllOfTheLights
             ApplyMaterialColors();
         }
 
+        public void RefreshAudioClips()
+        {
+            if (_fogLoopSource != null)
+                _fogLoopSource.clip = ProceduralAudioBank.FogLoopClip;
+            if (_heartbeatSource != null)
+                _heartbeatSource.clip = ProceduralAudioBank.HeartbeatClip;
+        }
+
         public void ResetAndRebakeForFloor(FloorDefinitionSO floorDef, FloorInstanceRoot floorRoot)
         {
             StopFogAndClearVolume();

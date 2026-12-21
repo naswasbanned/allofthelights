@@ -36,18 +36,40 @@ namespace AllOfTheLights
         private static int _lastFootstepIndex = -1;
         private static AudioClip _customDoorClip;
         private static AudioClip _customGasReleaseClip;
+        private static AudioClip _customPowerDownClip;
+        private static AudioClip _customElevatorDingClip;
+        private static AudioClip _customElevatorRideLoopClip;
+        private static AudioClip _customFogHissLoopClip;
+        private static AudioClip _customQuietOfficeLoopClip;
+        private static AudioClip _customHeartbeatLoopClip;
 
-        public static void RegisterCustomClips(AudioClip[] footsteps, AudioClip doorClip, AudioClip gasReleaseClip)
+        public static void RegisterCustomClips(
+            AudioClip[] footsteps,
+            AudioClip doorClip,
+            AudioClip gasReleaseClip,
+            AudioClip powerDownClip = null,
+            AudioClip elevatorDingClip = null,
+            AudioClip elevatorRideLoopClip = null,
+            AudioClip fogHissLoopClip = null,
+            AudioClip quietOfficeLoopClip = null,
+            AudioClip heartbeatLoopClip = null)
         {
             _customFootsteps = footsteps;
             _lastFootstepIndex = -1;
             _customDoorClip = doorClip;
             _customGasReleaseClip = gasReleaseClip;
+            _customPowerDownClip = powerDownClip;
+            _customElevatorDingClip = elevatorDingClip;
+            _customElevatorRideLoopClip = elevatorRideLoopClip;
+            _customFogHissLoopClip = fogHissLoopClip;
+            _customQuietOfficeLoopClip = quietOfficeLoopClip;
+            _customHeartbeatLoopClip = heartbeatLoopClip;
         }
 
-        public static AudioClip FogLoopClip { get { EnsureInit(); return _fogLoopClip; } }
-        public static AudioClip HeartbeatClip { get { EnsureInit(); return _heartbeatClip; } }
-        public static AudioClip ElevatorRideLoopClip { get { EnsureInit(); return _elevatorRideLoopClip; } }
+        public static AudioClip FogLoopClip { get { EnsureInit(); return _customFogHissLoopClip != null ? _customFogHissLoopClip : _fogLoopClip; } }
+        public static AudioClip HeartbeatClip { get { EnsureInit(); return _customHeartbeatLoopClip != null ? _customHeartbeatLoopClip : _heartbeatClip; } }
+        public static AudioClip ElevatorRideLoopClip { get { EnsureInit(); return _customElevatorRideLoopClip != null ? _customElevatorRideLoopClip : _elevatorRideLoopClip; } }
+        public static AudioClip QuietOfficeLoopClip { get { EnsureInit(); return _customQuietOfficeLoopClip; } }
 
         private static void EnsureInit()
         {
@@ -126,7 +148,18 @@ namespace AllOfTheLights
             else
                 Play3D(_ventAlarmClip, pos, 0.9f, 1f, 45f);
         }
-        public static void PlayElevatorDing(Vector3 pos) => Play3D(_elevatorDingClip, pos, 0.85f, 1f, 38f);
+        public static void PlayPowerDown(Vector3 pos, float volume = 0.78f)
+        {
+            if (_customPowerDownClip != null)
+                Play3D(_customPowerDownClip, pos, volume, Random.Range(0.96f, 1.02f), 32f);
+        }
+        public static void PlayElevatorDing(Vector3 pos)
+        {
+            if (_customElevatorDingClip != null)
+                Play3D(_customElevatorDingClip, pos, 0.85f, 1f, 38f);
+            else
+                Play3D(_elevatorDingClip, pos, 0.85f, 1f, 38f);
+        }
         public static void PlayElevatorLocked(Vector3 pos) => Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
         public static void PlayElevatorDoors(Vector3 pos) => Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
         public static void PlayDoorSeep(Vector3 pos) => Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);

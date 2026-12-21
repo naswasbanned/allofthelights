@@ -38,6 +38,17 @@ namespace AllOfTheLights
         public static readonly Color MonsterDarkBody      = Hex("#0E1217");
         public static readonly Color MonsterEyeGlow       = Hex("#F03E2E");
 
+        // --- Act 3 Brutalist Lockdown (Floors 10-13) ---
+        public static readonly Color WallBrutalistConcrete = Hex("#A4AAAE");
+        public static readonly Color PlankTimberTint       = Hex("#9A7858");
+        public static readonly Color ChainLinkSteel        = Hex("#CFD6DC");
+        public static readonly Color AmbientAct3LitSky     = Hex("#545E66");
+        public static readonly Color AmbientAct3LitEquator = Hex("#3C444B");
+        public static readonly Color AmbientAct3LitGround  = Hex("#22272B");
+        public static readonly Color AmbientAct3DarkSky    = Hex("#06090E");
+        public static readonly Color AmbientAct3DarkEquator= Hex("#04060A");
+        public static readonly Color AmbientAct3DarkGround = Hex("#020306");
+
         // --- Act 2 Darker Shadow Ambience ---
         public static readonly Color AmbientAct2LitSky      = Hex("#525E5B");
         public static readonly Color AmbientAct2LitEquator  = Hex("#3B4341");
