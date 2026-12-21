@@ -42,6 +42,7 @@ namespace AllOfTheLights
 
             public bool edgeOpen0, edgeOpen1, edgeOpen2, edgeOpen3;
             public DoorController edgeDoor0, edgeDoor1, edgeDoor2, edgeDoor3;
+            public ExitStairsKickOpen edgeKick0, edgeKick1, edgeKick2, edgeKick3;
             public float edgeHold0, edgeHold1, edgeHold2, edgeHold3;
             public bool edgeBreached0, edgeBreached1, edgeBreached2, edgeBreached3;
 
@@ -61,6 +62,15 @@ namespace AllOfTheLights
                 else if (d == 1) edgeDoor1 = door;
                 else if (d == 2) edgeDoor2 = door;
                 else edgeDoor3 = door;
+            }
+
+            public ExitStairsKickOpen GetEdgeKickDoor(int d) => d == 0 ? edgeKick0 : (d == 1 ? edgeKick1 : (d == 2 ? edgeKick2 : edgeKick3));
+            public void SetEdgeKickDoor(int d, ExitStairsKickOpen kick)
+            {
+                if (d == 0) edgeKick0 = kick;
+                else if (d == 1) edgeKick1 = kick;
+                else if (d == 2) edgeKick2 = kick;
+                else edgeKick3 = kick;
             }
 
             public float GetEdgeHold(int d) => d == 0 ? edgeHold0 : (d == 1 ? edgeHold1 : (d == 2 ? edgeHold2 : edgeHold3));
@@ -97,6 +107,7 @@ namespace AllOfTheLights
         private Texture2D _densityTexture;
         private Color32[] _densityPixels;
         private byte[] _subTexelWall;
+        private byte[] _subTexelCeiling;
         private Mesh _volumeBoxMesh;
         private Matrix4x4 _volumeMatrix;
         private GameObject _volumeGo;
@@ -425,12 +436,20 @@ namespace AllOfTheLights
 
                         bool hitWall = false;
                         DoorController foundDoor = null;
+                        ExitStairsKickOpen foundKickDoor = null;
 
-                        CheckEdgeSegment(from, dir / dist, dist, ref hitWall, ref foundDoor);
-                        if (!hitWall && foundDoor == null)
-                            CheckEdgeSegment(to, -(dir / dist), dist, ref hitWall, ref foundDoor);
+                        CheckEdgeSegment(from, dir / dist, dist, ref hitWall, ref foundDoor, ref foundKickDoor);
+                        if (!hitWall && foundDoor == null && foundKickDoor == null)
+                            CheckEdgeSegment(to, -(dir / dist), dist, ref hitWall, ref foundDoor, ref foundKickDoor);
 
-                        if (foundDoor != null)
+                        if (foundKickDoor != null)
+                        {
+                            // Keep Exit Stairs doorway open in _subTexelWall so fog stays clearly visible
+                            // through the doorway when kicked open, while sealing shut cleanly when closed!
+                            _cells[idx].SetEdgeOpen(d, true);
+                            _cells[idx].SetEdgeKickDoor(d, foundKickDoor);
+                        }
+                        else if (foundDoor != null)
                         {
                             _cells[idx].SetEdgeOpen(d, true);
                             _cells[idx].SetEdgeDoor(d, foundDoor);
@@ -443,8 +462,8 @@ namespace AllOfTheLights
                 }
             }
 
-            // Pass 3: Sub-texel (0.25m) wall-occlusion mask baked into _DensityTex.g so thin 0.25m walls
-            // stop volumetric raymarch dead with zero wall bleed AND zero depth-prepass holes!
+            // Pass 3: Sub-texel (0.25m) wall-occlusion mask (_DensityTex.g) + overhead header height mask (_DensityTex.b)
+            // so thin 0.25m walls AND doorway headers stop volumetric raymarch dead with zero bleed & zero depth holes!
             int texW = gridWidth * SubRes;
             int texH = gridDepth * SubRes;
             if (_subTexelWall == null || _subTexelWall.Length != texW * texH)
@@ -452,8 +471,14 @@ namespace AllOfTheLights
             else
                 System.Array.Clear(_subTexelWall, 0, _subTexelWall.Length);
 
+            if (_subTexelCeiling == null || _subTexelCeiling.Length != texW * texH)
+                _subTexelCeiling = new byte[texW * texH];
+            for (int i = 0; i < _subTexelCeiling.Length; i++)
+                _subTexelCeiling[i] = 255;
+
             float subSize = cellSize / SubRes;
             Vector3 subExtents = new Vector3(subSize * 0.52f, 0.55f, subSize * 0.52f);
+            Vector3 headExtents = new Vector3(subSize * 0.52f, 0.30f, subSize * 0.52f);
             for (int pz = 0; pz < texH; pz++)
             {
                 float wz = gridOrigin.z + (pz + 0.5f) * subSize;
@@ -473,6 +498,28 @@ namespace AllOfTheLights
                             break;
                         }
                     }
+
+                    // Detect solid doorway headers (e.g. Header_Stairs y=2.3..3.2) so fog never paints over lintels!
+                    Collider[] hHits = Physics.OverlapBox(new Vector3(wx, 2.75f, wz), headExtents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                    float lowestHeader = ceilingHeight;
+                    for (int i = 0; i < hHits.Length; i++)
+                    {
+                        var col = hHits[i];
+                        if (col == null || col.isTrigger) continue;
+                        if (col.name.Contains("Glass") || col.name.Contains("Window")) continue;
+                        if (col.GetComponentInParent<DoorController>() != null) continue;
+                        if (col.GetComponentInParent<ExitStairsKickOpen>() != null) continue;
+                        if (col.GetComponentInParent<FogVent>() != null) continue;
+                        if (col.GetComponentInParent<ExitSignController>() != null) continue;
+                        Bounds hb = col.bounds;
+                        if (hb.min.y > 1.25f && hb.min.y < ceilingHeight - 0.15f && hb.min.y < lowestHeader)
+                            lowestHeader = hb.min.y;
+                    }
+                    if (lowestHeader < ceilingHeight)
+                    {
+                        float norm = Mathf.Clamp01((lowestHeader - 0.03f) / Mathf.Max(0.1f, ceilingHeight));
+                        _subTexelCeiling[rowOffset + px] = (byte)Mathf.Clamp(Mathf.RoundToInt(norm * 255f), 0, 254);
+                    }
                 }
             }
 
@@ -489,7 +536,7 @@ namespace AllOfTheLights
                     int baseZ = z * SubRes;
                     for (int d = 0; d < 4; d++)
                     {
-                        if (c.IsEdgeOpen(d) || c.GetEdgeDoor(d) != null) continue;
+                        if (c.IsEdgeOpen(d) || c.GetEdgeDoor(d) != null || c.GetEdgeKickDoor(d) != null) continue;
                         int nx = x + DirX[d];
                         int nz = z + DirZ[d];
                         if (!InBounds(nx, nz)) continue;
@@ -504,13 +551,20 @@ namespace AllOfTheLights
             }
         }
 
-        private void CheckEdgeSegment(Vector3 origin, Vector3 dir, float dist, ref bool hitWall, ref DoorController foundDoor)
+        private void CheckEdgeSegment(Vector3 origin, Vector3 dir, float dist, ref bool hitWall, ref DoorController foundDoor, ref ExitStairsKickOpen foundKickDoor)
         {
             var hits = Physics.RaycastAll(origin, dir, dist, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < hits.Length; i++)
             {
                 var col = hits[i].collider;
                 if (col == null) continue;
+
+                var kick = col.GetComponentInParent<ExitStairsKickOpen>();
+                if (kick != null)
+                {
+                    foundKickDoor = kick;
+                    continue;
+                }
 
                 var door = col.GetComponentInParent<DoorController>();
                 if (door != null)
@@ -529,6 +583,7 @@ namespace AllOfTheLights
             if (col == null || col.isTrigger) return false;
             if (col.GetComponentInParent<PlayerController>() != null) return false;
             if (col.GetComponentInParent<DoorController>() != null) return false;
+            if (col.GetComponentInParent<ExitStairsKickOpen>() != null) return false;
             if (col.GetComponentInParent<LightSwitch>() != null) return false;
             if (col.GetComponentInParent<FogVent>() != null) return false;
             if (col.GetComponentInParent<ElevatorButton>() != null) return false;
@@ -650,6 +705,10 @@ namespace AllOfTheLights
 
                         if (neighborFill < 0.85f) continue;
 
+                        ExitStairsKickOpen kickDoor = c.GetEdgeKickDoor(d);
+                        if (kickDoor != null)
+                            continue; // Hold fog strictly inside the floor threshold (never flood the stairwell/abyss camera!)
+
                         DoorController door = c.GetEdgeDoor(d);
                         if (door != null && !door.IsOpen && !c.IsEdgeBreached(d))
                         {
@@ -716,6 +775,12 @@ namespace AllOfTheLights
                     int baseX = x * SubRes;
                     int baseZ = z * SubRes;
 
+                    // Dynamically seal closed Exit Stairs doorway sub-texels so fog NEVER paints over the shut steel door!
+                    bool sealKickE = c.GetEdgeKickDoor(0) != null && !c.GetEdgeKickDoor(0).IsOpen;
+                    bool sealKickW = c.GetEdgeKickDoor(1) != null && !c.GetEdgeKickDoor(1).IsOpen;
+                    bool sealKickN = c.GetEdgeKickDoor(2) != null && !c.GetEdgeKickDoor(2).IsOpen;
+                    bool sealKickS = c.GetEdgeKickDoor(3) != null && !c.GetEdgeKickDoor(3).IsOpen;
+
                     for (int sz = 0; sz < SubRes; sz++)
                     {
                         // Smooth weight toward North (sz=3) or South (sz=0) neighbor along open corridors
@@ -730,13 +795,20 @@ namespace AllOfTheLights
 
                             float val = (vx + vz) * 0.5f;
                             byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(val * 255f), 0, 255);
-                            // G = 255 strictly on baked solid wall sub-texels (catches thin 0.25m interior walls too!)
-                            // (zero wall bleed AND zero URP 17 depth-prepass hole cutouts!)
+                            // G = 255 on solid wall sub-texels + dynamically closed Exit Stairs doors
+                            // B = overhead header height limit (255 = full ceiling, <240 = doorway header lintel)
                             int pIdx = rowOffset + sx;
                             byte wallByte = (_subTexelWall != null && pIdx < _subTexelWall.Length)
                                 ? _subTexelWall[pIdx]
                                 : (c.blocked ? (byte)255 : (byte)0);
-                            _densityPixels[pIdx] = new Color32(b, wallByte, 0, 255);
+                            if ((sealKickE && sx == SubRes - 1) || (sealKickW && sx == 0) ||
+                                (sealKickN && sz == SubRes - 1) || (sealKickS && sz == 0))
+                                wallByte = 255;
+
+                            byte ceilByte = (_subTexelCeiling != null && pIdx < _subTexelCeiling.Length)
+                                ? _subTexelCeiling[pIdx]
+                                : (byte)255;
+                            _densityPixels[pIdx] = new Color32(b, wallByte, ceilByte, 255);
                         }
                     }
                 }
@@ -746,9 +818,75 @@ namespace AllOfTheLights
             _densityTexture.Apply(false);
         }
 
+        /// <summary>
+        /// Immediately refreshes density texture after an Exit Stairs door opens or slams shut,
+        /// keeping fog strictly visible inside an open doorway and cleanly blocked when shut.
+        /// </summary>
+        public void ForceRefreshDensity()
+        {
+            if (_cells == null) return;
+            UploadDensityTexture();
+            if (FloodedCellCount > 0)
+            {
+                UpdateShaderLights();
+                RenderVolumetricBox();
+            }
+        }
+
+        /// <summary>
+        /// Ensures dense fog is visibly surging toward the Floor 13 Exit Stairs doorway during the
+        /// panic door-slam cutscene beat, without ever spawning fog past the threshold onto the stairs.
+        /// </summary>
+        public void SurgeFogTowardDoorwayForClimax(Vector3 doorWorldPos)
+        {
+            if (_cells == null) return;
+            if (!_isActive) ActivateFog();
+
+            int floodedBoost = 0;
+            for (int z = 0; z < gridDepth; z++)
+            {
+                for (int x = 0; x < gridWidth; x++)
+                {
+                    int idx = z * gridWidth + x;
+                    ref Cell c = ref _cells[idx];
+                    if (c.blocked || c.safeZone) continue;
+
+                    Vector3 cw = GridToWorldCenter(x, z, 1.0f);
+                    float dx = cw.x - doorWorldPos.x; // Strictly inside Floor 13 (+X side of door!)
+                    float dz = Mathf.Abs(cw.z - doorWorldPos.z);
+                    if (dx < -0.02f && dz <= 8.0f)
+                    {
+                        // Keep stairwell landing & ascending stairs crystal clear!
+                        c.fill = 0f;
+                        c.nextFill = 0f;
+                        continue;
+                    }
+                    if (dx >= 0.05f && dx <= 7.0f && dz <= 3.6f)
+                    {
+                        // Feather right behind the open doorway so smoke billows organically instead of a flat slab
+                        float t = Mathf.Clamp01((dx - 0.35f) / 5.0f);
+                        float target = Mathf.Lerp(0.46f, 0.94f, t);
+                        if (c.fill < target)
+                        {
+                            c.fill = target;
+                            c.nextFill = target;
+                        }
+                    }
+                    if (c.fill > 0.05f) floodedBoost++;
+                }
+            }
+
+            FloodedCellCount = Mathf.Max(FloodedCellCount, floodedBoost);
+            UploadDensityTexture();
+            UpdateShaderLights();
+            RenderVolumetricBox();
+        }
+
         private static bool CanBlendAcrossEdge(ref Cell c, int dir)
         {
             if (!c.IsEdgeOpen(dir)) return false;
+            var kick = c.GetEdgeKickDoor(dir);
+            if (kick != null && !kick.IsOpen) return false;
             var door = c.GetEdgeDoor(dir);
             if (door != null && !door.IsOpen && !c.IsEdgeBreached(dir)) return false;
             return true;

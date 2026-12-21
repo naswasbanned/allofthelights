@@ -4,14 +4,14 @@ using UnityEngine;
 namespace AllOfTheLights
 {
     /// <summary>
-    /// Floor 13 Full Unbroken Climax Cutscene:
-    /// Starts directly from the player's FINAL kick on the Exit Stairs door:
-    ///  1. Explosive boot wind-up & breakthrough slam (door crashes flat against South wall).
-    ///  2. Camera surges through the smashed doorway to the cream parapet ledge.
-    ///  3. Vertigo stare DOWN into the endless 18-tier LOWER yellow-ochre liminal atrium abyss.
-    ///  4. Slow tilt UP revealing the MIRRORED 18-tier UPPER abyss soaring into pitch-black void.
-    ///  5. Sweeps smoothly right onto the MID-STAIRS landing facing the remaining steps UP to the
-    ///     Next-Floor Exit Door, handing control back cleanly so the player finishes the climb!
+    /// Floor 13 Full Unbroken Climax Cutscene (dynamic panic -> slow dread pacing):
+    ///  1. [FAST] Explosive Kick #2 smashes door wide open (-96 deg) against South wall.
+    ///  2. [FAST] Player bursts through doorway onto the stairwell landing, catching a glimpse of open void.
+    ///  3. [FAST] Player whips back toward the open doorway where dense fog surges right up to the threshold,
+    ///     and violently SLAMS the steel Exit Door shut (0 deg, sealed) to hold back the fog!
+    ///  4. [SLOW] Deliberate dread creep to the cream parapet peering straight DOWN into the endless LOWER abyss.
+    ///  5. [SLOW] Hypnotic slow tilt UP revealing the MIRRORED 18-tier UPPER abyss rising into black void.
+    ///  6. Smooth sweep onto MID-STAIRS landing facing the remaining steps UP to the Next-Floor Exit Door!
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class AbyssCutsceneTrigger : MonoBehaviour
@@ -29,12 +29,15 @@ namespace AllOfTheLights
         [SerializeField] private float endYawDeg = 0f;
         [SerializeField] private float endPitchDeg = 11f;
 
-        [Header("Timing")]
-        [SerializeField] private float kickBreakDuration = 0.56f;
-        [SerializeField] private float glideToLedgeDuration = 0.95f;
-        [SerializeField] private float stareDownDuration = 1.90f;
-        [SerializeField] private float tiltUpDuration = 1.75f;
-        [SerializeField] private float panToMidStairsDuration = 1.20f;
+        [Header("Timing (FAST kick/slam panic -> SLOW abyss dread!)")]
+        [SerializeField] private float kickBreakDuration = 0.46f;
+        [SerializeField] private float burstOutDuration = 0.42f;
+        [SerializeField] private float whipAndSlamDuration = 1.05f;
+        [SerializeField] private float glideToLedgeDuration = 1.25f;
+        [SerializeField] private float stareDownDuration = 3.10f;
+        [SerializeField] private float tiltUpDuration = 3.20f;
+        [SerializeField] private float stareUpHoldDuration = 0.85f;
+        [SerializeField] private float panToMidStairsDuration = 1.35f;
 
         private bool _armed;
         private bool _played;
@@ -115,7 +118,8 @@ namespace AllOfTheLights
             float baseFov = player.DefaultFov > 1f ? player.DefaultFov : 72f;
             float rootYaw = vantageRoot != null ? vantageRoot.eulerAngles.y : 0f;
 
-            // 1. FINAL KICK IS PART OF THE CUTSCENE: wind-up -> violent slam breaking door open!
+            // 1. [FAST] FINAL KICK IS PART OF THE CUTSCENE: wind-up -> violent slam breaking door open!
+            Vector3 doorWorldPos = vantageRoot != null ? vantageRoot.position : transform.position;
             if (kickDoor != null)
             {
                 Vector3 doorLookPos = vantageRoot != null
@@ -135,16 +139,16 @@ namespace AllOfTheLights
                     Quaternion r;
                     float f;
 
-                    if (u < 0.25f)
+                    if (u < 0.24f)
                     {
-                        float k = u / 0.25f;
+                        float k = u / 0.24f;
                         p = Vector3.Lerp(startPos, windPos, k * k);
                         r = Quaternion.Slerp(startRot, doorLookRot * Quaternion.Euler(-5f, 0f, 3f), k);
                         f = Mathf.Lerp(baseFov, baseFov - 4f, k);
                     }
-                    else if (u < 0.45f)
+                    else if (u < 0.44f)
                     {
-                        float k = (u - 0.25f) / 0.20f;
+                        float k = (u - 0.24f) / 0.20f;
                         float e = 1f - Mathf.Pow(1f - k, 3f);
                         p = Vector3.Lerp(windPos, impactPos, e);
                         r = doorLookRot * Quaternion.Euler(Mathf.Lerp(-5f, 9f, e), 0f, Mathf.Lerp(3f, -8.5f, e));
@@ -157,53 +161,166 @@ namespace AllOfTheLights
                             smashed = true;
                             if (doorCol != null) doorCol.enabled = false;
                             if (hlShell != null) hlShell.enabled = false;
+                            glm?.FogSystem?.SurgeFogTowardDoorwayForClimax(doorWorldPos);
                             ProceduralAudioBank.PlayLockedRattle(kickDoor.transform.position);
                             ProceduralAudioBank.PlayDoor(kickDoor.transform.position, opening: true);
                             ProceduralAudioBank.PlayElevatorPanelExpand(kickDoor.transform.position);
                             ProceduralAudioBank.PlayPowerDown(kickDoor.transform.position, 0.80f);
                         }
-                        float k = (u - 0.45f) / 0.55f;
+                        float k = (u - 0.44f) / 0.56f;
                         float decay = 1f - k;
-                        float doorU = Mathf.Clamp01(k / 0.55f);
+                        float doorU = Mathf.Clamp01(k / 0.52f);
                         float overshoot = targetAngleY + Mathf.Sign(targetAngleY) * 6f;
                         float ang = doorU < 0.72f
                             ? Mathf.Lerp(0f, overshoot, 1f - Mathf.Pow(1f - doorU / 0.72f, 3f))
                             : Mathf.Lerp(overshoot, targetAngleY, (doorU - 0.72f) / 0.28f);
                         kickDoor.SetDoorAngleImmediate(ang);
+                        glm?.FogSystem?.ForceRefreshDensity();
 
                         Vector3 shake = new Vector3(
-                            Mathf.Sin(k * 58f) * 0.08f * decay,
-                            Mathf.Cos(k * 71f) * 0.07f * decay,
-                            Mathf.Sin(k * 64f) * 0.06f * decay);
-                        p = Vector3.Lerp(impactPos, doorLookPos + new Vector3(-0.9f, 0f, 0f), k) + shake;
-                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(9f, 0f, k), 0f, Mathf.Lerp(-8.5f, 0f, k) + Mathf.Sin(k * 52f) * 4f * decay);
-                        f = Mathf.Lerp(baseFov + 16f, baseFov + 4f, k);
+                            Mathf.Sin(k * 64f) * 0.085f * decay,
+                            Mathf.Cos(k * 76f) * 0.072f * decay,
+                            Mathf.Sin(k * 68f) * 0.060f * decay);
+                        p = Vector3.Lerp(impactPos, doorLookPos + new Vector3(-0.95f, 0f, 0f), k) + shake;
+                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(9f, 0f, k), 0f, Mathf.Lerp(-8.5f, 0f, k) + Mathf.Sin(k * 56f) * 4.2f * decay);
+                        f = Mathf.Lerp(baseFov + 16f, baseFov + 6f, k);
                     }
 
                     player.SetCutsceneCameraOverride(p, r, f);
                     yield return null;
                 }
                 kickDoor.SetDoorAngleImmediate(targetAngleY);
+                glm?.FogSystem?.ForceRefreshDensity();
                 startPos = camTr != null ? camTr.position : doorLookPos;
                 startRot = camTr != null ? camTr.rotation : doorLookRot;
             }
 
+            Vector3 landingPos = vantageRoot != null
+                ? vantageRoot.TransformPoint(new Vector3(-1.58f, 1.63f, 0.28f))
+                : startPos + Vector3.left * 2.5f;
+            Quaternion landingGlimpseRot = Quaternion.Euler(14f, rootYaw - 62f, 0f);
+            Quaternion doorBackRot = Quaternion.Euler(6f, rootYaw + 98f, 0f);
             Vector3 ledgePos = GetParapetWorldPos();
             Quaternion downRot = GetAbyssWorldRot();
             Quaternion upRot = GetUpperAbyssWorldRot();
 
-            // 2. Glide onto the cream parapet ledge peering straight DOWN into the endless LOWER abyss
+            // 2. [FAST] Urgent stumble/rush onto landing glancing briefly toward the chasm
             float t = 0f;
+            while (t < burstOutDuration)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / burstOutDuration);
+                float e = 1f - Mathf.Pow(1f - u, 2.2f);
+                Vector3 bob = new Vector3(0f, Mathf.Sin(u * Mathf.PI * 2f) * 0.06f, 0f);
+                player.SetCutsceneCameraOverride(
+                    Vector3.Lerp(startPos, landingPos, e) + bob,
+                    Quaternion.Slerp(startRot, landingGlimpseRot, e),
+                    Mathf.Lerp(baseFov + 6f, baseFov + 10f, u));
+                yield return null;
+            }
+
+            // 3. [FAST] Whip back seeing boiling fog in the open doorway -> violently SLAM Exit Door shut!
+            if (kickDoor != null)
+            {
+                glm?.FogSystem?.SurgeFogTowardDoorwayForClimax(doorWorldPos);
+                bool slammedShut = false;
+                t = 0f;
+                while (t < whipAndSlamDuration)
+                {
+                    t += Time.deltaTime;
+                    float u = Mathf.Clamp01(t / whipAndSlamDuration);
+                    Vector3 p = landingPos;
+                    Quaternion r = doorBackRot;
+                    float f = baseFov + 8f;
+
+                    if (u < 0.20f)
+                    {
+                        // Snappy panic whip-pan back toward the boiling fog in the open doorway
+                        float k = u / 0.20f;
+                        float e = 1f - Mathf.Pow(1f - k, 3f);
+                        p = landingPos + Vector3.right * Mathf.Lerp(0f, 0.08f, e);
+                        r = Quaternion.Slerp(landingGlimpseRot, doorBackRot, e);
+                        f = Mathf.Lerp(baseFov + 10f, baseFov + 6f, e);
+                    }
+                    else if (u < 0.40f)
+                    {
+                        // Brief terrifying glimpse of thick fog surging right into the threshold
+                        float k = (u - 0.20f) / 0.20f;
+                        p = landingPos + new Vector3(0.08f + Mathf.Sin(k * 28f) * 0.015f, Mathf.Cos(k * 34f) * 0.015f, 0f);
+                        r = doorBackRot * Quaternion.Euler(Mathf.Sin(k * 18f) * 0.8f, Mathf.Cos(k * 22f) * 1.1f, 1.5f);
+                        f = Mathf.Lerp(baseFov + 6f, baseFov + 2f, k);
+                    }
+                    else if (u < 0.62f)
+                    {
+                        // Fast accelerating SLAM shutting the steel fire door against the fog!
+                        float k = (u - 0.40f) / 0.22f;
+                        float swingE = k * k * k;
+                        float ang = Mathf.Lerp(targetAngleY, 0f, swingE);
+                        kickDoor.SetDoorAngleImmediate(ang);
+                        p = landingPos + Vector3.Lerp(new Vector3(0.08f, 0f, 0f), new Vector3(0.28f, -0.04f, -0.08f), swingE);
+                        r = doorBackRot * Quaternion.Euler(Mathf.Lerp(0f, 6f, swingE), Mathf.Lerp(0f, -6f, swingE), Mathf.Lerp(1.5f, -5.5f, swingE));
+                        f = Mathf.Lerp(baseFov + 2f, baseFov + 12f, swingE);
+                    }
+                    else if (u < 0.82f)
+                    {
+                        if (!slammedShut)
+                        {
+                            slammedShut = true;
+                            kickDoor.MarkSealedShut();
+                            glm?.FogSystem?.ForceRefreshDensity();
+                            ProceduralAudioBank.PlayDoor(kickDoor.transform.position, opening: false);
+                            ProceduralAudioBank.PlayLockedRattle(kickDoor.transform.position);
+                            ProceduralAudioBank.PlayElevatorPanelExpand(kickDoor.transform.position);
+                        }
+                        float k = (u - 0.62f) / 0.20f;
+                        float decay = 1f - k;
+                        Vector3 shake = new Vector3(
+                            Mathf.Sin(k * 72f) * 0.085f * decay,
+                            Mathf.Cos(k * 80f) * 0.068f * decay,
+                            Mathf.Sin(k * 65f) * 0.055f * decay);
+                        p = Vector3.Lerp(landingPos + new Vector3(0.28f, -0.04f, -0.08f), landingPos, k) + shake;
+                        r = doorBackRot * Quaternion.Euler(Mathf.Lerp(6f, 0f, k), Mathf.Lerp(-6f, 0f, k), Mathf.Lerp(-5.5f, 0f, k) + Mathf.Sin(k * 60f) * 3.8f * decay);
+                        f = Mathf.Lerp(baseFov - 4f, baseFov + 2f, k);
+                    }
+                    else
+                    {
+                        // Brisk breathless pivot away from the sealed door toward the chasm parapet
+                        float k = (u - 0.82f) / 0.18f;
+                        float e = k * k * (3f - 2f * k);
+                        p = landingPos;
+                        r = Quaternion.Slerp(doorBackRot, landingGlimpseRot, e);
+                        f = Mathf.Lerp(baseFov + 2f, baseFov, e);
+                    }
+
+                    player.SetCutsceneCameraOverride(p, r, f);
+                    yield return null;
+                }
+                if (!slammedShut)
+                {
+                    kickDoor.MarkSealedShut();
+                    glm?.FogSystem?.ForceRefreshDensity();
+                }
+                startPos = landingPos;
+                startRot = landingGlimpseRot;
+            }
+            else
+            {
+                startPos = landingPos;
+                startRot = landingGlimpseRot;
+            }
+
+            // 4. [SLOW] Deliberate dread creep onto the cream parapet ledge peering DOWN into the LOWER abyss
+            t = 0f;
             while (t < glideToLedgeDuration)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / glideToLedgeDuration);
                 float e = u * u * (3f - 2f * u);
-                player.SetCutsceneCameraOverride(Vector3.Lerp(startPos, ledgePos, e), Quaternion.Slerp(startRot, downRot, e), Mathf.Lerp(baseFov + 4f, abyssFov, e));
+                player.SetCutsceneCameraOverride(Vector3.Lerp(startPos, ledgePos, e), Quaternion.Slerp(startRot, downRot, e), Mathf.Lerp(baseFov, abyssFov, e));
                 yield return null;
             }
 
-            // 3. Lingering vertigo stare DOWN into pitch-black lower void
+            // 5. [SLOW] Heavy lingering vertigo stare DOWN into pitch-black lower void
             ProceduralAudioBank.PlayVentRelease(ledgePos + Vector3.down * 4f);
             t = 0f;
             while (t < stareDownDuration)
@@ -211,13 +328,13 @@ namespace AllOfTheLights
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / stareDownDuration);
                 float breath = Mathf.Sin(u * Mathf.PI);
-                Vector3 sway = new Vector3(Mathf.Sin(t * 2.1f) * 0.025f, Mathf.Sin(t * 1.4f) * 0.020f, Mathf.Cos(t * 1.7f) * 0.018f);
-                Quaternion tilt = Quaternion.Euler(Mathf.Sin(t * 2.8f) * 1.2f + breath * 2.8f, Mathf.Cos(t * 1.9f) * 2.2f, Mathf.Sin(t * 2.3f) * 1.5f);
-                player.SetCutsceneCameraOverride(ledgePos + sway, downRot * tilt, abyssFov + breath * 4.0f);
+                Vector3 sway = new Vector3(Mathf.Sin(t * 1.4f) * 0.022f, Mathf.Sin(t * 0.95f) * 0.018f, Mathf.Cos(t * 1.1f) * 0.016f);
+                Quaternion tilt = Quaternion.Euler(Mathf.Sin(t * 1.7f) * 0.9f + breath * 2.6f, Mathf.Cos(t * 1.2f) * 1.8f, Mathf.Sin(t * 1.5f) * 1.2f);
+                player.SetCutsceneCameraOverride(ledgePos + sway, downRot * tilt, abyssFov + breath * 5.0f);
                 yield return null;
             }
 
-            // 4. Slow dread tilt STRAIGHT UP revealing the MIRRORED UPPER ABYSS soaring into black void!
+            // 6. [SLOW] Hypnotic dread tilt STRAIGHT UP revealing the MIRRORED UPPER ABYSS!
             ProceduralAudioBank.PlayPowerDown(ledgePos + Vector3.up * 6f, 0.55f);
             t = 0f;
             while (t < tiltUpDuration)
@@ -225,13 +342,24 @@ namespace AllOfTheLights
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / tiltUpDuration);
                 float e = u * u * (3f - 2f * u);
-                Vector3 sway = new Vector3(Mathf.Sin(t * 1.8f) * 0.022f, Mathf.Cos(t * 1.3f) * 0.018f, 0f);
+                Vector3 sway = new Vector3(Mathf.Sin(t * 1.25f) * 0.020f, Mathf.Cos(t * 0.9f) * 0.016f, 0f);
                 Quaternion rot = Quaternion.Slerp(downRot, upRot, e);
-                player.SetCutsceneCameraOverride(ledgePos + sway, rot, Mathf.Lerp(abyssFov, abyssFov + 3f, Mathf.Sin(u * Mathf.PI)));
+                player.SetCutsceneCameraOverride(ledgePos + sway, rot, Mathf.Lerp(abyssFov, abyssFov + 4f, Mathf.Sin(u * Mathf.PI)));
                 yield return null;
             }
 
-            // 5. Sweep smoothly onto MID-STAIRS landing so player ONLY climbs the remaining steps to the Next-Floor Exit Door!
+            // Brief stunned hold staring straight up into the pitch-black upper shaft
+            t = 0f;
+            while (t < stareUpHoldDuration)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / stareUpHoldDuration);
+                Vector3 sway = new Vector3(Mathf.Sin(t * 1.1f) * 0.016f, Mathf.Cos(t * 0.85f) * 0.014f, 0f);
+                player.SetCutsceneCameraOverride(ledgePos + sway, upRot, Mathf.Lerp(abyssFov + 4f, abyssFov + 2f, u));
+                yield return null;
+            }
+
+            // 7. Sweep smoothly onto MID-STAIRS landing so player climbs the remaining steps to the Next-Floor Exit Door!
             Vector3 endPlayerWorld = GetEndPlayerWorldPos();
             Vector3 endCamPos = endPlayerWorld + Vector3.up * 1.57f;
             float worldEndYaw = rootYaw + endYawDeg;

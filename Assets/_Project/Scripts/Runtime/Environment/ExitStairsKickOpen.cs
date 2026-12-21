@@ -24,12 +24,15 @@ namespace AllOfTheLights
 
         private bool _unlocked;
         private bool _kickedOpen;
+        private bool _sealedShut;
         private bool _isKicking;
         private int _kicksRemaining = 2;
         private float _currentAngleY;
 
         public bool IsUnlocked => _unlocked;
         public bool IsKickedOpen => _kickedOpen;
+        public bool IsSealedShut => _sealedShut;
+        public bool IsOpen => Mathf.Abs(_currentAngleY) > 12f;
         public bool IsKicking => _isKicking;
         public int KicksRemaining => _kicksRemaining;
         public float CurrentAngleY => _currentAngleY;
@@ -78,12 +81,13 @@ namespace AllOfTheLights
 
         public string GetPromptText()
         {
+            if (_sealedShut) return "Sealed — Hold Back the Fog";
             if (_kickedOpen || _isKicking) return string.Empty;
             if (!_unlocked) return "Exit Stairs — Locked";
             return _kicksRemaining >= 2 ? "[E] Kick Open Exit Stairs" : "[E] Kick Again — HARDER!";
         }
 
-        public bool CanInteract() => !_kickedOpen && !_isKicking;
+        public bool CanInteract() => !_kickedOpen && !_sealedShut && !_isKicking;
 
         public void SetDoorAngleImmediate(float angleY)
         {
@@ -125,6 +129,15 @@ namespace AllOfTheLights
                     _isKicking = false;
                 }
             }
+        }
+
+        public void MarkSealedShut()
+        {
+            _sealedShut = true;
+            SetDoorAngleImmediate(0f);
+            if (blockingDoorCollider != null) blockingDoorCollider.enabled = true;
+            if (highlightShellRenderer != null) highlightShellRenderer.enabled = false;
+            if (climaxBeaconLight != null) climaxBeaconLight.enabled = false;
         }
 
         public void MarkCutsceneFinished()

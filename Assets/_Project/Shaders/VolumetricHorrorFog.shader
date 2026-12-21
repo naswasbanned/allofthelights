@@ -130,17 +130,17 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 return saturate(puff1 * puff1 * 0.62 + puff2 * 0.38);
             }
 
-            float2 SampleFillAndWall(float3 pos, float3 invVolSize)
+            float3 SampleFillWallCeil(float3 pos, float3 invVolSize)
             {
                 float2 uv = (pos.xz - _VolumeMin.xz) * invVolSize.xz;
                 if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
-                    return float2(0.0, 0.0);
-                return SAMPLE_TEXTURE2D_LOD(_DensityTex, sampler_DensityTex, uv, 0).rg;
+                    return float3(0.0, 0.0, 1.0);
+                return SAMPLE_TEXTURE2D_LOD(_DensityTex, sampler_DensityTex, uv, 0).rgb;
             }
 
             float SampleBaseFill(float3 pos, float3 invVolSize)
             {
-                return SampleFillAndWall(pos, invVolSize).r;
+                return SampleFillWallCeil(pos, invVolSize).r;
             }
 
             // Ultra-cheap 1-octave shadow proxy (saves ~70% ALU vs full FBM on every shadow check!)
@@ -233,12 +233,18 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                         break;
 
                     float3 pos = camPos + rayDir * t;
-                    float2 fw = SampleFillAndWall(pos, invVolSize);
-                    // Half-step wall check guarantees rays can NEVER step over thin 0.25m interior walls!
+                    float3 fw = SampleFillWallCeil(pos, invVolSize);
+                    // Half-step wall & overhead doorway-header check guarantees rays NEVER bleed through
+                    // thin 0.25m walls, shut Exit Stairs doors, or doorway headers (Header_Stairs etc.)!
                     if (t > 0.18)
                     {
-                        float wallMid = SampleFillAndWall(pos - rayDir * (stepSize * 0.5), invVolSize).g;
-                        if (wallMid > 0.50 || fw.g > 0.50)
+                        float3 midPos = pos - rayDir * (stepSize * 0.5);
+                        float3 fwMid = SampleFillWallCeil(midPos, invVolSize);
+                        if (fwMid.g > 0.50 || fw.g > 0.50)
+                            break;
+                        if (fwMid.b < 0.90 && midPos.y > lerp(_VolumeMin.y, _VolumeMax.y, fwMid.b))
+                            break;
+                        if (fw.b < 0.90 && pos.y > lerp(_VolumeMin.y, _VolumeMax.y, fw.b))
                             break;
                     }
                     float billow;
