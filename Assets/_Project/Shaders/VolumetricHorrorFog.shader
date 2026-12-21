@@ -197,6 +197,10 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 #endif
                 float3 farWorldPos = ComputeWorldSpacePosition(screenUV, farDepth, UNITY_MATRIX_I_VP);
                 float3 camPos = _WorldSpaceCameraPos;
+                // Camera standing above the floor's ceiling slab (e.g., upper Exit Stairs landing)
+                // cannot see through the concrete slab into the fog volume below!
+                if (camPos.y >= _VolumeMax.y - 0.02)
+                    discard;
                 float3 rayDir = normalize(farWorldPos - camPos);
 
                 float3 invDir = 1.0 / (abs(rayDir) < 1e-5 ? float3(1e-5, 1e-5, 1e-5) : rayDir);

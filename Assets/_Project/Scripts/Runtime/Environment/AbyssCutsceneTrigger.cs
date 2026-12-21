@@ -11,7 +11,8 @@ namespace AllOfTheLights
     ///     and violently SLAMS the steel Exit Door shut (0 deg, sealed) to hold back the fog!
     ///  4. [SLOW] Deliberate dread creep to the cream parapet peering straight DOWN into the endless LOWER abyss.
     ///  5. [SLOW] Hypnotic slow tilt UP revealing the MIRRORED 18-tier UPPER abyss rising into black void.
-    ///  6. Smooth sweep onto MID-STAIRS landing facing the remaining steps UP to the Next-Floor Exit Door!
+    ///  6. Smoothly settles eye-level right back onto the BOTTOM stairwell landing facing the ascending stairs
+    ///     (zero upward drift!), handing control back cleanly so the player climbs to the Next-Floor Exit Door!
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class AbyssCutsceneTrigger : MonoBehaviour
@@ -24,10 +25,10 @@ namespace AllOfTheLights
         [SerializeField] private float abyssUpPitchDeg = 60f;
         [SerializeField] private float abyssFov = 84f;
 
-        [Header("Ending Release (mid-way UP ascending stairs facing Next-Floor Exit Door!)")]
-        [SerializeField] private Vector3 endPlayerLocalPos = new Vector3(-1.15f, 1.25f, 3.35f);
-        [SerializeField] private float endYawDeg = 0f;
-        [SerializeField] private float endPitchDeg = 11f;
+        [Header("Ending Release (stays solidly DOWN on bottom landing facing ascending stairs!)")]
+        [SerializeField] private Vector3 endPlayerLocalPos = new Vector3(-1.45f, 0.05f, 0.90f);
+        [SerializeField] private float endYawDeg = 10f;
+        [SerializeField] private float endPitchDeg = 13f;
 
         [Header("Timing (FAST kick/slam panic -> SLOW abyss dread!)")]
         [SerializeField] private float kickBreakDuration = 0.46f;
@@ -37,7 +38,7 @@ namespace AllOfTheLights
         [SerializeField] private float stareDownDuration = 3.10f;
         [SerializeField] private float tiltUpDuration = 3.20f;
         [SerializeField] private float stareUpHoldDuration = 0.85f;
-        [SerializeField] private float panToMidStairsDuration = 1.35f;
+        [SerializeField] private float panToLandingDuration = 1.05f;
 
         private bool _armed;
         private bool _played;
@@ -359,22 +360,22 @@ namespace AllOfTheLights
                 yield return null;
             }
 
-            // 7. Sweep smoothly onto MID-STAIRS landing so player climbs the remaining steps to the Next-Floor Exit Door!
+            // 7. Smoothly return eye-level DOWN on the bottom stairwell landing facing the ascending stairs (no upward drift!)
             Vector3 endPlayerWorld = GetEndPlayerWorldPos();
-            Vector3 endCamPos = endPlayerWorld + Vector3.up * 1.57f;
+            Vector3 endCamPos = endPlayerWorld + Vector3.up * 1.62f;
             float worldEndYaw = rootYaw + endYawDeg;
             Quaternion endCamRot = Quaternion.Euler(-endPitchDeg, worldEndYaw, 0f);
 
             t = 0f;
-            while (t < panToMidStairsDuration)
+            while (t < panToLandingDuration)
             {
                 t += Time.deltaTime;
-                float u = Mathf.Clamp01(t / panToMidStairsDuration);
+                float u = Mathf.Clamp01(t / panToLandingDuration);
                 float e = u * u * (3f - 2f * u);
                 player.SetCutsceneCameraOverride(
                     Vector3.Lerp(ledgePos, endCamPos, e),
                     Quaternion.Slerp(upRot, endCamRot, e),
-                    Mathf.Lerp(abyssFov, baseFov, e));
+                    Mathf.Lerp(abyssFov + 2f, baseFov, e));
                 yield return null;
             }
 

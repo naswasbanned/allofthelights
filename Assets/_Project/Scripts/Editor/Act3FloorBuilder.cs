@@ -530,8 +530,12 @@ namespace AllOfTheLights.Editor
             //   Vestibule landing: X = -0.12..-2.14, Z = -0.95..+1.65 (world Z = -4.05..-1.45, clear!)
             //   Atrium void shaft: X = -2.35..-14.35 (12m), Z = +0.35..+12.35 (12m), outer face >= local -1.00 (world -4.10 -> 20cm CLEAR of Elevator!)
             //   Ascending Act 4 stairs (RIGHT / North +Z): X = -0.25..-2.05, Z = +1.65..+4.85 (Y = 0 -> +2.42m)
+            // Keep AbyssStairwellChamber as a sibling of KickOpenExitStairs under Environment (same world position!)
+            // so PlayerInteractor's GetComponentInParent<IInteractable>() NEVER leaks "Sealed — Hold Back the Fog"
+            // onto stairwell walls, stairs, or the Next-Floor Exit Door!
             var chamber = new GameObject("AbyssStairwellChamber").transform;
-            chamber.SetParent(root.transform, false);
+            chamber.SetParent(env, false);
+            chamber.position = root.transform.position;
 
             Material matParapetCream = GetOrCreateAbyssParapetMaterial();
             Material matAbyssAtrium = GetOrCreateAbyssAtriumMaterial();
@@ -626,7 +630,7 @@ namespace AllOfTheLights.Editor
                 stairFill, Color.Lerp(ArtPalette.LightOffice, ArtPalette.SignalSafeExit, 0.22f), 18.0f, 10.5f, 125f, 70f, LightShadows.Soft,
                 UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
 
-            // 4) FULL UNBROKEN KICK #2 + LOWER/UPPER MIRRORED ABYSS CUTSCENE (lands player mid-stairs!)
+            // 4) FULL UNBROKEN KICK #2 + DOOR SLAM + LOWER/UPPER MIRRORED ABYSS CUTSCENE (ends solidly on bottom landing!)
             var cutGo = new GameObject("AbyssCutsceneTrigger");
             cutGo.transform.SetParent(chamber, false);
             cutGo.transform.localPosition = new Vector3(-1.15f, 1.40f, 0.15f);
@@ -641,9 +645,9 @@ namespace AllOfTheLights.Editor
                 pitchDownAbyss: -60f,
                 pitchUpAbyss: 60f,
                 fovAbyss: 84f,
-                localEndPlayer: new Vector3(-1.15f, 1.28f, 3.30f),
-                yawEnd: 0f,
-                pitchEnd: 11f);
+                localEndPlayer: new Vector3(-1.45f, 0.05f, 0.90f),
+                yawEnd: 10f,
+                pitchEnd: 13f);
 
             // 5) Next-Floor Exit Door at top landing (player climbs the remaining steps after cutscene to enter!)
             var exitDoorGo = new GameObject("NextFloorExitDoor");
