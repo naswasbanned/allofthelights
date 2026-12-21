@@ -11,6 +11,7 @@ namespace AllOfTheLights
         [SerializeField] private Transform followTarget;
         [SerializeField] private FloorConfigSO config;
         [SerializeField] private AudioClip toggleClip;
+        [SerializeField] private PlayerViewmodelController viewmodel;
 
         [Header("Feel")]
         [SerializeField] private float rotationSmoothSpeed = 16f;
@@ -22,6 +23,8 @@ namespace AllOfTheLights
 
         public bool IsOn => _isOn;
         public event Action<bool> OnFlashlightToggled;
+
+        public void SetViewmodel(PlayerViewmodelController vm) => viewmodel = vm;
 
         public void SetConfig(FloorConfigSO floorConfig)
         {
@@ -38,12 +41,20 @@ namespace AllOfTheLights
         {
             if (spotLight == null)
                 spotLight = GetComponent<Light>();
+            if (spotLight != null)
+            {
+                // Never illuminate the first-person Viewmodel layer (prevents blinding white blowout on guard's hand/sleeve!)
+                int vmLayer = LayerMask.NameToLayer("Viewmodel");
+                if (vmLayer >= 0) spotLight.cullingMask &= ~(1 << vmLayer);
+            }
 
             if (followTarget == null)
             {
                 var cam = GetComponentInParent<Camera>();
                 if (cam != null) followTarget = cam.transform;
             }
+            if (viewmodel == null)
+                viewmodel = transform.root.GetComponentInChildren<PlayerViewmodelController>(true);
 
             // Toggle strictly bound to F per GDD R7
             _toggleAction = new InputAction("Flashlight", InputActionType.Button, "<Keyboard>/f");
@@ -76,6 +87,8 @@ namespace AllOfTheLights
             _isOn = on;
             if (spotLight != null)
                 spotLight.enabled = _isOn;
+            if (viewmodel != null)
+                viewmodel.SetFlashlightState(_isOn, playClickAnim: !silent);
 
             if (!silent)
                 ProceduralAudioBank.PlayFlashlightClick(transform.position, _isOn, toggleClip);

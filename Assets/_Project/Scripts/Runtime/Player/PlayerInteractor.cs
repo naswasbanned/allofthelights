@@ -7,6 +7,7 @@ namespace AllOfTheLights
     public class PlayerInteractor : MonoBehaviour
     {
         [SerializeField] private Camera playerCamera;
+        [SerializeField] private PlayerViewmodelController viewmodel;
         [SerializeField] private float interactDistance = 3.0f;
         [SerializeField] private float assistSphereRadius = 0.14f;
         [SerializeField] private LayerMask interactLayerMask = ~0;
@@ -40,6 +41,8 @@ namespace AllOfTheLights
         {
             if (playerCamera == null)
                 playerCamera = GetComponentInChildren<Camera>();
+            if (viewmodel == null)
+                viewmodel = transform.root.GetComponentInChildren<PlayerViewmodelController>(true);
 
             _interactAction = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             _clickAction = new InputAction("InteractClick", InputActionType.Button, "<Mouse>/leftButton");
@@ -75,6 +78,8 @@ namespace AllOfTheLights
             if (_currentTarget != null && (pressedE || pressedClickOnButton))
             {
                 var target = _currentTarget;
+                if (target is LightSwitch || target is DoorController)
+                    viewmodel?.PlayInteract();
                 target.Interact(gameObject);
                 if (target != null && !target.Equals(null))
                     EmitPromptIfChanged(target.GetPromptText(), target.CanInteract());

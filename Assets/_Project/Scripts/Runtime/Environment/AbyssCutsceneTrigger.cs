@@ -31,7 +31,7 @@ namespace AllOfTheLights
         [SerializeField] private float endPitchDeg = 13f;
 
         [Header("Timing (FAST kick/slam panic -> SLOW abyss dread!)")]
-        [SerializeField] private float kickBreakDuration = 0.46f;
+        [SerializeField] private float kickBreakDuration = 0.62f;
         [SerializeField] private float burstOutDuration = 0.42f;
         [SerializeField] private float whipAndSlamDuration = 1.05f;
         [SerializeField] private float glideToLedgeDuration = 1.25f;
@@ -110,6 +110,7 @@ namespace AllOfTheLights
             _playing = true;
 
             var glm = GameLoopManager.Instance;
+            var vm = player.GetComponentInChildren<PlayerViewmodelController>(true);
             glm?.FogSystem?.SetCutscenePaused(true);
             glm?.Interactor?.SetInteractionEnabled(false);
 
@@ -119,10 +120,12 @@ namespace AllOfTheLights
             float baseFov = player.DefaultFov > 1f ? player.DefaultFov : 72f;
             float rootYaw = vantageRoot != null ? vantageRoot.eulerAngles.y : 0f;
 
-            // 1. [FAST] FINAL KICK IS PART OF THE CUTSCENE: wind-up -> violent slam breaking door open!
+            // 1. [FAST] FINAL PUNCH-BASH IS PART OF THE CUTSCENE: guard arm coils -> violent smash breaking door open!
             Vector3 doorWorldPos = vantageRoot != null ? vantageRoot.position : transform.position;
             if (kickDoor != null)
             {
+                if (hlShell != null) hlShell.enabled = false;
+                vm?.PlayDoorBash(isBreakthrough: true);
                 Vector3 doorLookPos = vantageRoot != null
                     ? vantageRoot.TransformPoint(new Vector3(1.15f, 1.60f, 0.0f))
                     : startPos;
@@ -131,29 +134,30 @@ namespace AllOfTheLights
                 Vector3 impactPos = doorLookPos + new Vector3(-0.55f, -0.10f, 0.0f);
 
                 bool smashed = false;
+                float breakDur = Mathf.Max(kickBreakDuration, 0.62f);
                 float tKick = 0f;
-                while (tKick < kickBreakDuration)
+                while (tKick < breakDur)
                 {
                     tKick += Time.deltaTime;
-                    float u = Mathf.Clamp01(tKick / kickBreakDuration);
+                    float u = Mathf.Clamp01(tKick / breakDur);
                     Vector3 p;
                     Quaternion r;
                     float f;
 
-                    if (u < 0.24f)
+                    if (u < 0.34f)
                     {
-                        float k = u / 0.24f;
+                        float k = u / 0.34f;
                         p = Vector3.Lerp(startPos, windPos, k * k);
-                        r = Quaternion.Slerp(startRot, doorLookRot * Quaternion.Euler(-5f, 0f, 3f), k);
+                        r = Quaternion.Slerp(startRot, doorLookRot * Quaternion.Euler(-5f, 3f, -3f), k);
                         f = Mathf.Lerp(baseFov, baseFov - 4f, k);
                     }
-                    else if (u < 0.44f)
+                    else if (u < 0.54f)
                     {
-                        float k = (u - 0.24f) / 0.20f;
+                        float k = (u - 0.34f) / 0.20f;
                         float e = 1f - Mathf.Pow(1f - k, 3f);
                         p = Vector3.Lerp(windPos, impactPos, e);
-                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(-5f, 9f, e), 0f, Mathf.Lerp(3f, -8.5f, e));
-                        f = Mathf.Lerp(baseFov - 4f, baseFov + 16f, e);
+                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(-5f, 8f, e), Mathf.Lerp(3f, -4f, e), Mathf.Lerp(-3f, 6.5f, e));
+                        f = Mathf.Lerp(baseFov - 4f, baseFov + 15f, e);
                     }
                     else
                     {
@@ -168,7 +172,7 @@ namespace AllOfTheLights
                             ProceduralAudioBank.PlayElevatorPanelExpand(kickDoor.transform.position);
                             ProceduralAudioBank.PlayPowerDown(kickDoor.transform.position, 0.80f);
                         }
-                        float k = (u - 0.44f) / 0.56f;
+                        float k = (u - 0.54f) / 0.46f;
                         float decay = 1f - k;
                         float doorU = Mathf.Clamp01(k / 0.52f);
                         float overshoot = targetAngleY + Mathf.Sign(targetAngleY) * 6f;
@@ -311,6 +315,7 @@ namespace AllOfTheLights
             }
 
             // 4. [SLOW] Deliberate dread creep onto the cream parapet ledge peering DOWN into the LOWER abyss
+            vm?.SetAbyssStarePose(true);
             t = 0f;
             while (t < glideToLedgeDuration)
             {
@@ -379,6 +384,7 @@ namespace AllOfTheLights
                 yield return null;
             }
 
+            vm?.SetAbyssStarePose(false);
             player.ReleaseCutsceneCamera(endPlayerWorld, worldEndYaw, -endPitchDeg, baseFov);
             glm?.Interactor?.SetInteractionEnabled(true);
             glm?.FogSystem?.SetCutscenePaused(false);

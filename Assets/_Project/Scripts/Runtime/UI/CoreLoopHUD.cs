@@ -426,10 +426,10 @@ namespace AllOfTheLights
                 label = low.Contains("jammed") ? "Jammed" : "Locked";
                 return;
             }
-            if (low.Contains("kick"))
+            if (low.Contains("kick") || low.Contains("break") || low.Contains("hit") || low.Contains("punch") || low.Contains("pukul") || low.Contains("bash"))
             {
                 bg = AeroUiSprites.CapsulePatina;
-                label = low.Contains("again") || low.Contains("harder") ? "Kick Harder" : "Kick Door";
+                label = low.Contains("again") || low.Contains("harder") ? "Hit Harder" : "Break Door";
                 return;
             }
             if (low.Contains("switch") || low.Contains("light"))

@@ -5,11 +5,13 @@ namespace AllOfTheLights
 {
     /// <summary>
     /// Floor 13 Climax Setpiece (UPD-008 / Idea #3):
-    /// Dramatic 2-kick Emergency Exit Stairs door:
-    /// - Kick #1 (gameplay) FAILS with heavy shudder, door rattle, and violent camera bounce-back recoil.
-    /// - Kick #2 IS THE START OF THE FULL CUTSCENE: seamlessly smashes the door open, lunges in to the
-    ///   parapet edge, looks down into the endless LOWER abyss, tilts UP to the MIRRORED UPPER abyss,
-    ///   and drops control mid-way up the ascending stairs facing the Next-Floor Exit Door!
+    /// Dramatic 2-hit ("pukul / mendobrak") Emergency Exit Stairs door:
+    /// - Hit #1 (MINI-CUTSCENE): locks movement/sprint, centers camera squarely on the steel door,
+    ///   coils the guard's left fist & smashes into the door (shudder/rattle/recoil), then returns
+    ///   control cleanly facing the door until the player presses [E] again.
+    /// - Hit #2 (FULL ABYSS CUTSCENE): connects straight into AbyssCutsceneTrigger — heavy wind-up
+    ///   smash breaks the door wide open -> burst out -> panic door slam sealing fog -> endless
+    ///   lower/upper atrium abyss reveal -> lands cleanly on the bottom landing facing stairs UP.
     /// </summary>
     public class ExitStairsKickOpen : MonoBehaviour, IInteractable
     {
@@ -84,7 +86,7 @@ namespace AllOfTheLights
             if (_sealedShut) return "Sealed — Hold Back the Fog";
             if (_kickedOpen || _isKicking) return string.Empty;
             if (!_unlocked) return "Exit Stairs — Locked";
-            return _kicksRemaining >= 2 ? "[E] Kick Open Exit Stairs" : "[E] Kick Again — HARDER!";
+            return _kicksRemaining >= 2 ? "[E] Break Open Exit Stairs" : "[E] Hit Harder";
         }
 
         public bool CanInteract() => !_kickedOpen && !_sealedShut && !_isKicking;
@@ -148,32 +150,121 @@ namespace AllOfTheLights
         private IEnumerator KickFailRoutine()
         {
             _isKicking = true;
-            var player = GameLoopManager.Instance?.Player;
-            player?.PlayDoorKickMotion(isBreakthrough: false);
+            var glm = GameLoopManager.Instance;
+            var player = glm?.Player;
+            var vm = player != null ? player.GetComponentInChildren<PlayerViewmodelController>(true) : null;
 
-            yield return new WaitForSeconds(0.12f);
+            if (player == null)
+            {
+                _isKicking = false;
+                yield break;
+            }
 
+            // Full mini-cutscene lock so players can't sprint past while bashing the door!
+            if (highlightShellRenderer != null) highlightShellRenderer.enabled = false;
+            glm?.FogSystem?.SetCutscenePaused(true);
+            glm?.Interactor?.SetInteractionEnabled(false);
+
+            Transform camTr = player.CameraPivot;
+            Vector3 startPos = camTr != null ? camTr.position : player.transform.position + Vector3.up * 1.62f;
+            Quaternion startRot = camTr != null ? camTr.rotation : player.transform.rotation;
+            float baseFov = player.DefaultFov > 1f ? player.DefaultFov : 72f;
+
+            Vector3 doorCenterWorld = transform.position + transform.right * 1.30f + Vector3.up * 1.60f;
+            float faceYaw = transform.eulerAngles.y - 90f;
+            Quaternion faceDoorRot = Quaternion.Euler(3f, faceYaw, 0f);
+            Vector3 windPos = doorCenterWorld + transform.right * 0.22f + Vector3.up * 0.04f;
+            Vector3 impactPos = doorCenterWorld - transform.right * 0.36f + Vector3.down * 0.05f;
+            Vector3 restPlayerWorld = transform.position + transform.right * 1.38f + Vector3.up * 0.05f;
+            Vector3 restCamWorld = restPlayerWorld + Vector3.up * 1.62f;
+
+            // 1. Align camera squarely in front of the locked steel door (0.20s)
+            const float alignDur = 0.20f;
+            float t = 0f;
+            while (t < alignDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / alignDur);
+                float e = u * u * (3f - 2f * u);
+                player.SetCutsceneCameraOverride(Vector3.Lerp(startPos, doorCenterWorld, e), Quaternion.Slerp(startRot, faceDoorRot, e), baseFov);
+                yield return null;
+            }
+
+            // 2. Trigger Guard's left-fist punch/bash animation ("mendobrak") + camera wind-up (0.20s)
+            vm?.PlayDoorBash(isBreakthrough: false);
+            const float windDur = 0.20f;
+            t = 0f;
+            while (t < windDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / windDur);
+                float e = u * u;
+                player.SetCutsceneCameraOverride(
+                    Vector3.Lerp(doorCenterWorld, windPos, e),
+                    faceDoorRot * Quaternion.Euler(Mathf.Lerp(0f, -4f, e), Mathf.Lerp(0f, 3f, e), Mathf.Lerp(0f, -2.5f, e)),
+                    Mathf.Lerp(baseFov, baseFov - 3.5f, e));
+                yield return null;
+            }
+
+            // 3. Explosive forward strike into the crash bar/steel door (0.09s)
+            const float lungeDur = 0.09f;
+            t = 0f;
+            while (t < lungeDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / lungeDur);
+                float e = 1f - Mathf.Pow(1f - u, 3f);
+                player.SetCutsceneCameraOverride(
+                    Vector3.Lerp(windPos, impactPos, e),
+                    faceDoorRot * Quaternion.Euler(Mathf.Lerp(-4f, 6.5f, e), Mathf.Lerp(3f, -4f, e), Mathf.Lerp(-2.5f, 4.5f, e)),
+                    Mathf.Lerp(baseFov - 3.5f, baseFov + 9.0f, e));
+                yield return null;
+            }
+
+            // 4. Impact SFX + violent door shudder + camera recoil rattle!
             ProceduralAudioBank.PlayLockedRattle(transform.position);
             ProceduralAudioBank.PlayDoor(transform.position, opening: false);
+            ProceduralAudioBank.PlayPowerDown(transform.position, 0.35f);
 
             float sign = Mathf.Sign(kickOpenAngleY == 0f ? 1f : kickOpenAngleY);
             float[] keys = { 0f, sign * 11f, sign * 1.5f, sign * 5f, 0f, sign * 1.8f, 0f };
             float[] durs = { 0.055f, 0.065f, 0.055f, 0.055f, 0.045f, 0.045f };
+            float totalRattle = 0f;
+            for (int k = 0; k < durs.Length; k++) totalRattle += durs[k];
 
+            float elapsed = 0f;
             for (int k = 0; k < durs.Length; k++)
             {
                 float a = keys[k];
                 float b = keys[k + 1];
-                float t = 0f;
+                t = 0f;
                 while (t < durs[k])
                 {
                     t += Time.deltaTime;
+                    elapsed += Time.deltaTime;
+                    float frac = Mathf.Clamp01(elapsed / totalRattle);
+                    float decay = 1f - frac;
                     SetDoorAngleImmediate(Mathf.Lerp(a, b, Mathf.Clamp01(t / durs[k])));
+
+                    Vector3 shake = new Vector3(
+                        Mathf.Sin(frac * 56f) * 0.055f * decay,
+                        Mathf.Cos(frac * 68f) * 0.048f * decay,
+                        Mathf.Sin(frac * 49f) * 0.040f * decay);
+                    player.SetCutsceneCameraOverride(
+                        Vector3.Lerp(impactPos, restCamWorld, frac) + shake,
+                        faceDoorRot * Quaternion.Euler(Mathf.Lerp(6.5f, 0f, frac), Mathf.Lerp(-4f, 0f, frac), Mathf.Sin(frac * 52f) * 3.2f * decay),
+                        Mathf.Lerp(baseFov + 9.0f, baseFov, frac));
                     yield return null;
                 }
             }
 
             SetDoorAngleImmediate(0f);
+
+            // 5. Return control cleanly right in front of the door until player presses [E] again!
+            if (highlightShellRenderer != null && !_kickedOpen) highlightShellRenderer.enabled = true;
+            player.ReleaseCutsceneCamera(restPlayerWorld, faceYaw, 0f, baseFov);
+            glm?.Interactor?.SetInteractionEnabled(true);
+            glm?.FogSystem?.SetCutscenePaused(false);
             _isKicking = false;
         }
     }
