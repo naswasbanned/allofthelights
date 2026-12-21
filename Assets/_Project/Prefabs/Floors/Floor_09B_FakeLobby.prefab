@@ -4951,7 +4951,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f9dd6321ee852b4458a602b901249464, type: 2}
+  - {fileID: 2100000, guid: 06b77b35037b6e247a88e4f7b4a3e114, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9805,7 +9805,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f9dd6321ee852b4458a602b901249464, type: 2}
+  - {fileID: 2100000, guid: 5bf009a5ac091d54081120d996fa377b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10034,10 +10034,10 @@ MonoBehaviour:
   - {fileID: 6564680197473624030}
   - {fileID: 975010550526215573}
   - {fileID: 8807967858341095078}
-  elevatorOrigin: {x: -13.8, y: 0, z: -6}
-  morphWidth: 3.2
-  fullLobbyDistance: 17.5
-  brickTriggerX: 1.2
+  enterLobbyThresholdX: -13.55
+  stampSpacing: 0.72
+  morphWidth: 2.4
+  brickTriggerX: 2.2
 --- !u!114 &2929992899484370624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11709,7 +11709,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f9dd6321ee852b4458a602b901249464, type: 2}
+  - {fileID: 2100000, guid: 06b77b35037b6e247a88e4f7b4a3e114, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

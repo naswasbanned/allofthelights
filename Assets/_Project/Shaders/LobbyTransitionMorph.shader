@@ -75,9 +75,10 @@ Shader "AllOfTheLights/LobbyTransitionMorph"
                 float _NoiseAmplitude;
             CBUFFER_END
 
-            // Driven live by Floor9BrickLobbyTwist.cs (default <= -20 keeps Lobby? 100% clean until player steps out!)
-            float4 _LobbyMorphOrigin;
-            float _LobbyMorphRadius;
+            // Driven live by Floor9BrickLobbyTwist.cs:
+            // ZERO change until player physically steps onto Lobby? floor (_LobbyTouchCount > 0)!
+            int _LobbyTouchCount;
+            float4 _LobbyTouchPoints[32]; // xy = world XZ footstep touch, z = expanding radius, w = 1
             float _LobbyMorphWidth;
             float _LobbyMorphBackfill;
 
@@ -190,21 +191,23 @@ Shader "AllOfTheLights/LobbyTransitionMorph"
                 float3 nA = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMapA, sampler_BumpMapA, uvA), _BumpScaleA);
                 float3 nB = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMapB, sampler_BumpMapB, uvB), _BumpScaleB);
 
-                // World-space creeping rot wave radiating outward from Elevator doorway (-14, 0, -6)
-                float radius = _LobbyMorphRadius;
-                float width = max(0.35, _LobbyMorphWidth);
-                float3 noiseCoord = IN.posWS * _NoiseScale + float3(0.0, _Time.y * 0.015, 0.0);
+                // Footstep-touch decay: stays 100% clean Hotel until player physically touches a tile!
+                float width = max(0.28, _LobbyMorphWidth);
+                float3 noiseCoord = IN.posWS * _NoiseScale + float3(0.0, _Time.y * 0.012, 0.0);
                 float n = OrganicFBM(noiseCoord);
                 float fineN = Noise3D(IN.posWS * 2.6);
 
-                float dist = length(IN.posWS.xz - _LobbyMorphOrigin.xz);
-                // Make rot creep slightly faster along lower baseboards/floor & upper wet stains!
-                float verticalBias = smoothstep(1.2, 0.0, IN.posWS.y) * 1.15 + smoothstep(2.4, 3.2, IN.posWS.y) * 0.85;
-                float warpedDist = dist - verticalBias + (n - 0.5) * _NoiseAmplitude;
+                float wave = 0.0;
+                float vertLag = max(0.0, IN.posWS.y - 0.15) * 0.52; // Blooms on floor FIRST, then crawls UP walls & ceiling!
+                float noiseWarp = (n - 0.5) * _NoiseAmplitude;
+                for (int ti = 0; ti < _LobbyTouchCount; ti++)
+                {
+                    float4 tp = _LobbyTouchPoints[ti];
+                    float d = length(IN.posWS.xz - tp.xy) + vertLag + noiseWarp;
+                    float w = 1.0 - smoothstep(tp.z - width, tp.z + 0.35, d);
+                    wave = max(wave, w);
+                }
 
-                float wave = radius > 0.01
-                    ? (1.0 - smoothstep(radius - width, radius + 0.45, warpedDist))
-                    : 0.0;
                 float morphT = saturate(max(wave, saturate(_LobbyMorphBackfill * (0.72 + 0.38 * n))));
 
                 // Creeping damp dark/rusty seam hugging the advancing transformation front!

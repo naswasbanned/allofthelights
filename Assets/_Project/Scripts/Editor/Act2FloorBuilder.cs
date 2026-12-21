@@ -762,16 +762,18 @@ namespace AllOfTheLights.Editor
 
             var brickGroup = new GameObject("EastMainExit_BrickSeal");
             brickGroup.transform.SetParent(env, false);
-            CreateBox("Wall_BrickSeal_Main", brickGroup.transform, new Vector3(6f, WallH * 0.5f, -6.0f), new Vector3(0.32f, WallH, 9.10f), _matBrickWall);
+            var matBrickEast = GetOrCreateBrickRevealMaterial("Assets/_Project/Materials/Act3/LobbyMorph/Mat_BrickReveal_East.mat", useEastOrigin: true);
+            CreateBox("Wall_BrickSeal_Main", brickGroup.transform, new Vector3(6f, WallH * 0.5f, -6.0f), new Vector3(0.32f, WallH, 9.10f), matBrickEast);
             brickGroup.AddComponent<LockedDoorInteractable>().Configure("Main Exit — Sealed Solid Brick");
             brickSwapList.Add(brickGroup);
 
+            var matBrickSide = GetOrCreateBrickRevealMaterial("Assets/_Project/Materials/Act3/LobbyMorph/Mat_BrickReveal_Side.mat", useEastOrigin: false);
             CreateWallSegment("Wall_South_W", env, -14.125f, -10f, -13f, true, addAeroStripe: true);
             var winSouth = new GameObject("SouthWindow_Glass"); winSouth.transform.SetParent(env, false);
             CreateWindowWall("Window_South_Lobby", winSouth.transform, moonRoot, new Vector3(-7.0f, 0f, -13f), 6.0f, true, Vector3.forward, moonList);
             sideGlassList.Add(winSouth);
             var shutSouth = new GameObject("SouthWindow_BrickSeal"); shutSouth.transform.SetParent(env, false);
-            CreateBox("Wall_BrickSeal_South", shutSouth.transform, new Vector3(-7.0f, WallH * 0.5f, -13f), new Vector3(6.12f, WallH, 0.30f), _matBrickWall);
+            CreateBox("Wall_BrickSeal_South", shutSouth.transform, new Vector3(-7.0f, WallH * 0.5f, -13f), new Vector3(6.12f, WallH, 0.30f), matBrickSide);
             sideShutterList.Add(shutSouth);
             CreateWallSegment("Wall_South_E", env, -4f, 6.125f, -13f, true, addAeroStripe: true);
 
@@ -780,7 +782,7 @@ namespace AllOfTheLights.Editor
             CreateWindowWall("Window_North_Lobby", winNorth.transform, moonRoot, new Vector3(-3.0f, 0f, 1f), 6.0f, true, Vector3.back, moonList);
             sideGlassList.Add(winNorth);
             var shutNorth = new GameObject("NorthWindow_BrickSeal"); shutNorth.transform.SetParent(env, false);
-            CreateBox("Wall_BrickSeal_North", shutNorth.transform, new Vector3(-3.0f, WallH * 0.5f, 1f), new Vector3(6.12f, WallH, 0.30f), _matBrickWall);
+            CreateBox("Wall_BrickSeal_North", shutNorth.transform, new Vector3(-3.0f, WallH * 0.5f, 1f), new Vector3(6.12f, WallH, 0.30f), matBrickSide);
             sideShutterList.Add(shutNorth);
             CreateWallSegment("Wall_North_E", env, 0f, 6.125f, 1f, true, addAeroStripe: true);
 
@@ -968,7 +970,34 @@ namespace AllOfTheLights.Editor
             mat.SetColor("_EdgeTint", edgeTint);
             mat.SetFloat("_EdgeDarken", edgeDarken);
             mat.SetFloat("_NoiseScale", 0.58f);
-            mat.SetFloat("_NoiseAmplitude", 3.8f);
+            mat.SetFloat("_NoiseAmplitude", 2.6f); // Tighter warp so rot visibly hugs the player's actual footsteps!
+            UnityEditor.EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material GetOrCreateBrickRevealMaterial(string path, bool useEastOrigin)
+        {
+            EnsureDirectory("Assets/_Project/Materials/Act3/LobbyMorph");
+            var shader = Shader.Find("AllOfTheLights/LobbyBrickReveal");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                UnityEditor.AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+            if (_tex.PbrBrickWall.Albedo != null) mat.SetTexture("_BaseMap", _tex.PbrBrickWall.Albedo);
+            if (_tex.PbrBrickWall.Normal != null) mat.SetTexture("_BumpMap", _tex.PbrBrickWall.Normal);
+            mat.SetColor("_Color", ArtPalette.BrickUncannyTint);
+            mat.SetFloat("_BumpScale", 0.72f);
+            mat.SetFloat("_Smoothness", 0.08f);
+            mat.SetFloat("_TileScale", 0.62f);
+            mat.SetColor("_SeamTint", new Color(0.16f, 0.05f, 0.04f, 1f));
+            mat.SetFloat("_UseEastOrigin", useEastOrigin ? 1f : 0f);
             UnityEditor.EditorUtility.SetDirty(mat);
             return mat;
         }

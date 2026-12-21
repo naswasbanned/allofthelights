@@ -5,20 +5,22 @@ namespace AllOfTheLights
 {
     /// <summary>
     /// Act 2 -> Act 3 Living Transition Setpiece (Lobby? / Floor_09B_FakeLobby):
-    /// Begins as a warm, innocent Hotel Lobby right outside the Elevator. With every step the player
-    /// takes away from the elevator, a world-space organic rot wave crawls across walls, floors,
-    /// ceilings, columns, carpet, and trim — morphing clean Act 1 Hotel surfaces into weathered Act 3
-    /// brutalist concrete & rusted steel. Running surges the decay wave forward faster.
-    /// Side windows seal shut, headless mannequins materialize silently, the HOTEL sign flickers out,
-    /// and reaching the East main exit slams it into SOLID BRICKS while rotting the lobby all the way
-    /// back to the Elevator.
+    /// ZERO change when the elevator doors open! Decay ONLY starts when the player physically
+    /// steps onto the lobby floor (x > -13.55), stamping expanding organic Act 3 concrete/rust
+    /// blooms strictly at each footstep (slow when walking, surging fast when sprinting).
+    /// Side windows & the East main exit grow SOLID BRICKS course-by-course via LobbyBrickReveal.shader
+    /// (zero sudden pop-in!) radiating directly from the player's touch point.
     /// </summary>
     public class Floor9BrickLobbyTwist : MonoBehaviour
     {
-        private static readonly int MorphOriginId = Shader.PropertyToID("_LobbyMorphOrigin");
-        private static readonly int MorphRadiusId = Shader.PropertyToID("_LobbyMorphRadius");
+        private const int MaxTouchPoints = 32;
+
+        private static readonly int TouchCountId = Shader.PropertyToID("_LobbyTouchCount");
+        private static readonly int TouchPointsId = Shader.PropertyToID("_LobbyTouchPoints");
         private static readonly int MorphWidthId = Shader.PropertyToID("_LobbyMorphWidth");
         private static readonly int MorphBackfillId = Shader.PropertyToID("_LobbyMorphBackfill");
+        private static readonly int EastBrickOriginId = Shader.PropertyToID("_EastBrickOrigin");
+        private static readonly int EastBrickRadiusId = Shader.PropertyToID("_EastBrickRadius");
 
         [Header("Swappable Geometry")]
         [SerializeField] private List<GameObject> glassFacadeObjects = new List<GameObject>();
@@ -34,20 +36,30 @@ namespace AllOfTheLights
         [SerializeField] private List<Light> moonLights = new List<Light>();
         [SerializeField] private List<Renderer> fixtureRenderers = new List<Renderer>();
 
-        [Header("Morph Tuning")]
-        [SerializeField] private Vector3 elevatorOrigin = new Vector3(-13.8f, 0f, -6.0f);
-        [SerializeField] private float morphWidth = 3.2f;
-        [SerializeField] private float fullLobbyDistance = 17.5f;
-        [SerializeField] private float brickTriggerX = 1.2f;
+        [Header("Touch Morph Tuning")]
+        [SerializeField] private float enterLobbyThresholdX = -13.55f;
+        [SerializeField] private float stampSpacing = 0.72f;
+        [SerializeField] private float morphWidth = 2.4f;
+        [SerializeField] private float brickTriggerX = 2.2f;
 
         private readonly List<float> _baseIntensities = new List<float>();
         private readonly List<Color> _baseColors = new List<Color>();
         private readonly List<float> _baseMoonIntensities = new List<float>();
 
-        private float _maxDistReached;
-        private float _morphRadius = -2.0f;
+        private readonly Vector4[] _touchPoints = new Vector4[MaxTouchPoints];
+        private int _touchCount;
+        private Vector2 _lastStampXZ;
+        private bool _hasEnteredLobby;
+        private float _maxXReached = -16f;
         private float _morphBackfill;
         private float _twistFactor;
+
+        private bool _eastBrickStarted;
+        private Vector4 _eastBrickOrigin = new Vector4(6f, 1.2f, -6f, 0f);
+        private float _eastBrickRadius = -1f;
+        private bool _eastGlassHidden;
+        private bool _sideGlassHidden;
+
         private bool _midHorrorShown;
         private bool _lateHorrorShown;
         private bool _signKilled;
@@ -55,7 +67,9 @@ namespace AllOfTheLights
         private bool _previewOverride;
 
         public bool BricksTriggered => _bricksTriggered;
-        public float MorphRadius => _morphRadius;
+        public bool HasEnteredLobby => _hasEnteredLobby;
+        public int TouchCount => _touchCount;
+        public float EastBrickRadius => _eastBrickRadius;
         public float MorphProgress => _twistFactor;
 
         public void Configure(List<GameObject> glassObjs, List<GameObject> brickObjs, List<Light> lights)
@@ -85,10 +99,12 @@ namespace AllOfTheLights
 
         public static void ResetGlobalMorph()
         {
-            Shader.SetGlobalVector(MorphOriginId, new Vector4(-13.8f, 0f, -6.0f, 0f));
-            Shader.SetGlobalFloat(MorphRadiusId, -50f);
-            Shader.SetGlobalFloat(MorphWidthId, 3.2f);
+            Shader.SetGlobalInt(TouchCountId, 0);
+            Shader.SetGlobalVectorArray(TouchPointsId, new Vector4[MaxTouchPoints]);
+            Shader.SetGlobalFloat(MorphWidthId, 2.4f);
             Shader.SetGlobalFloat(MorphBackfillId, 0f);
+            Shader.SetGlobalVector(EastBrickOriginId, new Vector4(6f, 1.2f, -6f, 0f));
+            Shader.SetGlobalFloat(EastBrickRadiusId, -1f);
         }
 
         private void Awake()
@@ -105,19 +121,26 @@ namespace AllOfTheLights
             foreach (var m in moonLights)
                 _baseMoonIntensities.Add(m != null ? m.intensity : 5f);
 
+            // Keep BrickSeal objects active from frame 0 — LobbyBrickReveal.shader starts them 100% clipped (invisible + 0 shadow)
+            // so individual brick courses grow organically with ZERO sudden pop-in!
             SetActiveList(glassFacadeObjects, true);
-            SetActiveList(brickReplacementObjects, false);
+            SetActiveList(brickReplacementObjects, true);
             SetActiveList(sideWindowGlassObjects, true);
-            SetActiveList(sideWindowShutterObjects, false);
+            SetActiveList(sideWindowShutterObjects, true);
             SetActiveList(midStageHorrorObjects, false);
             SetActiveList(lateStageHorrorObjects, false);
             if (hotelSignObject != null) hotelSignObject.SetActive(true);
 
-            // Start 100% pristine right at the Elevator doorway (radius = -0.5 hides rot until player steps out!)
-            _maxDistReached = 0f;
-            _morphRadius = 0.0f;
+            _touchCount = 0;
+            System.Array.Clear(_touchPoints, 0, _touchPoints.Length);
+            _hasEnteredLobby = false;
+            _maxXReached = -16f;
             _morphBackfill = 0f;
             _twistFactor = 0f;
+            _eastBrickStarted = false;
+            _eastBrickRadius = -1f;
+            _eastGlassHidden = false;
+            _sideGlassHidden = false;
             ApplyGlobalShader();
         }
 
@@ -132,20 +155,36 @@ namespace AllOfTheLights
             ResetGlobalMorph();
         }
 
-        public void SetMorphForPreview(float radius, float backfill, bool bricks, bool sideShutters, bool showMid, bool showLate, float twist)
+        public void SetTouchPreviewForCapture(
+            Vector4[] stamps,
+            float eastBrickRadius,
+            Vector3 eastBrickOrigin,
+            float backfill,
+            bool showMid,
+            bool showLate,
+            float twist)
         {
             _previewOverride = true;
-            _morphRadius = radius;
+            System.Array.Clear(_touchPoints, 0, _touchPoints.Length);
+            _touchCount = 0;
+            if (stamps != null)
+            {
+                _touchCount = Mathf.Min(stamps.Length, MaxTouchPoints);
+                for (int i = 0; i < _touchCount; i++) _touchPoints[i] = stamps[i];
+            }
+            _eastBrickOrigin = new Vector4(eastBrickOrigin.x, eastBrickOrigin.y, eastBrickOrigin.z, 0f);
+            _eastBrickRadius = eastBrickRadius;
             _morphBackfill = backfill;
-            _bricksTriggered = bricks;
             _twistFactor = Mathf.Clamp01(twist);
-            SetActiveList(glassFacadeObjects, !bricks);
-            SetActiveList(brickReplacementObjects, bricks);
-            SetActiveList(sideWindowGlassObjects, !sideShutters);
-            SetActiveList(sideWindowShutterObjects, sideShutters);
+
+            SetActiveList(glassFacadeObjects, eastBrickRadius < 8.5f);
+            SetActiveList(brickReplacementObjects, true);
+            SetActiveList(sideWindowGlassObjects, _twistFactor < 0.88f);
+            SetActiveList(sideWindowShutterObjects, true);
             SetActiveList(midStageHorrorObjects, showMid);
             SetActiveList(lateStageHorrorObjects, showLate);
             if (hotelSignObject != null) hotelSignObject.SetActive(_twistFactor < 0.48f);
+
             ApplyGlobalShader();
             ApplyLightingAndAmbient(Time.time, 0f);
         }
@@ -158,45 +197,101 @@ namespace AllOfTheLights
             if (glm == null || glm.Player == null) return;
 
             Vector3 pPos = glm.Player.transform.position;
-            float distXZ = Vector2.Distance(new Vector2(pPos.x, pPos.z), new Vector2(elevatorOrigin.x, elevatorOrigin.z));
-
-            // One-way ratchet: every step away permanently pulls the Act 3 decay further out from the Elevator!
-            if (distXZ > _maxDistReached)
-                _maxDistReached = distXZ;
-
             bool isSprinting = glm.Player.IsSprinting;
-            bool isMoving = glm.Player.IsMoving;
 
-            // Sprinting surges the rot wave faster with a wider forward lead right across your footsteps!
-            float stepLead = _maxDistReached < 1.3f ? 0.0f : (_maxDistReached + (isSprinting ? 4.2f : 2.1f));
-            float targetRadius = _bricksTriggered ? (fullLobbyDistance + 8.0f) : stepLead;
-            float radiusRate = _bricksTriggered ? 9.5f : (isSprinting ? 6.4f : (isMoving ? 2.6f : 1.0f));
-            _morphRadius = Mathf.MoveTowards(_morphRadius, targetRadius, Time.deltaTime * radiusRate);
+            // STRICT RULE: Zero change while player is still inside Elevator! Wait until they physically step onto Lobby? floor!
+            if (!_hasEnteredLobby)
+            {
+                if (pPos.x > enterLobbyThresholdX)
+                {
+                    _hasEnteredLobby = true;
+                    AddTouchStamp(pPos.x, pPos.z, 0.25f);
+                }
+                else
+                {
+                    return;
+                }
+            }
 
-            // Once bricks slam shut, backfill sweeps 0 -> 1 so turning around shows the entire lobby turned to Act 3!
-            if (_bricksTriggered)
-                _morphBackfill = Mathf.MoveTowards(_morphBackfill, 1f, Time.deltaTime * 0.55f);
+            if (pPos.x > _maxXReached)
+                _maxXReached = pPos.x;
 
-            float desiredTwist = _bricksTriggered
+            // Drop a fresh decay stamp wherever the player's shoes actually step
+            Vector2 pXZ = new Vector2(pPos.x, pPos.z);
+            if (Vector2.Distance(pXZ, _lastStampXZ) >= stampSpacing)
+            {
+                AddTouchStamp(pPos.x, pPos.z, 0.25f);
+            }
+
+            // Expand existing touch blooms organically (slow when walking, surging fast when sprinting!)
+            float growRate = _eastBrickStarted ? 2.8f : (isSprinting ? 1.25f : 0.34f);
+            float maxRad = _eastBrickStarted ? 16.0f : (isSprinting ? 6.2f : 3.6f);
+            for (int i = 0; i < _touchCount; i++)
+            {
+                Vector4 tp = _touchPoints[i];
+                if (tp.z < maxRad)
+                    tp.z = Mathf.Min(maxRad, tp.z + Time.deltaTime * growRate);
+                _touchPoints[i] = tp;
+            }
+
+            // Progressive horror curve tied strictly to how deeply the player has walked across Lobby?
+            float desiredTwist = _eastBrickStarted
                 ? 1f
-                : Mathf.Clamp01((_morphRadius + 1.0f) / (fullLobbyDistance * 0.92f));
-            _twistFactor = Mathf.MoveTowards(_twistFactor, desiredTwist, Time.deltaTime * (_bricksTriggered ? 2.2f : (isSprinting ? 1.8f : 0.95f)));
+                : Mathf.Clamp01(Mathf.InverseLerp(enterLobbyThresholdX, brickTriggerX, _maxXReached));
+            _twistFactor = Mathf.MoveTowards(_twistFactor, desiredTwist, Time.deltaTime * (_eastBrickStarted ? 1.2f : (isSprinting ? 1.4f : 0.65f)));
+
+            // Start East Main Exit BRICK GROWTH smoothly right from the player's touch point!
+            if (!_eastBrickStarted && pPos.x >= brickTriggerX)
+            {
+                _eastBrickStarted = true;
+                _eastBrickOrigin = new Vector4(6f, Mathf.Clamp(pPos.y + 1.0f, 0.6f, 2.2f), pPos.z, 0f);
+                _eastBrickRadius = 0.05f;
+                ProceduralAudioBank.PlayLockedRattle(new Vector3(6f, 1.5f, pPos.z));
+                ProceduralAudioBank.PlayPowerDown(new Vector3(4.5f, 1.6f, -6f), 0.58f);
+            }
+
+            if (_eastBrickStarted)
+            {
+                _eastBrickRadius = Mathf.MoveTowards(_eastBrickRadius, 10.5f, Time.deltaTime * 4.2f);
+                _morphBackfill = Mathf.MoveTowards(_morphBackfill, 1f, Time.deltaTime * 0.44f);
+
+                if (!_eastGlassHidden && _eastBrickRadius >= 8.8f)
+                {
+                    _eastGlassHidden = true;
+                    SetActiveList(glassFacadeObjects, false);
+                }
+
+                if (!_bricksTriggered && _eastBrickRadius >= 5.0f)
+                {
+                    _bricksTriggered = true;
+                    ProceduralAudioBank.PlayElevatorPanelExpand(new Vector3(5.8f, 1.6f, -6f));
+                    var elev = FindFirstObjectByType<ElevatorController>();
+                    elev?.UnlockEscape();
+                    glm.Narrator?.Trigger(NarratorTrigger.BrickWallReveal);
+                }
+            }
+
+            // Hide original side glass only after brick reveal has covered the window
+            if (!_sideGlassHidden && _morphBackfill >= 0.88f)
+            {
+                _sideGlassHidden = true;
+                SetActiveList(sideWindowGlassObjects, false);
+            }
 
             ApplyGlobalShader();
             ApplyLightingAndAmbient(Time.time, isSprinting ? 1f : 0f);
 
-            // Subtle footstep-driven decay tension shake when sprinting into active rot
             if (isSprinting && _twistFactor > 0.15f && _twistFactor < 0.98f)
                 glm.Player.SetRideShake(0.008f + _twistFactor * 0.009f);
             else if (glm.CurrentPhase != FloorPhase.Riding)
                 glm.Player.SetRideShake(0f);
 
-            // Progressive silent horror beats!
-            if (!_midHorrorShown && _twistFactor >= 0.36f)
+            // Silent horror beats only after player physically walks deeper into Lobby?
+            if (!_midHorrorShown && _touchCount >= 6 && _maxXReached >= -7.8f)
             {
                 _midHorrorShown = true;
                 SetActiveList(midStageHorrorObjects, true);
-                ProceduralAudioBank.PlayPowerDown(new Vector3(-2.5f, 1.5f, -6f), 0.38f);
+                ProceduralAudioBank.PlayPowerDown(new Vector3(-2.5f, 1.5f, -6f), 0.35f);
             }
 
             if (!_signKilled && _twistFactor >= 0.48f)
@@ -206,44 +301,42 @@ namespace AllOfTheLights
                 ProceduralAudioBank.PlayFlashlightClick(new Vector3(-7.2f, 2.35f, 0.8f), false);
             }
 
-            if (!_lateHorrorShown && _twistFactor >= 0.62f)
+            if (!_lateHorrorShown && _maxXReached >= -2.2f)
             {
                 _lateHorrorShown = true;
-                SetActiveList(sideWindowGlassObjects, false);
-                SetActiveList(sideWindowShutterObjects, true);
                 SetActiveList(lateStageHorrorObjects, true);
                 ProceduralAudioBank.PlayDoor(new Vector3(-7f, 1.5f, -13f), opening: false);
-                ProceduralAudioBank.PlayLockedRattle(new Vector3(-3f, 1.5f, 1f));
             }
+        }
 
-            // Trigger East solid brick-wall seal once player pushes toward main hotel exit!
-            if (!_bricksTriggered && pPos.x >= brickTriggerX)
+        private void AddTouchStamp(float x, float z, float startRadius)
+        {
+            _lastStampXZ = new Vector2(x, z);
+            if (_touchCount < MaxTouchPoints)
             {
-                _bricksTriggered = true;
-                SetActiveList(glassFacadeObjects, false);
-                SetActiveList(brickReplacementObjects, true);
-
-                ProceduralAudioBank.PlayLockedRattle(new Vector3(6f, 1.5f, -6f));
-                ProceduralAudioBank.PlayElevatorPanelExpand(new Vector3(5.8f, 1.6f, -6f));
-                ProceduralAudioBank.PlayPowerDown(new Vector3(4.5f, 1.6f, -6f), 0.72f);
-
-                var elev = FindFirstObjectByType<ElevatorController>();
-                elev?.UnlockEscape();
-                glm.Narrator?.Trigger(NarratorTrigger.BrickWallReveal);
+                _touchPoints[_touchCount] = new Vector4(x, z, startRadius, 1f);
+                _touchCount++;
+            }
+            else
+            {
+                // Replace oldest stamp while keeping its area already rotted via twist/backfill or shift
+                int replaceIdx = 1 + (Time.frameCount % (MaxTouchPoints - 1));
+                _touchPoints[replaceIdx] = new Vector4(x, z, startRadius, 1f);
             }
         }
 
         private void ApplyGlobalShader()
         {
-            Shader.SetGlobalVector(MorphOriginId, new Vector4(elevatorOrigin.x, elevatorOrigin.y, elevatorOrigin.z, 0f));
-            Shader.SetGlobalFloat(MorphRadiusId, _morphRadius);
+            Shader.SetGlobalInt(TouchCountId, _touchCount);
+            Shader.SetGlobalVectorArray(TouchPointsId, _touchPoints);
             Shader.SetGlobalFloat(MorphWidthId, morphWidth);
             Shader.SetGlobalFloat(MorphBackfillId, _morphBackfill);
+            Shader.SetGlobalVector(EastBrickOriginId, _eastBrickOrigin);
+            Shader.SetGlobalFloat(EastBrickRadiusId, _eastBrickRadius);
         }
 
         private void ApplyLightingAndAmbient(float timeNow, float sprintBoost)
         {
-            // Clamp PerlinNoise strictly [0,1] before Pow (AGENTS.md Patch #3 — ZERO NaN bloom flashes!)
             Color midGreen = new Color(0.68f, 0.79f, 0.71f);
             Color act3Dread = Color.Lerp(new Color(0.76f, 0.80f, 0.79f), ArtPalette.SignalDanger, 0.24f);
 
@@ -277,10 +370,9 @@ namespace AllOfTheLights
             for (int m = 0; m < moonLights.Count; m++)
             {
                 if (moonLights[m] != null)
-                    moonLights[m].intensity = _baseMoonIntensities[m] * Mathf.Lerp(1f, 0.0f, Mathf.Clamp01((_twistFactor - 0.25f) / 0.37f));
+                    moonLights[m].intensity = _baseMoonIntensities[m] * Mathf.Lerp(1f, 0.0f, Mathf.Clamp01((_twistFactor - 0.35f) / 0.45f));
             }
 
-            // Keep alpha strictly 1.0 and keep decayed brutalist concrete vividly readable under flickering cold lamps!
             Color endSky = new Color(0.24f, 0.27f, 0.29f, 1f);
             Color endEq  = new Color(0.16f, 0.17f, 0.19f, 1f);
             Color endGnd = new Color(0.08f, 0.08f, 0.09f, 1f);

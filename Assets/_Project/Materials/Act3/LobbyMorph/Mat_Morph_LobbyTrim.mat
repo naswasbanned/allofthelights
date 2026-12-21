@@ -46,7 +46,7 @@ Material:
     - _EdgeDarken: 0.52
     - _MetallicA: 0.12
     - _MetallicB: 0.28
-    - _NoiseAmplitude: 3.8
+    - _NoiseAmplitude: 2.6
     - _NoiseScale: 0.58
     - _SmoothnessA: 0.16
     - _SmoothnessB: 0.14
