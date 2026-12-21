@@ -50,6 +50,8 @@ namespace AllOfTheLights
         private Coroutine _kickCoroutine;
         private float _rideShakeIntensity;
 
+        public static float MouseSensitivityScale { get; set; } = 1.0f;
+
         public bool IsCrouching => _isCrouching;
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
@@ -400,7 +402,7 @@ namespace AllOfTheLights
                 return;
 
             Vector2 delta = _lookAction.ReadValue<Vector2>();
-            float sens = config != null ? config.mouseSensitivity : mouseSensitivity;
+            float sens = (config != null ? config.mouseSensitivity : mouseSensitivity) * Mathf.Clamp(MouseSensitivityScale, 0.25f, 3.0f);
 
             transform.Rotate(Vector3.up, delta.x * sens);
             _pitch = Mathf.Clamp(_pitch - delta.y * sens, -82f, 82f);

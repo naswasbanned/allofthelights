@@ -21,6 +21,8 @@ namespace AllOfTheLights
         private float _currentAngle;
         private float _lastSeepAudioTime = -10f;
 
+        public static event System.Action OnAnyDoorInteracted;
+
         public bool IsOpen => _isOpen;
         public float TargetAngle => _isOpen ? _targetOpenAngle : 0f;
         public float CurrentAngle => _currentAngle;
@@ -90,6 +92,7 @@ namespace AllOfTheLights
             }
 
             ProceduralAudioBank.PlayDoor(transform.position, _isOpen);
+            OnAnyDoorInteracted?.Invoke();
         }
 
         public Bounds GetDoorwayWorldBounds()

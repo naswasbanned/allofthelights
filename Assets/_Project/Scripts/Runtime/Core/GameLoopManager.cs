@@ -49,7 +49,13 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip quietOfficeLoopClip;
         [SerializeField] private AudioClip heartbeatLoopClip;
 
+        [Header("Flow")]
+        [SerializeField] private bool showMainMenuOnStart = true;
+
+        private const string SaveKeyFloor = "AOTL_SavedFloor";
+
         private AudioSource _roomToneSource;
+        private bool _isInMainMenu;
 
         private FloorInstanceRoot _activeFloorRoot;
         private int _currentFloorIndex;
@@ -93,11 +99,16 @@ namespace AllOfTheLights
         public PlayerInteractor Interactor => interactor;
         public NarratorController Narrator => narrator;
 
+        public bool IsInMainMenu => _isInMainMenu;
+        public int SavedFloorIndex => Mathf.Clamp(PlayerPrefs.GetInt(SaveKeyFloor, 0), 0, Mathf.Max(0, (floorSequence != null ? floorSequence.Count : 1) - 1));
+        public bool HasSavedProgress => SavedFloorIndex > 0;
+
         public event Action<FloorDefinitionSO> OnFloorArrived;
         public event Action<int, int> OnSwitchFlipped;
         public event Action OnLastSwitchTriggered;
         public event Action<float, bool> OnPlayerDrainChanged;
         public event Action<FloorPhase> OnPhaseChanged;
+        public event Action<bool> OnMainMenuStateChanged;
 
         public void ConfigureMultiFloor(
             List<FloorDefinitionSO> sequence,
@@ -197,13 +208,85 @@ namespace AllOfTheLights
         {
             if (floorSequence != null && floorSequence.Count > 0)
             {
-                LoadFloor(0, spawnInsideElevator: false);
-                NotifyFloorDoorsOpened();
+                if (showMainMenuOnStart)
+                {
+                    EnterMainMenu();
+                }
+                else
+                {
+                    LoadFloor(0, spawnInsideElevator: false);
+                    NotifyFloorDoorsOpened();
+                }
             }
             else
             {
                 Debug.LogWarning("[GameLoopManager] floorSequence is empty.");
             }
+        }
+
+        public void EnterMainMenu()
+        {
+            if (floorSequence == null || floorSequence.Count == 0) return;
+            _isInMainMenu = true;
+            LoadFloor(0, spawnInsideElevator: false);
+            elevator?.SetDoorsOpenInstant();
+            flashlight?.SetState(false, silent: true);
+            flashlight?.SetInputEnabled(false);
+            interactor?.SetInteractionEnabled(false);
+            player?.SetInputEnabled(false);
+
+            // Dead-center straight-on hero Elevator mascot framing (matches Figma UI Design — Aero Satin v2!)
+            Vector3 menuCamPos = new Vector3(-8.80f, 1.44f, -6.00f);
+            Vector3 lookTarget = new Vector3(-14.20f, 1.38f, -6.00f);
+            player?.SetCutsceneCameraOverride(menuCamPos, Quaternion.LookRotation(lookTarget - menuCamPos), 48f);
+            PlayerController.LockCursor(false);
+            OnMainMenuStateChanged?.Invoke(true);
+        }
+
+        public void StartFromMenu()
+        {
+            if (!_isInMainMenu) return;
+            _isInMainMenu = false;
+            _totalRunTime = 0f;
+
+            Vector3 spawnPos = (_currentFloorDef != null && _currentFloorDef.overrideSpawnPoint)
+                ? _currentFloorDef.spawnWorldPosition
+                : (_activeFloorRoot != null && _activeFloorRoot.CustomSpawnPoint != null
+                    ? _activeFloorRoot.CustomSpawnPoint.position
+                    : new Vector3(-4.0f, 0.05f, -6.0f));
+            float spawnYaw = (_currentFloorDef != null && _currentFloorDef.overrideSpawnPoint)
+                ? _currentFloorDef.spawnYaw
+                : (_activeFloorRoot != null && _activeFloorRoot.CustomSpawnPoint != null
+                    ? _activeFloorRoot.CustomSpawnPoint.eulerAngles.y
+                    : -90f);
+
+            player?.ReleaseCutsceneCamera(spawnPos, spawnYaw, 0f, player.DefaultFov);
+            flashlight?.SetInputEnabled(true);
+            interactor?.SetInteractionEnabled(true);
+            OnMainMenuStateChanged?.Invoke(false);
+            NotifyFloorDoorsOpened();
+        }
+
+        public void ContinueFromMenu()
+        {
+            if (!_isInMainMenu) return;
+            int target = SavedFloorIndex;
+            if (target <= 0)
+            {
+                StartFromMenu();
+                return;
+            }
+            _isInMainMenu = false;
+            _totalRunTime = 0f;
+            player?.ReleaseCutsceneCamera(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f, player.DefaultFov);
+            LoadFloor(target, spawnInsideElevator: true);
+            OnMainMenuStateChanged?.Invoke(false);
+            NotifyFloorDoorsOpened();
+        }
+
+        public void ReturnToMainMenu()
+        {
+            EnterMainMenu();
         }
 
         private void OnDestroy()
@@ -354,6 +437,12 @@ namespace AllOfTheLights
             if (_currentFloorDef == null) return;
             bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
             _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
+
+            if (_currentFloorIndex > PlayerPrefs.GetInt(SaveKeyFloor, 0))
+            {
+                PlayerPrefs.SetInt(SaveKeyFloor, _currentFloorIndex);
+                PlayerPrefs.Save();
+            }
 
             OnFloorArrived?.Invoke(_currentFloorDef);
             OnPhaseChanged?.Invoke(_phase);
@@ -518,6 +607,13 @@ namespace AllOfTheLights
         {
             if (floorSequence == null || index < 0 || index >= floorSequence.Count)
                 return;
+
+            if (_isInMainMenu)
+            {
+                _isInMainMenu = false;
+                player?.ReleaseCutsceneCamera(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f, player.DefaultFov);
+                OnMainMenuStateChanged?.Invoke(false);
+            }
 
             var def = floorSequence[index];
             bool insideElev = def != null && !def.isSafeLobby && !def.overrideSpawnPoint;
