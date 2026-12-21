@@ -190,9 +190,9 @@ namespace AllOfTheLights
                 yield return null;
             }
 
-            // 2. Simple, tight wind-up for direct fist slam (0.13s)
+            // 2. Simple, tight wind-up matching Blender FPS_DoorBash_Fail frame 1..9 (0.17s + 0.09s = 0.26s)
             vm?.PlayDoorBash(isBreakthrough: false);
-            const float windDur = 0.13f;
+            const float windDur = 0.17f;
             t = 0f;
             while (t < windDur)
             {
@@ -206,8 +206,8 @@ namespace AllOfTheLights
                 yield return null;
             }
 
-            // 3. Direct hard punch forward into the steel door (0.07s)
-            const float lungeDur = 0.07f;
+            // 3. Direct hard punch forward into the steel door (0.09s)
+            const float lungeDur = 0.09f;
             t = 0f;
             while (t < lungeDur)
             {

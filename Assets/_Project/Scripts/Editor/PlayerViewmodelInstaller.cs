@@ -45,31 +45,41 @@ namespace AllOfTheLights.Editor
             }
         }
 
+        private static string MatchClipKey(string rawName)
+        {
+            if (rawName.Contains("FPS_DoorBash_Break")) return "FPS_DoorBash_Break";
+            if (rawName.Contains("FPS_DoorBash_Fail")) return "FPS_DoorBash_Fail";
+            if (rawName.Contains("FPS_FlashClick")) return "FPS_FlashClick";
+            if (rawName.Contains("FPS_Interact")) return "FPS_Interact";
+            if (rawName.Contains("FPS_Idle")) return "FPS_Idle";
+            return rawName;
+        }
+
         private static void ConfigureArmsClipLooping()
         {
             var importer = AssetImporter.GetAtPath(ArmsFbxPath) as ModelImporter;
             if (importer == null) return;
 
-            var clips = importer.defaultClipAnimations;
-            bool changed = false;
-            for (int i = 0; i < clips.Length; i++)
+            // Always reset from fresh defaultClipAnimations so updated FBX takes are never masked by stale metadata!
+            var defaults = importer.defaultClipAnimations;
+            if (defaults == null || defaults.Length == 0)
             {
-                if (clips[i].name == "FPS_Idle")
-                {
-                    clips[i].loopTime = true;
-                    clips[i].loopPose = true;
-                    changed = true;
-                }
-                else
-                {
-                    clips[i].loopTime = false;
-                }
+                Debug.LogError($"[PlayerViewmodelInstaller] No defaultClipAnimations found in {ArmsFbxPath}!");
+                return;
             }
-            if (changed)
+
+            var updated = new ModelImporterClipAnimation[defaults.Length];
+            for (int i = 0; i < defaults.Length; i++)
             {
-                importer.clipAnimations = clips;
-                importer.SaveAndReimport();
+                var c = defaults[i];
+                string key = MatchClipKey(c.name);
+                c.name = key;
+                c.loopTime = (key == "FPS_Idle");
+                c.loopPose = (key == "FPS_Idle");
+                updated[i] = c;
             }
+            importer.clipAnimations = updated;
+            importer.SaveAndReimport();
         }
 
         private static AnimatorController BuildAnimatorController()
@@ -82,17 +92,28 @@ namespace AllOfTheLights.Editor
             var ac = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             ac.AddParameter("FlashClick", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("DoorBashFail", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("DoorBashBreak", AnimatorControllerParameterType.Trigger);
 
-            AnimationClip idle = null, click = null, interact = null;
+            AnimationClip idle = null, click = null, interact = null, bashFail = null, bashBreak = null;
             foreach (var a in AssetDatabase.LoadAllAssetsAtPath(ArmsFbxPath))
             {
                 if (a is AnimationClip c && !c.name.StartsWith("__preview__"))
                 {
-                    if (c.name == "FPS_Idle") idle = c;
-                    else if (c.name == "FPS_FlashClick") click = c;
-                    else if (c.name == "FPS_Interact") interact = c;
+                    string key = MatchClipKey(c.name);
+                    if (key == "FPS_Idle") idle = c;
+                    else if (key == "FPS_FlashClick") click = c;
+                    else if (key == "FPS_Interact") interact = c;
+                    else if (key == "FPS_DoorBash_Fail") bashFail = c;
+                    else if (key == "FPS_DoorBash_Break") bashBreak = c;
                 }
             }
+
+            Debug.Log($"[PlayerViewmodelInstaller] Clips found: Idle={(idle != null ? idle.length.ToString("F2") : "NULL")}s, " +
+                      $"Click={(click != null ? click.length.ToString("F2") : "NULL")}s, " +
+                      $"Interact={(interact != null ? interact.length.ToString("F2") : "NULL")}s, " +
+                      $"BashFail={(bashFail != null ? bashFail.length.ToString("F2") : "NULL")}s, " +
+                      $"BashBreak={(bashBreak != null ? bashBreak.length.ToString("F2") : "NULL")}s");
 
             var sm = ac.layers[0].stateMachine;
             var stIdle = sm.AddState("Idle");
@@ -101,31 +122,37 @@ namespace AllOfTheLights.Editor
 
             var stClick = sm.AddState("FlashClick");
             stClick.motion = click;
-            stClick.speed = 1.65f;
+            stClick.speed = 1.0f;
 
             var stInteract = sm.AddState("Interact");
             stInteract.motion = interact;
-            stInteract.speed = 2.25f;
+            stInteract.speed = 1.0f;
 
-            var toClick = stIdle.AddTransition(stClick);
-            toClick.hasExitTime = false;
-            toClick.duration = 0.05f;
-            toClick.AddCondition(AnimatorConditionMode.If, 0f, "FlashClick");
+            var stBashFail = sm.AddState("DoorBash_Fail");
+            stBashFail.motion = bashFail;
+            stBashFail.speed = 1.0f;
 
-            var clickBack = stClick.AddTransition(stIdle);
-            clickBack.hasExitTime = true;
-            clickBack.exitTime = 0.92f;
-            clickBack.duration = 0.12f;
+            var stBashBreak = sm.AddState("DoorBash_Break");
+            stBashBreak.motion = bashBreak;
+            stBashBreak.speed = 1.0f;
 
-            var toInteract = stIdle.AddTransition(stInteract);
-            toInteract.hasExitTime = false;
-            toInteract.duration = 0.06f;
-            toInteract.AddCondition(AnimatorConditionMode.If, 0f, "Interact");
+            void WireOneShot(AnimatorState st, string triggerName, float backExitTime = 0.94f, float backDur = 0.08f)
+            {
+                var to = stIdle.AddTransition(st);
+                to.hasExitTime = false;
+                to.duration = 0.04f;
+                to.AddCondition(AnimatorConditionMode.If, 0f, triggerName);
 
-            var interactBack = stInteract.AddTransition(stIdle);
-            interactBack.hasExitTime = true;
-            interactBack.exitTime = 0.92f;
-            interactBack.duration = 0.14f;
+                var back = st.AddTransition(stIdle);
+                back.hasExitTime = true;
+                back.exitTime = backExitTime;
+                back.duration = backDur;
+            }
+
+            WireOneShot(stClick, "FlashClick");
+            WireOneShot(stInteract, "Interact");
+            WireOneShot(stBashFail, "DoorBashFail");
+            WireOneShot(stBashBreak, "DoorBashBreak");
 
             EditorUtility.SetDirty(ac);
             return ac;
@@ -175,7 +202,7 @@ namespace AllOfTheLights.Editor
             vmCam.cullingMask = 1 << ViewmodelLayer;
             vmCam.nearClipPlane = 0.03f;
             vmCam.farClipPlane = 4.0f;
-            vmCam.fieldOfView = mainCam.fieldOfView;
+            vmCam.fieldOfView = 50f;
             vmCam.depth = mainCam.depth + 1;
             var vmData = vmCam.GetUniversalAdditionalCameraData();
             vmData.renderType = CameraRenderType.Overlay;
