@@ -178,8 +178,8 @@ namespace AllOfTheLights
             Vector3 restPlayerWorld = transform.position + transform.right * 1.38f + Vector3.up * 0.05f;
             Vector3 restCamWorld = restPlayerWorld + Vector3.up * 1.62f;
 
-            // 1. Align camera squarely in front of the locked steel door (0.20s)
-            const float alignDur = 0.20f;
+            // 1. Snappy align squarely in front of the locked steel door (0.14s)
+            const float alignDur = 0.14f;
             float t = 0f;
             while (t < alignDur)
             {
@@ -190,9 +190,9 @@ namespace AllOfTheLights
                 yield return null;
             }
 
-            // 2. Trigger Guard's left-fist punch/bash animation ("mendobrak") + camera wind-up (0.20s)
+            // 2. Simple, tight wind-up for direct fist slam (0.13s)
             vm?.PlayDoorBash(isBreakthrough: false);
-            const float windDur = 0.20f;
+            const float windDur = 0.13f;
             t = 0f;
             while (t < windDur)
             {
@@ -201,13 +201,13 @@ namespace AllOfTheLights
                 float e = u * u;
                 player.SetCutsceneCameraOverride(
                     Vector3.Lerp(doorCenterWorld, windPos, e),
-                    faceDoorRot * Quaternion.Euler(Mathf.Lerp(0f, -4f, e), Mathf.Lerp(0f, 3f, e), Mathf.Lerp(0f, -2.5f, e)),
-                    Mathf.Lerp(baseFov, baseFov - 3.5f, e));
+                    faceDoorRot * Quaternion.Euler(Mathf.Lerp(0f, -1.5f, e), 0f, 0f),
+                    Mathf.Lerp(baseFov, baseFov - 2.0f, e));
                 yield return null;
             }
 
-            // 3. Explosive forward strike into the crash bar/steel door (0.09s)
-            const float lungeDur = 0.09f;
+            // 3. Direct hard punch forward into the steel door (0.07s)
+            const float lungeDur = 0.07f;
             t = 0f;
             while (t < lungeDur)
             {
@@ -216,19 +216,19 @@ namespace AllOfTheLights
                 float e = 1f - Mathf.Pow(1f - u, 3f);
                 player.SetCutsceneCameraOverride(
                     Vector3.Lerp(windPos, impactPos, e),
-                    faceDoorRot * Quaternion.Euler(Mathf.Lerp(-4f, 6.5f, e), Mathf.Lerp(3f, -4f, e), Mathf.Lerp(-2.5f, 4.5f, e)),
-                    Mathf.Lerp(baseFov - 3.5f, baseFov + 9.0f, e));
+                    faceDoorRot * Quaternion.Euler(Mathf.Lerp(-1.5f, 2.5f, e), 0f, Mathf.Lerp(0f, 1.4f, e)),
+                    Mathf.Lerp(baseFov - 2.0f, baseFov + 5.0f, e));
                 yield return null;
             }
 
-            // 4. Impact SFX + violent door shudder + camera recoil rattle!
+            // 4. Crisp metallic slam SFX + tight door shudder & subtle grounded impact shake!
             ProceduralAudioBank.PlayLockedRattle(transform.position);
             ProceduralAudioBank.PlayDoor(transform.position, opening: false);
             ProceduralAudioBank.PlayPowerDown(transform.position, 0.35f);
 
             float sign = Mathf.Sign(kickOpenAngleY == 0f ? 1f : kickOpenAngleY);
-            float[] keys = { 0f, sign * 11f, sign * 1.5f, sign * 5f, 0f, sign * 1.8f, 0f };
-            float[] durs = { 0.055f, 0.065f, 0.055f, 0.055f, 0.045f, 0.045f };
+            float[] keys = { 0f, sign * 9f, sign * 1.2f, sign * 3.5f, 0f };
+            float[] durs = { 0.055f, 0.06f, 0.05f, 0.05f };
             float totalRattle = 0f;
             for (int k = 0; k < durs.Length; k++) totalRattle += durs[k];
 
@@ -247,13 +247,13 @@ namespace AllOfTheLights
                     SetDoorAngleImmediate(Mathf.Lerp(a, b, Mathf.Clamp01(t / durs[k])));
 
                     Vector3 shake = new Vector3(
-                        Mathf.Sin(frac * 56f) * 0.055f * decay,
-                        Mathf.Cos(frac * 68f) * 0.048f * decay,
-                        Mathf.Sin(frac * 49f) * 0.040f * decay);
+                        Mathf.Sin(frac * 56f) * 0.028f * decay,
+                        Mathf.Cos(frac * 68f) * 0.024f * decay,
+                        Mathf.Sin(frac * 49f) * 0.020f * decay);
                     player.SetCutsceneCameraOverride(
                         Vector3.Lerp(impactPos, restCamWorld, frac) + shake,
-                        faceDoorRot * Quaternion.Euler(Mathf.Lerp(6.5f, 0f, frac), Mathf.Lerp(-4f, 0f, frac), Mathf.Sin(frac * 52f) * 3.2f * decay),
-                        Mathf.Lerp(baseFov + 9.0f, baseFov, frac));
+                        faceDoorRot * Quaternion.Euler(Mathf.Lerp(2.5f, 0f, frac), 0f, Mathf.Sin(frac * 48f) * 1.2f * decay),
+                        Mathf.Lerp(baseFov + 5.0f, baseFov, frac));
                     yield return null;
                 }
             }

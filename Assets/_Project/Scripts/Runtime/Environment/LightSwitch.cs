@@ -20,7 +20,7 @@ namespace AllOfTheLights
         [Header("Lever Animation (Local X Degrees)")]
         [SerializeField] private float onAngleX = 0f;    // Matches spec sheet ON: paddle tilted 30deg down, green curved lens visible!
         [SerializeField] private float offAngleX = -58f; // Matches spec sheet OFF: paddle flipped up, smoked dark lens!
-        [SerializeField] private float flipSpeed = 16f;
+        [SerializeField] private float flipSpeed = 38f;
 
         private bool _isSwitchedOff;
         private float _currentAngleX;

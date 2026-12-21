@@ -10,7 +10,7 @@ namespace AllOfTheLights
     {
         [SerializeField] private Transform hingePivot;
         [SerializeField] private float openAngle = 92f;
-        [SerializeField] private float openSpeed = 8.5f;
+        [SerializeField] private float openSpeed = 16f;
         [SerializeField] private bool startsOpen = false;
         [SerializeField] private bool biDirectional = true;
         [SerializeField] private Vector3 doorwayCenterOffset = new Vector3(0f, 1.1f, 0f);

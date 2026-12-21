@@ -101,9 +101,11 @@ namespace AllOfTheLights.Editor
 
             var stClick = sm.AddState("FlashClick");
             stClick.motion = click;
+            stClick.speed = 1.65f;
 
             var stInteract = sm.AddState("Interact");
             stInteract.motion = interact;
+            stInteract.speed = 2.25f;
 
             var toClick = stIdle.AddTransition(stClick);
             toClick.hasExitTime = false;

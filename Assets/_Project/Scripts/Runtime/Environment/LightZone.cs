@@ -51,15 +51,11 @@ namespace AllOfTheLights
 
         private IEnumerator FlickerOffRoutine()
         {
-            // Tactile fluorescent click-flicker sequence (~0.18s)
+            // Snappy instant breaker cut on frame 0 + single subtle 25ms spark blink (zero sluggish lag!)
             ApplyVisualState(false, 0f);
-            yield return new WaitForSeconds(0.055f);
-            ApplyVisualState(true, 0.45f);
-            yield return new WaitForSeconds(0.045f);
-            ApplyVisualState(false, 0f);
-            yield return new WaitForSeconds(0.035f);
-            ApplyVisualState(true, 0.2f);
-            yield return new WaitForSeconds(0.03f);
+            yield return new WaitForSeconds(0.025f);
+            ApplyVisualState(true, 0.28f);
+            yield return new WaitForSeconds(0.022f);
             ApplyVisualState(false, 0f);
         }
 

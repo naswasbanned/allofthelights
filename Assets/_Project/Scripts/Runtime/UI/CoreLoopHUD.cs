@@ -76,8 +76,10 @@ namespace AllOfTheLights
         private Coroutine _actOverlayRoutine;
         private int _lastShownAct = -1;
 
-        // Quiet Flashlight Hint Capsule
+        // Quiet Flashlight Hint Capsule (auto-hides 1.0s after turning flashlight off!)
         private CanvasGroup _flashlightHintGroup;
+        private bool _flashPrevOn;
+        private float _flashTurnedOffTime = -10f;
 
         // Interactive Act I Shift Guide Checklist (top-left)
         private CanvasGroup _tutorialGroup;
@@ -608,9 +610,22 @@ namespace AllOfTheLights
         {
             if (_flashlightHintGroup == null) return;
             var glm = GameLoopManager.Instance;
-            if (glm == null || glm.IsInMainMenu) { _flashlightHintGroup.alpha = 0f; return; }
-            bool shouldShow = glm.CurrentPhase == FloorPhase.Escape && glm.Flashlight != null && !glm.Flashlight.IsOn;
-            _flashlightHintGroup.alpha = Mathf.MoveTowards(_flashlightHintGroup.alpha, shouldShow ? 0.92f : 0f, Time.deltaTime * 2.5f);
+            if (glm == null || glm.IsInMainMenu || glm.Flashlight == null)
+            {
+                _flashlightHintGroup.alpha = 0f;
+                return;
+            }
+            bool isOn = glm.Flashlight.IsOn;
+            if (_flashPrevOn && !isOn)
+            {
+                _flashTurnedOffTime = Time.time;
+            }
+            _flashPrevOn = isOn;
+
+            // Show briefly for 1.0s right after turning flashlight OFF, then auto-hide cleanly!
+            bool shouldShow = !isOn && (Time.time - _flashTurnedOffTime) < 1.0f;
+            float speed = shouldShow ? 8f : 4f;
+            _flashlightHintGroup.alpha = Mathf.MoveTowards(_flashlightHintGroup.alpha, shouldShow ? 0.90f : 0f, Time.deltaTime * speed);
         }
 
         private void HandlePhaseChanged(FloorPhase phase)

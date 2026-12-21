@@ -24,16 +24,27 @@ namespace AllOfTheLights
         [SerializeField] private Camera viewmodelCamera;
         [SerializeField] private PlayerController player;
 
-        [Header("Procedural Pose Tuning")]
-        [SerializeField] private Vector3 baseLocalPos = new Vector3(-0.02f, 0.028f, -0.01f);
-        [SerializeField] private Vector3 offPosOffset = new Vector3(0.015f, -0.048f, -0.02f);
-        [SerializeField] private Vector3 offEulerOffset = new Vector3(9f, -2f, 2f);
+        [Header("Procedural Pose Tuning (Matches Trailer3 Bottom-Right POV)")]
+        [SerializeField] private Vector3 baseLocalPos = new Vector3(0.125f, -0.095f, -0.025f);
+        [SerializeField] private Vector3 baseLocalEuler = new Vector3(2.5f, -7f, -2f);
+        [SerializeField] private Vector3 offPosOffset = new Vector3(0.01f, -0.028f, -0.015f);
+        [SerializeField] private Vector3 offEulerOffset = new Vector3(6f, -1f, 1f);
         [SerializeField] private Vector3 abyssPosOffset = new Vector3(0.02f, -0.14f, -0.06f);
         [SerializeField] private Vector3 abyssEulerOffset = new Vector3(18f, 0f, 0f);
 
+        [Header("Right-Hand Thumb Grip Fix (Removes FBX V-Kink)")]
+        [SerializeField] private bool fixRightThumbGrip = true;
+        [SerializeField] private Vector3 thumb1RLocalEuler = new Vector3(356f, 68f, 348f);
+        [SerializeField] private Vector3 thumb2RLocalEuler = new Vector3(14f, 0f, 0f);
+        [SerializeField] private Vector3 thumb3RLocalEuler = new Vector3(354f, 0f, 0f);
+        [SerializeField] private Vector3 thumb1RLocalPosOffset = Vector3.zero;
+
         private Transform _forearmL;
         private Transform _handL;
-        private Transform _forearmR;
+        private Transform _thumb1R;
+        private Transform _thumb2R;
+        private Transform _thumb3R;
+        private Vector3 _thumb1RRestPos;
         private readonly List<Transform> _leftFingers = new List<Transform>();
         private readonly List<Transform> _leftThumbs = new List<Transform>();
 
@@ -99,7 +110,9 @@ namespace AllOfTheLights
             if (visualRoot == null) return;
             _forearmL = null;
             _handL = null;
-            _forearmR = null;
+            _thumb1R = null;
+            _thumb2R = null;
+            _thumb3R = null;
             _leftFingers.Clear();
             _leftThumbs.Clear();
 
@@ -108,7 +121,9 @@ namespace AllOfTheLights
                 string n = t.name;
                 if (n == "Forearm.L") _forearmL = t;
                 else if (n == "Hand.L") _handL = t;
-                else if (n == "Forearm.R") _forearmR = t;
+                else if (n == "Thumb1.R") { _thumb1R = t; _thumb1RRestPos = t.localPosition; }
+                else if (n == "Thumb2.R") _thumb2R = t;
+                else if (n == "Thumb3.R") _thumb3R = t;
                 else if (n.EndsWith(".L") && (n.StartsWith("Index") || n.StartsWith("Middle") || n.StartsWith("Ring") || n.StartsWith("Pinky")))
                     _leftFingers.Add(t);
                 else if (n.EndsWith(".L") && n.StartsWith("Thumb"))
@@ -122,16 +137,14 @@ namespace AllOfTheLights
             ApplyLensVisual(isOn);
             if (playClickAnim && animator != null && !_isBashing && visualRoot != null && visualRoot.activeInHierarchy)
             {
-                animator.ResetTrigger(FlashClickHash);
-                animator.SetTrigger(FlashClickHash);
+                animator.CrossFadeInFixedTime("FlashClick", 0.02f, 0, 0f);
             }
         }
 
         public void PlayInteract()
         {
             if (animator == null || _isBashing || visualRoot == null || !visualRoot.activeInHierarchy) return;
-            animator.ResetTrigger(InteractHash);
-            animator.SetTrigger(InteractHash);
+            animator.CrossFadeInFixedTime("Interact", 0.03f, 0, 0f);
         }
 
         public void SetAbyssStarePose(bool lowered)
@@ -150,26 +163,25 @@ namespace AllOfTheLights
         {
             _isBashing = true;
 
-            float windDur = isBreakthrough ? 0.24f : 0.20f;
-            float strikeDur = isBreakthrough ? 0.11f : 0.09f;
-            float holdDur = isBreakthrough ? 0.10f : 0.07f;
-            float recoverDur = isBreakthrough ? 0.42f : 0.34f;
+            float windDur = isBreakthrough ? 0.16f : 0.13f;
+            float strikeDur = isBreakthrough ? 0.08f : 0.07f;
+            float holdDur = isBreakthrough ? 0.11f : 0.09f;
+            float recoverDur = isBreakthrough ? 0.30f : 0.25f;
 
-            // Wind-up & Strike: keep Forearm.L anchored to its parent (NO elastic sleeve stretching!)
-            // Drive the punch with natural shoulder/elbow rotation + whole-rig forward lunge!
-            // Keep Forearm.R completely untouched so the right hand stays 100% glued to FPS_Flashlight!
-            Vector3 windRootPos = new Vector3(-0.04f, 0.02f, -0.05f);
-            Vector3 windRootEuler = new Vector3(-3.0f, 5.0f, -5.0f);
-            Vector3 windArmLPos = new Vector3(0f, 0f, -0.02f);
-            Vector3 windArmLEuler = new Vector3(-18f, -16f, 20f);
-            Vector3 windHandLEuler = new Vector3(-10f, 10f, 0f);
+            // Simple, heavy, direct straight-on fist slam (matches user knock/punch reference!):
+            // Minimal rotation, tight straight coil -> flat solid impact -> clean drop back.
+            Vector3 windRootPos = new Vector3(-0.02f, 0.00f, -0.04f);
+            Vector3 windRootEuler = new Vector3(-1.5f, 2.0f, -1.5f);
+            Vector3 windArmLPos = new Vector3(-0.02f, 0.00f, -0.03f);
+            Vector3 windArmLEuler = new Vector3(-10f, -8f, 8f);
+            Vector3 windHandLEuler = new Vector3(-4f, 4f, 0f);
 
-            // Strike: explosive forward punch / forearm slam straight into the steel door!
-            Vector3 hitRootPos = new Vector3(0.05f, 0.09f, isBreakthrough ? 0.16f : 0.12f);
-            Vector3 hitRootEuler = new Vector3(5.0f, -7.0f, 4.0f);
-            Vector3 hitArmLPos = new Vector3(0f, 0.03f, 0.04f);
-            Vector3 hitArmLEuler = new Vector3(26f, 16f, -12f);
-            Vector3 hitHandLEuler = new Vector3(12f, -8f, 0f);
+            // Peak strike: clenched fist drives cleanly straight forward into the door face!
+            Vector3 hitRootPos = new Vector3(-0.04f, 0.23f, isBreakthrough ? 0.17f : 0.14f);
+            Vector3 hitRootEuler = new Vector3(1.5f, -2.5f, 0.5f);
+            Vector3 hitArmLPos = new Vector3(0.01f, 0.02f, 0.05f);
+            Vector3 hitArmLEuler = new Vector3(28f, 10f, -6f);
+            Vector3 hitHandLEuler = new Vector3(10f, -4f, 0f);
 
             // 1. Coil / Wind-up
             float t = 0f;
@@ -330,7 +342,16 @@ namespace AllOfTheLights
             Vector3 poseRot = Vector3.Lerp(offEulerOffset, Vector3.zero, _onBlend) + Vector3.Lerp(Vector3.zero, abyssEulerOffset, _abyssBlend);
 
             visualRoot.transform.localPosition = baseLocalPos + posePos + bobPos + _swayPos + _bashRootPos;
-            visualRoot.transform.localRotation = Quaternion.Euler(poseRot + bobRot + _swayRot + _bashRootEuler);
+            visualRoot.transform.localRotation = Quaternion.Euler(baseLocalEuler + poseRot + bobRot + _swayRot + _bashRootEuler);
+
+            // Smooth out FBX's pointy right-hand thumb V-kink so it rests naturally along the flashlight barrel!
+            if (fixRightThumbGrip && _thumb1R != null)
+            {
+                _thumb1R.localPosition = _thumb1RRestPos + thumb1RLocalPosOffset;
+                _thumb1R.localRotation = Quaternion.Euler(thumb1RLocalEuler);
+                if (_thumb2R != null) _thumb2R.localRotation = Quaternion.Euler(thumb2RLocalEuler);
+                if (_thumb3R != null) _thumb3R.localRotation = Quaternion.Euler(thumb3RLocalEuler);
+            }
 
             // Apply procedural clenched fist & left-arm punch override cleanly AFTER Animator evaluation!
             // Forearm.R is intentionally NOT modified so the right hand stays 100% locked onto FPS_Flashlight.
@@ -348,12 +369,12 @@ namespace AllOfTheLights
                 for (int i = 0; i < _leftFingers.Count; i++)
                 {
                     var f = _leftFingers[i];
-                    if (f != null) f.localRotation = f.localRotation * Quaternion.Euler(-78f * _fistCurl, 0f, 0f);
+                    if (f != null) f.localRotation = f.localRotation * Quaternion.Euler(-92f * _fistCurl, 0f, 0f);
                 }
                 for (int i = 0; i < _leftThumbs.Count; i++)
                 {
                     var th = _leftThumbs[i];
-                    if (th != null) th.localRotation = th.localRotation * Quaternion.Euler(-32f * _fistCurl, 16f * _fistCurl, 0f);
+                    if (th != null) th.localRotation = th.localRotation * Quaternion.Euler(-38f * _fistCurl, 22f * _fistCurl, 0f);
                 }
             }
         }

@@ -148,16 +148,16 @@ namespace AllOfTheLights
                     {
                         float k = u / 0.34f;
                         p = Vector3.Lerp(startPos, windPos, k * k);
-                        r = Quaternion.Slerp(startRot, doorLookRot * Quaternion.Euler(-5f, 3f, -3f), k);
-                        f = Mathf.Lerp(baseFov, baseFov - 4f, k);
+                        r = Quaternion.Slerp(startRot, doorLookRot * Quaternion.Euler(-2f, 0f, 0f), k);
+                        f = Mathf.Lerp(baseFov, baseFov - 2.5f, k);
                     }
-                    else if (u < 0.54f)
+                    else if (u < 0.52f)
                     {
-                        float k = (u - 0.34f) / 0.20f;
+                        float k = (u - 0.34f) / 0.18f;
                         float e = 1f - Mathf.Pow(1f - k, 3f);
                         p = Vector3.Lerp(windPos, impactPos, e);
-                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(-5f, 8f, e), Mathf.Lerp(3f, -4f, e), Mathf.Lerp(-3f, 6.5f, e));
-                        f = Mathf.Lerp(baseFov - 4f, baseFov + 15f, e);
+                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(-2f, 3.0f, e), 0f, Mathf.Lerp(0f, 1.8f, e));
+                        f = Mathf.Lerp(baseFov - 2.5f, baseFov + 7.5f, e);
                     }
                     else
                     {
@@ -172,7 +172,7 @@ namespace AllOfTheLights
                             ProceduralAudioBank.PlayElevatorPanelExpand(kickDoor.transform.position);
                             ProceduralAudioBank.PlayPowerDown(kickDoor.transform.position, 0.80f);
                         }
-                        float k = (u - 0.54f) / 0.46f;
+                        float k = (u - 0.52f) / 0.48f;
                         float decay = 1f - k;
                         float doorU = Mathf.Clamp01(k / 0.52f);
                         float overshoot = targetAngleY + Mathf.Sign(targetAngleY) * 6f;
@@ -183,12 +183,12 @@ namespace AllOfTheLights
                         glm?.FogSystem?.ForceRefreshDensity();
 
                         Vector3 shake = new Vector3(
-                            Mathf.Sin(k * 64f) * 0.085f * decay,
-                            Mathf.Cos(k * 76f) * 0.072f * decay,
-                            Mathf.Sin(k * 68f) * 0.060f * decay);
+                            Mathf.Sin(k * 64f) * 0.045f * decay,
+                            Mathf.Cos(k * 76f) * 0.036f * decay,
+                            Mathf.Sin(k * 68f) * 0.030f * decay);
                         p = Vector3.Lerp(impactPos, doorLookPos + new Vector3(-0.95f, 0f, 0f), k) + shake;
-                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(9f, 0f, k), 0f, Mathf.Lerp(-8.5f, 0f, k) + Mathf.Sin(k * 56f) * 4.2f * decay);
-                        f = Mathf.Lerp(baseFov + 16f, baseFov + 6f, k);
+                        r = doorLookRot * Quaternion.Euler(Mathf.Lerp(3.0f, 0f, k), 0f, Mathf.Lerp(1.8f, 0f, k) + Mathf.Sin(k * 52f) * 1.6f * decay);
+                        f = Mathf.Lerp(baseFov + 7.5f, baseFov + 3f, k);
                     }
 
                     player.SetCutsceneCameraOverride(p, r, f);
