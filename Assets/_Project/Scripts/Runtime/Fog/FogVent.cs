@@ -64,6 +64,7 @@ namespace AllOfTheLights
                 {
                     smokePlume.Clear();
                     smokePlume.Play();
+                    smokePlume.Emit(26); // Immediate visible burst right on switch-off frame even from far across the floor!
                 }
                 else
                 {
@@ -81,7 +82,7 @@ namespace AllOfTheLights
 
             var plumeGo = new GameObject("VentSmokePlume");
             plumeGo.transform.SetParent(transform, false);
-            plumeGo.transform.localPosition = new Vector3(0f, -0.04f, 0.08f);
+            plumeGo.transform.localPosition = new Vector3(0f, -0.04f, 0.12f);
             plumeGo.transform.localRotation = Quaternion.identity;
 
             smokePlume = plumeGo.AddComponent<ParticleSystem>();
@@ -90,31 +91,31 @@ namespace AllOfTheLights
             var main = smokePlume.main;
             main.playOnAwake = false;
             main.loop = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(1.8f, 2.8f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f, 1.9f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.65f, 1.25f);
-            main.startColor = ArtPalette.FogPlumeStart;
-            main.gravityModifier = 0.28f; // Heavy dark smoke spills downward out of the vent!
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 3.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.4f, 2.7f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.85f, 1.65f);
+            main.startColor = new Color(0.24f, 0.29f, 0.31f, 0.88f); // Visible dark slate smoke silhouette even in dark rooms from afar!
+            main.gravityModifier = 0.22f; // Heavy smoke spills outward & downward out of the vent!
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 120;
+            main.maxParticles = 220;
 
             var emission = smokePlume.emission;
-            emission.rateOverTime = 34f;
+            emission.rateOverTime = 58f;
 
             var shape = smokePlume.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(0.76f, 0.66f, 0.08f);
+            shape.scale = new Vector3(0.76f, 0.66f, 0.10f);
 
             var sizeOverLifetime = smokePlume.sizeOverLifetime;
             sizeOverLifetime.enabled = true;
-            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.65f, 1f, 2.1f));
+            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.75f, 1f, 2.35f));
 
             var colorOverLifetime = smokePlume.colorOverLifetime;
             colorOverLifetime.enabled = true;
             var grad = new Gradient();
             grad.SetKeys(
-                new[] { new GradientColorKey(ArtPalette.FogEdge, 0f), new GradientColorKey(ArtPalette.FogBody, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.62f, 0.15f), new GradientAlphaKey(0.45f, 0.7f), new GradientAlphaKey(0f, 1f) }
+                new[] { new GradientColorKey(new Color(0.26f, 0.31f, 0.33f), 0f), new GradientColorKey(ArtPalette.FogBody, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.82f, 0.10f), new GradientAlphaKey(0.62f, 0.68f), new GradientAlphaKey(0f, 1f) }
             );
             colorOverLifetime.color = grad;
 

@@ -1961,28 +1961,17 @@ namespace AllOfTheLights.Editor
                 }
             }
 
-            // Clean flush industrial mounting — exact width matching the 1.04m weathered poison vent (zero stretched barcode wings!)
-            float ventSpan = 1.06f;
-            float barW = wideWarningSignage ? 1.08f : 1.04f;
-            float barH = wideWarningSignage ? 0.095f : 0.075f;
-            CreateBox("WarningBar_Top", go.transform, new Vector3(0f, 0.56f, -0.020f), new Vector3(barW, barH, 0.045f), _matVent, collider: false);
-            CreateBox("WarningBar_Bottom", go.transform, new Vector3(0f, -0.56f, -0.020f), new Vector3(barW, barH, 0.045f), _matVent, collider: false);
-            // Thin dark steel gasket trim framing left & right edges cleanly so vent sits recessed & grounded
-            CreateBox("VentTrim_L", go.transform, new Vector3(-ventSpan * 0.5f, 0f, -0.032f), new Vector3(0.035f, 1.06f, 0.030f), _matFrame, collider: false);
-            CreateBox("VentTrim_R", go.transform, new Vector3(ventSpan * 0.5f, 0f, -0.032f), new Vector3(0.035f, 1.06f, 0.030f), _matFrame, collider: false);
-
-            var strip = CreateBox("WarningBeacon", go.transform, new Vector3(0f, -0.635f, -0.005f), new Vector3(0.54f, 0.055f, 0.05f), _matFrame, collider: false);
-
+            // Pure HD weathered poison wall vent ONLY (no extra hazard bars, side trims, or beacon boxes per user request!)
             var lGo = new GameObject("WarningLight");
             lGo.transform.SetParent(go.transform, false);
-            lGo.transform.localPosition = new Vector3(0f, -0.50f, 0.28f);
-            lGo.transform.localRotation = Quaternion.Euler(32f, 0f, 0f); // Aims outward & down into room, away from wall
+            lGo.transform.localPosition = new Vector3(0f, -0.35f, 0.35f);
+            lGo.transform.localRotation = Quaternion.Euler(28f, 0f, 0f); // Aims outward & down into room, illuminating erupting smoke
             var l = lGo.AddComponent<Light>();
             LightingStandards.ApplyZeroLeakSpot(
                 l,
                 ArtPalette.SignalDanger,
-                4.2f,
                 6.2f,
+                7.8f,
                 LightingStandards.VentWarningSpotAngle,
                 LightingStandards.VentWarningInnerSpotAngle,
                 LightShadows.Hard,
@@ -1990,7 +1979,7 @@ namespace AllOfTheLights.Editor
             l.enabled = false;
 
             var vent = go.AddComponent<FogVent>();
-            vent.Configure(l, strip.GetComponent<Renderer>());
+            vent.Configure(l, null);
             return vent;
         }
 

@@ -85,7 +85,10 @@ namespace AllOfTheLights
         private Cell[] _cells;
         private readonly List<int> _ventSeedIndices = new List<int>();
         private bool _isActive;
+        private bool _cutscenePaused;
         private float _remainingDrain;
+
+        public void SetCutscenePaused(bool paused) => _cutscenePaused = paused;
         private bool _playerInFog;
         private float _uploadTimer;
         private const float DensityUploadInterval = 0.05f; // 20 Hz GPU upload prevents PCIe spikes at high FPS
@@ -491,8 +494,19 @@ namespace AllOfTheLights
                     if (!_cells[idx].blocked && !_cells[idx].safeZone)
                     {
                         _ventSeedIndices.Add(idx);
-                        _cells[idx].fill = Mathf.Max(_cells[idx].fill, 0.78f);
+                        _cells[idx].fill = Mathf.Max(_cells[idx].fill, 0.98f);
                         _cells[idx].nextFill = _cells[idx].fill;
+                        // Pre-seed open adjacent cell lightly so smoke blossoms smoothly outward from the louvers without hard cell corners!
+                        for (int d = 0; d < 4; d++)
+                        {
+                            if (!_cells[idx].IsEdgeOpen(d)) continue;
+                            int nIdx = (vz + DirZ[d]) * gridWidth + (vx + DirX[d]);
+                            if (!_cells[nIdx].blocked && !_cells[nIdx].safeZone)
+                            {
+                                _cells[nIdx].fill = Mathf.Max(_cells[nIdx].fill, 0.28f);
+                                _cells[nIdx].nextFill = _cells[nIdx].fill;
+                            }
+                        }
                     }
                 }
             }
@@ -500,7 +514,8 @@ namespace AllOfTheLights
             if (_fogLoopSource != null && !_fogLoopSource.isPlaying)
                 _fogLoopSource.Play();
 
-            _uploadTimer = DensityUploadInterval; // Upload immediately on activation frame
+            UploadDensityTexture();
+            _uploadTimer = 0f;
         }
 
         [MethodReload]
@@ -724,7 +739,7 @@ namespace AllOfTheLights
             float cellFill = inSafeZone ? 0f : SampleFogAtWorldPosition(playerTransform.position);
             _playerInFog = !inSafeZone && cellFill >= 0.35f;
 
-            if (_playerInFog)
+            if (_playerInFog && !_cutscenePaused)
             {
                 _remainingDrain = Mathf.Max(0f, _remainingDrain - dt);
                 glm?.NotifyPlayerDrainChanged(NormalizedHealth, true);

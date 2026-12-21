@@ -28,6 +28,7 @@ namespace AllOfTheLights
         [SerializeField] private float crouchBobFrequency = 5.5f;
 
         private CharacterController _cc;
+        private Camera _playerCam;
         private InputAction _moveAction;
         private InputAction _lookAction;
         private InputAction _sprintAction;
@@ -41,12 +42,22 @@ namespace AllOfTheLights
         private float _lastSin;
         private bool _isCrouching;
         private bool _inputEnabled = true;
+        private bool _cutsceneOverride;
+        private bool _isKickAnimating;
+        private Vector3 _kickPosOffset;
+        private Quaternion _kickRotOffset = Quaternion.identity;
+        private float _defaultFov = 72f;
+        private Coroutine _kickCoroutine;
         private float _rideShakeIntensity;
 
         public bool IsCrouching => _isCrouching;
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
+        public bool IsInCutscene => _cutsceneOverride;
         public Transform CameraPivot => cameraPivot;
+        public Camera PlayerCamera => _playerCam;
+        public float DefaultFov => _defaultFov;
+        public float CurrentPitch => _pitch;
 
         public void SetConfig(FloorConfigSO floorConfig)
         {
@@ -66,6 +77,143 @@ namespace AllOfTheLights
         public void SetRideShake(float intensity)
         {
             _rideShakeIntensity = Mathf.Max(0f, intensity);
+        }
+
+        public Coroutine PlayDoorKickMotion(bool isBreakthrough)
+        {
+            if (_cutsceneOverride || cameraPivot == null) return null;
+            if (_playerCam == null)
+            {
+                _playerCam = cameraPivot.GetComponent<Camera>() ?? GetComponentInChildren<Camera>();
+                if (_playerCam != null) _defaultFov = _playerCam.fieldOfView;
+            }
+            if (_kickCoroutine != null) StopCoroutine(_kickCoroutine);
+            _kickCoroutine = StartCoroutine(DoorKickRoutine(isBreakthrough));
+            return _kickCoroutine;
+        }
+
+        private System.Collections.IEnumerator DoorKickRoutine(bool isBreakthrough)
+        {
+            _isKickAnimating = true;
+            float baseFov = _defaultFov > 1f ? _defaultFov : 72f;
+
+            float windDur = isBreakthrough ? 0.14f : 0.12f;
+            float lungeDur = isBreakthrough ? 0.11f : 0.09f;
+            float recDur = isBreakthrough ? 0.42f : 0.28f;
+
+            Vector3 windPos = isBreakthrough ? new Vector3(0.03f, 0.06f, -0.22f) : new Vector3(0.02f, 0.04f, -0.14f);
+            Vector3 windEuler = isBreakthrough ? new Vector3(-5.0f, 0f, 3.0f) : new Vector3(-3.5f, 0f, 2.0f);
+            float windFov = baseFov - (isBreakthrough ? 3.5f : 2.0f);
+
+            Vector3 lungePos = isBreakthrough ? new Vector3(-0.04f, -0.13f, 0.40f) : new Vector3(-0.025f, -0.08f, 0.25f);
+            Vector3 lungeEuler = isBreakthrough ? new Vector3(10.0f, 0f, -9.0f) : new Vector3(6.5f, 0f, -5.5f);
+            float lungeFov = baseFov + (isBreakthrough ? 15.0f : 8.5f);
+
+            // 1. Heavy wind-up recoil
+            float t = 0f;
+            while (t < windDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / windDur);
+                float e = u * u;
+                _kickPosOffset = Vector3.Lerp(Vector3.zero, windPos, e);
+                _kickRotOffset = Quaternion.Euler(Vector3.Lerp(Vector3.zero, windEuler, e));
+                if (_playerCam != null) _playerCam.fieldOfView = Mathf.Lerp(baseFov, windFov, e);
+                yield return null;
+            }
+
+            // 2. Explosive boot-to-steel lunge
+            t = 0f;
+            while (t < lungeDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / lungeDur);
+                float e = 1f - Mathf.Pow(1f - u, 3f);
+                _kickPosOffset = Vector3.Lerp(windPos, lungePos, e);
+                _kickRotOffset = Quaternion.Euler(Vector3.Lerp(windEuler, lungeEuler, e));
+                if (_playerCam != null) _playerCam.fieldOfView = Mathf.Lerp(windFov, lungeFov, e);
+                yield return null;
+            }
+
+            // 3. Shockwave rattle & bounce-back recovery
+            float shakeAmp = isBreakthrough ? 0.095f : 0.055f;
+            float rollShakeAmp = isBreakthrough ? 4.5f : 2.5f;
+            t = 0f;
+            while (t < recDur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / recDur);
+                float decay = 1f - u;
+                float smoothBack = 1f - Mathf.Pow(decay, 2.2f);
+                Vector3 jitter = new Vector3(
+                    Mathf.Sin(u * 54f) * shakeAmp * decay,
+                    Mathf.Cos(u * 67f) * shakeAmp * 0.85f * decay,
+                    0f);
+                _kickPosOffset = Vector3.Lerp(lungePos, Vector3.zero, smoothBack) + jitter;
+                Vector3 baseE = Vector3.Lerp(lungeEuler, Vector3.zero, smoothBack);
+                baseE.z += Mathf.Sin(u * 48f) * rollShakeAmp * decay;
+                _kickRotOffset = Quaternion.Euler(baseE);
+                if (_playerCam != null) _playerCam.fieldOfView = Mathf.Lerp(lungeFov, baseFov, smoothBack);
+                yield return null;
+            }
+
+            _kickPosOffset = Vector3.zero;
+            _kickRotOffset = Quaternion.identity;
+            if (_playerCam != null) _playerCam.fieldOfView = baseFov;
+            _isKickAnimating = false;
+            _kickCoroutine = null;
+        }
+
+        public void SetCutsceneCameraOverride(Vector3 worldPos, Quaternion worldRot, float fov)
+        {
+            if (_kickCoroutine != null)
+            {
+                StopCoroutine(_kickCoroutine);
+                _kickCoroutine = null;
+            }
+            _isKickAnimating = false;
+            _kickPosOffset = Vector3.zero;
+            _kickRotOffset = Quaternion.identity;
+
+            if (!_cutsceneOverride)
+            {
+                _cutsceneOverride = true;
+                SetInputEnabled(false);
+                if (_cc != null) _cc.enabled = false;
+            }
+
+            if (cameraPivot != null)
+            {
+                cameraPivot.position = worldPos;
+                cameraPivot.rotation = worldRot;
+            }
+            if (_playerCam == null && cameraPivot != null)
+                _playerCam = cameraPivot.GetComponent<Camera>() ?? GetComponentInChildren<Camera>();
+            if (_playerCam != null && fov > 1f)
+                _playerCam.fieldOfView = fov;
+        }
+
+        public void ReleaseCutsceneCamera(Vector3 finalPlayerPos, float finalYaw, float finalPitch, float finalFov = -1f)
+        {
+            _cutsceneOverride = false;
+            _verticalVelocity = 0f;
+            _pitch = Mathf.Clamp(finalPitch, -82f, 82f);
+
+            if (_cc != null) _cc.enabled = false;
+            transform.position = finalPlayerPos;
+            transform.rotation = Quaternion.Euler(0f, finalYaw, 0f);
+
+            if (cameraPivot != null)
+            {
+                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f);
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
+            if (_playerCam != null)
+                _playerCam.fieldOfView = finalFov > 1f ? finalFov : _defaultFov;
+
+            if (_cc != null) _cc.enabled = true;
+            SetInputEnabled(true);
+            LockCursor(true);
         }
 
         public void Teleport(Vector3 position, float yawDegrees, float pitchDegrees = 0f)
@@ -92,6 +240,9 @@ namespace AllOfTheLights
                 var cam = GetComponentInChildren<Camera>();
                 if (cam != null) cameraPivot = cam.transform;
             }
+            _playerCam = cameraPivot != null ? cameraPivot.GetComponent<Camera>() : null;
+            if (_playerCam == null) _playerCam = GetComponentInChildren<Camera>();
+            if (_playerCam != null) _defaultFov = _playerCam.fieldOfView;
 
             _currentCameraY = GetStandCameraY();
             SetupInputActions();
@@ -148,6 +299,9 @@ namespace AllOfTheLights
         [MethodReload]
         public void Update()
         {
+            if (_cutsceneOverride)
+                return;
+
             HandleCursorToggle();
 
             if (_rideShakeIntensity > 0.0001f && cameraPivot != null)
@@ -156,7 +310,12 @@ namespace AllOfTheLights
                     Mathf.Sin(Time.time * 43f) * _rideShakeIntensity,
                     Mathf.Cos(Time.time * 57f) * _rideShakeIntensity * 0.7f,
                     0f);
-                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f) + shake;
+                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f) + shake + _kickPosOffset;
+            }
+            else if (_isKickAnimating && cameraPivot != null)
+            {
+                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f) + _kickPosOffset;
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f) * _kickRotOffset;
             }
 
             if (!_inputEnabled)
@@ -165,6 +324,12 @@ namespace AllOfTheLights
             HandleLook();
             HandleCrouch();
             HandleMovement();
+
+            if (_isKickAnimating && cameraPivot != null)
+            {
+                cameraPivot.localPosition += _kickPosOffset;
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f) * _kickRotOffset;
+            }
         }
 
         private void HandleCursorToggle()

@@ -479,8 +479,8 @@ namespace AllOfTheLights.Editor
         }
 
         // =========================================================================
-        // FLOOR 13 CLIMAX SETPIECE: Kick-Open Fire Door + Abyss Shaft + Stairs UP!
-        // Strictly inside Z = -4.05..+1.20 (clear of persistent Elevator at Z <= -4.30!)
+        // FLOOR 13 CLIMAX SETPIECE: 2-Kick Fire Door + Repeating Atrium Abyss + Stairs UP!
+        // Strictly inside Z >= -4.17 (clear of persistent Elevator cabin ending at Z = -4.30!)
         // =========================================================================
         private static void BuildKickOpenExitStairsAndAbyss(Transform env)
         {
@@ -493,18 +493,18 @@ namespace AllOfTheLights.Editor
             CreateBox("StairFrame_N", root.transform, new Vector3(0f, 1.16f, 0.71f), new Vector3(0.31f, 2.32f, 0.10f), _matFrame, collider: false, castShadows: true);
             CreateBox("StairFrame_Top", root.transform, new Vector3(0f, 2.30f, 0f), new Vector3(0.314f, 0.10f, 1.52f), _matFrame, collider: false, castShadows: true);
 
-            // Hinged steel fire door leaf (hinge on north jamb Z=+0.66, slams inward into stairwell!)
-            // Parent PushBar & SignPlate directly to unscaled hinge so dimensions stay exact!
+            // Hinged steel fire door leaf (hinge on SOUTH jamb Z=-0.66 -> slams -96 deg flat against South wall,
+            // leaving the ENTIRE vestibule open to the Abyss directly ahead & Act 4 stairs on the RIGHT!)
             var hinge = new GameObject("StairDoorHinge").transform;
             hinge.SetParent(root.transform, false);
-            hinge.localPosition = new Vector3(-0.04f, 0f, 0.66f);
-            var doorLeaf = CreateBox("StairDoor", hinge, new Vector3(0f, 1.1275f, -0.66f), new Vector3(0.14f, 2.305f, 1.44f), _matFrame);
-            CreateBox("PushBar", hinge, new Vector3(0.10f, 1.02f, -0.66f), new Vector3(0.06f, 0.08f, 1.0f), _matElevator, collider: false);
+            hinge.localPosition = new Vector3(-0.04f, 0f, -0.66f);
+            var doorLeaf = CreateBox("StairDoor", hinge, new Vector3(0f, 1.1275f, 0.66f), new Vector3(0.14f, 2.305f, 1.44f), _matFrame);
+            CreateBox("PushBar", hinge, new Vector3(0.10f, 1.02f, 0.66f), new Vector3(0.06f, 0.08f, 1.0f), _matElevator, collider: false);
 
             var plate = GameObject.CreatePrimitive(PrimitiveType.Quad);
             plate.name = "LockedSignPlate";
             plate.transform.SetParent(hinge, false);
-            plate.transform.localPosition = new Vector3(0.085f, 1.78f, -0.66f);
+            plate.transform.localPosition = new Vector3(0.085f, 1.78f, 0.66f);
             plate.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
             plate.transform.localScale = new Vector3(0.84f, 0.22f, 1f);
             plate.GetComponent<Renderer>().sharedMaterial = _matStairsLockedFace;
@@ -524,88 +524,134 @@ namespace AllOfTheLights.Editor
                 UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
             beacon.enabled = false;
 
-            // --- Exterior Brutalist Stairwell Chamber (world X: -14.12..-19.2, world Z: -4.05..+1.20) ---
-            // Local coordinates relative to (-14.0, 0, -3.1): X = -0.12..-5.20, Z = -0.95..+4.30
+            // --- Exterior Stairwell Chamber & Colossal Repeating Liminal Atrium Abyss ---
+            // Local coordinates relative to (-14.0, 0, -3.1):
+            //   Elevator Cabin ends at world Z = -4.30 (local Z = -1.20)!
+            //   Vestibule landing: X = -0.12..-2.14, Z = -0.95..+1.65 (world Z = -4.05..-1.45, clear!)
+            //   Atrium void shaft: X = -2.35..-14.35 (12m), Z = +0.35..+12.35 (12m), outer face >= local -1.00 (world -4.10 -> 20cm CLEAR of Elevator!)
+            //   Ascending Act 4 stairs (RIGHT / North +Z): X = -0.25..-2.05, Z = +1.65..+4.85 (Y = 0 -> +2.42m)
             var chamber = new GameObject("AbyssStairwellChamber").transform;
             chamber.SetParent(root.transform, false);
 
-            // Outer sealed concrete walls (TwoSided shadow casters -> zero exterior bleed!)
-            CreateBox("Wall_Stair_BackW", chamber, new Vector3(-5.25f, 1.6f, 1.68f), new Vector3(0.25f, 9.2f, 5.50f), _matBrutalistWall);
-            CreateBox("Wall_Stair_SideS", chamber, new Vector3(-2.68f, 1.6f, -1.02f), new Vector3(5.36f, 9.2f, 0.25f), _matBrutalistWall);
-            CreateBox("Wall_Stair_SideN", chamber, new Vector3(-2.68f, 1.6f, 4.35f), new Vector3(5.36f, 9.2f, 0.25f), _matBrutalistWall);
-            CreateBox("Wall_Stair_ReturnE", chamber, new Vector3(-0.12f, 2.4f, 2.55f), new Vector3(0.25f, 7.6f, 3.80f), _matBrutalistWall);
-            CreateBox("CeilingSlab_Stair", chamber, new Vector3(-2.68f, 6.1f, 1.68f), new Vector3(5.36f, 0.25f, 5.50f), _matCeilingAct2);
+            Material matParapetCream = GetOrCreateAbyssParapetMaterial();
+            Material matAbyssAtrium = GetOrCreateAbyssAtriumMaterial();
+            Mesh atriumMesh = GetOrCreateAbyssAtriumMesh();
 
-            // Entry landing right inside the kicked-open door (X=-0.12..-2.1, Z=-0.9..+4.2)
-            CreateBox("FloorSlab_Landing", chamber, new Vector3(-1.12f, -0.1f, 1.68f), new Vector3(2.05f, 0.2f, 5.20f), _matFloorAct2);
+            // Outer sealed structural walls around the vestibule + ascending stair shaft (TwoSided shadow casters -> zero bleed!)
+            // Keep Wall_Stair_SideS strictly along vestibule (X=-2.48..0.0) so it NEVER clips the South atrium recessed bays!
+            CreateBox("Wall_Stair_SideS", chamber, new Vector3(-1.24f, 2.4f, -1.07f), new Vector3(2.48f, 9.6f, 0.24f), _matBrutalistWall);
+            CreateBox("Wall_Stair_ReturnE_Top", chamber, new Vector3(-0.12f, 4.75f, 0.35f), new Vector3(0.24f, 4.9f, 2.90f), _matBrutalistWall);
+            CreateBox("Wall_Stair_ReturnE_Stairs", chamber, new Vector3(-0.12f, 3.2f, 4.00f), new Vector3(0.24f, 7.6f, 4.90f), _matBrutalistWall);
+            CreateBox("Wall_Stair_NorthEnd", chamber, new Vector3(-1.18f, 3.2f, 6.47f), new Vector3(2.36f, 7.6f, 0.24f), _matBrutalistWall);
+            CreateBox("CeilingSlab_Stair", chamber, new Vector3(-1.18f, 6.85f, 2.75f), new Vector3(2.36f, 0.26f, 7.65f), _matCeilingAct2);
 
-            // 1) IMPOSSIBLE DOWNWARD ABYSS (South half: X=-2.1..-5.1, Z=-0.9..+1.55)
-            // Concrete safety parapet railing so player stares dramatically straight down into bottomless nonsense!
-            CreateBox("Abyss_Parapet", chamber, new Vector3(-2.12f, 0.55f, 0.35f), new Vector3(0.14f, 1.10f, 2.40f), _matDarkMetalAct2);
-            CreateBox("Abyss_GuardRail", chamber, new Vector3(-2.12f, 1.35f, 0.35f), new Vector3(0.08f, 0.08f, 2.40f), _matRustAct2, collider: false);
+            // Entry landing right inside the kicked-open door
+            CreateBox("FloorSlab_Landing", chamber, new Vector3(-1.13f, -0.10f, 0.35f), new Vector3(2.04f, 0.20f, 2.64f), _matFloorAct2);
+
+            // 1) THICK CREAM CONCRETE PARAPET LEDGE (lower-left foreground frame matching user reference photo!)
+            // Solid South cheek seals X=-2.26, Z=-0.95..+0.35 so the outer South face of the atrium shaft is never exposed!
+            CreateBox("Abyss_SouthCheek", chamber, new Vector3(-2.26f, 2.50f, -0.35f), new Vector3(0.28f, 5.20f, 1.38f), _matBrutalistWall);
+            CreateBox("Abyss_ParapetBody", chamber, new Vector3(-2.26f, 0.48f, 1.00f), new Vector3(0.28f, 0.98f, 1.38f), matParapetCream);
+            CreateBox("Abyss_ParapetCap", chamber, new Vector3(-2.26f, 1.01f, 1.00f), new Vector3(0.34f, 0.10f, 1.42f), matParapetCream);
+            // Low balustrade along West edge of the ascending stairs so player sees the endless drop beside them while climbing!
+            CreateBox("Abyss_StairParapet", chamber, new Vector3(-2.22f, 1.65f, 4.00f), new Vector3(0.26f, 3.50f, 4.82f), matParapetCream);
+            // Invisible safety collider keeping player cleanly behind the parapet edge
             var safetyBarrier = new GameObject("Abyss_SafetyBarrier");
             safetyBarrier.transform.SetParent(chamber, false);
-            safetyBarrier.transform.localPosition = new Vector3(-2.12f, 1.6f, 0.35f);
+            safetyBarrier.transform.localPosition = new Vector3(-2.26f, 1.85f, 0.36f);
             var sbCol = safetyBarrier.AddComponent<BoxCollider>();
-            sbCol.size = new Vector3(0.14f, 3.2f, 2.40f);
+            sbCol.size = new Vector3(0.28f, 3.7f, 2.66f);
 
-            // Deep dark vertical shaft walls plunging to Y = -26m with fading crimson warning strips!
-            CreateBox("Wall_Abyss_W", chamber, new Vector3(-5.18f, -13.0f, 0.35f), new Vector3(0.25f, 26.0f, 2.60f), _matMonsterDark, collider: false, castShadows: true);
-            CreateBox("Wall_Abyss_S", chamber, new Vector3(-3.65f, -13.0f, -0.95f), new Vector3(3.20f, 26.0f, 0.25f), _matMonsterDark, collider: false, castShadows: true);
-            CreateBox("Wall_Abyss_N", chamber, new Vector3(-3.65f, -13.0f, 1.62f), new Vector3(3.20f, 26.0f, 0.25f), _matMonsterDark, collider: false, castShadows: true);
-            CreateBox("Wall_Abyss_E", chamber, new Vector3(-2.12f, -13.0f, 0.35f), new Vector3(0.25f, 26.0f, 2.60f), _matMonsterDark, collider: false, castShadows: true);
-            for (int i = 0; i < 18; i++)
-            {
-                float dy = -0.5f - i * 1.15f;
-                float dz = (i % 2 == 0) ? -0.25f : 0.95f;
-                CreateBox($"Abyss_Step_{i}", chamber, new Vector3(-2.6f - (i % 4) * 0.55f, dy, dz), new Vector3(1.1f, 0.16f, 0.95f), _matDarkMetalAct2, collider: false);
-            }
-            for (int b = 0; b < 5; b++)
-            {
-                float by = -1.8f - b * 4.2f;
-                var strip = CreateBox($"Abyss_Beacon_{b}", chamber, new Vector3(-4.95f, by, 0.35f), new Vector3(0.08f, 0.10f, 1.6f), _matMonsterEye, collider: false, castShadows: false);
-                var mpb = new MaterialPropertyBlock();
-                float fade = Mathf.Lerp(1.8f, 0.22f, b / 4f);
-                mpb.SetColor("_EmissionColor", ArtPalette.SignalDanger * fade);
-                strip.GetComponent<Renderer>().SetPropertyBlock(mpb);
-            }
+            // 2) COLOSSAL REPEATING YELLOW-OCHRE LIMINAL ATRIUM ABYSS (1 draw call combined 3D mesh, 0 extra lights!)
+            var atriumGo = new GameObject("Abyss_AtriumShaft");
+            atriumGo.transform.SetParent(chamber, false);
+            atriumGo.transform.localPosition = Vector3.zero;
+            var mf = atriumGo.AddComponent<MeshFilter>();
+            mf.sharedMesh = atriumMesh;
+            var mr = atriumGo.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = matAbyssAtrium;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
 
-            // 2) ASCENDING ACT 4 STAIRS (North half: X=-2.1..-5.1, Z=+1.70..+4.20)
-            // 10 crisp concrete steps rising gently Y=0 -> Y=+2.40m over 2.90m (slope ~39.6° < CharacterController 45° limit!)
-            int steps = 10;
+            // Soft warm ochre bounce Spot lighting the cream parapet foreground & landing (unscaled parent per Patch #1!)
+            var ledgeLightGo = new GameObject("Abyss_ParapetWarmBounce");
+            ledgeLightGo.transform.SetParent(chamber, false);
+            ledgeLightGo.transform.localPosition = new Vector3(-0.85f, 4.30f, 0.45f);
+            ledgeLightGo.transform.localRotation = Quaternion.Euler(78f, -90f, 0f);
+            var ledgeLight = ledgeLightGo.AddComponent<Light>();
+            LightingStandards.ApplyZeroLeakSpot(
+                ledgeLight, new Color(0.92f, 0.88f, 0.68f), 9.5f, 8.8f, 128f, 68f, LightShadows.Soft,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
+
+            // 3) ASCENDING ACT 4 STAIRS (RIGHT / North +Z: X = -0.25..-2.05, Z = +1.65..+4.85)
+            // 11 concrete steps rising Y=0 -> Y=+2.42m over 3.20m (slope ~37.1° < CharacterController 45° limit!)
+            const int steps = 11;
+            const float run = 3.20f;
+            const float rise = 2.42f;
+            float stepD = run / steps;
+            float stepH = rise / steps;
             for (int s = 0; s < steps; s++)
             {
-                float sx = -2.24f - s * 0.29f;
-                float sy = (s + 1) * 0.24f;
-                CreateBox($"StairUp_Step_{s}", chamber, new Vector3(sx, sy * 0.5f, 2.95f), new Vector3(0.30f, sy, 2.40f), _matBrutalistWall, collider: false);
+                float sz = 1.65f + (s + 0.5f) * stepD;
+                float sy = (s + 1) * stepH;
+                CreateBox($"StairUp_Step_{s}", chamber, new Vector3(-1.15f, sy * 0.5f, sz), new Vector3(1.80f, sy, stepD + 0.02f), _matBrutalistWall, collider: false);
             }
             // Top landing leading straight into Act 4 glow
-            CreateBox("FloorSlab_Act4Landing", chamber, new Vector3(-4.95f, 2.30f, 2.95f), new Vector3(0.95f, 0.20f, 2.40f), _matFloorAct2);
-            // Smooth invisible ramp collider (~39.6°) so CharacterController sprints up smoothly without snagging!
+            CreateBox("FloorSlab_Act4Landing", chamber, new Vector3(-1.15f, rise - 0.10f, 5.60f), new Vector3(1.84f, 0.20f, 1.54f), _matFloorAct2);
+            // Smooth invisible ramp collider (~37.1°) so CharacterController sprints straight UP without snagging!
             var rampGo = new GameObject("StairUp_WalkRamp");
             rampGo.transform.SetParent(chamber, false);
-            rampGo.transform.localPosition = new Vector3(-3.55f, 1.15f, 2.95f);
-            rampGo.transform.localRotation = Quaternion.Euler(0f, 0f, -39.6f);
+            rampGo.transform.localPosition = new Vector3(-1.15f, rise * 0.5f - 0.08f, 1.65f + run * 0.5f);
+            rampGo.transform.localRotation = Quaternion.Euler(-37.1f, 0f, 0f);
             var rampCol = rampGo.AddComponent<BoxCollider>();
-            rampCol.size = new Vector3(3.95f, 0.20f, 2.40f);
+            rampCol.size = new Vector3(1.82f, 0.20f, Mathf.Sqrt(run * run + rise * rise) + 0.2f);
 
-            // Bright cool-white/emerald overhead light bathing the ascending stairs (unscaled parent per Patch #1!)
+            // Bright cool-white/emerald overhead light bathing the top landing (unscaled parent per Patch #1!)
             var upLightGo = new GameObject("StairsUp_DaylightBeacon");
             upLightGo.transform.SetParent(chamber, false);
-            upLightGo.transform.localPosition = new Vector3(-4.5f, 5.4f, 2.95f);
-            upLightGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            upLightGo.transform.localPosition = new Vector3(-1.15f, 5.20f, 5.20f);
+            upLightGo.transform.localRotation = Quaternion.Euler(88f, 180f, 0f);
             var upLight = upLightGo.AddComponent<Light>();
             LightingStandards.ApplyZeroLeakSpot(
-                upLight, Color.Lerp(ArtPalette.LightOffice, ArtPalette.SignalSafeExit, 0.35f), 28f, 11.5f, 130f, 75f, LightShadows.Soft,
+                upLight, Color.Lerp(ArtPalette.LightOffice, ArtPalette.SignalSafeExit, 0.32f), 28.0f, 12.5f, 140f, 80f, LightShadows.Soft,
                 UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
 
-            // Trigger at the top landing to finish Act 3 -> tease Act 4!
+            // Second angled Spot aimed straight North-Down onto ALL 11 stair risers & treads so zero step falls pitch-black!
+            var stairFillGo = new GameObject("StairsUp_StepFill");
+            stairFillGo.transform.SetParent(chamber, false);
+            stairFillGo.transform.localPosition = new Vector3(-1.15f, 3.60f, 1.80f);
+            stairFillGo.transform.localRotation = Quaternion.Euler(42f, 0f, 0f);
+            var stairFill = stairFillGo.AddComponent<Light>();
+            LightingStandards.ApplyZeroLeakSpot(
+                stairFill, Color.Lerp(ArtPalette.LightOffice, ArtPalette.SignalSafeExit, 0.22f), 18.0f, 10.5f, 125f, 70f, LightShadows.Soft,
+                UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
+
+            // 4) FIRST-PERSON ABYSS CUTSCENE TRIGGER (arms once Kick #2 smashes door open!)
+            var cutGo = new GameObject("AbyssCutsceneTrigger");
+            cutGo.transform.SetParent(chamber, false);
+            cutGo.transform.localPosition = new Vector3(-1.15f, 1.40f, 0.15f);
+            var cutCol = cutGo.AddComponent<BoxCollider>();
+            cutCol.isTrigger = true;
+            cutCol.size = new Vector3(1.65f, 2.8f, 2.15f);
+            var cutTrig = cutGo.AddComponent<AbyssCutsceneTrigger>();
+            // Vantage leaning chest-over the open cream parapet (Z=+0.35..+1.65) diagonally across NW corner into pitch void!
+            cutTrig.Configure(
+                root.transform,
+                localParapet: new Vector3(-2.46f, 1.98f, 1.00f),
+                yawAbyss: -50f,
+                pitchAbyss: -60f,
+                fovAbyss: 84f,
+                localEndPlayer: new Vector3(-1.15f, 0.05f, 0.90f),
+                yawEnd: 0f,
+                pitchEnd: 14f);
+
+            // 5) Trigger at the top landing to finish Act 3 -> tease Act 4!
             var trigGo = new GameObject("Act3CompleteTrigger");
             trigGo.transform.SetParent(chamber, false);
-            trigGo.transform.localPosition = new Vector3(-4.75f, 3.8f, 2.95f);
+            trigGo.transform.localPosition = new Vector3(-1.15f, rise + 1.35f, 5.75f);
             var tc = trigGo.AddComponent<BoxCollider>();
             tc.isTrigger = true;
-            tc.size = new Vector3(1.1f, 2.6f, 2.4f);
+            tc.size = new Vector3(1.85f, 2.7f, 1.25f);
             trigGo.AddComponent<Act3AbyssTrigger>();
 
             var kick = root.AddComponent<ExitStairsKickOpen>();
@@ -616,7 +662,216 @@ namespace AllOfTheLights.Editor
                 hlShell.GetComponent<Renderer>(),
                 beacon,
                 _matStairsOpenFace,
-                openAngleY: -108f);
+                openAngleY: -96f,
+                cutsceneTrigger: cutTrig);
+        }
+
+        private static Material GetOrCreateAbyssParapetMaterial()
+        {
+            const string matPath = "Assets/_Project/Materials/Act3/Mat_AbyssParapetCream.mat";
+            EnsureDirectory("Assets/_Project/Materials/Act3");
+            var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                UnityEditor.AssetDatabase.CreateAsset(mat, matPath);
+            }
+            mat.SetColor("_BaseColor", new Color(0.86f, 0.84f, 0.72f, 1f)); // Warm matte cream concrete ledge
+            mat.SetFloat("_Smoothness", 0.14f);
+            mat.SetFloat("_Metallic", 0.0f);
+            mat.SetFloat("_EnvironmentReflections", 0.1f);
+            UnityEditor.EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material GetOrCreateAbyssAtriumMaterial()
+        {
+            const string matPath = "Assets/_Project/Materials/Act3/Mat_AbyssAtrium.mat";
+            EnsureDirectory("Assets/_Project/Materials/Act3");
+            var shader = Shader.Find("AllOfTheLights/AbyssAtriumLiminal");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
+            var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                UnityEditor.AssetDatabase.CreateAsset(mat, matPath);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+            mat.SetColor("_TopColor", new Color(0.69f, 0.65f, 0.42f, 1f));  // Muted liminal yellow-ochre
+            mat.SetColor("_MidColor", new Color(0.24f, 0.23f, 0.13f, 1f));  // Murky olive descent
+            mat.SetColor("_VoidColor", new Color(0.010f, 0.010f, 0.008f, 1f)); // Pitch void bottom
+            mat.SetFloat("_TopY", 3.2f);
+            mat.SetFloat("_BottomY", -36.0f);
+            mat.SetFloat("_FadePower", 1.45f);
+            mat.SetFloat("_RoomSeed", 0.42f);
+            UnityEditor.EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static void EnsureDirectory(string assetFolder)
+        {
+            string[] parts = assetFolder.Split('/');
+            string cur = parts[0];
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string next = cur + "/" + parts[i];
+                if (!UnityEditor.AssetDatabase.IsValidFolder(next))
+                    UnityEditor.AssetDatabase.CreateFolder(cur, parts[i]);
+                cur = next;
+            }
+        }
+
+        private static Mesh GetOrCreateAbyssAtriumMesh()
+        {
+            const string meshPath = "Assets/_Project/Models/Act3/AbyssAtriumShaft.asset";
+            EnsureDirectory("Assets/_Project/Models/Act3");
+
+            var verts = new List<Vector3>(16384);
+            var norms = new List<Vector3>(16384);
+            var tris = new List<int>(24576);
+
+            // Shaft interior clear opening: X in [-14.35, -2.35] (12m), Z in [+0.35, +12.35] (12m)
+            // With recess=1.15 + backwall=0.20, outer South face is local Z = -1.00 (world Z = -4.10 -> 20cm clear of Elevator Z=-4.30!)
+            const float xMin = -14.35f;
+            const float xMax = -2.35f;
+            const float zMin = 0.35f;
+            const float zMax = 12.35f;
+            const int tiers = 18;
+            const float tierH = 3.0f;
+            const float topY = 4.2f;
+            const float slabT = 0.24f;
+            const float recess = 1.15f;
+            const float pierW = 0.22f;
+            const int bays = 6;
+            const float baySpan = 12.0f / bays;
+
+            void AddBox(Vector3 center, Vector3 size)
+            {
+                Vector3 h = size * 0.5f;
+                Vector3 p000 = center + new Vector3(-h.x, -h.y, -h.z);
+                Vector3 p100 = center + new Vector3( h.x, -h.y, -h.z);
+                Vector3 p010 = center + new Vector3(-h.x,  h.y, -h.z);
+                Vector3 p110 = center + new Vector3( h.x,  h.y, -h.z);
+                Vector3 p001 = center + new Vector3(-h.x, -h.y,  h.z);
+                Vector3 p101 = center + new Vector3( h.x, -h.y,  h.z);
+                Vector3 p011 = center + new Vector3(-h.x,  h.y,  h.z);
+                Vector3 p111 = center + new Vector3( h.x,  h.y,  h.z);
+
+                void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n)
+                {
+                    int idx = verts.Count;
+                    verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+                    norms.Add(n); norms.Add(n); norms.Add(n); norms.Add(n);
+                    tris.Add(idx); tris.Add(idx + 1); tris.Add(idx + 2);
+                    tris.Add(idx); tris.Add(idx + 2); tris.Add(idx + 3);
+                }
+
+                Quad(p011, p111, p110, p010, Vector3.up);
+                Quad(p000, p100, p101, p001, Vector3.down);
+                Quad(p100, p110, p111, p101, Vector3.right);
+                Quad(p001, p011, p010, p000, Vector3.left);
+                Quad(p101, p111, p011, p001, Vector3.forward);
+                Quad(p000, p010, p110, p100, Vector3.back);
+            }
+
+            // Build all 4 repeating balcony-bay walls tier by tier
+            for (int t = 0; t < tiers; t++)
+            {
+                float yBot = topY - (t + 1) * tierH;
+                float yMid = yBot + tierH * 0.5f;
+                float ySlab = yBot + slabT * 0.5f;
+
+                // --- Continuous balcony ledge slabs on all 4 sides ---
+                AddBox(new Vector3(xMin - recess * 0.5f, ySlab, (zMin + zMax) * 0.5f), new Vector3(recess, slabT, 12.0f + recess * 2f));
+                AddBox(new Vector3((xMin + xMax) * 0.5f, ySlab, zMax + recess * 0.5f), new Vector3(12.0f, slabT, recess));
+                AddBox(new Vector3((xMin + xMax) * 0.5f, ySlab, zMin - recess * 0.5f), new Vector3(12.0f, slabT, recess));
+                // Skip East balcony slab across vestibule doorway & ascending stairwell (Z=-0.95..+6.70) on upper 2 tiers (t=0,1)
+                if (t >= 2)
+                    AddBox(new Vector3(xMax + recess * 0.5f, ySlab, (zMin + zMax) * 0.5f), new Vector3(recess, slabT, 12.0f));
+                else
+                    AddBox(new Vector3(xMax + recess * 0.5f, ySlab, (6.70f + zMax) * 0.5f), new Vector3(recess, slabT, zMax - 6.70f));
+
+                // --- Recessed outer back walls behind all bays ---
+                AddBox(new Vector3(xMin - recess - 0.10f, yMid, (zMin + zMax) * 0.5f), new Vector3(0.20f, tierH, 12.0f + recess * 2f + 0.4f));
+                AddBox(new Vector3((xMin + xMax) * 0.5f, yMid, zMax + recess + 0.10f), new Vector3(12.0f + recess * 2f + 0.4f, tierH, 0.20f));
+                AddBox(new Vector3((xMin + xMax) * 0.5f, yMid, zMin - recess - 0.10f), new Vector3(12.0f + recess * 2f + 0.4f, tierH, 0.20f));
+                if (t >= 2)
+                    AddBox(new Vector3(xMax + recess + 0.10f, yMid, (zMin + zMax) * 0.5f), new Vector3(0.20f, tierH, 12.0f + recess * 2f + 0.4f));
+                else
+                    AddBox(new Vector3(xMax + recess + 0.10f, yMid, (6.70f + zMax) * 0.5f), new Vector3(0.20f, tierH, zMax - 6.70f + 0.2f));
+
+                // --- Vertical bay divider mullions (creating the crisp grid in reference photo!) ---
+                for (int b = 0; b <= bays; b++)
+                {
+                    float bz = zMin + b * baySpan;
+                    float bx = xMin + b * baySpan;
+
+                    // West wall mullions
+                    AddBox(new Vector3(xMin - recess * 0.5f, yMid, bz), new Vector3(recess, tierH, pierW));
+                    // North wall mullions
+                    AddBox(new Vector3(bx, yMid, zMax + recess * 0.5f), new Vector3(pierW, tierH, recess));
+                    // South wall mullions
+                    AddBox(new Vector3(bx, yMid, zMin - recess * 0.5f), new Vector3(pierW, tierH, recess));
+                    // East wall mullions (keep doorway + stair parapet opening clear on top 2 tiers)
+                    if (t >= 2 || bz > 6.35f)
+                        AddBox(new Vector3(xMax + recess * 0.5f, yMid, bz), new Vector3(recess, tierH, pierW));
+                }
+
+                // --- Subtle interior liminal rail/knee-wall lip at bottom of every 2nd bay? Wait: photo has crisp open rooms!
+                //     Add tiny desk/column silhouettes in upper tiers for eerie architectural scale! ---
+                if (t <= 6)
+                {
+                    for (int b = 0; b < bays; b++)
+                    {
+                        if (((t * 7 + b * 3) % 5) == 0)
+                        {
+                            float bz = zMin + (b + 0.5f) * baySpan;
+                            AddBox(new Vector3(xMin - recess * 0.6f, yBot + slabT + 0.38f, bz), new Vector3(0.55f, 0.76f, 0.85f));
+                        }
+                        if (((t * 5 + b * 11) % 6) == 0)
+                        {
+                            float bx = xMin + (b + 0.5f) * baySpan;
+                            AddBox(new Vector3(bx, yBot + slabT + 0.40f, zMax + recess * 0.6f), new Vector3(0.85f, 0.80f, 0.55f));
+                        }
+                    }
+                }
+            }
+
+            // Bottom pitch-black void floor cap & upper atrium ceiling cap (strictly bounded within recess outer face so NEVER clips Elevator!)
+            float botY = topY - tiers * tierH;
+            float capSpan = 12.0f + (recess + 0.20f) * 2f;
+            AddBox(new Vector3((xMin + xMax) * 0.5f, botY - 0.15f, (zMin + zMax) * 0.5f), new Vector3(capSpan, 0.30f, capSpan));
+            AddBox(new Vector3((xMin + xMax) * 0.5f, topY + 2.85f, (zMin + zMax) * 0.5f), new Vector3(capSpan, 0.30f, capSpan));
+
+            var existing = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (existing != null)
+            {
+                existing.Clear();
+                existing.indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+                existing.SetVertices(verts);
+                existing.SetNormals(norms);
+                existing.SetTriangles(tris, 0);
+                existing.RecalculateBounds();
+                existing.UploadMeshData(false);
+                UnityEditor.EditorUtility.SetDirty(existing);
+                return existing;
+            }
+
+            var mesh = new Mesh
+            {
+                name = "AbyssAtriumShaft",
+                indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16
+            };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(norms);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(false);
+            UnityEditor.AssetDatabase.CreateAsset(mesh, meshPath);
+            return mesh;
         }
     }
 }

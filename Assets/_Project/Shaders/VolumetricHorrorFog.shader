@@ -167,14 +167,13 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float billow = BillowFBM(pos, t);
                 outBillow = billow;
 
-                float heightMask = smoothstep(maxHeight + 0.14, maxHeight - 0.24, hNorm - (billow - 0.5) * 0.40);
-                float floorWeight = lerp(1.30, 0.88, hNorm);
+                float heightMask = smoothstep(maxHeight + 0.18, maxHeight - 0.30, hNorm - (billow - 0.5) * 0.48);
+                float floorWeight = lerp(1.22, 0.85, hNorm);
 
-                float frontErode = smoothstep(0.08, 0.88, baseFill);
-                float threshold = lerp(0.62, 0.10, frontErode);
-                float puffMask = smoothstep(threshold, threshold + 0.34, billow + frontErode * 0.28);
+                float softFill = smoothstep(0.02, 0.60, baseFill);
+                float puffMask = smoothstep(0.24, 0.72, billow * 0.82 + softFill * 0.38);
 
-                return baseFill * heightMask * puffMask * floorWeight * _DensityScale;
+                return softFill * heightMask * puffMask * floorWeight * _DensityScale * 0.82;
             }
 
             float InterleavedGradientNoise(float2 pixelPos)
@@ -202,18 +201,18 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float2 boxHit = RayAABB(camPos, invDir, _VolumeMin, _VolumeMax);
 
                 float tStart = max(0.02, boxHit.x);
-                float tEnd = min(sceneDist, min(boxHit.y, 16.0));
+                float tEnd = min(sceneDist, min(boxHit.y, 40.0)); // Long range so smoke erupting from far vents is clearly visible!
                 if (tEnd <= tStart)
                     discard;
 
                 float3 invVolSize = 1.0 / max(_VolumeMax - _VolumeMin, float3(0.001, 0.001, 0.001));
                 float animTime = _Time.y * _DriftSpeed;
 
-                const int STEPS = 40;
+                const int STEPS = 72;
                 float marchLen = tEnd - tStart;
                 float stepSize = marchLen / STEPS;
                 float jitter = InterleavedGradientNoise(IN.positionHCS.xy);
-                float t = tStart + jitter * stepSize;
+                float t = tStart + jitter * stepSize * 0.55;
 
                 float transmittance = 1.0;
                 float3 accumLight = float3(0.0, 0.0, 0.0);
@@ -276,8 +275,8 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                                 float dist = sqrt(distSq);
                                 float atten = saturate(1.0 - dist / lr);
                                 atten = atten * atten;
-                                float lShad = exp(-dens * 0.35);
-                                sampleColor += _FogLightColors[li].rgb * (atten * lShad * (0.35 + 0.65 * billow) * _PointLightScatter * 0.22);
+                                float lShad = exp(-dens * 0.14);
+                                sampleColor += _FogLightColors[li].rgb * (atten * lShad * (0.42 + 0.58 * billow) * _PointLightScatter * 0.46);
                             }
                         }
 
