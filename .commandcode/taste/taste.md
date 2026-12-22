@@ -5,6 +5,7 @@
 ## Communication & Repo Safety
 - Writes in Indonesian and expects replies in Indonesian (match the language of the user's message if they write in English). Confidence: 0.7
 - Do not push to GitHub unless the user explicitly asks; keep commits local until reviewed. Same for Google Sheets updates. Confidence: 0.9
+- **No Bot / External Contributors in Commits:** Never add `Co-authored-by` trailers (e.g., `CommandCodeBot` or any AI/bot identity) or external contributor credits to git commits in this repo. Keep Author & Committer solely as the repo owner. Confidence: 1.0
 - Shell is **Windows PowerShell 5.1**: use `;` (never `&&` or `||`), and use PowerShell cmdlets instead of assuming POSIX tools. Confidence: 1.0
 - Keep one-off Unity verification/capture scripts in `AgentScripts/` and captures in `Screenshots/` (both gitignored). Do not pollute `Assets/` with scratch files. Confidence: 1.0
 - Never touch, revert, or stage unrelated dirty files in the working tree unless the user asks. Confidence: 1.0
