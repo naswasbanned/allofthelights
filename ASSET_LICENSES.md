@@ -34,6 +34,17 @@ Single source of truth for **commercial-release licensing** of third-party asset
 
 ---
 
+## Tier 3 — Industrial Hazard Stripes, Walkway Grating, Crane Plates & Props (`92` Material Slots Swapped, Undo Map: `AgentScripts/tier3_undo_map.json`)
+
+| Asset Name | Author | Source URL | License | Date Added | Verified Specs (Measured) | Local Folder | Changes Made |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `Sign031B` (512px PBR) | Lennart Demes (ambientCG) | https://ambientcg.com/a/Sign031B | CC0 1.0 Universal (Public Domain) | 2026-12-22 | `Color` + `NormalGL` downscaled `512×512` compressed mipmapped | `Assets/_Project/ThirdParty/Tier3_Industrial/AmbientCG/Sign031B/` | Pruned unused maps. Applied via `Mat_T3_Hazard_Sign031B.mat` (scale `3.0×0.45`, bump `0.85`); swapped `Mat_Act4_Hazard` across F14–F19 incl. `Floor_15` bridge. |
+| `MetalWalkway001` (512px PBR) | Lennart Demes (ambientCG) | https://ambientcg.com/a/MetalWalkway001 | CC0 1.0 Universal (Public Domain) | 2026-12-22 | `Color` + `NormalGL` downscaled `512×512` compressed mipmapped | `Assets/_Project/ThirdParty/Tier3_Industrial/AmbientCG/MetalWalkway001/` | Pruned unused maps. Applied via `Mat_T3_Grating_MetalWalkway001.mat` (scale `2.8×2.8`, bump `0.95`, metallic `0.55`); swapped `Mat_Act4_Grating` on `Floor_15` bridge, `Floor_16` skybridges & `Floor_17` catwalk. |
+| `MetalPlates008` (512px PBR) | Lennart Demes (ambientCG) | https://ambientcg.com/a/MetalPlates008 | CC0 1.0 Universal (Public Domain) | 2026-12-22 | `Color` + `NormalGL` downscaled `512×512` compressed mipmapped | `Assets/_Project/ThirdParty/Tier3_Industrial/AmbientCG/MetalPlates008/` | Pruned unused maps. Applied via `Mat_T3_CraneYellow_MetalPlates008.mat` (weathered amber `#D9A12B`, bump `0.85`); swapped `Mat_Act4_CraneYellow` across Act 4 cranes. |
+| Tier 3/4 Small Props Pack (17 FBXs: `Prop_WaterCooler_V2`, `Prop_CoffeeMug_V2`, `Prop_PaperStack_V2`, `Prop_TrashBin_V2`, `Prop_WallClock_V2`, `Prop_ACUnit_V2`, `Prop_Padlock_V2`, `Prop_PushBar_V2`, `Prop_DeskPhone_V2`, `Prop_Clipboard_V2`, `Prop_DeskLamp_V2`, `Prop_CoatRack_V2`, `Prop_CoffeeTable_V2`, `Prop_KeyRack_V2`, `Prop_PottedPlant_V2`, `Prop_WetFloorSign_V2`, `Prop_IntercomSpeaker_V2`) | Internal Project (`AgentScripts/build_tier3_props.py`, `build_ac_unit.py`, `build_remaining_small_props.py` → `BlenderSource/Props_Tier3_V2.blend`, `Props_Small_V2.blend`) | Original procedural Blender 5.3.1 assets | Original / Internal (100% commercial-safe) | 2026-12-22 | **4,864** total unique tris (`36–976` tris each), `bake_space_transform=True` upright `(0,0,0)`, **+0.0 MB** extra VRAM (reuses existing project PBR materials) | `Assets/_Project/Models/Props_Tier3/` | Installed across Lobby, F1–F4, F6–F7, F10–F13 (incl. 6 `Prop_Padlock_V2` on `Floor_11` cage gates, push-bars on `LockedExitStairs`, rooftop `Prop_ACUnit_V2` on F16/F19). Combined Tier 3 VRAM: **`219.78 / 223.60 MB`** cap. |
+
+---
+
 ## Tier 4 (Partial) — Original Project Furniture Makeover (Blender 5.3.1, Acts 1–3)
 
 | Asset Name | Author | Source URL | License | Date Added | Verified Specs (Measured) | Local Folder | Changes Made |
