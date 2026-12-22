@@ -15,18 +15,18 @@ MonoBehaviour:
   floorId: floor_19
   floorDisplayCode: 19
   floorTitle: "Floor 19 \xB7 False Ground Floor"
-  description: "Act 4 Climax (Option B \u2014 Idea #7): Rooftop winch crown. Elevator
-    dings softly at 'G', doors crack to blackness, cables snap -> Freefall into Act
-    5!"
+  description: "Act 4 Climax (Option B \u2014 Idea #7): Dusk high-rise Helipad &
+    winch machine penthouse above a glittering city. False 'G' ding -> cables snap
+    -> Freefall!"
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: 08d5a21d42ea7db45873c1ff9c73ce16, type: 2}
   layoutPrefab: {fileID: 4312109965831302274, guid: 9fabc6dec8764da4e86b1ac6c90c30aa, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 33
-  fogGridDepth: 24
+  fogGridOrigin: {x: -18, y: 0, z: -20}
+  fogGridWidth: 46
+  fogGridDepth: 36
   fogCellSize: 1
-  fogCeilingHeight: 5
+  fogCeilingHeight: 5.5
   panelButtonLabel: 19
   hiddenUntilUnlocked: 1
   autoSelectNextFloor: 0

@@ -15,17 +15,17 @@ MonoBehaviour:
   floorId: floor_18
   floorDisplayCode: 18
   floorTitle: "Floor 18 \xB7 The Outer Lobby"
-  description: 'Act 4 (Option A): Giant sunlit ground-floor FALSE EXIT that recedes
-    further away with every switch.'
+  description: 'Act 4 (Option A): Ultra-long 56m golden-dawn perspective colonnade
+    with an ornate double-door false exit sliding further away each switch.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: 355e7bef0d81c314c8f093d81b4cb162, type: 2}
   layoutPrefab: {fileID: 6965273285662188093, guid: d194cc639a9caac438ad37bc8c230532, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 33
+  fogGridWidth: 62
   fogGridDepth: 24
   fogCellSize: 1
-  fogCeilingHeight: 6.5
+  fogCeilingHeight: 7
   panelButtonLabel: 18
   hiddenUntilUnlocked: 1
   autoSelectNextFloor: 0

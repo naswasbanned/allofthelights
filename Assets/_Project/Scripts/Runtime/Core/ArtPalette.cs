@@ -50,24 +50,39 @@ namespace AllOfTheLights
         public static readonly Color AmbientAct3DarkGround = Hex("#020306");
 
         // --- Act 4 The Reveal (Overgrown Megastructure, Open Sky & Distant Skyline) ---
-        public static readonly Color Act4ConcreteSunlit     = Hex("#C9C2AF");
-        public static readonly Color Act4ConcreteShade      = Hex("#8F9189");
-        public static readonly Color Act4MossOvergrowth     = Hex("#5E7846");
-        public static readonly Color Act4MossDeep           = Hex("#35472C");
-        public static readonly Color Act4SkyPale            = Hex("#A9C4DA");
-        public static readonly Color Act4SkyDusk            = Hex("#4F6487");
-        public static readonly Color Act4SkylineNear        = Hex("#40566E");
-        public static readonly Color Act4SkylineFar         = Hex("#7E97B0");
-        public static readonly Color Act4SunbeamWarm        = Hex("#FFE8B5");
+        public static readonly Color Act4ConcreteSunlit     = Hex("#CFC8B6");
+        public static readonly Color Act4ConcreteShade      = Hex("#7D817C");
+        public static readonly Color Act4ConcreteWarm       = Hex("#DDD6C4");
+        public static readonly Color Act4MossOvergrowth     = Hex("#53733E");
+        public static readonly Color Act4MossDeep           = Hex("#2C3E21");
+        public static readonly Color Act4SkyPale            = Hex("#BFD4E2");
+        public static readonly Color Act4SkyDusk            = Hex("#293C59");
+        public static readonly Color Act4SkyGolden          = Hex("#E8C496");
+        public static readonly Color Act4SkylineNear        = Hex("#364B63");
+        public static readonly Color Act4SkylineFar         = Hex("#758FA8");
+        public static readonly Color Act4SkylineDusk        = Hex("#1A2434");
+        public static readonly Color Act4HazardYellow       = Hex("#D8A628");
+        public static readonly Color Act4SunbeamWarm        = Hex("#FFE6B0");
         public static readonly Color Act4LightDaylight      = Hex("#FFEBC8");
-        public static readonly Color Act4LightColdSky       = Hex("#BFD8EA");
+        public static readonly Color Act4LightColdSky       = Hex("#BBD6EC");
+        public static readonly Color Act4LightGolden        = Hex("#FFD59A");
         public static readonly Color Act4ExitGlow           = Hex("#FFE2A8");
-        public static readonly Color AmbientAct4LitSky      = Hex("#8FA9BE");
-        public static readonly Color AmbientAct4LitEquator  = Hex("#6E7F8B");
-        public static readonly Color AmbientAct4LitGround   = Hex("#4D5354");
-        public static readonly Color AmbientAct4DarkSky     = Hex("#0B1524");
-        public static readonly Color AmbientAct4DarkEquator = Hex("#07101B");
-        public static readonly Color AmbientAct4DarkGround  = Hex("#03070C");
+        public static readonly Color Act4BrassAccent        = Hex("#B5925A");
+        public static readonly Color AmbientAct4LitSky      = Hex("#BFD6E8");
+        public static readonly Color AmbientAct4LitEquator  = Hex("#99B0C0");
+        public static readonly Color AmbientAct4LitGround   = Hex("#76838C");
+        public static readonly Color AmbientAct4IndSky      = Hex("#A6BDD0");
+        public static readonly Color AmbientAct4IndEquator  = Hex("#8498A8");
+        public static readonly Color AmbientAct4IndGround   = Hex("#616B73");
+        public static readonly Color AmbientAct4GoldSky     = Hex("#F2D2A4");
+        public static readonly Color AmbientAct4GoldEquator = Hex("#C9A682");
+        public static readonly Color AmbientAct4GoldGround  = Hex("#8E7560");
+        public static readonly Color AmbientAct4DuskSky     = Hex("#5B78A3");
+        public static readonly Color AmbientAct4DuskEquator = Hex("#3F5270");
+        public static readonly Color AmbientAct4DuskGround  = Hex("#2A3444");
+        public static readonly Color AmbientAct4DarkSky     = Hex("#0E1A2B");
+        public static readonly Color AmbientAct4DarkEquator = Hex("#091320");
+        public static readonly Color AmbientAct4DarkGround  = Hex("#040910");
 
         // --- Act 2 Darker Shadow Ambience ---
         public static readonly Color AmbientAct2LitSky      = Hex("#525E5B");

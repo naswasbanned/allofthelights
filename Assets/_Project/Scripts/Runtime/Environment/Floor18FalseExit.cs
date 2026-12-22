@@ -17,10 +17,14 @@ namespace AllOfTheLights
         [SerializeField] private GameObject sealedPanel;
         [SerializeField] private Light exitBeaconLight;
 
+        [SerializeField] private float exitSlideDuration = 0.65f;
+
         private GameLoopManager _glm;
         private bool _sealed;
         private bool _flickering;
         private int _lastCount;
+        private Vector3 _targetLocalPos;
+        private bool _hasTarget;
 
         public void Configure(
             Transform portal,
@@ -44,6 +48,13 @@ namespace AllOfTheLights
             _sealed = false;
             _flickering = false;
             _lastCount = 0;
+            _hasTarget = false;
+            if (exitPortal != null && localWaypoints != null && localWaypoints.Length > 0)
+            {
+                exitPortal.localPosition = localWaypoints[0];
+                _targetLocalPos = localWaypoints[0];
+                _hasTarget = true;
+            }
         }
 
         private void OnDisable()
@@ -63,6 +74,11 @@ namespace AllOfTheLights
             if (total > 0 && count >= total)
             {
                 _sealed = true;
+                if (localWaypoints != null && localWaypoints.Length > 0)
+                {
+                    _targetLocalPos = localWaypoints[localWaypoints.Length - 1];
+                    if (exitPortal != null) exitPortal.localPosition = _targetLocalPos;
+                }
                 StartCoroutine(SealRoutine());
                 return;
             }
@@ -72,8 +88,9 @@ namespace AllOfTheLights
 
             if (localWaypoints != null && localWaypoints.Length > 0)
             {
-                int idx = Mathf.Clamp(count - 1, 0, localWaypoints.Length - 1);
-                exitPortal.localPosition = localWaypoints[idx];
+                int idx = Mathf.Clamp(count, 0, localWaypoints.Length - 1);
+                _targetLocalPos = localWaypoints[idx];
+                _hasTarget = true;
             }
 
             if (exitBeaconLight != null)
@@ -81,6 +98,15 @@ namespace AllOfTheLights
 
             if (!_flickering)
                 StartCoroutine(FlickerRoutine());
+        }
+
+        private void Update()
+        {
+            if (_hasTarget && exitPortal != null)
+            {
+                float speed = 1f / Mathf.Max(0.15f, exitSlideDuration);
+                exitPortal.localPosition = Vector3.Lerp(exitPortal.localPosition, _targetLocalPos, Time.deltaTime * speed * 4.5f);
+            }
         }
 
         private IEnumerator FlickerRoutine()

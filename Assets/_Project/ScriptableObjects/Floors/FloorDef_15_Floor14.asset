@@ -15,15 +15,15 @@ MonoBehaviour:
   floorId: floor_14
   floorDisplayCode: 14
   floorTitle: "Floor 14 \xB7 The Great Reveal"
-  description: 'Act 4 Opener (Option A): Roofless overgrown concrete atrium open
-    to the sky with dramatic sunbeams. Light fog.'
+  description: 'Act 4 Opener (Option A): Collapsed office vestibule bursting into
+    a 40m sunlit overgrown canyon atrium & ruined upper mezzanine.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: 9f3c7f00601535c418837365cb8faf7f, type: 2}
   layoutPrefab: {fileID: 284534359386996086, guid: bf6f2328fc6477247be019ee70593b6b, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 33
-  fogGridDepth: 24
+  fogGridOrigin: {x: -18, y: 0, z: -15}
+  fogGridWidth: 46
+  fogGridDepth: 35
   fogCellSize: 1
   fogCeilingHeight: 7
   panelButtonLabel: 14
@@ -38,5 +38,5 @@ MonoBehaviour:
   unlockExitStairsOnEscape: 0
   freeFallClimaxOnCloses: 0
   overrideSpawnPoint: 1
-  spawnWorldPosition: {x: -9.5, y: 0.05, z: -8.3}
-  spawnYaw: 32
+  spawnWorldPosition: {x: -10.8, y: 0.05, z: -7.8}
+  spawnYaw: 68

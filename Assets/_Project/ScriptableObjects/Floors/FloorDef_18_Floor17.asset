@@ -15,17 +15,17 @@ MonoBehaviour:
   floorId: floor_17
   floorDisplayCode: 17
   floorTitle: "Floor 17 \xB7 The Turbine Hall"
-  description: 'Act 4 (Option A): Gigantic abandoned power-plant turbine hall with
-    huge overhead floodlights.'
+  description: 'Act 4 (Option A): Colossal 46m hydroelectric turbine cathedral with
+    4 generator drums, steel catwalk mezzanine, crane & control gallery.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: f5f55e5294068c846bb51ebbe0a63786, type: 2}
   layoutPrefab: {fileID: 178299620306817956, guid: 7087d28e0e9c8c5429ed0f693b014933, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 33
-  fogGridDepth: 24
+  fogGridOrigin: {x: -18, y: 0, z: -12}
+  fogGridWidth: 52
+  fogGridDepth: 27
   fogCellSize: 1
-  fogCeilingHeight: 9
+  fogCeilingHeight: 9.5
   panelButtonLabel: 17
   hiddenUntilUnlocked: 1
   autoSelectNextFloor: 0

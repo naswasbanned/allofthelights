@@ -15,15 +15,15 @@ MonoBehaviour:
   floorId: floor_16
   floorDisplayCode: 16
   floorTitle: "Floor 16 \xB7 Vertigo Scaffolding"
-  description: "Act 4 (Option B \u2014 Idea #1): Winding multi-level construction
-    scaffolds outside the skyscraper."
+  description: "Act 4 (Option B \u2014 Idea #1): Open-air multi-tower steel skybridges
+    & elevated scaffolding spanning a deep city chasm with crane overhead."
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: 8ace3b60c60b67246b28a7b2f2b2bf72, type: 2}
   layoutPrefab: {fileID: 7749220010219030841, guid: 50e40d48aef1c4b4a99a48fa3ff16e14, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 33
-  fogGridDepth: 24
+  fogGridOrigin: {x: -18, y: 0, z: -18}
+  fogGridWidth: 48
+  fogGridDepth: 38
   fogCellSize: 1
   fogCeilingHeight: 6.5
   panelButtonLabel: 16

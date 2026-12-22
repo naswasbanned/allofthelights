@@ -15,15 +15,15 @@ MonoBehaviour:
   floorId: floor_15
   floorDisplayCode: 15
   floorTitle: "Floor 15 \xB7 Shattered Observatory"
-  description: 'Act 4 (Option C): Towering glass observatory dome, mossy central
-    pit, endless darkened towers outside.'
+  description: 'Act 4 (Option C): True octagonal glass rotunda + sky-neck vestibule,
+    sweeping arch ribs, open oculus, derelict telescope pit.'
   isSafeLobby: 0
   enableFog: 1
   floorConfig: {fileID: 11400000, guid: dcf15edf4678c8b4fa47553c54b8a274, type: 2}
   layoutPrefab: {fileID: 4918390724405945969, guid: c7405078c8afec44da569bfabba69d42, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 33
-  fogGridDepth: 24
+  fogGridOrigin: {x: -18, y: 0, z: -17}
+  fogGridWidth: 42
+  fogGridDepth: 36
   fogCellSize: 1
   fogCeilingHeight: 8
   panelButtonLabel: 15
