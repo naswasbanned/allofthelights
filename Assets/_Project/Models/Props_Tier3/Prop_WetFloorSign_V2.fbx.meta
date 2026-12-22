@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mat_Act4_CraneYellow
+    second: {fileID: 2100000, guid: 2835d81e1da0dee459be8b0f62d4fc00, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mat_ElevatorMetal
     second: {fileID: 2100000, guid: aaf85ffdc8fb1114e88de173585c7c2b, type: 2}
   - first:
