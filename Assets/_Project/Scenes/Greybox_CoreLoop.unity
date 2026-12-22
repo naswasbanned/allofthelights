@@ -5418,6 +5418,7 @@ GameObject:
   - component: {fileID: 531575789}
   - component: {fileID: 531575788}
   - component: {fileID: 531575787}
+  - component: {fileID: 531575794}
   m_Layer: 0
   m_Name: CoreLoopSystems
   m_TagString: Untagged
@@ -5491,6 +5492,7 @@ MonoBehaviour:
   elevator: {fileID: 1612759479}
   narrator: {fileID: 531575791}
   outdoorFog: {fileID: 531575790}
+  watcherDirector: {fileID: 531575794}
   footstepClips:
   - {fileID: 8300000, guid: 17086de767b4b234f933765d89af80b9, type: 3}
   - {fileID: 8300000, guid: 7ab5afd2479c9f049af3d9a315434d97, type: 3}
@@ -5620,6 +5622,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &531575794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531575786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b93e5197c05e3c4fb3be2f1f7360e0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.WatcherDirector
+  eyeUnitPrefab: {fileID: 7705579315541110279, guid: f9944ddb117c2364cbecff386c89a84d, type: 3}
+  ambientBreathClip: {fileID: 0}
+  spiralCueClip: {fileID: 0}
+  minSpawnDistance: 6
+  maxSpawnDistance: 25
+  playerLeftSpotMinDistance: 5.5
+  flashlightExclusionAngle: 22
+  flashlightExclusionRange: 22
+  litLightOverlapRangeMargin: 1.5
+  minEyeCount: 6
+  maxEyeCount: 8
+  cooldownSeconds: 60
+  maxAppearancesPerFloor: 3
+  evaluationInterval: 0.35
+  minEyeScale: 0.45
+  maxEyeScale: 1.38
+  maxPupilAngle: 32
+  baseEmissionIntensity: 0.88
+  fadeStartDistance: 14
+  fadeEndDistance: 28
+  gazeCenterConeDegrees: 22
+  gazeHoldToCloseSeconds: 0.5
+  eyeCloseStaggerMin: 0.1
+  eyeCloseStaggerMax: 0.3
+  eyeCloseAnimDuration: 0.35
+  ambientBreathVolume: 0.11
+  spiralCueVolume: 0.62
+  spiralCuePreSilenceSeconds: 0.5
+  spiralElevatorAnchor: {x: -14, y: 1.5, z: -6}
+  spiralTriggerRadiusFromElevator: 12
+  spiralMinAngleBehindDegrees: 120
+  spiralIntroAllowRepeatOnCheckpoint: 1
+  showDebugOverlay: 0
+  toggleDebugOverlayKey: 103
+  drawDebugGizmos: 1
 --- !u!1 &548331219
 GameObject:
   m_ObjectHideFlags: 0
@@ -13483,6 +13532,8 @@ MonoBehaviour:
   offEulerOffset: {x: 5.5, y: -1, z: 0.8}
   abyssPosOffset: {x: 0.02, y: -0.14, z: -0.06}
   abyssEulerOffset: {x: 18, y: 0, z: 0}
+  sunShieldPosOffset: {x: 0.09, y: -0.34, z: -0.1}
+  sunShieldEulerOffset: {x: 34, y: 8, z: -10}
   interactPosOffset: {x: 0, y: 0.042, z: -0.035}
   interactEulerOffset: {x: -4.5, y: 0, z: 0}
   interactLiftDuration: 0.5

@@ -85,5 +85,11 @@ namespace AllOfTheLights
         public bool overrideSpawnPoint = false;
         public Vector3 spawnWorldPosition = new Vector3(-12.2f, 0.05f, -6.0f);
         public float spawnYaw = 90f;
+
+        [Header("The Watcher Entity (Non-Hostile Darkness Swarm)")]
+        [Tooltip("Enable passive 'The Watcher' darkness eye clusters on this floor.")]
+        public bool enableWatcher = false;
+        [Tooltip("Enable the one-shot behind-the-player spiral intro scenario (Act 3 Floor 12).")]
+        public bool watcherSpiralIntro = false;
     }
 }

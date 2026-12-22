@@ -22,6 +22,9 @@ MonoBehaviour:
   preserveDaylightOnEscape: 0
   useFloorFogMode: 0
   outdoorFogMood: 0
+  clearPlayerAreaOutdoorFog: 0
+  outdoorFogStartDistance: 28
+  outdoorFogEndDistance: 108
   floorConfig: {fileID: 11400000, guid: 5f5bcbed26c9a9f46993655ae344181e, type: 2}
   layoutPrefab: {fileID: 7273602302867011207, guid: 72b28e954fa0af6409ace4ec03c3ddfe, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}
@@ -43,3 +46,5 @@ MonoBehaviour:
   overrideSpawnPoint: 0
   spawnWorldPosition: {x: -12.2, y: 0.05, z: -6}
   spawnYaw: 90
+  enableWatcher: 1
+  watcherSpiralIntro: 0

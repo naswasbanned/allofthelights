@@ -38,6 +38,7 @@ namespace AllOfTheLights
         [SerializeField] private ElevatorController elevator;
         [SerializeField] private NarratorController narrator;
         [SerializeField] private OutdoorDistanceFogController outdoorFog;
+        [SerializeField] private WatcherDirector watcherDirector;
 
         [Header("Custom Recorded SFX Clips")]
         [SerializeField] private AudioClip[] footstepClips;
@@ -220,6 +221,8 @@ namespace AllOfTheLights
             }
             if (GetComponent<Act4EntranceCutscene>() == null)
                 gameObject.AddComponent<Act4EntranceCutscene>();
+            if (watcherDirector == null)
+                watcherDirector = GetComponent<WatcherDirector>();
         }
 
         private void Start()
@@ -249,6 +252,7 @@ namespace AllOfTheLights
             if (_menuTransitionRoutine != null) { StopCoroutine(_menuTransitionRoutine); _menuTransitionRoutine = null; }
             _isMenuTransitioning = false;
             _isInMainMenu = true;
+            watcherDirector?.ClearAndStop();
             LoadFloor(0, spawnInsideElevator: false);
             elevator?.SetDoorsOpenInstant();
             flashlight?.SetState(false, silent: true);
@@ -454,6 +458,9 @@ namespace AllOfTheLights
                 fogSystem?.ResetAndRebakeForFloor(_currentFloorDef, _activeFloorRoot);
             else
                 fogSystem?.StopFogAndClearVolume();
+
+            // Initialize / reset The Watcher passive darkness entity for this floor
+            watcherDirector?.ResetForFloor(_currentFloorDef, _activeFloorRoot, player, flashlight);
 
             // Reset flashlight OFF on every new lit floor (story rule: turn it on when lights go out!)
             flashlight?.SetState(false, silent: true);
@@ -795,6 +802,8 @@ namespace AllOfTheLights
         public void RestartFullRun()
         {
             Act4EntranceCutscene.Instance?.CancelAndRestore();
+            WatcherDirector.ResetSpiralIntroSaveFlag();
+            watcherDirector?.ClearAndStop();
             PlayerController.LockCursor(true);
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }

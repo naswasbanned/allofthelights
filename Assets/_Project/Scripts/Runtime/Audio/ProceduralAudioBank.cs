@@ -30,6 +30,8 @@ namespace AllOfTheLights
         private static AudioClip _elevatorButtonClickClip;
         private static AudioClip _elevatorPanelExpandClip;
         private static AudioClip _elevatorAlarmClip;
+        private static AudioClip _watcherBreathClip;
+        private static AudioClip _watcherSpiralCueClip;
 
         // Optional real recorded SFX overrides (registered by GameLoopManager at Awake)
         private static AudioClip[] _customFootsteps;
@@ -70,6 +72,8 @@ namespace AllOfTheLights
         public static AudioClip HeartbeatClip { get { EnsureInit(); return _customHeartbeatLoopClip != null ? _customHeartbeatLoopClip : _heartbeatClip; } }
         public static AudioClip ElevatorRideLoopClip { get { EnsureInit(); return _customElevatorRideLoopClip != null ? _customElevatorRideLoopClip : _elevatorRideLoopClip; } }
         public static AudioClip QuietOfficeLoopClip { get { EnsureInit(); return _customQuietOfficeLoopClip; } }
+        public static AudioClip WatcherBreathClip { get { EnsureInit(); return _watcherBreathClip; } }
+        public static AudioClip WatcherSpiralCueClip { get { EnsureInit(); return _watcherSpiralCueClip; } }
 
         private static void EnsureInit()
         {
@@ -95,6 +99,8 @@ namespace AllOfTheLights
             _elevatorButtonClickClip = BuildElevatorButtonClickClip();
             _elevatorPanelExpandClip = BuildElevatorPanelExpandClip();
             _elevatorAlarmClip = BuildElevatorAlarmClip();
+            _watcherBreathClip = BuildWatcherBreathClip();
+            _watcherSpiralCueClip = BuildWatcherSpiralCueClip();
         }
 
         public static void PlaySwitchOff(Vector3 pos, AudioClip overrideClip = null)
@@ -409,6 +415,32 @@ namespace AllOfTheLights
                 float mod = Mathf.Abs(Mathf.Sin(2f * Mathf.PI * 16f * t));
                 float env = (1f - u * 0.75f) * mod;
                 return env * (Mathf.Sin(2f * Mathf.PI * 1120f * t) * 0.45f + Mathf.Sin(2f * Mathf.PI * 2240f * t) * 0.2f);
+            });
+        }
+
+        private static AudioClip BuildWatcherBreathClip()
+        {
+            // Placeholder for AUD-16: ultra-subtle airy dark breathing / hollow low hum loop (4.0s)
+            return CreateClip("WatcherBreath_Placeholder", 4.0f, (t, u) =>
+            {
+                float breathCycle = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * u);
+                float env = 0.22f + 0.78f * Mathf.Pow(breathCycle, 1.4f);
+                int idx = (int)(t * SampleRate);
+                float air = (Noise(idx) + Noise(idx + 7) + Noise(idx + 19)) * 0.14f;
+                float lowHum = Mathf.Sin(2f * Mathf.PI * 52f * t) * 0.18f + Mathf.Sin(2f * Mathf.PI * 78f * t) * 0.08f;
+                return env * (air + lowHum);
+            });
+        }
+
+        private static AudioClip BuildWatcherSpiralCueClip()
+        {
+            // Placeholder for AUD-17: single distant echoing metallic clunk / pipe creak (1.35s, non-jumpscare)
+            return CreateClip("WatcherSpiralCue_Placeholder", 1.35f, (t, u) =>
+            {
+                float strike = Mathf.Exp(-t * 16f) * (Mathf.Sin(2f * Mathf.PI * 192f * t) * 0.55f + Mathf.Sin(2f * Mathf.PI * 311f * t) * 0.28f);
+                float ring = Mathf.Exp(-t * 3.8f) * (Mathf.Sin(2f * Mathf.PI * 468f * t) * 0.18f + Mathf.Sin(2f * Mathf.PI * 702f * t) * 0.09f);
+                float scrape = (t > 0.01f && t < 0.24f) ? Mathf.Exp(-(t - 0.01f) * 14f) * Noise((int)(t * SampleRate) + 73) * 0.22f : 0f;
+                return strike + ring + scrape;
             });
         }
     }
