@@ -22,14 +22,24 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _BlueNoiseTex:
+        m_Texture: {fileID: 2800000, guid: e3d24661c1e055f45a7560c033dbb837, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _DensityScale: 4.2
     - _DriftSpeed: 0.24
     - _FlashlightScatter: 0.36
+    - _MaxSteps: 128
+    - _MinSteps: 12
     - _NoiseScale: 0.95
     - _PointLightScatter: 0.72
+    - _TargetStepLength: 0.2
+    - _TransmittanceCutoff: 0.01
+    - _UseBlueNoise: 1
+    - _WallMaskSoftness: 1
     m_Colors:
     - _BodyColor: {r: 0.17254902, g: 0.27058825, b: 0.3019608, a: 0.86}
     - _DarkCoreColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}

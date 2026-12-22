@@ -15,6 +15,8 @@ namespace AllOfTheLights
         [SerializeField] private Renderer ledRenderer;
         [SerializeField] private Renderer pilotLedRenderer;
         [SerializeField] private Light localIndicatorLight;
+        [SerializeField] private GameObject guideBeamObject;
+        [SerializeField] private bool isStandingMount;
         [SerializeField] private AudioClip switchToggleClip;
 
         [Header("Lever Animation (Local X Degrees)")]
@@ -30,17 +32,27 @@ namespace AllOfTheLights
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         public bool IsSwitchedOff => _isSwitchedOff;
+        public bool IsStandingMount => isStandingMount;
         public LightZone TargetZone => targetZone;
         public AudioClip SwitchToggleClip => switchToggleClip;
 
-        public void Configure(LightZone zone, Transform lever, Renderer led, Light indicator, AudioClip customClip = null, Renderer pilotLed = null)
+        public void Configure(LightZone zone, Transform lever, Renderer led, Light indicator, AudioClip customClip = null, Renderer pilotLed = null, GameObject guideBeam = null, bool standingMount = false)
         {
             targetZone = zone;
             leverPivot = lever;
             ledRenderer = led;
             pilotLedRenderer = pilotLed;
             localIndicatorLight = indicator;
+            if (guideBeam != null) guideBeamObject = guideBeam;
+            isStandingMount = standingMount;
             if (customClip != null) switchToggleClip = customClip;
+        }
+
+        public void SetGuideBeam(GameObject beam, bool standingMount = true)
+        {
+            guideBeamObject = beam;
+            isStandingMount = standingMount;
+            if (guideBeamObject != null) guideBeamObject.SetActive(!_isSwitchedOff);
         }
 
         private void Awake()
@@ -107,6 +119,11 @@ namespace AllOfTheLights
             if (localIndicatorLight != null)
             {
                 localIndicatorLight.enabled = !_isSwitchedOff;
+            }
+
+            if (guideBeamObject != null)
+            {
+                guideBeamObject.SetActive(!_isSwitchedOff);
             }
         }
 

@@ -19,6 +19,9 @@ MonoBehaviour:
     shortcuts forcing long detours. Fast fog.'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 2e648861c930b4b44a5df47579f5ec23, type: 2}
   layoutPrefab: {fileID: 6627594441159725684, guid: c8d8783c2e997e94d96844a41b9a947f, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}

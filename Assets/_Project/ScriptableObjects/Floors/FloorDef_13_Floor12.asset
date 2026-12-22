@@ -19,6 +19,9 @@ MonoBehaviour:
     fast fog squeezing from Core Vault & NE.'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 90facc5908bbb2a448f047bc46895686, type: 2}
   layoutPrefab: {fileID: 8121369765245835175, guid: 394dc12dda14aed40b20bec5f3767317, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}

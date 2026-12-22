@@ -19,6 +19,9 @@ MonoBehaviour:
     mannequin silhouettes (self-driven dread).'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: a734a2729e6add24d850a285857501ed, type: 2}
   layoutPrefab: {fileID: 9119701675645058072, guid: 46815ef8fb880cf44b2e33c83981bcfe, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -12}

@@ -1,0 +1,16 @@
+# Materials for Industrial Toggle Switch Standing Mount
+newmtl Mat_PedestalSteel
+Kd 0.24 0.25 0.27
+Ks 0.65 0.65 0.65
+Ns 95.0
+map_Kd ../Textures/PedestalSteel_Albedo.png
+
+newmtl Mat_SteelBolts
+Kd 0.68 0.70 0.72
+Ks 0.90 0.90 0.90
+Ns 200.0
+
+newmtl Mat_MountGasket
+Kd 0.08 0.08 0.09
+Ks 0.15 0.15 0.15
+Ns 25.0

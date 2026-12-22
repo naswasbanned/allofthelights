@@ -41,3 +41,13 @@ Never leave any light unshadowed or allow light to bleed through solid walls, ce
   - In floor builders, call `SpawnReusableProp(...)`, `SpawnWorkstation(...)`, `SpawnMannequin(...)`, or `BuildOfficeChair(...)`.
 - **Lighting-accurate glass (`Mat_GlassMoonlight`):** Keep `_EMISSION` **disabled** and `_EnvironmentReflections = 0f` (`matteDiffuse: true`) so glass stays dark & transparent in dark rooms and never emits fake cyan haze!
 - **Industrial Toggle Switch (`LightSwitchBuilder.cs`):** Always use `ModelImporterNormals.Calculate` (`30°–35°` smoothing angle so flat faces never smooth-shade dark), crisp cool off-white matte polymer (`#E8EEF2`, `baseMap = null`, `metallic = 0`), single recessed metallic top screw (`Switch_Screw.obj`, NO bottom screw), pure emerald green (`#00E676` post-ACES via `ArtPalette.SwitchLedGreen * 2.1f`) curved hinge slot lens when ON / dark smoked lens when OFF, outward `Spot` only.
+
+## IMPORTANT PATCH #6 — Strict Switch Placement & Anti-Embedding Rule (ALL ACTS)
+**Never bury a switch inside a wall/pillar or float it off a post or glass pane.**
+- Geometry fact (`LightSwitchBuilder.cs` + `SwitchMeshGenerator.cs`): `SwitchVisual` is offset `-0.052m` along local `-Z` at scale `1.9×`, so the faceplate **back face sits at `-0.052m`** and **front face sits at `-0.0273m`** relative to `swGo.position` along `swGo.forward`.
+- **Exact mounting formula:** Place every `LightSwitch` at **`wallSurface + 0.060m * outwardNormal`** (giving `gap = +0.008m` flush clearance and `frontClear = +0.033m`). For `WallT = 0.24m` walls, `0.12m + 0.06m = 0.18m` from wall center; for `alongZ` walls (`0.236m`), `0.118m + 0.06m = 0.178m`. For radial/angled posts, orient the post to `Quaternion.LookRotation(outwardNormal, Vector3.up)` so the wide face is flush behind the switch!
+- **Hard limits enforced automatically by `LightLeakAuditor.RunFullAudit()`:**
+  - Solid backing wall/column/steel-post collider within `0.35m` behind switch (never glass panes or railing guard colliders).
+  - `gap = fpBack - wallD` strictly in **`[-0.006m, +0.025m]`** and `frontClear >= +0.019m`.
+  - Zero `OverlapBox` collisions at the faceplate front face; walkable floor collider `0.85m` in front of the switch; trigger `BoxCollider` present.
+- **Act 4+ Design Rule:** Act 4 transitions from switch-hunting to vast liminal exploration (**`3–5` switches** on huge `70m–92m` maps, wildcard `?` elevator buttons like Act 3, preparing for Act 5's relocating elevator).

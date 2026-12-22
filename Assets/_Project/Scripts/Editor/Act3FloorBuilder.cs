@@ -298,7 +298,8 @@ namespace AllOfTheLights.Editor
             allSwitches.Add(BuildZoneAndSwitch("East North B", zonesRoot, switchesRoot, new[] { new Vector3(7.2f, 3.08f, 7.5f) }, new Vector3(8.5f, 1.45f, 11.82f), Quaternion.Euler(0f, 180f, 0f), ArtPalette.LightUncannyGreen, 13.5f, flicker: true));
             allSwitches.Add(BuildZoneAndSwitch("Cage Center N", zonesRoot, switchesRoot, new[] { new Vector3(0.8f, 3.08f, 9.2f) }, new Vector3(0.8f, 1.45f, 11.82f), Quaternion.Euler(0f, 180f, 0f), ArtPalette.LightUncannyDim, 14f));
             allSwitches.Add(BuildZoneAndSwitch("Cage NW", zonesRoot, switchesRoot, new[] { new Vector3(-5.8f, 3.08f, 7.5f) }, new Vector3(-6.0f, 1.45f, 11.82f), Quaternion.Euler(0f, 180f, 0f), ArtPalette.LightUncannyDim, 14f));
-            allSwitches.Add(BuildZoneAndSwitch("Cage Core Pier", zonesRoot, switchesRoot, new[] { new Vector3(0.8f, 3.08f, 2.2f) }, new Vector3(0.8f, 1.45f, 5.04f), Quaternion.identity, ArtPalette.LightUncannyGreen, 13.5f, flicker: true));
+            // Pier centered at Z=4.8, depth=0.45 -> North face=5.025 -> mount at 5.025 + 0.060 = 5.085 (Patch #6!)
+            allSwitches.Add(BuildZoneAndSwitch("Cage Core Pier", zonesRoot, switchesRoot, new[] { new Vector3(0.8f, 3.08f, 2.2f) }, new Vector3(0.8f, 1.45f, 5.085f), Quaternion.identity, ArtPalette.LightUncannyGreen, 13.5f, flicker: true));
 
             allVents.Add(BuildFogVent("FogVent_F11_EastN", ventsRoot, new Vector3(13.84f, 2.25f, 10.2f), Quaternion.Euler(0f, -90f, 0f), wideWarningSignage: true));
             allVents.Add(BuildFogVent("FogVent_F11_EastS", ventsRoot, new Vector3(13.84f, 2.25f, -7.8f), Quaternion.Euler(0f, -90f, 0f)));

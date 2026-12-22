@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: FloorConfig_Act4_F17
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
   presetName: Act4_F17 (The Turbine Hall)
-  description: Huge turbine hall multi-vent fog (1.55 c/s) closing through the service
-    canyon.
+  description: Vast 84m turbine hall multi-vent fog (0.76 c/s @ 2m = 1.52 m/s).
   walkSpeed: 3.5
   sprintSpeed: 6.3
   crouchSpeed: 1.9
@@ -33,7 +32,7 @@ MonoBehaviour:
   flashlightIntensity: 42
   flashlightRange: 24
   flashlightSpotAngle: 60
-  fogSpreadSpeed: 1.55
+  fogSpreadSpeed: 0.76
   closedDoorDelaySeconds: 2.6
   fogDrainSecondsToDeath: 4
   fogBodyColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}

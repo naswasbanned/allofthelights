@@ -19,6 +19,9 @@ MonoBehaviour:
     chair towers, flickering green lights, blood drag closet.'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: ea7ac130341e5204eba2d28890a9d882, type: 2}
   layoutPrefab: {fileID: 8758148695101403603, guid: 468accc0755f4a449b7337893b3c3251, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -13}

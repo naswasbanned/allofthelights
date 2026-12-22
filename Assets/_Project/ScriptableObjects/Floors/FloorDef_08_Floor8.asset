@@ -19,6 +19,9 @@ MonoBehaviour:
     ceiling furniture, ceiling blood prints, relocating switch.'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 9fd53af851ffa6a4c8751a337a62fdc3, type: 2}
   layoutPrefab: {fileID: 4563576626770811669, guid: 2d6da6d5fa1fbbb41ba181193e676f23, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -13}

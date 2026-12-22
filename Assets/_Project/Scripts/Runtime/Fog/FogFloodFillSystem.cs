@@ -24,6 +24,10 @@ namespace AllOfTheLights
         [Header("References")]
         [SerializeField] private FloorConfigSO config;
         [SerializeField] private Material fogCellMaterial;
+        [Tooltip("Optional legacy rollback shader material (AllOfTheLights/VolumetricHorrorFogLegacy).")]
+        [SerializeField] private Material legacyFogMaterial;
+        [Tooltip("Toggle ON to roll back immediately to the legacy pre-Stage-A mesh shader for comparison.")]
+        [SerializeField] private bool useLegacyFogShader = false;
         [SerializeField] private Transform playerTransform;
         [SerializeField] private ElevatorController elevator;
         [SerializeField] private List<FogVent> vents = new List<FogVent>();
@@ -130,9 +134,21 @@ namespace AllOfTheLights
         private static readonly int FogLightCountId = Shader.PropertyToID("_FogLightCount");
         private static readonly int FogLightPosRangeId = Shader.PropertyToID("_FogLightPosRange");
         private static readonly int FogLightColorsId = Shader.PropertyToID("_FogLightColors");
+        private static readonly int FloorSpreadModeId = Shader.PropertyToID("_FloorSpreadMode");
+        private bool _floorSpreadMode;
 
         private AudioSource _fogLoopSource;
         private AudioSource _heartbeatSource;
+        private float _audioVolumeMultiplier = 1f;
+
+        public void SetAudioVolumeMultiplier(float multiplier)
+        {
+            _audioVolumeMultiplier = Mathf.Clamp01(multiplier);
+            if (_fogLoopSource != null && _audioVolumeMultiplier <= 0.001f)
+                _fogLoopSource.volume = 0f;
+            if (_heartbeatSource != null && _audioVolumeMultiplier <= 0.001f)
+                _heartbeatSource.volume = 0f;
+        }
 
         public bool IsActive => _isActive;
         public bool PlayerInFog => _playerInFog;
@@ -228,6 +244,8 @@ namespace AllOfTheLights
             }
 
             if (_volumeMr != null) _volumeMr.enabled = false;
+            _floorSpreadMode = false;
+            Shader.SetGlobalFloat(FloorSpreadModeId, 0f);
             if (_densityTexture != null && _densityPixels != null)
             {
                 System.Array.Clear(_densityPixels, 0, _densityPixels.Length);
@@ -285,11 +303,12 @@ namespace AllOfTheLights
             _volumeMatrix = Matrix4x4.TRS(volCenter, Quaternion.identity, volSize);
             SyncVolumeRenderer(volCenter, volSize);
 
-            if (fogCellMaterial != null)
+            var activeMat = ActiveFogMaterial;
+            if (activeMat != null)
             {
-                fogCellMaterial.SetTexture(DensityTexId, _densityTexture);
-                fogCellMaterial.SetVector(VolumeMinId, gridOrigin);
-                fogCellMaterial.SetVector(VolumeMaxId, gridOrigin + volSize);
+                activeMat.SetTexture(DensityTexId, _densityTexture);
+                activeMat.SetVector(VolumeMinId, gridOrigin);
+                activeMat.SetVector(VolumeMaxId, gridOrigin + volSize);
             }
         }
 
@@ -339,11 +358,12 @@ namespace AllOfTheLights
             _volumeMatrix = Matrix4x4.TRS(volCenter, Quaternion.identity, volSize);
             SyncVolumeRenderer(volCenter, volSize);
 
-            if (fogCellMaterial != null)
+            var activeMat = ActiveFogMaterial;
+            if (activeMat != null)
             {
-                fogCellMaterial.SetTexture(DensityTexId, _densityTexture);
-                fogCellMaterial.SetVector(VolumeMinId, gridOrigin);
-                fogCellMaterial.SetVector(VolumeMaxId, gridOrigin + volSize);
+                activeMat.SetTexture(DensityTexId, _densityTexture);
+                activeMat.SetVector(VolumeMinId, gridOrigin);
+                activeMat.SetVector(VolumeMaxId, gridOrigin + volSize);
             }
         }
 
@@ -364,11 +384,40 @@ namespace AllOfTheLights
             _heartbeatSource.playOnAwake = false;
         }
 
+        private Material ActiveFogMaterial => (useLegacyFogShader && legacyFogMaterial != null) ? legacyFogMaterial : fogCellMaterial;
+
+        public bool UseLegacyFogShader
+        {
+            get => useLegacyFogShader;
+            set
+            {
+                useLegacyFogShader = value;
+                SyncActiveMaterialAndRefresh();
+            }
+        }
+
+        private void SyncActiveMaterialAndRefresh()
+        {
+            var mat = ActiveFogMaterial;
+            if (mat == null) return;
+            if (_densityTexture != null)
+            {
+                Vector3 volSize = new Vector3(gridWidth * cellSize, ceilingHeight, gridDepth * cellSize);
+                mat.SetTexture(DensityTexId, _densityTexture);
+                mat.SetVector(VolumeMinId, gridOrigin);
+                mat.SetVector(VolumeMaxId, gridOrigin + volSize);
+            }
+            if (_volumeMr != null) _volumeMr.sharedMaterial = mat;
+            ApplyMaterialColors();
+            UpdateShaderLights();
+        }
+
         private void ApplyMaterialColors()
         {
-            if (fogCellMaterial == null || config == null) return;
-            fogCellMaterial.SetColor(DarkCoreColorId, config.fogBodyColor);
-            fogCellMaterial.SetColor(RimScatterColorId, config.fogEdgeColor);
+            var mat = ActiveFogMaterial;
+            if (mat == null || config == null) return;
+            mat.SetColor(DarkCoreColorId, config.fogBodyColor);
+            mat.SetColor(RimScatterColorId, config.fogEdgeColor);
         }
 
         public void BakeGrid()
@@ -528,6 +577,10 @@ namespace AllOfTheLights
             if (n.Contains("Glass") || n.Contains("Window")) return false;
             // See-through chain-link wire fences (Floor 11) must NEVER block fog visibility!
             if (n.StartsWith("Fence_")) return false;
+            // Freestanding interior hero machines/props (e.g. F17 Turbine drums, F15 Telescope, F18 planters/benches)
+            // should NOT stamp coarse rectangular vertical walls slicing straight across open smoke!
+            if (n.StartsWith("Turbine") || n.StartsWith("Tele_") || n.StartsWith("Pit_") || n.StartsWith("Planter_") || n.StartsWith("Bench_") || n.StartsWith("Pole") || n.StartsWith("Standing"))
+                return false;
             var r = col.GetComponentInChildren<Renderer>(true);
             if (r != null && r.sharedMaterial != null && r.sharedMaterial.name.Contains("ChainLink"))
                 return false;
@@ -575,6 +628,10 @@ namespace AllOfTheLights
             if (col.GetComponentInParent<FogVent>() != null) return false;
             if (col.GetComponentInParent<ElevatorButton>() != null) return false;
 
+            string cn = col.name;
+            if (cn.StartsWith("Turbine") || cn.StartsWith("Tele_") || cn.StartsWith("Planter_") || cn.StartsWith("Bench_") || cn.StartsWith("Standing"))
+                return false;
+
             Bounds b = col.bounds;
             if (b.size.y < 1.8f && b.min.y < 0.2f) return false;
             if (b.min.y > 1.25f) return false;
@@ -587,6 +644,13 @@ namespace AllOfTheLights
             _isActive = true;
             _remainingDrain = MaxDrainSeconds;
             _ventSeedIndices.Clear();
+
+            // Enable low creeping ground-mist mode whenever the floor uses floor-mounted vents!
+            bool anyFloorVent = false;
+            for (int i = 0; i < vents.Count; i++)
+                if (vents[i] != null && vents[i].IsFloorVent) { anyFloorVent = true; break; }
+            _floorSpreadMode = anyFloorVent;
+            Shader.SetGlobalFloat(FloorSpreadModeId, _floorSpreadMode ? 1f : 0f);
 
             for (int i = 0; i < vents.Count; i++)
             {
@@ -605,14 +669,15 @@ namespace AllOfTheLights
                         _ventSeedIndices.Add(idx);
                         _cells[idx].fill = Mathf.Max(_cells[idx].fill, 0.98f);
                         _cells[idx].nextFill = _cells[idx].fill;
-                        // Pre-seed open adjacent cell lightly so smoke blossoms smoothly outward from the louvers without hard cell corners!
+                        // Pre-seed open adjacent cells smoothly (wider radial pooling for floor vents!)
+                        float adjSeed = vent.IsFloorVent ? 0.44f : 0.28f;
                         for (int d = 0; d < 4; d++)
                         {
                             if (!_cells[idx].IsEdgeOpen(d)) continue;
                             int nIdx = (vz + DirZ[d]) * gridWidth + (vx + DirX[d]);
                             if (!_cells[nIdx].blocked && !_cells[nIdx].safeZone)
                             {
-                                _cells[nIdx].fill = Mathf.Max(_cells[nIdx].fill, 0.28f);
+                                _cells[nIdx].fill = Mathf.Max(_cells[nIdx].fill, adjSeed);
                                 _cells[nIdx].nextFill = _cells[nIdx].fill;
                             }
                         }
@@ -881,21 +946,22 @@ namespace AllOfTheLights
 
         private void UpdateShaderLights()
         {
-            if (fogCellMaterial == null) return;
+            var activeMat = ActiveFogMaterial;
+            if (activeMat == null) return;
 
             if (_flashlightSpot != null && _flashlightSpot.enabled)
             {
                 Transform ft = _flashlightSpot.transform;
                 float cosOuter = Mathf.Cos(_flashlightSpot.spotAngle * 0.5f * Mathf.Deg2Rad);
                 float cosInner = Mathf.Cos(_flashlightSpot.innerSpotAngle * 0.5f * Mathf.Deg2Rad);
-                fogCellMaterial.SetVector(FlashlightPosId, new Vector4(ft.position.x, ft.position.y, ft.position.z, 1f));
-                fogCellMaterial.SetVector(FlashlightDirId, new Vector4(ft.forward.x, ft.forward.y, ft.forward.z, _flashlightSpot.range));
-                fogCellMaterial.SetVector(FlashlightConeId, new Vector4(cosOuter, cosInner, _flashlightSpot.intensity, 0f));
-                fogCellMaterial.SetColor(FlashlightColorId, _flashlightSpot.color);
+                activeMat.SetVector(FlashlightPosId, new Vector4(ft.position.x, ft.position.y, ft.position.z, 1f));
+                activeMat.SetVector(FlashlightDirId, new Vector4(ft.forward.x, ft.forward.y, ft.forward.z, _flashlightSpot.range));
+                activeMat.SetVector(FlashlightConeId, new Vector4(cosOuter, cosInner, _flashlightSpot.intensity, 0f));
+                activeMat.SetColor(FlashlightColorId, _flashlightSpot.color);
             }
             else
             {
-                fogCellMaterial.SetVector(FlashlightPosId, Vector4.zero);
+                activeMat.SetVector(FlashlightPosId, Vector4.zero);
             }
 
             int count = 0;
@@ -915,9 +981,9 @@ namespace AllOfTheLights
                 count++;
             }
 
-            fogCellMaterial.SetInt(FogLightCountId, count);
-            fogCellMaterial.SetVectorArray(FogLightPosRangeId, _lightPosRangeBuffer);
-            fogCellMaterial.SetVectorArray(FogLightColorsId, _lightColorBuffer);
+            activeMat.SetInt(FogLightCountId, count);
+            activeMat.SetVectorArray(FogLightPosRangeId, _lightPosRangeBuffer);
+            activeMat.SetVectorArray(FogLightColorsId, _lightColorBuffer);
         }
 
         private void SyncVolumeRenderer(Vector3 center, Vector3 size)
@@ -936,12 +1002,13 @@ namespace AllOfTheLights
             _volumeGo.transform.rotation = Quaternion.identity;
             _volumeGo.transform.localScale = size;
             _volumeMf.sharedMesh = _volumeBoxMesh;
-            _volumeMr.sharedMaterial = fogCellMaterial;
+            _volumeMr.sharedMaterial = ActiveFogMaterial;
         }
 
         private void RenderVolumetricBox()
         {
-            if (fogCellMaterial == null || _volumeBoxMesh == null) return;
+            var activeMat = ActiveFogMaterial;
+            if (activeMat == null || _volumeBoxMesh == null) return;
             if (_volumeMr == null)
             {
                 Vector3 volSize = new Vector3(gridWidth * cellSize, ceilingHeight, gridDepth * cellSize);
@@ -949,7 +1016,7 @@ namespace AllOfTheLights
             }
             if (_volumeMr != null)
             {
-                _volumeMr.sharedMaterial = fogCellMaterial;
+                _volumeMr.sharedMaterial = activeMat;
                 _volumeMr.enabled = true;
             }
         }
@@ -992,18 +1059,18 @@ namespace AllOfTheLights
         {
             if (_fogLoopSource != null)
             {
-                float targetVol = Mathf.Lerp(0.06f, 0.52f, proximity) + (inFog ? 0.25f : 0f);
+                float targetVol = (Mathf.Lerp(0.06f, 0.52f, proximity) + (inFog ? 0.25f : 0f)) * _audioVolumeMultiplier;
                 _fogLoopSource.volume = Mathf.Lerp(_fogLoopSource.volume, targetVol, Time.deltaTime * 4f);
             }
 
             if (_heartbeatSource != null)
             {
                 float missingHealth = 1f - NormalizedHealth;
-                bool playBeat = inFog || missingHealth > 0.2f;
+                bool playBeat = (inFog || missingHealth > 0.2f) && _audioVolumeMultiplier > 0.001f;
                 if (playBeat && !_heartbeatSource.isPlaying)
                     _heartbeatSource.Play();
 
-                float targetBeatVol = playBeat ? Mathf.Lerp(0.12f, 0.85f, Mathf.Max(missingHealth, inFog ? 0.4f : 0f)) : 0f;
+                float targetBeatVol = playBeat ? Mathf.Lerp(0.12f, 0.85f, Mathf.Max(missingHealth, inFog ? 0.4f : 0f)) * _audioVolumeMultiplier : 0f;
                 _heartbeatSource.volume = Mathf.Lerp(_heartbeatSource.volume, targetBeatVol, Time.deltaTime * 5f);
                 _heartbeatSource.pitch = Mathf.Lerp(0.9f, 1.55f, missingHealth);
             }

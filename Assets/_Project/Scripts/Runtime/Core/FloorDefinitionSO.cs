@@ -2,6 +2,14 @@ using UnityEngine;
 
 namespace AllOfTheLights
 {
+    public enum OutdoorFogMood
+    {
+        None,
+        Day,
+        Dusk,
+        Night
+    }
+
     /// <summary>
     /// Data-driven definition of a single building floor (Hotel Lobby, Floor 1, Floor 2, Secret Floor, etc.).
     /// Paired with a self-contained floor layout prefab aligned to the persistent Elevator doorway at (-14, 0, -6).
@@ -20,8 +28,23 @@ namespace AllOfTheLights
         [Header("Progression & Behavior")]
         [Tooltip("If true, this floor is a calm opening/hub (no switches required, no fog, elevator immediately unlocked).")]
         public bool isSafeLobby = false;
-        [Tooltip("If false (e.g. Tutorial Floors 1-2), turning off the last switch unlocks the elevator with NO fog threat.")]
+        [Tooltip("If false (e.g. Tutorial Floors 1-2 & Outdoor Act 4 floors), turning off the last switch unlocks the elevator with NO fog threat.")]
         public bool enableFog = true;
+        [Tooltip("If true (Outdoor sunlit Act 4 floors), flipping all switches plays generator-down SFX & turns off lamps but keeps natural daylight bright (no auto-flashlight).")]
+        public bool preserveDaylightOnEscape = false;
+        [Tooltip("If true (Indoor floors with floor grates), volumetric fog hugs the ground first and creeps upward from floor vents.")]
+        public bool useFloorFogMode = false;
+
+        [Header("Outdoor Distance Fog")]
+        [Tooltip("Native URP ExponentialSquared distance fog mood for outdoor floors only. Keep None on all indoor floors (incl. F17 Turbine & F18 Outer Lobby).")]
+        public OutdoorFogMood outdoorFogMood = OutdoorFogMood.None;
+        [Tooltip("If true (Floor 14 reveal), switches outdoor fog to Linear so the player area stays clear while bottom void and far horizon remain foggy.")]
+        public bool clearPlayerAreaOutdoorFog = false;
+        [Tooltip("Distance (m) where near-clear outdoor Linear fog begins ramping in.")]
+        public float outdoorFogStartDistance = 28f;
+        [Tooltip("Distance (m) where near-clear outdoor Linear fog reaches full opacity.")]
+        public float outdoorFogEndDistance = 108f;
+
         public FloorConfigSO floorConfig;
         public GameObject layoutPrefab;
 

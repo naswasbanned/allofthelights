@@ -31,6 +31,7 @@ namespace AllOfTheLights.Editor
             var issues = new List<string>();
             int lightsChecked = 0;
             int structuralChecked = 0;
+            int switchesChecked = 0;
 
             // 1. Check URP Pipeline Asset shadow atlas & biases
             var rpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(RpAssetPath);
@@ -85,13 +86,16 @@ namespace AllOfTheLights.Editor
                             issues.Add($"{prefab.name}/{n}: structural mesh has shadowCastingMode={r.shadowCastingMode} (must be TwoSided)");
                     }
                 }
+
+                // 4. Mandatory strict switch mounting / anti-embedding check (AGENTS.md Patch #6)
+                AuditSwitchesInPrefab(prefab, issues, ref switchesChecked);
             }
 
             if (issues.Count == 0)
-                return $"PASS — {lightsChecked} lights & {structuralChecked} structural meshes verified (0 leaks, 0 unshadowed lights, atlas={rpAsset?.additionalLightsShadowmapResolution}).";
+                return $"PASS — {lightsChecked} lights, {structuralChecked} structural meshes & {switchesChecked} switches verified (0 leaks, 0 unshadowed lights, 0 buried/floating switches, atlas={rpAsset?.additionalLightsShadowmapResolution}).";
 
             var sb = new StringBuilder();
-            sb.AppendLine($"FAIL — {issues.Count} light-leak issue(s) found:");
+            sb.AppendLine($"FAIL — {issues.Count} audit issue(s) found:");
             foreach (var issue in issues)
                 sb.AppendLine($"  - {issue}");
             return sb.ToString();
@@ -118,6 +122,113 @@ namespace AllOfTheLights.Editor
                 issues.Add($"{label}: UniversalAdditionalLightData missing or usePipelineSettings=true (tight thin-wall bias ignored!)");
             else if (l.shadowNormalBias > 0.02f || l.shadowBias > 0.01f)
                 issues.Add($"{label}: shadowBias={l.shadowBias:F3} / shadowNormalBias={l.shadowNormalBias:F3} exceeds thin-door limit (0.01 / 0.02)!");
+        }
+
+        private static void AuditSwitchesInPrefab(GameObject prefabAsset, List<string> issues, ref int count)
+        {
+            var switchesCheck = prefabAsset.GetComponentsInChildren<LightSwitch>(true);
+            if (switchesCheck == null || switchesCheck.Length == 0) return;
+
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefabAsset);
+            if (inst == null) return;
+
+            try
+            {
+                inst.transform.position = Vector3.zero;
+                inst.transform.rotation = Quaternion.identity;
+                Physics.SyncTransforms();
+
+                var switches = inst.GetComponentsInChildren<LightSwitch>(true);
+                foreach (var sw in switches)
+                {
+                    count++;
+                    string label = $"{prefabAsset.name}/{sw.name}";
+                    Vector3 pos = sw.transform.position;
+                    Vector3 fwd = sw.transform.forward;
+
+                    // Trigger collider check
+                    var swCol = sw.GetComponent<BoxCollider>();
+                    if (swCol == null || !swCol.isTrigger)
+                        issues.Add($"{label}: missing trigger BoxCollider (switch cannot be interacted with!)");
+
+                    var fp = sw.transform.Find("SwitchVisual/Switch_Faceplate")?.GetComponent<Renderer>();
+                    var mf = fp != null ? fp.GetComponent<MeshFilter>() : null;
+                    if (fp == null || mf == null || mf.sharedMesh == null)
+                    {
+                        issues.Add($"{label}: missing SwitchVisual/Switch_Faceplate mesh");
+                        continue;
+                    }
+
+                    // Compute exact faceplate back & front depth along switch forward axis
+                    float fpFront = float.NegativeInfinity;
+                    float fpBack = float.PositiveInfinity;
+                    foreach (var v in mf.sharedMesh.vertices)
+                    {
+                        Vector3 wp = fp.transform.TransformPoint(v);
+                        float d = Vector3.Dot(wp - pos, fwd);
+                        if (d > fpFront) fpFront = d;
+                        if (d < fpBack) fpBack = d;
+                    }
+
+                    // Find closest backing collider STRICTLY inside this floor prefab (never hit open scene!)
+                    RaycastHit[] hits = Physics.RaycastAll(pos + fwd * 0.90f, -fwd, 1.35f, ~0, QueryTriggerInteraction.Ignore);
+                    float wallD = float.NegativeInfinity;
+                    string wallName = null;
+                    foreach (var h in hits)
+                    {
+                        if (!h.collider.transform.IsChildOf(inst.transform)) continue;
+                        if (h.collider.transform.IsChildOf(sw.transform)) continue;
+                        float d = Vector3.Dot(h.point - pos, fwd);
+                        if (d > -0.35f && d > wallD)
+                        {
+                            wallD = d;
+                            wallName = h.collider.name;
+                        }
+                    }
+
+                    if (wallName == null)
+                    {
+                        issues.Add($"{label}: FLOATING switch — no solid backing wall/post collider within 0.35m behind faceplate");
+                        continue;
+                    }
+
+                    if (wallName.Contains("Glass") && !wallName.Contains("Post") && !wallName.Contains("Frame"))
+                        issues.Add($"{label}: mounted on glass '{wallName}' — mount strictly on solid walls, columns, or steel posts!");
+
+                    float gap = fpBack - wallD;
+                    float frontClear = fpFront - wallD;
+
+                    if (frontClear < 0.019f || gap < -0.006f)
+                        issues.Add($"{label}: BURIED/EMBEDDED in '{wallName}' (gap={gap:F3}m, frontClear={frontClear:F3}m — place switch at wallSurface + 0.060m * normal!)");
+                    else if (gap > 0.025f)
+                        issues.Add($"{label}: DETACHED/FLOATING from '{wallName}' (gap={gap:F3}m > 0.025m)");
+
+                    // Front overlap check (catches columns, racks, railings, guards overlapping faceplate front!)
+                    Vector3 frontProbe = pos + fwd * (fpFront + 0.010f);
+                    var overlaps = Physics.OverlapBox(frontProbe, new Vector3(0.055f, 0.095f, 0.009f), sw.transform.rotation, ~0, QueryTriggerInteraction.Ignore);
+                    foreach (var ov in overlaps)
+                    {
+                        if (!ov.transform.IsChildOf(inst.transform)) continue;
+                        if (ov.transform.IsChildOf(sw.transform)) continue;
+                        issues.Add($"{label}: faceplate front overlaps solid collider '{ov.name}'!");
+                        break;
+                    }
+
+                    // Walkable ground check directly in front of the switch
+                    Vector3 footOrigin = pos + fwd * 0.85f + Vector3.up * 0.25f;
+                    bool hasGround = false;
+                    foreach (var gh in Physics.RaycastAll(footOrigin, Vector3.down, 2.2f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        if (gh.collider.transform.IsChildOf(inst.transform)) { hasGround = true; break; }
+                    }
+                    if (!hasGround)
+                        issues.Add($"{label}: NO walkable floor collider 0.85m in front of switch");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(inst);
+            }
         }
 
         private static string GetPath(Transform t, Transform root)

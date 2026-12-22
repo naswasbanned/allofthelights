@@ -8,11 +8,11 @@ using UnityEngine.Rendering.Universal;
 namespace AllOfTheLights.Editor
 {
     /// <summary>
-    /// Completely bespoke, dramatically varied floor builders for Act 4 ("The Reveal", Floors 14–19):
+    /// Completely bespoke, dramatically varied floor builders for Act 4 ("The Reveal", Floors 14â€“19):
     ///   - Zero reused 28x22 box shells! Every floor has its own footprint, silhouette, height, sky mood & landmarks.
     ///   - Zero floating ceiling fluorescent panels hung from empty sky! Uses real grounded Light Poles, Wall Sconces, and Truss-mounted High-Bay Pendants.
     ///   - Procedural sky gradients (Day, Golden Dawn, Storm Dusk), lit-window skyscraper facade texture, industrial steel grating, mottled moss & hazard stripes.
-    ///   - Strictly obeys AGENTS.md Patches #1–#5 (TwoSided structural shadow casters, glass shadow Off, unscaled Spot parents, tight thin-wall biases, ArtPalette colors).
+    ///   - Strictly obeys AGENTS.md Patches #1â€“#5 (TwoSided structural shadow casters, glass shadow Off, unscaled Spot parents, tight thin-wall biases, ArtPalette colors).
     /// </summary>
     public static partial class GreyboxCoreLoopBuilder
     {
@@ -292,11 +292,11 @@ namespace AllOfTheLights.Editor
             if (urpUnlit == null) urpUnlit = urpLit;
 
             var skyDayTex = GenerateSkyGradientTex("Act4_SkyDay_Grad.png",
-                ArtPalette.Hex("#3E70A6"), ArtPalette.Hex("#7EAAC9"), ArtPalette.Hex("#CFE0E8"), ArtPalette.Hex("#A2B7C4"));
+                ArtPalette.Hex("#4A749E"), ArtPalette.Hex("#8BA9BF"), ArtPalette.Hex("#C6D1D6"), ArtPalette.Hex("#C6D1D6"));
             var skyGoldenTex = GenerateSkyGradientTex("Act4_SkyGolden_Grad.png",
                 ArtPalette.Hex("#315482"), ArtPalette.Hex("#9EA6B2"), ArtPalette.Hex("#F7C888"), ArtPalette.Hex("#AE8868"));
             var skyDuskTex = GenerateSkyGradientTex("Act4_SkyDusk_Grad.png",
-                ArtPalette.Hex("#070D1B"), ArtPalette.Hex("#162847"), ArtPalette.Hex("#5E484B"), ArtPalette.Hex("#162030"), stars: true);
+                ArtPalette.Hex("#070D1B"), ArtPalette.Hex("#162847"), ArtPalette.Hex("#4A3F4A"), ArtPalette.Hex("#3C3542"), stars: true);
 
             // Mirror's Edge crisp daylight glass curtain towers (near = sleek slate blue-grey, far = airy aerial haze!)
             var facadeDayNear = GenerateSkyscraperFacadeTex("Act4_Facade_DayNear.png",
@@ -317,7 +317,7 @@ namespace AllOfTheLights.Editor
                 baseMap: _tex.PbrAct1Floor.Albedo, normalMap: _tex.PbrAct1Floor.Normal, bumpScale: 0.35f, tiling: new Vector2(12f, 10f), matteDiffuse: true);
             _matAct4FloorWarm = CreateOrUpdateMat($"{MatDir}/Mat_Act4_FloorWarm.mat", urpLit, ArtPalette.Act4ConcreteWarm, 0.10f, 0f,
                 baseMap: _tex.PbrAct1Floor.Albedo, normalMap: _tex.PbrAct1Floor.Normal, bumpScale: 0.28f, tiling: new Vector2(18f, 6f), matteDiffuse: true);
-            // Concrete033 is already damp dark slate — keep tint bright (#C4CCD0) so shadows reveal real concrete detail instead of pure black!
+            // Concrete033 is already damp dark slate â€” keep tint bright (#C4CCD0) so shadows reveal real concrete detail instead of pure black!
             _matAct4FloorDark = CreateOrUpdateMat($"{MatDir}/Mat_Act4_FloorDark.mat", urpLit, ArtPalette.Hex("#C4CCD0"), 0.08f, 0f,
                 baseMap: _tex.PbrAct2Floor.Albedo, normalMap: _tex.PbrAct2Floor.Normal, bumpScale: 0.45f, tiling: new Vector2(10f, 8f), matteDiffuse: true);
 
@@ -343,7 +343,8 @@ namespace AllOfTheLights.Editor
                 baseMap: hazardTex, tiling: new Vector2(6f, 1f), matteDiffuse: true);
             _matAct4Brass = CreateOrUpdateMat($"{MatDir}/Mat_Act4_Brass.mat", urpLit, ArtPalette.Act4BrassAccent, 0.42f, 0.72f,
                 baseMap: _tex.PbrAct1Steel.Albedo, normalMap: _tex.PbrAct1Steel.Normal, bumpScale: 0.20f, tiling: new Vector2(1f, 1f));
-            _matAct4CraneYellow = CreateOrUpdateMat($"{MatDir}/Mat_Act4_CraneYellow.mat", urpLit, ArtPalette.Act4HazardYellow, 0.22f, 0.25f, matteDiffuse: true);
+            // Matte painted industrial hazard yellow (metallic = 0 so sky blue never tints the yellow crane!)
+            _matAct4CraneYellow = CreateOrUpdateMat($"{MatDir}/Mat_Act4_CraneYellow.mat", urpLit, ArtPalette.Hex("#E8B222"), 0.14f, 0.0f, matteDiffuse: true);
             _matAct4TarpOrange = CreateOrUpdateMat($"{MatDir}/Mat_Act4_TarpOrange.mat", urpLit, ArtPalette.Hex("#C46338"), 0.06f, 0f,
                 baseMap: _tex.PbrAct2Wall.Albedo, bumpScale: 0.22f, tiling: new Vector2(2f, 2f), matteDiffuse: true);
 
@@ -472,8 +473,8 @@ namespace AllOfTheLights.Editor
 
                 float w = 7f + (float)rng.NextDouble() * 8f;
                 float d = 7f + (float)rng.NextDouble() * 8f;
-                float h = isDusk ? (26f + (float)rng.NextDouble() * 24f) : (36f + (float)rng.NextDouble() * 44f);
-                float baseY = isDusk ? -30f : -28f;
+                float h = isDusk ? (106f + (float)rng.NextDouble() * 36f) : (116f + (float)rng.NextDouble() * 48f);
+                float baseY = -110f; // Deep plunge straight into the cloud sea (zero floating cut-off bottoms!)
                 var tower = CreateBox($"Deco_CityNear_{i:00}", env, new Vector3(tx, baseY + h * 0.5f, tz), new Vector3(w, h, d), nearMat, collider: false, castShadows: false);
                 tower.transform.rotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 35f, 0f);
 
@@ -501,8 +502,8 @@ namespace AllOfTheLights.Editor
                 float tz = center.z + Mathf.Sin(a) * r;
                 float w = 9f + (float)rng.NextDouble() * 12f;
                 float d = 9f + (float)rng.NextDouble() * 12f;
-                float h = isDusk ? (36f + (float)rng.NextDouble() * 28f) : (52f + (float)rng.NextDouble() * 58f);
-                float baseY = isDusk ? -36f : -36f;
+                float h = isDusk ? (116f + (float)rng.NextDouble() * 40f) : (132f + (float)rng.NextDouble() * 58f);
+                float baseY = -116f; // Deep plunge straight into the cloud sea!
                 var tower = CreateBox($"Deco_CityFar_{i:00}", env, new Vector3(tx, baseY + h * 0.5f, tz), new Vector3(w, h, d), farMat, collider: false, castShadows: false);
                 tower.transform.rotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 45f, 0f);
                 if (i % 3 == 0 && isDusk)
@@ -560,19 +561,16 @@ namespace AllOfTheLights.Editor
             return mesh;
         }
 
-        private static LightSwitch BuildAct4ZoneAndSwitch(
+        private static LightZone BuildAct4LightZoneOnly(
             string zoneName,
             Transform zonesParent,
-            Transform switchesParent,
             Vector3[] lightPositions,
             Act4MountStyle mountStyle,
             float baseFloorY,
-            Vector3 switchWorldPos,
-            Quaternion switchRot,
             Color lightColor,
             float intensity,
             float range,
-            float spotAngle = 118f,
+            float spotAngle = 140f,
             float fixtureAttachY = 0f,
             Vector3? wallMountNormal = null)
         {
@@ -585,18 +583,36 @@ namespace AllOfTheLights.Editor
             {
                 Vector3 lp = lightPositions[i];
                 GameObject lensGo = null;
-                Vector3 lightOrigin = lp + Vector3.down * 0.14f;
+                Vector3 lightOrigin = lp + Vector3.down * 0.22f;
                 Quaternion lightRot = Quaternion.Euler(90f, 0f, 0f);
+                float effectiveSpotAngle = spotAngle;
+                float innerRatio = 0.30f; // Smooth natural penumbra instead of crisp harsh ring!
 
                 if (mountStyle == Act4MountStyle.LightPole)
                 {
-                    // Grounded galvanized steel stanchion pole rising from floor/deck!
-                    float poleH = Mathf.Max(1.0f, lp.y - baseFloorY);
-                    CreateBox($"PoleBase_{i + 1}", zoneGo.transform, new Vector3(lp.x, baseFloorY + 0.12f, lp.z), new Vector3(0.46f, 0.24f, 0.46f), _matAct4ConcreteDark, collider: true);
-                    CreateBox($"PoleMast_{i + 1}", zoneGo.transform, new Vector3(lp.x, baseFloorY + poleH * 0.5f, lp.z), new Vector3(0.11f, poleH, 0.11f), _matAct4Steel, collider: false, castShadows: true);
-                    CreateBox($"PoleArm_{i + 1}", zoneGo.transform, new Vector3(lp.x, lp.y + 0.08f, lp.z), new Vector3(0.86f, 0.10f, 0.20f), _matAct4FixtureHousing, collider: false);
-                    CreateBox($"PoleHood_{i + 1}", zoneGo.transform, new Vector3(lp.x, lp.y + 0.02f, lp.z), new Vector3(0.82f, 0.07f, 0.46f), _matAct4FixtureHousing, collider: false);
-                    lensGo = CreateBox($"Fixture_{i + 1}", zoneGo.transform, new Vector3(lp.x, lp.y - 0.03f, lp.z), new Vector3(0.72f, 0.04f, 0.36f), _matAct4FixtureLens, collider: false);
+                    // Blender-authored curved gooseneck cobra-head streetlamp!
+                    // Housing/mast/base disable shadow casting so the lamp NEVER projects a black square underneath itself.
+                    if (_mdlCobraLamp != null)
+                    {
+                        float poleScale = Mathf.Clamp((lp.y - baseFloorY) / 5.32f, 0.85f, 1.30f);
+                        var lampGo = SpawnAct4Model(_mdlCobraLamp, $"CobraLamp_{i + 1}", zoneGo.transform, new Vector3(lp.x, baseFloorY, lp.z), Quaternion.identity, uniformScale: poleScale, collider: false, castShadows: false);
+                        // Small base anchor collider so player can't walk through pole base
+                        var bc = lampGo != null ? lampGo.AddComponent<BoxCollider>() : null;
+                        if (bc != null) { bc.center = new Vector3(0f, 1.2f, 0f); bc.size = new Vector3(0.36f, 2.4f, 0.36f); }
+                        // Dedicated underside lens box so LightZone toggles emission on the lens ONLY (never glowing the steel pole!)
+                        lensGo = CreateBox($"Fixture_{i + 1}", zoneGo.transform, new Vector3(lp.x, baseFloorY + 5.29f * poleScale, lp.z + 1.18f * poleScale), new Vector3(0.28f * poleScale, 0.03f, 0.56f * poleScale), _matAct4FixtureLens, collider: false, castShadows: false);
+                        lightOrigin = new Vector3(lp.x, baseFloorY + 5.02f * poleScale, lp.z + 1.16f * poleScale);
+                    }
+                    else
+                    {
+                        float poleH = Mathf.Max(1.0f, lp.y - baseFloorY);
+                        CreateBox($"PoleBase_{i + 1}", zoneGo.transform, new Vector3(lp.x, baseFloorY + 0.12f, lp.z), new Vector3(0.44f, 0.24f, 0.44f), _matAct4ConcreteDark, collider: true, castShadows: false);
+                        CreateBox($"PoleMast_{i + 1}", zoneGo.transform, new Vector3(lp.x, baseFloorY + poleH * 0.5f, lp.z), new Vector3(0.11f, poleH, 0.11f), _matAct4Steel, collider: false, castShadows: false);
+                        lensGo = CreateBox($"Fixture_{i + 1}", zoneGo.transform, new Vector3(lp.x, lp.y - 0.02f, lp.z), new Vector3(0.72f, 0.04f, 0.34f), _matAct4FixtureLens, collider: false, castShadows: false);
+                        lightOrigin = lp + Vector3.down * 0.24f;
+                    }
+                    effectiveSpotAngle = Mathf.Max(spotAngle, 144f);
+                    innerRatio = 0.28f;
                 }
                 else if (mountStyle == Act4MountStyle.WallSconce)
                 {
@@ -606,21 +622,24 @@ namespace AllOfTheLights.Editor
                     sconce.transform.SetParent(zoneGo.transform, false);
                     sconce.transform.position = lp;
                     sconce.transform.rotation = faceRot;
-                    CreateBox("Backplate", sconce.transform, new Vector3(0f, 0f, 0.04f), new Vector3(0.56f, 0.24f, 0.08f), _matAct4FixtureHousing, collider: false);
-                    CreateBox("Cage", sconce.transform, new Vector3(0f, 0.08f, 0.14f), new Vector3(0.58f, 0.06f, 0.22f), _matAct4FixtureHousing, collider: false);
-                    lensGo = CreateBox($"Fixture_{i + 1}", sconce.transform, new Vector3(0f, 0.0f, 0.13f), new Vector3(0.46f, 0.14f, 0.12f), _matAct4FixtureLens, collider: false);
-                    lightOrigin = lp + nrm * 0.24f + Vector3.down * 0.06f;
+                    CreateBox("Backplate", sconce.transform, new Vector3(0f, 0f, 0.04f), new Vector3(0.56f, 0.24f, 0.08f), _matAct4FixtureHousing, collider: false, castShadows: false);
+                    CreateBox("Cage", sconce.transform, new Vector3(0f, 0.08f, 0.14f), new Vector3(0.58f, 0.06f, 0.22f), _matAct4FixtureHousing, collider: false, castShadows: false);
+                    lensGo = CreateBox($"Fixture_{i + 1}", sconce.transform, new Vector3(0f, 0.0f, 0.13f), new Vector3(0.46f, 0.14f, 0.12f), _matAct4FixtureLens, collider: false, castShadows: false);
+                    lightOrigin = lp + nrm * 0.28f + Vector3.down * 0.08f;
                     lightRot = Quaternion.LookRotation((nrm * 0.65f + Vector3.down * 0.76f).normalized);
+                    effectiveSpotAngle = Mathf.Max(spotAngle, 134f);
+                    innerRatio = 0.32f;
                 }
-                else // HighBayPendant — physically suspended from real indoor truss/ceiling attachY
+                else // HighBayPendant â€” physically suspended from real indoor truss/ceiling attachY
                 {
                     if (fixtureAttachY > lp.y + 0.12f)
                     {
                         float rodLen = fixtureAttachY - lp.y;
-                        CreateBox($"PendantRod_{i + 1}", zoneGo.transform, new Vector3(lp.x, lp.y + rodLen * 0.5f, lp.z), new Vector3(0.06f, rodLen, 0.06f), _matAct4Steel, collider: false, castShadows: true);
+                        CreateBox($"PendantRod_{i + 1}", zoneGo.transform, new Vector3(lp.x, lp.y + rodLen * 0.5f, lp.z), new Vector3(0.06f, rodLen, 0.06f), _matAct4Steel, collider: false, castShadows: false);
                     }
-                    CreateBox($"HighBayHood_{i + 1}", zoneGo.transform, lp + new Vector3(0f, 0.10f, 0f), new Vector3(1.15f, 0.18f, 0.90f), _matAct4FixtureHousing, collider: false);
-                    lensGo = CreateBox($"Fixture_{i + 1}", zoneGo.transform, lp + new Vector3(0f, -0.02f, 0f), new Vector3(0.95f, 0.05f, 0.70f), _matAct4FixtureLens, collider: false);
+                    CreateBox($"HighBayHood_{i + 1}", zoneGo.transform, lp + new Vector3(0f, 0.10f, 0f), new Vector3(1.15f, 0.18f, 0.90f), _matAct4FixtureHousing, collider: false, castShadows: false);
+                    lensGo = CreateBox($"Fixture_{i + 1}", zoneGo.transform, lp + new Vector3(0f, -0.02f, 0f), new Vector3(0.95f, 0.05f, 0.70f), _matAct4FixtureLens, collider: false, castShadows: false);
+                    innerRatio = 0.34f;
                 }
 
                 if (lensGo != null) fixtures.Add(lensGo.GetComponent<Renderer>());
@@ -631,13 +650,33 @@ namespace AllOfTheLights.Editor
                 lGo.transform.localRotation = lightRot;
                 var l = lGo.AddComponent<Light>();
                 LightingStandards.ApplyZeroLeakSpot(
-                    l, lightColor, intensity, range, spotAngle, spotAngle * 0.55f,
+                    l, lightColor, intensity, range, effectiveSpotAngle, effectiveSpotAngle * innerRatio,
                     LightShadows.Soft, UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
                 lights.Add(l);
             }
 
             var zone = zoneGo.AddComponent<LightZone>();
             zone.Configure(zoneName, lights, fixtures);
+            return zone;
+        }
+
+        private static LightSwitch BuildAct4ZoneAndSwitch(
+            string zoneName,
+            Transform zonesParent,
+            Transform switchesParent,
+            Vector3[] lightPositions,
+            Act4MountStyle mountStyle,
+            float baseFloorY,
+            Vector3 switchWorldPos,
+            Quaternion switchRot,
+            Color lightColor,
+            float intensity,
+            float range,
+            float spotAngle = 140f,
+            float fixtureAttachY = 0f,
+            Vector3? wallMountNormal = null)
+        {
+            var zone = BuildAct4LightZoneOnly(zoneName, zonesParent, lightPositions, mountStyle, baseFloorY, lightColor, intensity, range, spotAngle, fixtureAttachY, wallMountNormal);
 
             var swGo = new GameObject($"Switch_{zoneName}");
             swGo.transform.SetParent(switchesParent, false);
@@ -807,23 +846,28 @@ namespace AllOfTheLights.Editor
             }
         }
 
-        private static void BuildAct4SwitchPost(Transform parent, string name, Vector3 basePos, float height = 1.95f, Quaternion? rot = null)
+        /// <summary>
+        /// Strictly mounts a solid steel switch post so its front face faces outwardNormal,
+        /// returning the exact Patch #6 flush switch coordinate (postHalfDepth=0.14 + 0.060 = 0.200m).
+        /// Guaranteed zero embedding and zero floating at ANY rotation angle!
+        /// </summary>
+        private static (Vector3 swPos, Quaternion swRot) BuildFlushSwitchPost(Transform parent, string name, Vector3 basePos, Vector3 outwardNormal, float height = 1.95f)
         {
+            Vector3 n = new Vector3(outwardNormal.x, 0f, outwardNormal.z).normalized;
+            if (n.sqrMagnitude < 0.01f) n = Vector3.forward;
+            Quaternion rot = Quaternion.LookRotation(n, Vector3.up);
+
             var postRoot = new GameObject(name + "_Root");
             postRoot.transform.SetParent(parent, false);
             postRoot.transform.position = basePos;
-            postRoot.transform.rotation = rot ?? Quaternion.identity;
-            if (rot.HasValue)
-            {
-                // Oriented mode: wide face faces local +Z / -Z so switches sit 100% flush at local z=+0.15m!
-                CreateBox(name, postRoot.transform, new Vector3(0f, height * 0.5f, 0f), new Vector3(0.56f, height, 0.26f), _matAct4Steel);
-                CreateBox(name + "_Base", postRoot.transform, new Vector3(0f, 0.08f, 0f), new Vector3(0.72f, 0.16f, 0.42f), _matAct4ConcreteDark, collider: false);
-            }
-            else
-            {
-                CreateBox(name, postRoot.transform, new Vector3(0f, height * 0.5f, 0f), new Vector3(0.26f, height, 0.56f), _matAct4Steel);
-                CreateBox(name + "_Base", postRoot.transform, new Vector3(0f, 0.08f, 0f), new Vector3(0.42f, 0.16f, 0.72f), _matAct4ConcreteDark, collider: false);
-            }
+            postRoot.transform.rotation = rot;
+
+            // Steel post depth = 0.28m (half = 0.140m), wide face = 0.56m facing local +Z
+            CreateBox(name, postRoot.transform, new Vector3(0f, height * 0.5f, 0f), new Vector3(0.56f, height, 0.28f), _matAct4Steel);
+            CreateBox(name + "_Base", postRoot.transform, new Vector3(0f, 0.08f, 0f), new Vector3(0.74f, 0.16f, 0.44f), _matAct4ConcreteDark, collider: false);
+
+            Vector3 swPos = basePos + n * (0.140f + 0.060f) + Vector3.up * 1.45f;
+            return (swPos, rot);
         }
 
         private static void CreateAct4DayShaft(Transform parent, string name, Vector3 from, Vector3 to, Color col, float intensity, float range, float spotAngle)
@@ -838,167 +882,193 @@ namespace AllOfTheLights.Editor
                 LightShadows.Soft, UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
         }
 
+        /// <summary>
+        /// Minimalist standalone 3.25m-tall Elevator + Stairs Core Pylon for open-air Act 4 floors!
+        /// Replaces huge enclosing 6m-16m walls & ceilings so stepping off the lift immediately shocks the player with open sky.
+        /// </summary>
+        private static void BuildStandaloneElevatorCore(Transform env, Material wallMat, float zFloorMin, float zFloorMax, bool railOpenWestEdge = true)
+        {
+            const float coreH = 3.20f;
+            float prevH = _activeWallH;
+            _activeWallH = coreH;
+            CreateBox("Wall_West_PylonS", env, new Vector3(-14f, coreH * 0.5f, -7.24f), new Vector3(WallT, coreH, 0.48f), wallMat);
+            CreateBox("Wall_West_Mid", env, new Vector3(-14f, coreH * 0.5f, -4.40f), new Vector3(WallT, coreH, 1.24f), wallMat);
+            CreateBox("Wall_West_PylonN", env, new Vector3(-14f, coreH * 0.5f, -2.16f), new Vector3(WallT, coreH, 0.48f), wallMat);
+            CreateBox("Header_Elevator", env, new Vector3(-14f, 2.80f, -6.0f), new Vector3(WallT - 0.008f, 0.80f, 2.04f), wallMat);
+            CreateBox("Header_Stairs", env, new Vector3(-14f, 2.75f, -3.1f), new Vector3(WallT - 0.008f, 0.90f, 1.44f), wallMat);
+            CreateBox("PylonCap_Top", env, new Vector3(-14f, coreH + 0.06f, -4.70f), new Vector3(0.40f, 0.12f, 5.68f), _matAct4Steel, collider: false);
+            BuildLockedExitStairs(env);
+            if (railOpenWestEdge)
+            {
+                if (zFloorMin < -7.65f)
+                    BuildAct4Rail(env, "Rail_West_S", new Vector3(-13.95f, 0f, zFloorMin + 0.2f), new Vector3(-13.95f, 0f, -7.48f), 0f);
+                if (zFloorMax > -1.75f)
+                    BuildAct4Rail(env, "Rail_West_N", new Vector3(-13.95f, 0f, -1.92f), new Vector3(-13.95f, 0f, zFloorMax - 0.2f), 0f);
+            }
+            _activeWallH = prevH;
+        }
+
         // =========================================================================
-        // FLOOR 14 (Act 4 Opener — Option A): THE GREAT REVEAL (40m x 32m, 6 sw)
-        // Low cracked 3.2m dark office vestibule bursts straight out into a massive
-        // roofless overgrown canyon atrium, sunken reflecting garden & ruined mezzanine!
+        // FLOOR 14 (Act 4 Opener — Option A): THE GREAT REVEAL (72m x 56m, 3 sw)
+        // Standalone elevator pylon opens DIRECTLY into a vast, windswept,
+        // sunlit overgrown canyon atrium & long 26m reflecting canal!
+        // Lift starts CLOSED (jammed from F13) & slides OPEN on final switch (3/3).
         // =========================================================================
         private static GameObject BuildAndSaveFloor14Prefab()
         {
-            UseAct4Theme(9.0f);
+            UseAct4Theme(10.0f);
             var ctx = CreateFloorCtx("Floor_14_Layout");
             var env = ctx.env;
 
-            // Huge 40.12m x 32m slab (X = -14.12..+26, Z = -14..+18)
-            CreateBox("FloorSlab", env, new Vector3(5.94f, -0.1f, 2f), new Vector3(40.12f, 0.2f, 32f), _matAct4Floor);
+            // Colossal 72.12m x 56m slab (X = -14.12..+58, Z = -26..+30)
+            CreateBox("FloorSlab", env, new Vector3(21.94f, -0.1f, 2f), new Vector3(72.12f, 0.2f, 56f), _matAct4Floor);
+            BuildStandaloneElevatorCore(env, _matAct4Concrete, -26f, 30f, railOpenWestEdge: true);
+            CreateBox("Deco_BrokenChunk_1", ctx.props, new Vector3(-3.6f, 0.22f, -4.4f), new Vector3(1.2f, 0.44f, 1.0f), _matAct4ConcreteDark);
+            CreateBox("Deco_BrokenChunk_2", ctx.props, new Vector3(-2.6f, 0.16f, -9.8f), new Vector3(1.0f, 0.32f, 1.4f), _matAct4Concrete);
 
-            // West elevator anchor wall (Z = -14..+18)
-            BuildWestElevatorAnchorWall(env, -14f, 18f, 9.0f, false);
+            // Huge canyon perimeter walls (high N/S ruins, low East parapet overlooking open city skyline!)
+            CreateWallSegment("Wall_South_Canyon", env, -14.125f, 58.125f, -26f, true, wallOverride: _matAct4Concrete);
+            CreateWallSegment("Wall_North_Canyon", env, -14.125f, 58.125f, 30f, true, wallOverride: _matAct4Concrete);
+            CreateBox("Wall_East_Overlook", env, new Vector3(58f, 0.30f, 2f), new Vector3(WallT, 0.60f, 56f), _matAct4ConcreteDark);
+            BuildAct4Rail(env, "Rail_East_Overlook", new Vector3(57.9f, 0f, -25.6f), new Vector3(57.9f, 0f, 29.6f), 0.60f, collider: true);
 
-            // Collapsed 3.2m office vestibule shell wrapping spawn (-14..-6, -12..-1) so stepping out is a TRUE Portal-2 reveal!
-            CreateBox("CeilingSlab_Vestibule", env, new Vector3(-10.12f, 3.3f, -6.5f), new Vector3(8.12f, 0.2f, 11.2f), _matAct4ConcreteDark);
-            CreateWallSegment("Wall_Vestibule_S", env, -14.12f, -6f, -12f, true, wallOverride: _matAct4Concrete);
-            CreateWallSegment("Wall_Vestibule_N", env, -14.12f, -6f, -1f, true, wallOverride: _matAct4Concrete);
-            // Jagged ruined East opening out into the colossal overgrown sky atrium
-            CreateBox("Wall_Vestibule_EJambS", env, new Vector3(-6f, 1.6f, -10.8f), new Vector3(WallT, 3.2f, 2.4f), _matAct4Concrete);
-            CreateBox("Wall_Vestibule_EJambN", env, new Vector3(-6f, 1.6f, -2.5f), new Vector3(WallT, 3.2f, 3.0f), _matAct4Concrete);
-            CreateBox("Header_Vestibule_Arch", env, new Vector3(-6f, 2.95f, -6.8f), new Vector3(WallT - 0.004f, 0.55f, 5.8f), _matAct4ConcreteDark);
-            // Rubble fallen right past the broken doorway
-            CreateBox("Deco_BrokenDoorChunk_1", ctx.props, new Vector3(-5.0f, 0.22f, -4.6f), new Vector3(1.1f, 0.44f, 0.9f), _matAct4ConcreteDark);
-            CreateBox("Deco_BrokenDoorChunk_2", ctx.props, new Vector3(-4.2f, 0.16f, -9.2f), new Vector3(0.9f, 0.32f, 1.3f), _matAct4Concrete);
+            // Far distant ruined mezzanine terraces anchored flush into canyon perimeter walls + grounded steel columns
+            CreateBox("Deco_Mezz_N", env, new Vector3(18f, 7.2f, 25.95f), new Vector3(46f, 0.42f, 8.1f), _matAct4ConcreteDark, collider: false, castShadows: true);
+            CreateBox("Deco_Mezz_S", env, new Vector3(18f, 7.2f, -21.95f), new Vector3(46f, 0.42f, 8.1f), _matAct4ConcreteDark, collider: false, castShadows: true);
+            float[] mezzColXs = { -3f, 18f, 39f };
+            for (int mc = 0; mc < mezzColXs.Length; mc++)
+            {
+                CreateBox($"Deco_Mezz_N_Col_{mc}", env, new Vector3(mezzColXs[mc], 3.5f, 22.4f), new Vector3(0.45f, 7.0f, 0.45f), _matAct4Steel, collider: true, castShadows: true);
+                CreateBox($"Deco_Mezz_S_Col_{mc}", env, new Vector3(mezzColXs[mc], 3.5f, -18.4f), new Vector3(0.45f, 7.0f, 0.45f), _matAct4Steel, collider: true, castShadows: true);
+            }
 
-            // Outer terraced canyon walls (high West/North ruins, low East overlook revealing massive skyline!)
-            CreateWallSegment("Wall_South_Canyon", env, -14.125f, 26.125f, -14f, true, wallOverride: _matAct4Concrete);
-            CreateWallSegment("Wall_North_Canyon", env, -14.125f, 26.125f, 18f, true, wallOverride: _matAct4Concrete);
-            CreateBox("Wall_East_Overlook", env, new Vector3(26f, 0.72f, 2f), new Vector3(WallT, 1.44f, 32f), _matAct4ConcreteDark);
-            BuildAct4Rail(env, "Rail_East_Overlook", new Vector3(25.9f, 0f, -13.6f), new Vector3(25.9f, 0f, 17.6f), 1.44f, collider: true);
+            // Monumental mossy colonnade columns spaced WIDE apart for liminal breathability!
+            Vector3[] colPos =
+            {
+                new Vector3(4f, 0f, 18f), new Vector3(24f, 0f, 18f), new Vector3(44f, 0f, 18f),
+                new Vector3(4f, 0f, -14f), new Vector3(24f, 0f, -14f), new Vector3(44f, 0f, -14f)
+            };
+            for (int c = 0; c < colPos.Length; c++)
+            {
+                BuildAct4MossColumn(env, $"Col_Atrium_{c}", colPos[c], 10.0f, 2.1f, mossy: false);
+                if (_mdlVineCurtain != null)
+                {
+                    SpawnAct4Model(_mdlVineCurtain, $"Deco_VineCol_{c}_A", env, colPos[c] + new Vector3(0f, 9.8f, -1.08f), Quaternion.identity, 1.0f, collider: false, castShadows: false);
+                    SpawnAct4Model(_mdlVineCurtain, $"Deco_VineCol_{c}_B", env, colPos[c] + new Vector3(-1.08f, 9.6f, 0f), Quaternion.Euler(0f, 90f, 0f), 0.85f, collider: false, castShadows: false);
+                }
+            }
 
-            // Ruined upper office mezzanine shell wrapping the North & South perimeter (Y = 5.6m) reminding player the office sits inside a giant ruin!
-            CreateBox("Deco_Mezz_N", env, new Vector3(4f, 5.6f, 15.6f), new Vector3(26f, 0.35f, 4.6f), _matAct4ConcreteDark, collider: false, castShadows: true);
-            CreateBox("Deco_Mezz_S", env, new Vector3(4f, 5.6f, -11.6f), new Vector3(26f, 0.35f, 4.6f), _matAct4ConcreteDark, collider: false, castShadows: true);
-            BuildAct4MossColumn(env, "Col_Atrium_NW", new Vector3(-2f, 0f, 11.2f), 9.0f, 1.7f, mossy: true);
-            BuildAct4MossColumn(env, "Col_Atrium_NE", new Vector3(13f, 0f, 11.2f), 9.0f, 1.7f, mossy: true);
-            BuildAct4MossColumn(env, "Col_Atrium_SW", new Vector3(-2f, 0f, -7.8f), 9.0f, 1.7f, mossy: true);
-            BuildAct4MossColumn(env, "Col_Atrium_SE", new Vector3(13f, 0f, -7.8f), 9.0f, 1.7f, mossy: true);
-            // Massive fallen structural concrete girder leaning across the ruin
-            BuildAct4Beam("Deco_FallenGirder", env, new Vector3(18.5f, 0.25f, 13.5f), new Vector3(13.2f, 5.4f, 11.2f), 0.72f, _matAct4ConcreteDark, collider: true, castShadows: true);
+            // Large-scale Exit-Room-style repeating Abyss Atrium Shaft wrapping cleanly OUTSIDE the canyon overlook!
+            BuildLargeExitStyleAbyssShaft(env, "Act4_AbyssShaft_F14", new Vector3(26f, 0f, 2f), innerW: 92f, innerD: 74f, topY: -2.0f, tiers: 24, isDusk: false);
+            BuildAbyssHazeLayers(env, new Vector3(26f, 0f, 2f), 280f, 280f, isDusk: false);
+            var lb1 = CreateBox("Deco_LowerBridge_1", env, new Vector3(72f, -20f, 2f), new Vector3(24f, 0.7f, 4.2f), _matAct4ConcreteDark, collider: false, castShadows: false);
+            lb1.SetActive(false); // Disabled (not deleted): detached abyss filler
+            var lb2 = CreateBox("Deco_LowerBridge_2", env, new Vector3(72f, -36f, -10f), new Vector3(24f, 0.7f, 4.2f), _matAct4ConcreteDark, collider: false, castShadows: false);
+            lb2.SetActive(false); // Disabled (not deleted): detached abyss filler
 
-            // Sunken-feel central mossy reflecting garden court (stepped curb + dark water sheet + lush moss beds + dead tree!)
-            CreateBox("Court_Curb_N", env, new Vector3(7f, 0.20f, 6.2f), new Vector3(10.6f, 0.40f, 0.45f), _matAct4ConcreteWarm);
-            CreateBox("Court_Curb_S", env, new Vector3(7f, 0.20f, -2.6f), new Vector3(10.6f, 0.40f, 0.45f), _matAct4ConcreteWarm);
-            CreateBox("Court_Curb_W", env, new Vector3(1.9f, 0.20f, 1.8f), new Vector3(0.45f, 0.40f, 8.4f), _matAct4ConcreteWarm);
-            CreateBox("Court_Curb_E", env, new Vector3(12.1f, 0.20f, 1.8f), new Vector3(0.45f, 0.40f, 8.4f), _matAct4ConcreteWarm);
-            CreateBox("Court_Pool", env, new Vector3(7f, 0.04f, 1.8f), new Vector3(9.8f, 0.06f, 8.2f), _matAct4Water, collider: false, castShadows: false);
-            CreateBox("Court_WalkBridge", env, new Vector3(7f, 0.24f, 1.8f), new Vector3(10.4f, 0.14f, 2.2f), _matAct4ConcreteWarm);
-            CreateBox("Court_MossBed_N", ctx.props, new Vector3(5.6f, 0.09f, 4.4f), new Vector3(4.6f, 0.08f, 2.4f), _matAct4Moss, collider: false, castShadows: false);
-            CreateBox("Court_MossBed_S", ctx.props, new Vector3(8.5f, 0.09f, -0.8f), new Vector3(4.2f, 0.08f, 2.2f), _matAct4MossDark, collider: false, castShadows: false);
-            CreateBox("Moss_Floor_1", ctx.props, new Vector3(17.5f, 0.015f, -4.2f), new Vector3(6.4f, 0.02f, 4.5f), _matAct4Moss, collider: false, castShadows: false);
-            CreateBox("Moss_Floor_2", ctx.props, new Vector3(3.5f, 0.015f, 12.2f), new Vector3(7.2f, 0.02f, 3.8f), _matAct4MossDark, collider: false, castShadows: false);
-            CreateBox("Moss_Floor_3", ctx.props, new Vector3(20.5f, 0.015f, 9.2f), new Vector3(5.8f, 0.02f, 6.0f), _matAct4Moss, collider: false, castShadows: false);
+            // Giant fallen girder resting cleanly from plaza floor onto front edge of Deco_Mezz_N
+            BuildAct4Beam("Deco_FallenGirder", env, new Vector3(38.0f, 0.25f, 22.0f), new Vector3(26.5f, 7.22f, 22.1f), 0.90f, _matAct4ConcreteDark, collider: true, castShadows: true);
 
-            // Ruined old corporate desks spilled out from the office vestibule (uses real 3D prop prefabs!)
-            SpawnWorkstation("F14_RuinedDesk_1", ctx.props, new Vector3(-2.4f, 0f, 3.6f), 112f, withChair: true, includeTower: false);
-            SpawnWorkstation("F14_RuinedDesk_2", ctx.props, new Vector3(19.6f, 0f, 1.8f), -75f, withChair: true, includeTower: true);
-            SpawnMannequin("F14_Mannequin_Overlook", ctx.props, new Vector3(24.0f, 0f, 2.0f), -90f, 0);
+            // Long 26m central reflecting canal & sleek concrete monolith walkbridge (X = 6..32, Z = -6..+9.6)
+            CreateBox("Court_Curb_N", env, new Vector3(19f, 0.22f, 9.8f), new Vector3(26.8f, 0.44f, 0.50f), _matAct4ConcreteWarm);
+            CreateBox("Court_Curb_S", env, new Vector3(19f, 0.22f, -6.2f), new Vector3(26.8f, 0.44f, 0.50f), _matAct4ConcreteWarm);
+            CreateBox("Court_Curb_W", env, new Vector3(5.8f, 0.22f, 1.8f), new Vector3(0.50f, 0.44f, 15.6f), _matAct4ConcreteWarm);
+            CreateBox("Court_Curb_E", env, new Vector3(32.2f, 0.22f, 1.8f), new Vector3(0.50f, 0.44f, 15.6f), _matAct4ConcreteWarm);
+            CreateBox("Court_Pool", env, new Vector3(19f, 0.04f, 1.8f), new Vector3(26.0f, 0.06f, 15.4f), _matAct4Water, collider: false, castShadows: false);
+            CreateBox("Court_WalkBridge", env, new Vector3(19f, 0.24f, 1.8f), new Vector3(27.2f, 0.14f, 3.6f), _matAct4ConcreteWarm);
 
-            // Dramatic Pale Daylight Sky Dome & Multi-Ring Textured City Skyline!
-            AddAct4SkyDomeAndCity(env, "day", new Vector3(8f, 0f, 2f), innerR: 42f, outerR: 66f, seed: 1414);
+            // Broad quiet overgrown moss patches scattered across the huge stone plaza
+            CreateBox("Court_MossBed_N", ctx.props, new Vector3(14.0f, 0.09f, 6.8f), new Vector3(7.4f, 0.08f, 3.8f), _matAct4Moss, collider: false, castShadows: false);
+            CreateBox("Court_MossBed_S", ctx.props, new Vector3(24.0f, 0.09f, -3.2f), new Vector3(6.8f, 0.08f, 3.4f), _matAct4MossDark, collider: false, castShadows: false);
+            CreateBox("Moss_Floor_1", ctx.props, new Vector3(41.0f, 0.015f, -9.0f), new Vector3(11.0f, 0.02f, 7.5f), _matAct4Moss, collider: false, castShadows: false);
+            CreateBox("Moss_Floor_2", ctx.props, new Vector3(10.0f, 0.015f, 22.0f), new Vector3(14.0f, 0.02f, 6.0f), _matAct4MossDark, collider: false, castShadows: false);
+            CreateBox("Moss_Floor_3", ctx.props, new Vector3(44.0f, 0.015f, 12.0f), new Vector3(9.0f, 0.02f, 10.0f), _matAct4Moss, collider: false, castShadows: false);
 
-            // Spawn inside dark vestibule looking straight East-NE into the sunlit overgrown atrium!
+            // Sparse lone office traces spilled across the huge sunlit emptiness
+            SpawnWorkstation("F14_RuinedDesk_1", ctx.props, new Vector3(0.5f, 0f, 7.5f), 112f, withChair: true, includeTower: false);
+            SpawnWorkstation("F14_RuinedDesk_2", ctx.props, new Vector3(46.0f, 0f, -2.5f), -75f, withChair: true, includeTower: true);
+            SpawnMannequin("F14_Mannequin_Overlook", ctx.props, new Vector3(55.5f, 0f, 6.5f), -90f, 0);
+
+            AddAct4SkyDomeAndCity(env, "day", new Vector3(22f, 0f, 2f), innerR: 88f, outerR: 124f, seed: 1414);
+
             var spawnGo = new GameObject("SpawnPoint_Floor14").transform;
             spawnGo.SetParent(ctx.root.transform, false);
-            spawnGo.localPosition = new Vector3(-10.8f, 0.05f, -7.8f);
-            spawnGo.localRotation = Quaternion.Euler(0f, 68f, 0f);
+            spawnGo.localPosition = new Vector3(-12.2f, 0.05f, -3.1f);
+            spawnGo.localRotation = Quaternion.Euler(0f, 90f, 0f);
             ctx.spawn = spawnGo;
 
-            // Grounded post behind Garden Bridge switch (fixes floating switch!)
-            BuildAct4SwitchPost(ctx.props, "Post_GardenBridge", new Vector3(1.86f, 0f, 1.8f));
-
-            // 6 Grounded Zoned Lights (ZERO floating ceiling panels in open sky!)
+            // ONLY 3 far-flung outdoor Standing Switches with pulsing green floor rings (NO exit signs in Act 4!)
+            // Outdoor sunlit floor: ZERO fog vents, daylight persists bright when lamps flip OFF.
             Color warm = ArtPalette.Act4LightDaylight;
             Color cool = ArtPalette.Act4LightColdSky;
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Vestibule Entry", ctx.zones, ctx.switches,
-                new[] { new Vector3(-10.2f, 3.0f, -6.5f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(-11.0f, 1.45f, -11.82f), Quaternion.identity,
-                ArtPalette.LightOffice, 20f, 12f, 130f, fixtureAttachY: 3.2f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("South Terrace", ctx.zones, ctx.switches,
-                new[] { new Vector3(3.5f, 4.8f, -10.2f), new Vector3(13.5f, 4.8f, -10.2f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(7.0f, 1.45f, -13.82f), Quaternion.identity,
-                warm, 34f, 15f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Garden Bridge", ctx.zones, ctx.switches,
-                new[] { new Vector3(0.4f, 4.4f, 1.8f), new Vector3(13.8f, 4.4f, 1.8f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(1.66f, 1.45f, 1.8f), Quaternion.Euler(0f, -90f, 0f),
-                warm, 32f, 14f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("North Cloister", ctx.zones, ctx.switches,
-                new[] { new Vector3(-4.0f, 4.8f, 13.0f), new Vector3(6.5f, 4.8f, 13.0f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(-4.5f, 1.45f, 17.82f), Quaternion.Euler(0f, 180f, 0f),
-                cool, 34f, 15f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("East Overlook", ctx.zones, ctx.switches,
-                new[] { new Vector3(22.5f, 5.2f, -5.5f), new Vector3(22.5f, 5.2f, 9.5f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(25.82f, 1.45f, 2.0f), Quaternion.Euler(0f, -90f, 0f),
-                warm, 36f, 16f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("West Ruin Wall", ctx.zones, ctx.switches,
-                new[] { new Vector3(-13.6f, 3.0f, 5.0f), new Vector3(-13.6f, 3.0f, 13.0f) },
-                Act4MountStyle.WallSconce, 0f, new Vector3(-13.82f, 1.45f, 8.8f), Quaternion.Euler(0f, 90f, 0f),
-                cool, 28f, 14f, 122f, wallMountNormal: Vector3.right));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("West Plaza", ctx.zones, ctx.switches,
+                new[] { new Vector3(-7.0f, 5.2f, -6.5f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(-6.2f, 0f, -9.8f), -90f,
+                warm, 52f, 24f, 142f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("Canal Monolith", ctx.zones, ctx.switches,
+                new[] { new Vector3(10.0f, 5.4f, 3.25f), new Vector3(28.0f, 5.4f, 0.35f) },
+                Act4MountStyle.LightPole, 0.31f, new Vector3(19.0f, 0.31f, 1.8f), -90f,
+                warm, 58f, 26f, 142f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("East Overlook", ctx.zones, ctx.switches,
+                new[] { new Vector3(46.0f, 5.8f, -10.0f), new Vector3(46.0f, 5.8f, 14.0f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(52.5f, 0f, 2.0f), -90f,
+                cool, 62f, 28f, 142f));
 
-            ctx.allVents.Add(BuildFogVent("FogVent_F14_North", ctx.vents, new Vector3(14.5f, 2.25f, 17.84f), Quaternion.Euler(0f, 180f, 0f), wideWarningSignage: true));
-            ctx.allVents.Add(BuildFogVent("FogVent_F14_South", ctx.vents, new Vector3(18.0f, 2.25f, -13.84f), Quaternion.identity, wideWarningSignage: true));
-
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F14_Elevator", ctx.signs, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F14_Arch", ctx.signs, new Vector3(-5.8f, 2.65f, -6.8f), Quaternion.Euler(0f, 90f, 0f)));
-
-            CreateAct4DayShaft(env, "DayShaft_F14_01", new Vector3(24f, 22f, 10f), new Vector3(7f, 0f, 2f), ArtPalette.Act4SunbeamWarm, 26f, 38f, 36f);
-            CreateAct4DayShaft(env, "DayShaft_F14_02", new Vector3(16f, 22f, -10f), new Vector3(0f, 0f, -4f), ArtPalette.Act4LightColdSky, 18f, 34f, 38f);
+            CreateAct4DayShaft(env, "DayShaft_F14_01", new Vector3(48f, 34f, 18f), new Vector3(16f, 0f, 2f), ArtPalette.Act4SunbeamWarm, 45f, 68f, 44f);
+            CreateAct4DayShaft(env, "DayShaft_F14_02", new Vector3(36f, 32f, -16f), new Vector3(8f, 0f, -2f), ArtPalette.Act4LightColdSky, 32f, 58f, 44f);
 
             UseAct1Theme();
             return ctx.Finish($"{PrefabDir}/Floor_14.prefab");
         }
 
         // =========================================================================
-        // FLOOR 15 (Act 4 — Option C): SHATTERED OBSERVATORY (Octagonal Rotunda, 7 sw)
-        // True 8-sided glass rotunda linked to West Elevator vestibule via a sky-neck,
-        // sweeping arched ribs to an open oculus, and a derelict brass telescope over a mossy pit!
+        // FLOOR 15 (Act 4 — Option C): SHATTERED OBSERVATORY (52m Rotunda, 4 sw)
+        // Cathedral-scale octagonal glass rotunda linked by an 11m sky-neck,
+        // sweeping steel arch ribs rising 28m to a brass oculus, gigantic telescope!
         // =========================================================================
         private static GameObject BuildAndSaveFloor15Prefab()
         {
-            UseAct4Theme(10.0f);
+            UseAct4Theme(16.0f);
             var ctx = CreateFloorCtx("Floor_15_Layout");
             var env = ctx.env;
 
-            Vector3 rotC = new Vector3(6.0f, 0f, 1.0f);
-            float R = 15.2f;
+            Vector3 rotC = new Vector3(20.0f, 0f, 1.0f);
+            float R = 26.0f;
 
-            // West Elevator Sky-Neck Vestibule (X = -14.12..-7.5, Z = -9.5..+2.5)
-            CreateBox("FloorSlab_Vest", env, new Vector3(-10.81f, -0.1f, -3.5f), new Vector3(6.62f, 0.2f, 12.0f), _matAct4Floor);
-            BuildWestElevatorAnchorWall(env, -9.5f, 2.5f, 4.0f, false);
-            CreateBox("CeilingSlab_Vest", env, new Vector3(-11.0f, 4.0f, -3.5f), new Vector3(6.2f, 0.22f, 12.0f), _matAct4ConcreteDark);
-            CreateWallSegment("Wall_Vest_S", env, -14.12f, -7.5f, -9.5f, true, wallOverride: _matAct4Concrete);
-            CreateWallSegment("Wall_Vest_N", env, -14.12f, -7.5f, 2.5f, true, wallOverride: _matAct4Concrete);
+            // Open-air West Sky-Neck Approach (standalone 3.2m Elevator Core Pylon -> instant open sky & telescope reveal!)
+            // Offset -4mm vertically so zero Z-fighting where Vestibule meets the seamless Blender Rotunda Ring Floor!
+            CreateBox("FloorSlab_Vest", env, new Vector3(-10.06f, -0.104f, -0.5f), new Vector3(8.12f, 0.2f, 16.0f), _matAct4Floor);
+            BuildStandaloneElevatorCore(env, _matAct4Concrete, -8.5f, 7.5f, railOpenWestEdge: true);
+            BuildAct4Rail(env, "Rail_Vest_S", new Vector3(-13.95f, 0f, -8.3f), new Vector3(-5.9f, 0f, -8.3f), 0f);
+            BuildAct4Rail(env, "Rail_Vest_N", new Vector3(-13.95f, 0f,  7.3f), new Vector3(-5.9f, 0f,  7.3f), 0f);
 
-            // TRUE OCTAGONAL ROTUNDA FLOOR (rotated slab overlap forming clean 8-sided observatory deck!)
-            BuildAct4Cylinder("FloorSlab_Rotunda", env, new Vector3(rotC.x, -0.1f, rotC.z), R, 0.2f, Quaternion.identity, _matAct4FloorDark);
-            // Brass radial rings set cleanly into the floor (+0.008m non-overlapping!)
+            // Single spotless non-overlapping Blender hollow 16-sided ring floor (r=7.15..26.25, exact top Y=0.000m!)
+            if (_mdlRotundaRingFloor != null)
+            {
+                SpawnAct4Model(_mdlRotundaRingFloor, "FloorSlab_RotundaRing", env, rotC, Quaternion.identity, 1.0f, collider: true, castShadows: true, convexCollider: false);
+            }
+
+            // Two grand concentric brass celestial rings (+0.012m non-overlapping!)
             for (int rIdx = 0; rIdx < 2; rIdx++)
             {
-                float ringR = rIdx == 0 ? 7.5f : 12.2f;
-                for (int i = 0; i < 16; i++)
+                float ringR = rIdx == 0 ? 12.5f : 20.5f;
+                for (int i = 0; i < 24; i++)
                 {
-                    float a0 = i * Mathf.PI * 2f / 16f;
-                    float a1 = (i + 1) * Mathf.PI * 2f / 16f;
+                    float a0 = i * Mathf.PI * 2f / 24f;
+                    float a1 = (i + 1) * Mathf.PI * 2f / 24f;
                     BuildAct4Beam($"Deco_BrassRing_{rIdx}_{i}", env,
-                        rotC + new Vector3(Mathf.Cos(a0) * ringR, 0.012f, Mathf.Sin(a0) * ringR),
-                        rotC + new Vector3(Mathf.Cos(a1) * ringR, 0.012f, Mathf.Sin(a1) * ringR), 0.14f, _matAct4Brass, false, false);
+                        rotC + new Vector3(Mathf.Cos(a0) * ringR, 0.022f, Mathf.Sin(a0) * ringR),
+                        rotC + new Vector3(Mathf.Cos(a1) * ringR, 0.022f, Mathf.Sin(a1) * ringR), 0.18f, _matAct4Brass, false, false);
                 }
             }
 
-            // 8 Octagonal Glass Curtain Walls + Sweeping Rib Arches to Open Sky Oculus!
-            Vector3 oculus = rotC + new Vector3(0f, 18.0f, 0f);
+            // 8 Towering Octagonal Curtain Bays + Arched Steel Ribs converging on Y=28m Brass Oculus!
+            Vector3 oculus = rotC + new Vector3(0f, 28.0f, 0f);
             Vector3[] verts = new Vector3[8];
             for (int i = 0; i < 8; i++)
             {
                 float a = (i * 45f + 22.5f) * Mathf.Deg2Rad;
-                verts[i] = rotC + new Vector3(Mathf.Cos(a) * (R - 0.35f), 0f, Mathf.Sin(a) * (R - 0.35f));
+                verts[i] = rotC + new Vector3(Mathf.Cos(a) * (R - 0.45f), 0f, Mathf.Sin(a) * (R - 0.45f));
             }
             for (int i = 0; i < 8; i++)
             {
@@ -1007,443 +1077,436 @@ namespace AllOfTheLights.Editor
                 Vector3 mid = (a + b) * 0.5f;
                 float len = Vector3.Distance(a, b);
                 Quaternion rot = Quaternion.LookRotation((b - a).normalized, Vector3.up);
+                Vector3 pierInward = (rotC - a).normalized;
 
-                // Side 4 (West) opens straight into the Elevator Sky-Neck vestibule!
-                if (i == 4) continue;
+                // Side 3 (157.5° -> 202.5°, pure West face!) opens into the Sky-Neck vestibule!
+                if (i == 3) continue;
 
-                // Concrete knee wall
-                var baseW = CreateBox($"Wall_RotBase_{i}", env, new Vector3(mid.x, 0.55f, mid.z), new Vector3(0.30f, 1.1f, len + 0.35f), _matAct4ConcreteDark);
+                var baseW = CreateBox($"Wall_RotBase_{i}", env, new Vector3(mid.x, 0.24f, mid.z), new Vector3(0.36f, 0.48f, len + 0.55f), _matAct4ConcreteDark);
                 baseW.transform.rotation = rot;
 
-                // Shatter bays 1 & 6 completely open to the sky breeze with top steel lintel + hanging vines!
+                // Shatter bays 1 & 6 open to the wind with steel lintels supporting draped Blender vines!
                 if (i == 1 || i == 6)
                 {
-                    BuildAct4Rail(env, $"Rail_ShatterBay_{i}", a, b, 1.1f, collider: true);
-                    BuildAct4Beam($"Deco_LintelBay_{i}", env, a + Vector3.up * 9.35f, b + Vector3.up * 9.35f, 0.30f, _matAct4Steel, false, true);
-                    CreateBox($"Deco_VineBay_{i}_A", env, new Vector3(mid.x, 7.6f, mid.z), new Vector3(0.18f, 3.4f, 1.8f), _matAct4Moss, collider: false, castShadows: false).transform.rotation = rot;
+                    BuildAct4Rail(env, $"Rail_ShatterBay_{i}", a, b, 0.48f, collider: true);
+                    BuildAct4Beam($"Deco_LintelBay_{i}", env, a + Vector3.up * 14.8f, b + Vector3.up * 14.8f, 0.42f, _matAct4Steel, false, true);
+                    if (_mdlVineCurtain != null)
+                        SpawnAct4Model(_mdlVineCurtain, $"Deco_VineBay_{i}", env, new Vector3(mid.x, 14.7f, mid.z), rot * Quaternion.Euler(0f, 90f, 0f), 1.45f, collider: false, castShadows: false);
+                    else
+                        CreateBox($"Deco_VineBay_{i}_A", env, new Vector3(mid.x, 12.2f, mid.z), new Vector3(0.22f, 5.2f, 2.8f), _matAct4Moss, collider: false, castShadows: false).transform.rotation = rot;
                 }
                 else
                 {
-                    var pane = CreateBox($"Rotunda_Glass_{i}", env, new Vector3(mid.x, 5.2f, mid.z), new Vector3(0.08f, 8.2f, len - 0.5f), _matAct4DomeGlass, collider: true, castShadows: false);
+                    var pane = CreateBox($"Rotunda_Glass_{i}", env, new Vector3(mid.x, 8.2f, mid.z), new Vector3(0.08f, 13.8f, len - 0.8f), _matAct4DomeGlass, collider: true, castShadows: false);
                     pane.transform.rotation = rot;
-                    var transom = CreateBox($"Deco_Transom_{i}", env, new Vector3(mid.x, 4.8f, mid.z), new Vector3(0.16f, 0.16f, len), _matAct4Steel, collider: false, castShadows: true);
+                    var transom = CreateBox($"Deco_Transom_{i}", env, new Vector3(mid.x, 7.6f, mid.z), new Vector3(0.22f, 0.22f, len), _matAct4Steel, collider: false, castShadows: true);
                     transom.transform.rotation = rot;
                 }
 
-                // Heavy angled buttress pier + sweeping curved arch rib (2-segment arch!) up to open sky oculus
-                CreateBox($"Pier_Rot_{i}", env, new Vector3(a.x, 4.8f, a.z), new Vector3(0.85f, 9.6f, 0.85f), _matAct4Concrete);
-                Vector3 archMid = Vector3.Lerp(a + Vector3.up * 9.4f, oculus, 0.45f) + Vector3.up * 2.1f;
-                Vector3 ocuPt = oculus + new Vector3(Mathf.Cos((i * 45f + 22.5f) * Mathf.Deg2Rad), 0f, Mathf.Sin((i * 45f + 22.5f) * Mathf.Deg2Rad)) * 2.2f;
-                BuildAct4Beam($"Deco_ArchLow_{i}", env, a + Vector3.up * 9.4f, archMid, 0.34f, _matAct4Steel, false, true);
-                BuildAct4Beam($"Deco_ArchHigh_{i}", env, archMid, ocuPt, 0.28f, _matAct4Steel, false, true);
-                BuildAct4Beam($"Deco_OculusSeg_{i}", env, ocuPt, oculus + new Vector3(Mathf.Cos(((i + 1) * 45f + 22.5f) * Mathf.Deg2Rad), 0f, Mathf.Sin(((i + 1) * 45f + 22.5f) * Mathf.Deg2Rad)) * 2.2f, 0.24f, _matAct4Brass, false, true);
+                // Oriented heavy buttress pier facing rotC squarely so switches mount 100% flush!
+                var pier = CreateBox($"Pier_Rot_{i}", env, new Vector3(a.x, 7.6f, a.z), new Vector3(1.20f, 15.2f, 1.20f), _matAct4Concrete);
+                pier.transform.rotation = Quaternion.LookRotation(pierInward, Vector3.up);
+
+                Vector3 archMid = Vector3.Lerp(a + Vector3.up * 15.0f, oculus, 0.45f) + Vector3.up * 3.2f;
+                Vector3 ocuPt = oculus + new Vector3(Mathf.Cos((i * 45f + 22.5f) * Mathf.Deg2Rad), 0f, Mathf.Sin((i * 45f + 22.5f) * Mathf.Deg2Rad)) * 3.6f;
+                Vector3 ocuNext = oculus + new Vector3(Mathf.Cos(((i + 1) * 45f + 22.5f) * Mathf.Deg2Rad), 0f, Mathf.Sin(((i + 1) * 45f + 22.5f) * Mathf.Deg2Rad)) * 3.6f;
+                BuildAct4Beam($"Deco_ArchLow_{i}", env, a + Vector3.up * 15.0f, archMid, 0.44f, _matAct4Steel, false, true);
+                BuildAct4Beam($"Deco_ArchHigh_{i}", env, archMid, ocuPt, 0.36f, _matAct4Steel, false, true);
+                BuildAct4Beam($"Deco_OculusSeg_{i}", env, ocuPt, ocuNext, 0.32f, _matAct4Brass, false, true);
             }
 
-            // Central Sunken Observatory Pit + Giant Derelict Brass & Steel Telescope / Armillary Spire!
-            BuildAct4Cylinder("Pit_DarkWell", env, rotC + Vector3.up * 0.02f, 4.2f, 0.04f, Quaternion.identity, _matAct4Dark, collider: false, castShadows: false);
+            // Telescope solid support pad replacing disabled Abyss_ObservatoryWell (-8mm offset so zero Z-fighting with RotundaRingFloor!)
+            if (_mdlAbyssWell != null)
+            {
+                var wellGo = SpawnAct4Model(_mdlAbyssWell, "Abyss_ObservatoryWell", env, rotC, Quaternion.identity, 1.0f, collider: false, castShadows: false);
+                if (wellGo != null) wellGo.SetActive(false); // Disabled (not deleted)
+            }
+            else
+            {
+                var pitGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                pitGo.name = "Pit_DarkWell";
+                pitGo.transform.SetParent(env, false);
+                pitGo.SetActive(false);
+            }
+            BuildAct4Cylinder("FloorSlab_TelescopePad", env, rotC + new Vector3(0f, -0.158f, 0f), 7.35f, 0.30f, Quaternion.identity, _matAct4FloorDark, collider: true, castShadows: true);
             for (int i = 0; i < 8; i++)
             {
                 float a0 = i * Mathf.PI * 2f / 8f;
                 float a1 = (i + 1) * Mathf.PI * 2f / 8f;
-                Vector3 p0 = rotC + new Vector3(Mathf.Cos(a0) * 4.35f, 0f, Mathf.Sin(a0) * 4.35f);
-                Vector3 p1 = rotC + new Vector3(Mathf.Cos(a1) * 4.35f, 0f, Mathf.Sin(a1) * 4.35f);
+                Vector3 p0 = rotC + new Vector3(Mathf.Cos(a0) * 7.2f, 0f, Mathf.Sin(a0) * 7.2f);
+                Vector3 p1 = rotC + new Vector3(Mathf.Cos(a1) * 7.2f, 0f, Mathf.Sin(a1) * 7.2f);
                 Vector3 pm = (p0 + p1) * 0.5f;
-                var w = CreateBox($"Pit_Wall_{i}", env, new Vector3(pm.x, 0.52f, pm.z), new Vector3(0.30f, 1.04f, Vector3.Distance(p0, p1) + 0.14f), _matAct4ConcreteDark);
+                var w = CreateBox($"Pit_Wall_{i}", env, new Vector3(pm.x, 0.58f, pm.z), new Vector3(0.36f, 1.16f, Vector3.Distance(p0, p1) + 0.18f), _matAct4ConcreteDark);
                 w.transform.rotation = Quaternion.LookRotation((p1 - p0).normalized);
-                CreateBox($"Deco_PitCap_{i}", env, new Vector3(pm.x, 1.06f, pm.z), new Vector3(0.34f, 0.06f, Vector3.Distance(p0, p1) + 0.18f), _matAct4Hazard, collider: false, castShadows: false).transform.rotation = w.transform.rotation;
+                CreateBox($"Deco_PitCap_{i}", env, new Vector3(pm.x, 1.19f, pm.z), new Vector3(0.42f, 0.08f, Vector3.Distance(p0, p1) + 0.24f), _matAct4Brass, collider: false, castShadows: false).transform.rotation = w.transform.rotation;
             }
-            // Angled giant telescope pointing straight out toward the open oculus — unified rotated pivot so zero parts float!
-            BuildAct4Cylinder("Tele_Base", env, rotC + new Vector3(0f, 1.0f, 0f), 1.55f, 2.0f, Quaternion.identity, _matAct4Concrete);
-            CreateBox("Tele_ForkL", env, rotC + new Vector3(-0.3f, 2.7f, -0.95f), new Vector3(0.55f, 1.8f, 0.32f), _matAct4Steel, collider: false);
-            CreateBox("Tele_ForkR", env, rotC + new Vector3(0.3f, 2.7f, 0.95f), new Vector3(0.55f, 1.8f, 0.32f), _matAct4Steel, collider: false);
-            var teleArm = new GameObject("Tele_Arm").transform;
-            teleArm.SetParent(env, false);
-            teleArm.position = rotC + new Vector3(0f, 3.4f, 0f);
-            teleArm.rotation = Quaternion.Euler(-28f, 70f, 0f);
-            BuildAct4Cylinder("Tele_TubeMain", teleArm, teleArm.position + teleArm.up * 1.1f, 0.72f, 8.2f, teleArm.rotation, _matAct4Steel);
-            BuildAct4Cylinder("Tele_BrassCollarMid", teleArm, teleArm.position + teleArm.up * 0.2f, 0.84f, 0.65f, teleArm.rotation, _matAct4Brass, collider: false);
-            BuildAct4Cylinder("Tele_BrassCollarTop", teleArm, teleArm.position + teleArm.up * 4.55f, 0.86f, 0.72f, teleArm.rotation, _matAct4Brass, collider: false);
-            BuildAct4Cylinder("Tele_LensDark", teleArm, teleArm.position + teleArm.up * 5.05f, 0.62f, 0.18f, teleArm.rotation, _matAct4Dark, collider: false);
-            BuildAct4Cylinder("Tele_Eyepiece", teleArm, teleArm.position - teleArm.up * 3.35f, 0.42f, 1.4f, teleArm.rotation, _matAct4Rust, collider: false);
-            BuildAct4Cylinder("Tele_Finder", teleArm, teleArm.position + teleArm.up * 1.4f + teleArm.forward * 0.95f, 0.16f, 3.0f, teleArm.rotation, _matAct4Brass, collider: false);
-            // Tilted moss beds inside the pit
-            CreateBox("Moss_Pit_1", ctx.props, rotC + new Vector3(-1.4f, 0.06f, 1.8f), new Vector3(2.8f, 0.08f, 2.2f), _matAct4Moss, collider: false, castShadows: false);
-            CreateBox("Moss_Pit_2", ctx.props, rotC + new Vector3(1.6f, 0.06f, -1.7f), new Vector3(2.4f, 0.08f, 2.0f), _matAct4MossDark, collider: false, castShadows: false);
-
-            // Broken glass prism wedges scattered near shattered bays
-            Vector3[] shards = { rotC + new Vector3(-5.2f, 0.08f, -7.8f), rotC + new Vector3(7.4f, 0.08f, -7.4f), rotC + new Vector3(8.0f, 0.08f, 8.2f), rotC + new Vector3(-4.0f, 0.08f, 8.8f) };
-            for (int i = 0; i < shards.Length; i++)
+            if (_mdlTelescope != null)
             {
-                var sh = CreateBox($"Deco_GlassShard_{i}", ctx.props, shards[i], new Vector3(1.6f, 0.05f, 1.1f), _matAct4DomeGlass, collider: false, castShadows: false);
-                sh.transform.localRotation = Quaternion.Euler(4f, i * 47f, 3f);
+                SpawnAct4Model(_mdlTelescope, "Tele_BlenderHero", env, rotC, Quaternion.Euler(0f, -20f, 0f), 1.08f, collider: true, castShadows: true, convexCollider: false);
             }
-            SpawnMannequin("F15_Mannequin_East", ctx.props, rotC + new Vector3(12.2f, 0f, 0f), 90f, 1);
-            SpawnMannequin("F15_Mannequin_North", ctx.props, rotC + new Vector3(0f, 0f, 11.4f), 0f, 2);
+            else
+            {
+                BuildAct4Cylinder("Tele_Base", env, rotC + new Vector3(0f, 1.6f, 0f), 2.4f, 3.2f, Quaternion.identity, _matAct4Concrete);
+            }
+            // Large-scale Exit-Room-style Abyss Atrium Shaft + dense cloud sea far below the shattered bays!
+            BuildLargeExitStyleAbyssShaft(env, "Act4_AbyssShaft_F15", rotC, innerW: 72f, innerD: 72f, topY: -2.0f, tiers: 22, isDusk: false);
+            BuildAbyssHazeLayers(env, rotC, 260f, 260f, isDusk: false);
 
-            AddAct4SkyDomeAndCity(env, "day", rotC, innerR: 36f, outerR: 60f, seed: 1515);
+            SpawnMannequin("F15_Mannequin_East", ctx.props, rotC + new Vector3(21.5f, 0f, 0f), 90f, 1);
+            SpawnMannequin("F15_Mannequin_North", ctx.props, rotC + new Vector3(0f, 0f, 20.0f), 0f, 2);
 
-            // 7 Grounded Switches & Lights (zero dangling sky-panels!)
+            AddAct4SkyDomeAndCity(env, "day", rotC, innerR: 60f, outerR: 92f, seed: 1515);
+
+            // ONLY 4 far-flung observatory Standing Switches with guiding beams encircling the giant telescope!
+            // Outdoor sunlit floor: ZERO fog vents, daylight persists bright when lamps flip OFF.
             Color cold = ArtPalette.Act4LightColdSky;
             Color day = ArtPalette.Act4LightDaylight;
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("SkyNeck Entry", ctx.zones, ctx.switches,
-                new[] { new Vector3(-11.0f, 3.65f, -3.5f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(-11.4f, 1.45f, 2.32f), Quaternion.Euler(0f, 180f, 0f),
-                day, 24f, 13f, 130f, fixtureAttachY: 3.9f));
-
-            // 6 radial observatory pole lights mounted cleanly beside the octagon buttress piers
-            for (int s = 0; s < 6; s++)
+            int[] switchPiers = { 0, 2, 5, 7 }; // E-NE, N-NW, S-SW, E-SE
+            for (int s = 0; s < switchPiers.Length; s++)
             {
-                int pi = (s == 0) ? 0 : (s == 1 ? 1 : (s == 2 ? 2 : (s == 3 ? 5 : (s == 4 ? 6 : 7))));
+                int pi = switchPiers[s];
                 Vector3 pierPos = verts[pi];
                 Vector3 inward = (rotC - pierPos).normalized;
-                Vector3 lPos = pierPos + inward * 2.4f + Vector3.up * 4.6f;
-                Vector3 swPos = pierPos + inward * 0.56f + Vector3.up * 1.45f;
-                Quaternion swRot = Quaternion.LookRotation(inward, Vector3.up);
-                ctx.allSwitches.Add(BuildAct4ZoneAndSwitch($"Obs Sector {s + 1}", ctx.zones, ctx.switches,
-                    new[] { lPos }, Act4MountStyle.LightPole, 0f, swPos, swRot,
-                    s % 2 == 0 ? cold : day, 34f, 15f));
+                Vector3 standPos = pierPos + inward * 3.2f;
+                standPos.y = 0f;
+                float standYaw = Mathf.Atan2(inward.x, inward.z) * Mathf.Rad2Deg;
+                Vector3 lPos = pierPos + inward * 5.2f + Vector3.up * 5.6f;
+                ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch($"Obs Pier {s + 1}", ctx.zones, ctx.switches,
+                    new[] { lPos }, Act4MountStyle.LightPole, 0f, standPos, standYaw,
+                    s % 2 == 0 ? cold : day, 62f, 28f, 142f, beamHeight: 15f));
             }
 
-            ctx.allVents.Add(BuildFogVent("FogVent_F15_Vest", ctx.vents, new Vector3(-11.0f, 2.1f, -9.34f), Quaternion.identity, wideWarningSignage: true));
-            ctx.allVents.Add(BuildFogVent("FogVent_F15_East", ctx.vents, new Vector3(rotC.x + 4.35f, 0.9f, rotC.z), Quaternion.Euler(0f, 90f, 0f), wideWarningSignage: true));
-
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F15_Elevator", ctx.signs, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F15_Neck", ctx.signs, new Vector3(-7.7f, 3.2f, -3.5f), Quaternion.Euler(0f, 90f, 0f)));
-
-            CreateAct4DayShaft(env, "DayShaft_F15_Oculus", oculus + new Vector3(6f, 4f, -3f), rotC, ArtPalette.Act4SunbeamWarm, 28f, 34f, 34f);
+            CreateAct4DayShaft(env, "DayShaft_F15_Oculus", oculus + new Vector3(9f, 6f, -4f), rotC, ArtPalette.Act4SunbeamWarm, 48f, 58f, 42f);
 
             UseAct1Theme();
             return ctx.Finish($"{PrefabDir}/Floor_15.prefab");
         }
 
         // =========================================================================
-        // FLOOR 16 (Act 4 — Option B, Idea #1): VERTIGO SCAFFOLDING (9 sw)
-        // TRUE open-air multi-tower skyscraper ledges & narrow steel-grating skybridges
-        // spanning a deep 16m chasm — NO flat solid box floor!
+        // FLOOR 16 (Act 4 — Option B, Idea #1): VERTIGO SCAFFOLDING (76m x 62m, 4 sw)
+        // THREE soaring brutalist skyscraper ledges suspended over a 24m abyss,
+        // joined by long 20m steel-grating skybridges & sweeping yellow tower cranes!
         // =========================================================================
         private static GameObject BuildAndSaveFloor16Prefab()
         {
-            UseAct4Theme(5.5f);
+            UseAct4Theme(6.0f);
             var ctx = CreateFloorCtx("Floor_16_Layout");
             var env = ctx.env;
 
-            // Deep chasm backdrop floor far below (Y = -16m) so peering over the skybridge rails drops your stomach!
-            CreateBox("Deco_AbyssBottom", env, new Vector3(6f, -16f, 0f), new Vector3(54f, 0.4f, 44f), _matAct4Dark, collider: false, castShadows: false);
+            // Large-scale Exit-Room-style repeating Abyss Atrium Shaft + dense cloud/smoke sea far below!
+            BuildLargeExitStyleAbyssShaft(env, "Act4_AbyssShaft_F16", new Vector3(24f, 0f, 0f), innerW: 96f, innerD: 74f, topY: -2.0f, tiers: 24, isDusk: false);
+            // Detached deep chasm filler slabs disabled (not deleted)
+            var ds1 = CreateBox("Deco_DeepSpan_1", env, new Vector3(8f, -19f, -1f), new Vector3(24f, 0.55f, 3.2f), _matAct4Steel, collider: false, castShadows: false);
+            ds1.SetActive(false);
+            var ds2 = CreateBox("Deco_DeepSpan_2", env, new Vector3(42f, -27f, -1f), new Vector3(22f, 0.55f, 3.2f), _matAct4Rust, collider: false, castShadows: false);
+            ds2.SetActive(false);
+            var ds3 = CreateBox("Deco_DeepSpan_3", env, new Vector3(24f, -40f, 0f), new Vector3(68f, 0.80f, 4.0f), _matAct4ConcreteDark, collider: false, castShadows: false);
+            ds3.SetActive(false);
+            BuildAbyssHazeLayers(env, new Vector3(24f, 0f, 0f), 280f, 280f, isDusk: false);
 
-            // 1. Tower West (Elevator Core Ledge): X = -14.12..-2.5, Z = -10..+8
-            CreateBox("FloorSlab_TowerW", env, new Vector3(-8.31f, -0.15f, -1f), new Vector3(11.62f, 0.3f, 18f), _matAct4FloorDark);
-            CreateBox("Deco_TowerW_Shaft", env, new Vector3(-8.31f, -8.2f, -1f), new Vector3(11.2f, 16f, 17.6f), _matAct4SkylineDayNear, collider: false, castShadows: false);
-            BuildWestElevatorAnchorWall(env, -10f, 8f, 5.2f, false);
-            BuildAct4Rail(env, "Rail_TW_S", new Vector3(-13.9f, 0f, -9.8f), new Vector3(-2.7f, 0f, -9.8f), 0f);
-            BuildAct4Rail(env, "Rail_TW_N", new Vector3(-13.9f, 0f, 7.8f), new Vector3(-2.7f, 0f, 7.8f), 0f);
-            // West East-edge split around North & South skybridge exits (Z=-6..-3.2 and Z=+2.5..+5.5)
-            BuildAct4Rail(env, "Rail_TW_ES", new Vector3(-2.6f, 0f, -9.8f), new Vector3(-2.6f, 0f, -7.2f), 0f);
-            BuildAct4Rail(env, "Rail_TW_EM", new Vector3(-2.6f, 0f, -3.6f), new Vector3(-2.6f, 0f, 2.2f), 0f);
-            BuildAct4Rail(env, "Rail_TW_EN", new Vector3(-2.6f, 0f, 5.8f), new Vector3(-2.6f, 0f, 7.8f), 0f);
+            // 1. Tower West (Elevator Core Ledge): X = -14.12..-2, Z = -12..+10 — open-air standalone pylon + deep tower shaft into fog!
+            CreateBox("FloorSlab_TowerW", env, new Vector3(-8.06f, -0.15f, -1f), new Vector3(12.12f, 0.3f, 22f), _matAct4FloorDark);
+            CreateBox("Deco_TowerW_Shaft", env, new Vector3(-8.06f, -55.2f, -1f), new Vector3(11.52f, 110f, 21.4f), _matAct4SkylineDayNear, collider: false, castShadows: false);
+            BuildStandaloneElevatorCore(env, _matAct4Concrete, -12f, 10f, railOpenWestEdge: true);
+            BuildAct4Rail(env, "Rail_TW_S", new Vector3(-13.9f, 0f, -11.8f), new Vector3(-2.1f, 0f, -11.8f), 0f);
+            BuildAct4Rail(env, "Rail_TW_N", new Vector3(-13.9f, 0f, 9.8f), new Vector3(-2.1f, 0f, 9.8f), 0f);
+            BuildAct4Rail(env, "Rail_TW_ES", new Vector3(-2.1f, 0f, -11.8f), new Vector3(-2.1f, 0f, -8.2f), 0f);
+            BuildAct4Rail(env, "Rail_TW_EM", new Vector3(-2.1f, 0f, -4.4f), new Vector3(-2.1f, 0f, 2.4f), 0f);
+            BuildAct4Rail(env, "Rail_TW_EN", new Vector3(-2.1f, 0f, 6.2f), new Vector3(-2.1f, 0f, 9.8f), 0f);
 
-            // 2. Tower East Main Deck: X = 12..25, Z = -13..+13
-            CreateBox("FloorSlab_TowerE", env, new Vector3(18.5f, -0.15f, 0f), new Vector3(13f, 0.3f, 26f), _matAct4Floor);
-            CreateBox("Deco_TowerE_Shaft", env, new Vector3(18.5f, -8.2f, 0f), new Vector3(12.6f, 16f, 25.6f), _matAct4SkylineDayNear, collider: false, castShadows: false);
-            BuildAct4Rail(env, "Rail_TE_E", new Vector3(24.8f, 0f, -12.8f), new Vector3(24.8f, 0f, 12.8f), 0f);
-            BuildAct4Rail(env, "Rail_TE_S", new Vector3(12.2f, 0f, -12.8f), new Vector3(24.8f, 0f, -12.8f), 0f);
-            BuildAct4Rail(env, "Rail_TE_N", new Vector3(12.2f, 0f, 12.8f), new Vector3(24.8f, 0f, 12.8f), 0f);
-            BuildAct4Rail(env, "Rail_TE_WS", new Vector3(12.2f, 0f, -12.8f), new Vector3(12.2f, 0f, -7.2f), 0f);
-            BuildAct4Rail(env, "Rail_TE_WM", new Vector3(12.2f, 0f, -3.6f), new Vector3(12.2f, 0f, 2.2f), 0f);
-            BuildAct4Rail(env, "Rail_TE_WN", new Vector3(12.2f, 0f, 5.8f), new Vector3(12.2f, 0f, 12.8f), 0f);
+            // 2. Central Sky-Island Platform: X = 18..34, Z = -14..+14
+            CreateBox("FloorSlab_TowerMid", env, new Vector3(26f, -0.15f, 0f), new Vector3(16f, 0.3f, 28f), _matAct4Floor);
+            CreateBox("Deco_TowerMid_Shaft", env, new Vector3(26f, -55.2f, 0f), new Vector3(15.4f, 110f, 27.4f), _matAct4SkylineDayNear, collider: false, castShadows: false);
+            BuildAct4Rail(env, "Rail_TM_S", new Vector3(18.2f, 0f, -13.8f), new Vector3(33.8f, 0f, -13.8f), 0f);
+            BuildAct4Rail(env, "Rail_TM_N", new Vector3(18.2f, 0f, 13.8f), new Vector3(33.8f, 0f, 13.8f), 0f);
+            BuildAct4Rail(env, "Rail_TM_WS", new Vector3(18.2f, 0f, -13.8f), new Vector3(18.2f, 0f, -8.2f), 0f);
+            BuildAct4Rail(env, "Rail_TM_WM", new Vector3(18.2f, 0f, -4.4f), new Vector3(18.2f, 0f, 2.4f), 0f);
+            BuildAct4Rail(env, "Rail_TM_WN", new Vector3(18.2f, 0f, 6.2f), new Vector3(18.2f, 0f, 13.8f), 0f);
+            BuildAct4Rail(env, "Rail_TM_ES", new Vector3(33.8f, 0f, -13.8f), new Vector3(33.8f, 0f, -8.2f), 0f);
+            BuildAct4Rail(env, "Rail_TM_EM", new Vector3(33.8f, 0f, -4.4f), new Vector3(33.8f, 0f, 2.4f), 0f);
+            BuildAct4Rail(env, "Rail_TM_EN", new Vector3(33.8f, 0f, 6.2f), new Vector3(33.8f, 0f, 13.8f), 0f);
 
-            // 3. Narrow Steel-Grating Skybridges spanning the 14.5m open abyss! (Y = 0.0m -> fog floods cleanly across!)
-            // South Skybridge (Z = -7.2..-3.6, 3.6m wide!)
-            CreateBox("FloorSlab_BridgeS", env, new Vector3(4.75f, -0.10f, -5.4f), new Vector3(14.7f, 0.20f, 3.6f), _matAct4Grating);
-            BuildAct4Rail(env, "Rail_BS_S", new Vector3(-2.6f, 0f, -7.1f), new Vector3(12.2f, 0f, -7.1f), 0f);
-            BuildAct4Rail(env, "Rail_BS_N", new Vector3(-2.6f, 0f, -3.7f), new Vector3(12.2f, 0f, -3.7f), 0f);
-            // Underside steel truss struts plunging down to chasm walls
-            BuildAct4Beam("Deco_TrussBS_A", env, new Vector3(-2.5f, -6f, -5.4f), new Vector3(4.75f, -0.2f, -5.4f), 0.35f, _matAct4Steel);
-            BuildAct4Beam("Deco_TrussBS_B", env, new Vector3(12.0f, -6f, -5.4f), new Vector3(4.75f, -0.2f, -5.4f), 0.35f, _matAct4Steel);
+            // 3. East Megastructure Deck: X = 50..62, Z = -22..+22
+            CreateBox("FloorSlab_TowerE", env, new Vector3(56f, -0.15f, 0f), new Vector3(12f, 0.3f, 44f), _matAct4Floor);
+            CreateBox("Deco_TowerE_Shaft", env, new Vector3(56f, -55.2f, 0f), new Vector3(11.4f, 110f, 43.4f), _matAct4SkylineDayNear, collider: false, castShadows: false);
+            BuildAct4Rail(env, "Rail_TE_E", new Vector3(61.8f, 0f, -21.8f), new Vector3(61.8f, 0f, 21.8f), 0f);
+            BuildAct4Rail(env, "Rail_TE_S", new Vector3(50.2f, 0f, -21.8f), new Vector3(61.8f, 0f, -21.8f), 0f);
+            BuildAct4Rail(env, "Rail_TE_N", new Vector3(50.2f, 0f, 21.8f), new Vector3(61.8f, 0f, 21.8f), 0f);
+            BuildAct4Rail(env, "Rail_TE_WS", new Vector3(50.2f, 0f, -21.8f), new Vector3(50.2f, 0f, -8.2f), 0f);
+            BuildAct4Rail(env, "Rail_TE_WM", new Vector3(50.2f, 0f, -4.4f), new Vector3(50.2f, 0f, 2.4f), 0f);
+            BuildAct4Rail(env, "Rail_TE_WN", new Vector3(50.2f, 0f, 6.2f), new Vector3(50.2f, 0f, 21.8f), 0f);
 
-            // North Skybridge (Z = +2.2..+5.8, 3.6m wide!)
-            CreateBox("FloorSlab_BridgeN", env, new Vector3(4.75f, -0.10f, 4.0f), new Vector3(14.7f, 0.20f, 3.6f), _matAct4Grating);
-            BuildAct4Rail(env, "Rail_BN_S", new Vector3(-2.6f, 0f, 2.3f), new Vector3(12.2f, 0f, 2.3f), 0f);
-            BuildAct4Rail(env, "Rail_BN_N", new Vector3(-2.6f, 0f, 5.7f), new Vector3(12.2f, 0f, 5.7f), 0f);
-            BuildAct4Beam("Deco_TrussBN_A", env, new Vector3(-2.5f, -6f, 4.0f), new Vector3(4.75f, -0.2f, 4.0f), 0.35f, _matAct4Steel);
-            BuildAct4Beam("Deco_TrussBN_B", env, new Vector3(12.0f, -6f, 4.0f), new Vector3(4.75f, -0.2f, 4.0f), 0.35f, _matAct4Steel);
+            // Single sturdy cantilever brace per bridge anchored solidly inside the middle building (Deco_TowerMid_Shaft, X=18.3..33.7)!
+            CreateBox("FloorSlab_BridgeWS", env, new Vector3(8f, -0.10f, -6.3f), new Vector3(20.2f, 0.20f, 3.8f), _matAct4Grating);
+            BuildAct4Rail(env, "Rail_BWS_S", new Vector3(-2.1f, 0f, -8.1f), new Vector3(18.2f, 0f, -8.1f), 0f);
+            BuildAct4Rail(env, "Rail_BWS_N", new Vector3(-2.1f, 0f, -4.5f), new Vector3(18.2f, 0f, -4.5f), 0f);
+            BuildAct4Beam("Deco_TrussBWS_B", env, new Vector3(18.8f, -8.5f, -6.3f), new Vector3(5.0f, -0.2f, -6.3f), 0.48f, _matAct4Steel);
 
-            // 4. Optional Elevated Construction Scaffold Deck on Tower East (Y = 1.8m, gentle 18.4° wide steel ramps!)
-            CreateBox("FloorSlab_ScafUpper", env, new Vector3(18.5f, 1.72f, 0f), new Vector3(6.2f, 0.16f, 8.6f), _matAct4Grating);
-            CreateBox("Deco_ScafLeg_SW", env, new Vector3(15.6f, 0.85f, -4.1f), new Vector3(0.18f, 1.7f, 0.18f), _matAct4Steel, collider: false);
-            CreateBox("Deco_ScafLeg_SE", env, new Vector3(21.4f, 0.85f, -4.1f), new Vector3(0.18f, 1.7f, 0.18f), _matAct4Steel, collider: false);
-            CreateBox("Deco_ScafLeg_NW", env, new Vector3(15.6f, 0.85f, 4.1f), new Vector3(0.18f, 1.7f, 0.18f), _matAct4Steel, collider: false);
-            CreateBox("Deco_ScafLeg_NE", env, new Vector3(21.4f, 0.85f, 4.1f), new Vector3(0.18f, 1.7f, 0.18f), _matAct4Steel, collider: false);
-            BuildAct4Ramp(ctx.props, "Ramp_ScafS", new Vector3(18.5f, 0f, -9.8f), new Vector3(18.5f, 1.8f, -4.3f), 2.4f, _matAct4Grating);
-            BuildAct4Ramp(ctx.props, "Ramp_ScafN", new Vector3(18.5f, 0f, 9.8f), new Vector3(18.5f, 1.8f, 4.3f), 2.4f, _matAct4Grating);
-            BuildAct4Rail(env, "Rail_ScafW", new Vector3(15.5f, 1.8f, -4.2f), new Vector3(15.5f, 1.8f, 4.2f), 1.8f);
-            BuildAct4Rail(env, "Rail_ScafE", new Vector3(21.5f, 1.8f, -4.2f), new Vector3(21.5f, 1.8f, 4.2f), 1.8f);
+            CreateBox("FloorSlab_BridgeWN", env, new Vector3(8f, -0.10f, 4.3f), new Vector3(20.2f, 0.20f, 3.8f), _matAct4Grating);
+            BuildAct4Rail(env, "Rail_BWN_S", new Vector3(-2.1f, 0f, 2.5f), new Vector3(18.2f, 0f, 2.5f), 0f);
+            BuildAct4Rail(env, "Rail_BWN_N", new Vector3(-2.1f, 0f, 6.1f), new Vector3(18.2f, 0f, 6.1f), 0f);
+            BuildAct4Beam("Deco_TrussBWN_B", env, new Vector3(18.8f, -8.5f, 4.3f), new Vector3(5.0f, -0.2f, 4.3f), 0.48f, _matAct4Steel);
 
-            // Construction Props (I-beams, orange hanging tarp, safety barriers, towering yellow Tower Crane overhead!)
-            CreateBox("Deco_IBeamStack_1", ctx.props, new Vector3(-6.2f, 0.22f, 5.2f), new Vector3(4.2f, 0.36f, 0.50f), _matAct4Rust);
-            CreateBox("Deco_IBeamStack_2", ctx.props, new Vector3(14.0f, 0.22f, -9.8f), new Vector3(3.0f, 0.36f, 0.50f), _matAct4Steel);
-            CreateBox("Deco_Tarp_Frame", env, new Vector3(24.7f, 2.7f, -4.0f), new Vector3(0.10f, 3.8f, 5.4f), _matAct4TarpOrange, collider: false, castShadows: true);
+            CreateBox("FloorSlab_BridgeES", env, new Vector3(42f, -0.10f, -6.3f), new Vector3(16.2f, 0.20f, 3.8f), _matAct4Grating);
+            BuildAct4Rail(env, "Rail_BES_S", new Vector3(33.8f, 0f, -8.1f), new Vector3(50.2f, 0f, -8.1f), 0f);
+            BuildAct4Rail(env, "Rail_BES_N", new Vector3(33.8f, 0f, -4.5f), new Vector3(50.2f, 0f, -4.5f), 0f);
+            BuildAct4Beam("Deco_TrussBES_A", env, new Vector3(33.2f, -7.5f, -6.3f), new Vector3(45.0f, -0.2f, -6.3f), 0.44f, _matAct4Steel);
+
+            CreateBox("FloorSlab_BridgeEN", env, new Vector3(42f, -0.10f, 4.3f), new Vector3(16.2f, 0.20f, 3.8f), _matAct4Grating);
+            BuildAct4Rail(env, "Rail_BEN_S", new Vector3(33.8f, 0f, 2.5f), new Vector3(50.2f, 0f, 2.5f), 0f);
+            BuildAct4Rail(env, "Rail_BEN_N", new Vector3(33.8f, 0f, 6.1f), new Vector3(50.2f, 0f, 6.1f), 0f);
+            BuildAct4Beam("Deco_TrussBEN_A", env, new Vector3(33.2f, -7.5f, 4.3f), new Vector3(45.0f, -0.2f, 4.3f), 0.44f, _matAct4Steel);
+
+            // Sweeping Blender Open-Lattice Yellow Tower Cranes with full mast extensions descending cleanly to Y = -110m!
+            if (_mdlTowerCrane != null)
+            {
+                Vector3 c1Pos = new Vector3(9f, -16f, 22f);
+                Quaternion c1Rot = Quaternion.Euler(0f, -18f, 0f);
+                SpawnAct4Model(_mdlTowerCrane, "Deco_TowerCrane_1", env, c1Pos, c1Rot, 1.25f, collider: false, castShadows: false);
+                BuildCraneMastExtension(env, "Deco_TowerCrane_1_ExtMast", c1Pos, c1Rot, 1.25f, -110f);
+
+                Vector3 c2Pos = new Vector3(43f, -22f, -20f);
+                Quaternion c2Rot = Quaternion.Euler(0f, 152f, 0f);
+                SpawnAct4Model(_mdlTowerCrane, "Deco_TowerCrane_2", env, c2Pos, c2Rot, 1.15f, collider: false, castShadows: false);
+                BuildCraneMastExtension(env, "Deco_TowerCrane_2_ExtMast", c2Pos, c2Rot, 1.15f, -110f);
+            }
+            else
+            {
+                CreateBox("Deco_CraneMast_1", env, new Vector3(8f, 8f, 21f), new Vector3(2.0f, 60f, 2.0f), _matAct4CraneYellow, collider: false, castShadows: false);
+                CreateBox("Deco_CraneJib_1", env, new Vector3(18f, 37.5f, 21f), new Vector3(44f, 1.3f, 1.3f), _matAct4CraneYellow, collider: false, castShadows: false);
+            }
+            // Grounded steel support frame anchoring the site windscreen tarp straight into FloorSlab_TowerE
+            CreateBox("Deco_Tarp_Frame", env, new Vector3(61.5f, 3.0f, -12.0f), new Vector3(0.12f, 4.8f, 8.2f), _matAct4TarpOrange, collider: false, castShadows: true);
+            CreateBox("Deco_Tarp_Post_0", env, new Vector3(61.5f, 2.78f, -16.1f), new Vector3(0.18f, 5.56f, 0.18f), _matAct4Steel, collider: false, castShadows: true);
+            CreateBox("Deco_Tarp_Post_1", env, new Vector3(61.5f, 2.78f, -12.0f), new Vector3(0.18f, 5.56f, 0.18f), _matAct4Steel, collider: false, castShadows: true);
+            CreateBox("Deco_Tarp_Post_2", env, new Vector3(61.5f, 2.78f, -7.9f), new Vector3(0.18f, 5.56f, 0.18f), _matAct4Steel, collider: false, castShadows: true);
+            CreateBox("Deco_Tarp_RailTop", env, new Vector3(61.5f, 5.45f, -12.0f), new Vector3(0.16f, 0.14f, 8.38f), _matAct4Steel, collider: false, castShadows: true);
+            CreateBox("Deco_Tarp_RailBot", env, new Vector3(61.5f, 0.58f, -12.0f), new Vector3(0.16f, 0.14f, 8.38f), _matAct4Steel, collider: false, castShadows: true);
+            CreateBox("Deco_IBeamStack_1", ctx.props, new Vector3(-6.2f, 0.22f, 5.2f), new Vector3(4.6f, 0.36f, 0.56f), _matAct4Rust);
             CreateBox("Deco_Barrier_1", ctx.props, new Vector3(-4.2f, 0.45f, -1.0f), new Vector3(0.45f, 0.90f, 2.4f), _matAct4Hazard);
-            // Sweeping Yellow Tower Crane rising from the chasm!
-            CreateBox("Deco_CraneMast", env, new Vector3(4.5f, 6.0f, 16.5f), new Vector3(1.6f, 44f, 1.6f), _matAct4CraneYellow, collider: false, castShadows: false);
-            CreateBox("Deco_CraneJib", env, new Vector3(10.5f, 27.6f, 16.5f), new Vector3(34f, 1.1f, 1.1f), _matAct4CraneYellow, collider: false, castShadows: false);
-            BuildAct4Beam("Deco_CraneCable", env, new Vector3(22f, 27.2f, 16.5f), new Vector3(22f, 10.5f, 16.5f), 0.06f, _matAct4Steel, false, false);
-            SpawnMannequin("F16_Mannequin_Upper", ctx.props, new Vector3(16.6f, 1.8f, 1.2f), -90f, 0);
+            SpawnMannequin("F16_Mannequin_East", ctx.props, new Vector3(56.0f, 0f, 14.0f), 180f, 0);
 
-            // Solid switch posts placed safely along rails (clear center skybridge walkways!)
-            BuildAct4SwitchPost(ctx.props, "Post_TW_N", new Vector3(-5.5f, 0f, 6.8f));
-            BuildAct4SwitchPost(ctx.props, "Post_BS", new Vector3(4.75f, 0f, -6.78f), 1.95f, Quaternion.identity);
-            BuildAct4SwitchPost(ctx.props, "Post_BN", new Vector3(4.75f, 0f, 5.38f), 1.95f, Quaternion.Euler(0f, 180f, 0f));
-            BuildAct4SwitchPost(ctx.props, "Post_TE_S", new Vector3(23.8f, 0f, -9.8f));
-            BuildAct4SwitchPost(ctx.props, "Post_TE_N", new Vector3(23.8f, 0f, 9.8f));
-            BuildAct4SwitchPost(ctx.props, "Post_Scaf_Center", new Vector3(18.5f, 1.8f, 0.0f));
-            BuildAct4SwitchPost(ctx.props, "Post_TE_Mid", new Vector3(13.2f, 0f, -0.8f));
+            AddAct4SkyDomeAndCity(env, "day", new Vector3(24f, 0f, 0f), innerR: 66f, outerR: 98f, seed: 1616);
 
-            AddAct4SkyDomeAndCity(env, "day", new Vector3(6f, 0f, 0f), innerR: 42f, outerR: 66f, seed: 1616);
-
-            // 9 Grounded Switches & Pole/Sconce Lights!
+            // ONLY 4 far-flung Standing Switches with vertical lightbeams across the 3 sky-islands!
+            // Outdoor sunlit floor: ZERO fog vents & vent blocks, daylight persists bright when lamps flip OFF.
             Color day = ArtPalette.Act4LightDaylight;
             Color cold = ArtPalette.Act4LightColdSky;
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("West Plaza", ctx.zones, ctx.switches,
-                new[] { new Vector3(-11.0f, 4.4f, -3.5f), new Vector3(-11.0f, 4.4f, 4.0f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(-13.82f, 1.45f, 4.8f), Quaternion.Euler(0f, 90f, 0f), day, 26f, 12f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("West North Rail", ctx.zones, ctx.switches,
-                new[] { new Vector3(-5.0f, 4.4f, 4.8f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(-5.5f, 1.45f, 6.50f), Quaternion.Euler(0f, 180f, 0f), cold, 24f, 12f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("South Skybridge", ctx.zones, ctx.switches,
-                new[] { new Vector3(1.5f, 3.8f, -6.78f), new Vector3(8.5f, 3.8f, -6.78f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(4.75f, 1.45f, -6.62f), Quaternion.identity, day, 26f, 12f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("North Skybridge", ctx.zones, ctx.switches,
-                new[] { new Vector3(1.5f, 3.8f, 5.38f), new Vector3(8.5f, 3.8f, 5.38f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(4.75f, 1.45f, 5.22f), Quaternion.Euler(0f, 180f, 0f), cold, 26f, 12f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("East South Deck", ctx.zones, ctx.switches,
-                new[] { new Vector3(16.0f, 4.5f, -10.5f), new Vector3(21.5f, 4.5f, -10.5f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(23.66f, 1.45f, -9.8f), Quaternion.Euler(0f, -90f, 0f), day, 26f, 12f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("East North Deck", ctx.zones, ctx.switches,
-                new[] { new Vector3(16.0f, 4.5f, 10.5f), new Vector3(21.5f, 4.5f, 10.5f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(23.66f, 1.45f, 9.8f), Quaternion.Euler(0f, -90f, 0f), cold, 26f, 12f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Upper Scaffold", ctx.zones, ctx.switches,
-                new[] { new Vector3(18.5f, 5.2f, -2.5f), new Vector3(18.5f, 5.2f, 2.5f) },
-                Act4MountStyle.LightPole, 1.8f, new Vector3(18.36f, 3.25f, 0.0f), Quaternion.Euler(0f, -90f, 0f), day, 24f, 11f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("East Inner Edge", ctx.zones, ctx.switches,
-                new[] { new Vector3(13.8f, 4.4f, -1.0f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(13.34f, 1.45f, -0.8f), Quaternion.Euler(0f, 90f, 0f), day, 22f, 11f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("West Wall Sconce", ctx.zones, ctx.switches,
-                new[] { new Vector3(-13.8f, 2.8f, 0.8f) },
-                Act4MountStyle.WallSconce, 0f, new Vector3(-13.82f, 1.45f, -0.6f), Quaternion.Euler(0f, 90f, 0f), cold, 24f, 12f, 120f, wallMountNormal: Vector3.right));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("West Ledge", ctx.zones, ctx.switches,
+                new[] { new Vector3(-9.5f, 4.8f, -3.5f), new Vector3(-9.5f, 4.8f, 4.5f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(-10.2f, 0f, 6.2f), 180f, day, 46f, 22f, 142f, beamHeight: 12f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("Central South", ctx.zones, ctx.switches,
+                new[] { new Vector3(26.0f, 5.2f, -6.5f), new Vector3(8.0f, 4.2f, -7.82f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(26.0f, 0f, -11.5f), 0f, cold, 50f, 24f, 142f, beamHeight: 15f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("Central North", ctx.zones, ctx.switches,
+                new[] { new Vector3(26.0f, 5.2f, 6.5f), new Vector3(8.0f, 4.2f, 5.82f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(26.0f, 0f, 11.5f), 180f, day, 50f, 24f, 142f, beamHeight: 15f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("East Deck", ctx.zones, ctx.switches,
+                new[] { new Vector3(56.0f, 5.2f, -10.0f), new Vector3(56.0f, 5.2f, 10.0f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(58.0f, 0f, 0.0f), -90f, cold, 56f, 26f, 142f, beamHeight: 16f));
 
-            ctx.allVents.Add(BuildFogVent("FogVent_F16_East", ctx.vents, new Vector3(23.9f, 2.0f, 0.0f), Quaternion.Euler(0f, -90f, 0f), wideWarningSignage: true));
-            ctx.allVents.Add(BuildFogVent("FogVent_F16_South", ctx.vents, new Vector3(-9.0f, 2.0f, -9.84f), Quaternion.identity, wideWarningSignage: true));
-
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F16_Elevator", ctx.signs, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F16_BS", ctx.signs, new Vector3(-2.6f, 3.10f, -5.4f), Quaternion.Euler(0f, -90f, 0f)));
-
-            CreateAct4DayShaft(env, "DayShaft_F16", new Vector3(14f, 26f, -8f), new Vector3(4.5f, 0f, 0f), ArtPalette.Act4SunbeamWarm, 22f, 44f, 40f);
+            CreateAct4DayShaft(env, "DayShaft_F16", new Vector3(36f, 36f, -14f), new Vector3(18f, 0f, 0f), ArtPalette.Act4SunbeamWarm, 40f, 68f, 46f);
 
             UseAct1Theme();
             return ctx.Finish($"{PrefabDir}/Floor_16.prefab");
         }
 
         // =========================================================================
-        // FLOOR 17 (Act 4 — Option A): THE TURBINE HALL (46m x 22m x 14m, 10 sw)
-        // Colossal hydroelectric power-plant cathedral: 4 detailed turbine generators,
-        // full-length North steel catwalk mezzanine, yellow gantry crane, South clerestory,
-        // East glass Control Room!
+        // FLOOR 17 (Act 4 — Option A): THE TURBINE HALL (84m x 38m x 18m, 5 sw)
+        // Colossal hydroelectric liminal cathedral: 6 massive generator drums,
+        // 70m North grating catwalk reaching Wall_East, glass Control Gallery!
         // =========================================================================
         private static GameObject BuildAndSaveFloor17Prefab()
         {
-            UseAct4Theme(14.0f);
+            UseAct4Theme(18.0f);
             var ctx = CreateFloorCtx("Floor_17_Layout");
             var env = ctx.env;
 
-            // Long dramatic 46.12m x 22m cathedral hall (X = -14.12..+32, Z = -10..+12)
-            CreateBox("FloorSlab", env, new Vector3(8.94f, -0.1f, 1f), new Vector3(46.12f, 0.2f, 22f), _matAct4FloorDark);
-            CreateBox("CeilingSlab", env, new Vector3(8.94f, 14.1f, 1f), new Vector3(46.12f, 0.2f, 22f), _matAct4ConcreteDark);
-            BuildWestElevatorAnchorWall(env, -10f, 12f, 14.0f, false, _matAct4ConcreteDark);
-            CreateWallSegment("Wall_East", env, -10f, 12f, 32f, false, wallOverride: _matAct4ConcreteDark);
-            CreateWallSegment("Wall_North", env, -14.125f, 32.125f, 12f, true, wallOverride: _matAct4ConcreteDark);
+            // Huge 84.12m x 38m cathedral hall (X = -14.12..+70, Z = -18..+20)
+            CreateBox("FloorSlab", env, new Vector3(27.94f, -0.1f, 1f), new Vector3(84.12f, 0.2f, 38f), _matAct4FloorDark);
+            CreateBox("CeilingSlab", env, new Vector3(27.94f, 18.1f, 1f), new Vector3(84.12f, 0.2f, 38f), _matAct4ConcreteDark);
+            BuildWestElevatorAnchorWall(env, -18f, 20f, 18.0f, false, _matAct4ConcreteDark);
+            CreateWallSegment("Wall_East", env, -18f, 20f, 70f, false, wallOverride: _matAct4ConcreteDark);
+            CreateWallSegment("Wall_North", env, -14.125f, 70.125f, 20f, true, wallOverride: _matAct4ConcreteDark);
 
-            // South wall with high Clerestory daylight window band (Y = 10..13m!)
-            CreateBox("Wall_South_Low", env, new Vector3(8.94f, 5.0f, -10f), new Vector3(46.25f, 10.0f, WallT), _matAct4ConcreteDark);
-            CreateBox("Wall_South_Top", env, new Vector3(8.94f, 13.5f, -10f), new Vector3(46.25f, 1.0f, WallT), _matAct4ConcreteDark);
-            CreateBox("Clerestory_Glass", env, new Vector3(8.94f, 11.5f, -10f), new Vector3(45.6f, 3.0f, 0.08f), _matAct4DomeGlass, collider: false, castShadows: false);
-            CreateBox("Deco_ClerestorySky", env, new Vector3(8.94f, 11.5f, -10.5f), new Vector3(46.0f, 3.6f, 0.1f), _matAct4SkyDay, collider: false, castShadows: false);
-            for (int m = 0; m < 8; m++)
-                CreateBox($"Deco_ClerestoryMul_{m}", env, new Vector3(-9f + m * 5.2f, 11.5f, -10f), new Vector3(0.24f, 3.0f, 0.26f), _matAct4Steel, collider: false, castShadows: true);
+            // Tall South Clerestory Daylight Window Band (Y = 12..16.5m)
+            CreateBox("Wall_South_Low", env, new Vector3(27.94f, 6.0f, -18f), new Vector3(84.25f, 12.0f, WallT), _matAct4ConcreteDark);
+            CreateBox("Wall_South_Top", env, new Vector3(27.94f, 17.25f, -18f), new Vector3(84.25f, 1.5f, WallT), _matAct4ConcreteDark);
+            CreateBox("Clerestory_Glass", env, new Vector3(27.94f, 14.25f, -18f), new Vector3(83.6f, 4.5f, 0.08f), _matAct4DomeGlass, collider: false, castShadows: false);
+            CreateBox("Deco_ClerestorySky", env, new Vector3(27.94f, 14.25f, -18.5f), new Vector3(84.2f, 5.2f, 0.1f), _matAct4SkyDay, collider: false, castShadows: false);
+            for (int m = 0; m < 10; m++)
+                CreateBox($"Deco_ClerestoryMul_{m}", env, new Vector3(-8f + m * 8.2f, 14.25f, -18f), new Vector3(0.32f, 4.5f, 0.36f), _matAct4Steel, collider: false, castShadows: true);
 
-            // Industrial Roof Trusses spanning Z=-10..+12 + Overhead Yellow Gantry Crane at Y=9.6m!
-            for (int t = 0; t < 7; t++)
+            // Roof Trusses & Sweeping Yellow Overhead Gantry Crane (Y = 12.6m)
+            for (int t = 0; t < 9; t++)
+                CreateBox($"Deco_RoofTruss_{t}", env, new Vector3(-8f + t * 9.2f, 16.4f, 1f), new Vector3(0.55f, 0.90f, 37.8f), _matAct4Steel, collider: false, castShadows: true);
+            CreateBox("Deco_CraneRail_S", env, new Vector3(27.94f, 11.8f, -17.0f), new Vector3(83f, 0.50f, 0.6f), _matAct4CraneYellow, collider: false);
+            CreateBox("Deco_CraneRail_N", env, new Vector3(27.94f, 11.8f, 19.0f), new Vector3(83f, 0.50f, 0.6f), _matAct4CraneYellow, collider: false);
+            CreateBox("Deco_CraneBridge_A", env, new Vector3(29.0f, 12.6f, 1f), new Vector3(1.4f, 1.0f, 37.0f), _matAct4CraneYellow, collider: false, castShadows: true);
+            CreateBox("Deco_CraneHook", env, new Vector3(29.0f, 9.4f, -2.0f), new Vector3(0.70f, 0.80f, 0.70f), _matAct4Hazard, collider: false);
+            BuildAct4Beam("Deco_CraneCable", env, new Vector3(29.0f, 12.1f, -2.0f), new Vector3(29.0f, 9.8f, -2.0f), 0.08f, _matAct4Steel, false, false);
+
+            // 6 Staggered Monumental Turbine Generator Drums spaced wide down the 84m cathedral!
+            Vector3[] turbPos =
             {
-                float tx = -9f + t * 6.4f;
-                CreateBox($"Deco_RoofTruss_{t}", env, new Vector3(tx, 12.8f, 1f), new Vector3(0.45f, 0.72f, 21.8f), _matAct4Steel, collider: false, castShadows: true);
-            }
-            CreateBox("Deco_CraneRail_S", env, new Vector3(8.94f, 9.2f, -9.2f), new Vector3(45f, 0.42f, 0.5f), _matAct4CraneYellow, collider: false);
-            CreateBox("Deco_CraneRail_N", env, new Vector3(8.94f, 9.2f, 11.2f), new Vector3(45f, 0.42f, 0.5f), _matAct4CraneYellow, collider: false);
-            CreateBox("Deco_CraneBridge_A", env, new Vector3(11.0f, 9.8f, 1f), new Vector3(1.1f, 0.85f, 21.0f), _matAct4CraneYellow, collider: false, castShadows: true);
-            CreateBox("Deco_CraneHook", env, new Vector3(11.0f, 7.6f, -1.0f), new Vector3(0.55f, 0.65f, 0.55f), _matAct4Hazard, collider: false);
-            BuildAct4Beam("Deco_CraneCable", env, new Vector3(11.0f, 9.4f, -1.0f), new Vector3(11.0f, 7.9f, -1.0f), 0.06f, _matAct4Steel, false, false);
-
-            // 4 Staggered Detailed Turbine Generator Units along the grand nave!
-            Vector3[] turbPos = { new Vector3(-2f, 0f, -2.5f), new Vector3(7f, 0f, 2.5f), new Vector3(16f, 0f, -2.5f), new Vector3(25f, 0f, 2.5f) };
+                new Vector3(0f, 0f, -4.5f), new Vector3(13f, 0f, 4.5f), new Vector3(26f, 0f, -4.5f),
+                new Vector3(39f, 0f, 4.5f), new Vector3(52f, 0f, -4.5f), new Vector3(62f, 0f, 4.5f)
+            };
             for (int i = 0; i < turbPos.Length; i++)
             {
                 Vector3 tp = turbPos[i];
-                // Hazard apron + concrete plinth
-                CreateBox($"TurbineApron_{i}", env, new Vector3(tp.x, 0.015f, tp.z), new Vector3(6.2f, 0.02f, 5.6f), _matAct4Hazard, collider: false, castShadows: false);
-                CreateBox($"TurbinePlinth_{i}", env, new Vector3(tp.x, 0.55f, tp.z), new Vector3(5.4f, 1.1f, 4.8f), _matAct4ConcreteDark);
-                // Main flanged generator barrel + detailed end intake hubs + brass bands + amber slit strip!
-                BuildAct4Cylinder($"TurbineDrum_{i}", env, new Vector3(tp.x, 2.7f, tp.z), 1.65f, 4.6f, Quaternion.Euler(0f, 0f, 90f), i % 2 == 0 ? _matAct4Steel : _matAct4Rust);
-                BuildAct4Cylinder($"TurbineFlangeL_{i}", env, new Vector3(tp.x - 1.5f, 2.7f, tp.z), 1.85f, 0.35f, Quaternion.Euler(0f, 0f, 90f), _matAct4ConcreteDark, collider: false);
-                BuildAct4Cylinder($"TurbineFlangeR_{i}", env, new Vector3(tp.x + 1.5f, 2.7f, tp.z), 1.85f, 0.35f, Quaternion.Euler(0f, 0f, 90f), _matAct4ConcreteDark, collider: false);
-                BuildAct4Cylinder($"TurbineHubW_{i}", env, new Vector3(tp.x - 2.34f, 2.7f, tp.z), 1.15f, 0.22f, Quaternion.Euler(0f, 0f, 90f), _matAct4Dark, collider: false);
-                BuildAct4Cylinder($"TurbineNoseW_{i}", env, new Vector3(tp.x - 2.48f, 2.7f, tp.z), 0.56f, 0.28f, Quaternion.Euler(0f, 0f, 90f), _matAct4Brass, collider: false);
-                BuildAct4Cylinder($"TurbineHubE_{i}", env, new Vector3(tp.x + 2.34f, 2.7f, tp.z), 1.15f, 0.22f, Quaternion.Euler(0f, 0f, 90f), _matAct4Dark, collider: false);
-                CreateBox($"TurbineValveBox_{i}", env, new Vector3(tp.x - 1.8f, 1.8f, tp.z + 1.75f), new Vector3(1.1f, 1.2f, 0.45f), _matAct4FixtureHousing, collider: false);
-                CreateBox($"TurbineStatusBar_{i}", env, new Vector3(tp.x - 1.8f, 2.15f, tp.z + 1.99f), new Vector3(0.75f, 0.14f, 0.05f), _matAct4BeaconAmber, collider: false, castShadows: false);
-                // Overhead arched steam pipe climbing to roof collector manifold
-                BuildAct4Cylinder($"TurbinePipeUp_{i}", env, new Vector3(tp.x, 7.6f, tp.z), 0.42f, 7.8f, Quaternion.identity, _matAct4Steel, collider: false, castShadows: true);
-                CreateBox($"TurbineBeacon_{i}", env, new Vector3(tp.x + 2.3f, 4.2f, tp.z), new Vector3(0.28f, 0.28f, 0.28f), _matAct4BeaconAmber, collider: false, castShadows: false);
+                if (_mdlTurbine != null)
+                {
+                    var tGo = SpawnAct4Model(_mdlTurbine, $"TurbineUnit_{i}", env, tp, Quaternion.Euler(0f, i % 2 == 0 ? 0f : 180f, 0f), 1.0f, collider: false, castShadows: true);
+                    // Clean box collider on plinth/drum (named "Turbine*" so fog wraps organically around curved drums!)
+                    if (tGo != null)
+                    {
+                        var col = tGo.AddComponent<BoxCollider>();
+                        col.center = new Vector3(0f, 2.2f, 0f);
+                        col.size = new Vector3(6.2f, 4.4f, 5.4f);
+                    }
+                    // Continue exhaust riser cleanly up to 18m cathedral roof!
+                    BuildAct4Cylinder($"TurbinePipeTop_{i}", env, new Vector3(tp.x, 16.5f, tp.z), 0.48f, 3.6f, Quaternion.identity, _matAct4Steel, collider: false, castShadows: true);
+                }
+                else
+                {
+                    CreateBox($"TurbinePlinth_{i}", env, new Vector3(tp.x, 0.65f, tp.z), new Vector3(6.4f, 1.3f, 5.8f), _matAct4ConcreteDark);
+                    BuildAct4Cylinder($"TurbineDrum_{i}", env, new Vector3(tp.x, 3.2f, tp.z), 1.95f, 5.4f, Quaternion.Euler(0f, 0f, 90f), i % 2 == 0 ? _matAct4Steel : _matAct4Rust);
+                }
             }
 
-            // Full-length Elevated North Steel-Grating Mezzanine Catwalk (Y = 3.8m, reaches Wall_East X=32!) + Gentle Ramp!
-            CreateBox("FloorSlab_CatwalkN", env, new Vector3(12.75f, 3.72f, 9.6f), new Vector3(38.5f, 0.16f, 3.6f), _matAct4Grating);
-            BuildAct4Ramp(ctx.props, "Ramp_CatwalkW", new Vector3(-12.5f, 0f, 9.6f), new Vector3(-6.5f, 3.8f, 9.6f), 2.4f, _matAct4Grating);
-            BuildAct4Rail(env, "Rail_CatwalkS", new Vector3(-6.5f, 3.8f, 7.9f), new Vector3(31.8f, 3.8f, 7.9f), 3.8f);
-            for (int c = 0; c < 6; c++)
-                CreateBox($"Deco_CatLeg_{c}", env, new Vector3(-4f + c * 6.5f, 1.85f, 8.0f), new Vector3(0.22f, 3.7f, 0.22f), _matAct4Steel, collider: false);
+            // Full-length Elevated North Steel-Grating Catwalk (Y = 4.2m, runs flush to Wall_East X=70!)
+            CreateBox("FloorSlab_CatwalkN", env, new Vector3(31.5f, 4.12f, 17.5f), new Vector3(77.0f, 0.16f, 5.0f), _matAct4Grating);
+            BuildAct4Ramp(ctx.props, "Ramp_CatwalkW", new Vector3(-13.0f, 0f, 17.5f), new Vector3(-7.0f, 4.2f, 17.5f), 2.8f, _matAct4Grating);
+            BuildAct4Rail(env, "Rail_CatwalkS", new Vector3(-7.0f, 4.2f, 15.1f), new Vector3(69.8f, 4.2f, 15.1f), 4.2f);
+            for (int c = 0; c < 9; c++)
+                CreateBox($"Deco_CatLeg_{c}", env, new Vector3(-4f + c * 9.0f, 2.05f, 15.2f), new Vector3(0.26f, 4.1f, 0.26f), _matAct4Steel, collider: false);
 
-            // East Glass Control Gallery Booth (open South entry gap, workstation overlooking turbines, eerie mannequin!)
-            CreateBox("Booth_Wall_W", env, new Vector3(27.0f, 5.2f, 10.65f), new Vector3(0.14f, 2.8f, 1.9f), _matAct4DomeGlass, collider: false, castShadows: false);
-            CreateBox("Deco_BoothFrame_Post", env, new Vector3(27.0f, 5.2f, 9.65f), new Vector3(0.16f, 2.8f, 0.16f), _matAct4Steel, collider: false);
-            CreateBox("Deco_BoothFrame_Top", env, new Vector3(27.0f, 6.6f, 9.6f), new Vector3(0.18f, 0.14f, 3.8f), _matAct4Steel, collider: false);
-            SpawnWorkstation("F17_CtrlDesk_1", ctx.props, new Vector3(29.0f, 3.8f, 10.45f), 180f, withChair: true, includeTower: true);
-            SpawnMannequin("F17_Mannequin_Catwalk", ctx.props, new Vector3(18.0f, 3.8f, 9.2f), 180f, 1);
-            SpawnMannequin("F17_Mannequin_Floor", ctx.props, new Vector3(29.8f, 0f, -6.5f), -65f, 2);
+            // East Glass Control Gallery Booth (open South entry gap!)
+            CreateBox("Booth_Wall_W", env, new Vector3(62.5f, 5.6f, 18.6f), new Vector3(0.14f, 2.8f, 2.6f), _matAct4DomeGlass, collider: false, castShadows: false);
+            CreateBox("Deco_BoothFrame_Post", env, new Vector3(62.5f, 5.6f, 17.25f), new Vector3(0.16f, 2.8f, 0.16f), _matAct4Steel, collider: false);
+            CreateBox("Deco_BoothFrame_Top", env, new Vector3(62.5f, 7.0f, 17.5f), new Vector3(0.18f, 0.14f, 5.0f), _matAct4Steel, collider: false);
+            SpawnWorkstation("F17_CtrlDesk_1", ctx.props, new Vector3(66.0f, 4.2f, 18.6f), 180f, withChair: true, includeTower: true);
+            SpawnMannequin("F17_Mannequin_Catwalk", ctx.props, new Vector3(39.0f, 4.2f, 16.5f), 180f, 1);
+            SpawnMannequin("F17_Mannequin_Floor", ctx.props, new Vector3(65.0f, 0f, -11.5f), -65f, 2);
 
             Color hall = Color.Lerp(ArtPalette.Act4LightDaylight, ArtPalette.Act4LightColdSky, 0.35f);
             Color cold = ArtPalette.Act4LightColdSky;
 
-            // 10 High-Bay Pendants Physically Bolted Beneath Roof Trusses (Y=12.8m!)
-            float[] lx = { -9f, -2.6f, 3.8f, 10.2f, 16.6f, 23.0f, 29.0f };
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Turbine West Entry", ctx.zones, ctx.switches,
-                new[] { new Vector3(-9f, 11.4f, -3.5f), new Vector3(-9f, 11.4f, 4.5f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(-13.82f, 1.45f, 4.5f), Quaternion.Euler(0f, 90f, 0f), hall, 145f, 28f, 142f, fixtureAttachY: 12.6f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Turbine Bay 1", ctx.zones, ctx.switches,
-                new[] { new Vector3(-2.6f, 11.4f, -3.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(-2.0f, 1.45f, -9.82f), Quaternion.identity, hall, 165f, 28f, 142f, fixtureAttachY: 12.6f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Turbine Bay 2", ctx.zones, ctx.switches,
-                new[] { new Vector3(3.8f, 11.4f, 2.5f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(6.5f, 1.45f, -9.82f), Quaternion.identity, hall, 165f, 28f, 142f, fixtureAttachY: 12.6f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Turbine Bay 3", ctx.zones, ctx.switches,
-                new[] { new Vector3(16.6f, 11.4f, -3.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(16.0f, 1.45f, -9.82f), Quaternion.identity, hall, 165f, 28f, 142f, fixtureAttachY: 12.6f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Turbine Bay 4", ctx.zones, ctx.switches,
-                new[] { new Vector3(23.0f, 11.4f, 2.5f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(25.0f, 1.45f, -9.82f), Quaternion.identity, hall, 165f, 28f, 142f, fixtureAttachY: 12.6f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Catwalk West", ctx.zones, ctx.switches,
-                new[] { new Vector3(-2.6f, 7.6f, 9.6f), new Vector3(3.8f, 7.6f, 9.6f) },
-                Act4MountStyle.WallSconce, 3.8f, new Vector3(-1.0f, 5.25f, 11.82f), Quaternion.Euler(0f, 180f, 0f), cold, 46f, 17f, 128f, wallMountNormal: Vector3.back));
+            // ONLY 5 switches: 3 floor-level freestanding Standing Switches with guiding beams + 2 upper catwalk wall switches!
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("Turbine West Entry", ctx.zones, ctx.switches,
+                new[] { new Vector3(-6f, 14.8f, -4f), new Vector3(-6f, 14.8f, 6f) },
+                Act4MountStyle.HighBayPendant, 0f, new Vector3(-9.5f, 0f, 8.2f), 180f, hall, 220f, 38f, 148f, fixtureAttachY: 16.1f, beamHeight: 14f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("South Nave", ctx.zones, ctx.switches,
+                new[] { new Vector3(13f, 14.8f, -6f), new Vector3(26f, 14.8f, -6f), new Vector3(39f, 14.8f, -6f) },
+                Act4MountStyle.HighBayPendant, 0f, new Vector3(26.0f, 0f, -13.8f), 0f, hall, 240f, 40f, 148f, fixtureAttachY: 16.1f, beamHeight: 15f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("East End Hall", ctx.zones, ctx.switches,
+                new[] { new Vector3(54f, 14.8f, -4f), new Vector3(62f, 14.8f, 4f) },
+                Act4MountStyle.HighBayPendant, 0f, new Vector3(66.5f, 0f, -5.0f), -90f, hall, 230f, 38f, 148f, fixtureAttachY: 16.1f, beamHeight: 16f));
             ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Catwalk Mid", ctx.zones, ctx.switches,
-                new[] { new Vector3(10.2f, 7.6f, 9.6f), new Vector3(16.6f, 7.6f, 9.6f) },
-                Act4MountStyle.WallSconce, 3.8f, new Vector3(13.0f, 5.25f, 11.82f), Quaternion.Euler(0f, 180f, 0f), cold, 46f, 17f, 128f, wallMountNormal: Vector3.back));
+                new[] { new Vector3(12f, 9.2f, 17.5f), new Vector3(36f, 9.2f, 17.5f) },
+                Act4MountStyle.WallSconce, 4.2f, new Vector3(28.0f, 5.65f, 19.82f), Quaternion.Euler(0f, 180f, 0f), cold, 78f, 26f, 134f, wallMountNormal: Vector3.back));
             ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Control Gallery", ctx.zones, ctx.switches,
-                new[] { new Vector3(29.0f, 7.6f, 9.6f) },
-                Act4MountStyle.WallSconce, 3.8f, new Vector3(31.82f, 5.25f, 8.9f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.Act4LightGolden, 42f, 16f, 126f, wallMountNormal: Vector3.left));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("East End Wall", ctx.zones, ctx.switches,
-                new[] { new Vector3(29.0f, 11.4f, -3.5f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(31.82f, 1.45f, -3.0f), Quaternion.Euler(0f, -90f, 0f), hall, 145f, 28f, 142f, fixtureAttachY: 12.6f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Central Nave", ctx.zones, ctx.switches,
-                new[] { new Vector3(10.2f, 11.4f, 1.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(10.0f, 1.45f, 11.82f), Quaternion.Euler(0f, 180f, 0f), cold, 160f, 28f, 142f, fixtureAttachY: 12.6f));
+                new[] { new Vector3(66f, 9.2f, 17.5f) },
+                Act4MountStyle.WallSconce, 4.2f, new Vector3(69.82f, 5.65f, 17.2f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.Act4LightGolden, 68f, 24f, 130f, wallMountNormal: Vector3.left));
 
-            ctx.allVents.Add(BuildFogVent("FogVent_F17_East", ctx.vents, new Vector3(31.84f, 2.25f, 2.0f), Quaternion.Euler(0f, -90f, 0f), wideWarningSignage: true));
-            ctx.allVents.Add(BuildFogVent("FogVent_F17_North", ctx.vents, new Vector3(20.0f, 2.25f, 11.84f), Quaternion.Euler(0f, 180f, 0f), wideWarningSignage: true));
-            ctx.allVents.Add(BuildFogVent("FogVent_F17_West", ctx.vents, new Vector3(-13.84f, 2.25f, 7.6f), Quaternion.Euler(0f, 90f, 0f), wideWarningSignage: true));
+            // 3 recessed industrial FLOOR fog grates - creeping mist hugs the nave floor before thickening upward!
+            ctx.allVents.Add(BuildFloorFogVent("FloorVent_F17_West", ctx.vents, new Vector3(18.0f, 0f, -10.5f), 4.2f));
+            ctx.allVents.Add(BuildFloorFogVent("FloorVent_F17_Mid", ctx.vents, new Vector3(45.0f, 0f, 10.0f), 4.2f));
+            ctx.allVents.Add(BuildFloorFogVent("FloorVent_F17_East", ctx.vents, new Vector3(62.0f, 0f, -10.5f), 4.2f));
 
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F17_Elevator", ctx.signs, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F17_Mid", ctx.signs, new Vector3(10.0f, 3.0f, -9.82f), Quaternion.identity));
-
-            // Clerestory daylight shafts pouring diagonally from South windows
-            CreateAct4DayShaft(env, "DayShaft_F17_1", new Vector3(2f, 11.5f, -9f), new Vector3(2f, 0f, 4f), cold, 28f, 28f, 46f);
-            CreateAct4DayShaft(env, "DayShaft_F17_2", new Vector3(20f, 11.5f, -9f), new Vector3(20f, 0f, 4f), cold, 28f, 28f, 46f);
+            CreateAct4DayShaft(env, "DayShaft_F17_1", new Vector3(12f, 14.5f, -16f), new Vector3(12f, 0f, 6f), cold, 58f, 42f, 50f);
+            CreateAct4DayShaft(env, "DayShaft_F17_2", new Vector3(48f, 14.5f, -16f), new Vector3(48f, 0f, 6f), cold, 58f, 42f, 50f);
 
             UseAct1Theme();
             return ctx.Finish($"{PrefabDir}/Floor_17.prefab");
         }
 
         // =========================================================================
-        // FLOOR 18 (Act 4 — Option A): THE OUTER LOBBY (56m x 20m Golden-Dawn Colonnade, 8 sw)
-        // Monumental perspective hall where an ornate illuminated double-door FALSE EXIT
-        // smoothly slides further away on every switch flip, then slams dark & seals brick!
+        // FLOOR 18 (Act 4 — Option A): THE OUTER LOBBY (92m x 34m x 12m, 4 sw)
+        // Colossal golden-dawn liminal concourse where the glowing false exit slides
+        // progressively down 92m and seals brick — plus Act 5 empty-lift foreshadow!
         // =========================================================================
         private static GameObject BuildAndSaveFloor18Prefab()
         {
-            UseAct4Theme(8.5f);
+            UseAct4Theme(12.0f);
             var ctx = CreateFloorCtx("Floor_18_Layout");
             var env = ctx.env;
 
-            // Ultra-long 56.12m x 20m perspective nave (X = -14.12..+42, Z = -9..+11)
-            CreateBox("FloorSlab", env, new Vector3(13.94f, -0.1f, 1f), new Vector3(56.12f, 0.2f, 20f), _matAct4FloorWarm);
-            // Central promenade runner & dark marble side borders (+0.008m non-overlapping!)
-            CreateBox("Deco_PromenadeRunner", env, new Vector3(13.94f, 0.008f, 1f), new Vector3(54f, 0.014f, 5.2f), _matAct4ConcreteWarm, collider: false, castShadows: false);
-            CreateBox("Deco_RunnerStrip_N", env, new Vector3(13.94f, 0.010f, 3.75f), new Vector3(54f, 0.016f, 0.25f), _matAct4Brass, collider: false, castShadows: false);
-            CreateBox("Deco_RunnerStrip_S", env, new Vector3(13.94f, 0.010f, -1.75f), new Vector3(54f, 0.016f, 0.25f), _matAct4Brass, collider: false, castShadows: false);
+            // Colossal 92.12m x 34m perspective concourse (X = -14.12..+78, Z = -16..+18)
+            CreateBox("FloorSlab", env, new Vector3(31.94f, -0.1f, 1f), new Vector3(92.12f, 0.2f, 34f), _matAct4FloorWarm);
+            CreateBox("Deco_PromenadeRunner", env, new Vector3(31.94f, 0.008f, 1f), new Vector3(88f, 0.014f, 8.2f), _matAct4ConcreteWarm, collider: false, castShadows: false);
+            CreateBox("Deco_RunnerStrip_N", env, new Vector3(31.94f, 0.010f, 5.25f), new Vector3(88f, 0.016f, 0.30f), _matAct4Brass, collider: false, castShadows: false);
+            CreateBox("Deco_RunnerStrip_S", env, new Vector3(31.94f, 0.010f, -3.25f), new Vector3(88f, 0.016f, 0.30f), _matAct4Brass, collider: false, castShadows: false);
 
-            CreateBox("CeilingSlab", env, new Vector3(13.94f, 8.6f, 1f), new Vector3(56.12f, 0.2f, 20f), _matAct4ConcreteDark);
-            BuildWestElevatorAnchorWall(env, -9f, 11f, 8.5f, false, _matAct4ConcreteWarm);
-            CreateWallSegment("Wall_South", env, -14.125f, 42.125f, -9f, true, wallOverride: _matAct4ConcreteWarm);
-            CreateWallSegment("Wall_North", env, -14.125f, 42.125f, 11f, true, wallOverride: _matAct4ConcreteWarm);
+            CreateBox("CeilingSlab", env, new Vector3(31.94f, 12.1f, 1f), new Vector3(92.12f, 0.2f, 34f), _matAct4ConcreteDark);
+            BuildWestElevatorAnchorWall(env, -16f, 18f, 12.0f, false, _matAct4ConcreteWarm);
+            CreateWallSegment("Wall_South", env, -14.125f, 78.125f, -16f, true, wallOverride: _matAct4ConcreteWarm);
+            CreateWallSegment("Wall_North", env, -14.125f, 78.125f, 18f, true, wallOverride: _matAct4ConcreteWarm);
 
-            // Towering East Golden-Dawn Glass Curtain Wall looking out into warm sunrise skyline!
-            CreateBox("Wall_East_Low", env, new Vector3(42f, 0.45f, 1f), new Vector3(WallT, 0.9f, 20f), _matAct4ConcreteWarm);
-            CreateBox("LobbyEast_Glass", env, new Vector3(42f, 4.7f, 1f), new Vector3(0.08f, 7.6f, 19.6f), _matAct4DomeGlass, collider: true, castShadows: false);
-            for (int m = 0; m < 6; m++)
-                CreateBox($"Deco_EastMul_{m}", env, new Vector3(42f, 4.7f, -7.2f + m * 3.3f), new Vector3(0.24f, 7.6f, 0.24f), _matAct4Steel, collider: false, castShadows: true);
+            // Soaring East Golden-Dawn Glass Curtain Wall (X = 78)
+            CreateBox("Wall_East_Low", env, new Vector3(78f, 0.55f, 1f), new Vector3(WallT, 1.1f, 34f), _matAct4ConcreteWarm);
+            CreateBox("LobbyEast_Glass", env, new Vector3(78f, 6.55f, 1f), new Vector3(0.08f, 10.9f, 33.4f), _matAct4DomeGlass, collider: true, castShadows: false);
+            for (int m = 0; m < 8; m++)
+                CreateBox($"Deco_EastMul_{m}", env, new Vector3(78f, 6.55f, -13.5f + m * 4.1f), new Vector3(0.28f, 10.9f, 0.28f), _matAct4Steel, collider: false, castShadows: true);
 
-            // Monumental paired colonnade piers + coffered ceiling ribs down the 56m nave!
-            for (int c = 0; c < 7; c++)
+            // Monumental paired 12m limestone colonnade piers + coffered ceiling ribs down the 92m nave!
+            for (int c = 0; c < 9; c++)
             {
-                float px = -6f + c * 7.2f;
-                CreateBox($"Col_N_{c}", env, new Vector3(px, 4.25f, 6.2f), new Vector3(1.1f, 8.5f, 1.1f), _matAct4ConcreteWarm);
-                CreateBox($"Col_S_{c}", env, new Vector3(px, 4.25f, -4.2f), new Vector3(1.1f, 8.5f, 1.1f), _matAct4ConcreteWarm);
-                CreateBox($"Deco_ColPlinthN_{c}", env, new Vector3(px, 0.25f, 6.2f), new Vector3(1.32f, 0.5f, 1.32f), _matAct4Brass, collider: false);
-                CreateBox($"Deco_ColPlinthS_{c}", env, new Vector3(px, 0.25f, -4.2f), new Vector3(1.32f, 0.5f, 1.32f), _matAct4Brass, collider: false);
-                CreateBox($"Deco_CofferBeam_{c}", env, new Vector3(px, 8.15f, 1f), new Vector3(0.85f, 0.72f, 19.8f), _matAct4ConcreteWarm, collider: false, castShadows: true);
+                float px = -4f + c * 9.5f;
+                CreateBox($"Col_N_{c}", env, new Vector3(px, 6.0f, 8.8f), new Vector3(1.4f, 12.0f, 1.4f), _matAct4ConcreteWarm);
+                CreateBox($"Col_S_{c}", env, new Vector3(px, 6.0f, -6.8f), new Vector3(1.4f, 12.0f, 1.4f), _matAct4ConcreteWarm);
+                CreateBox($"Deco_ColPlinthN_{c}", env, new Vector3(px, 0.30f, 8.8f), new Vector3(1.66f, 0.6f, 1.66f), _matAct4Brass, collider: false);
+                CreateBox($"Deco_ColPlinthS_{c}", env, new Vector3(px, 0.30f, -6.8f), new Vector3(1.66f, 0.6f, 1.66f), _matAct4Brass, collider: false);
+                CreateBox($"Deco_CofferBeam_{c}", env, new Vector3(px, 11.45f, 1f), new Vector3(1.05f, 0.90f, 33.6f), _matAct4ConcreteWarm, collider: false, castShadows: true);
 
-                // Minimalist stone benches / moss planters flanking the promenade
-                if (c % 2 == 1 && c < 6)
+                if (c % 2 == 1 && c < 8)
                 {
-                    CreateBox($"Planter_N_{c}", ctx.props, new Vector3(px + 3.6f, 0.26f, 7.6f), new Vector3(3.2f, 0.52f, 1.6f), _matAct4ConcreteDark);
-                    CreateBox($"PlanterMoss_N_{c}", ctx.props, new Vector3(px + 3.6f, 0.54f, 7.6f), new Vector3(3.0f, 0.06f, 1.4f), _matAct4Moss, collider: false, castShadows: false);
-                    CreateBox($"Bench_S_{c}", ctx.props, new Vector3(px + 3.6f, 0.25f, -5.8f), new Vector3(2.8f, 0.50f, 0.75f), _matAct4ConcreteWarm);
+                    CreateBox($"Planter_N_{c}", ctx.props, new Vector3(px + 4.75f, 0.30f, 11.2f), new Vector3(4.2f, 0.60f, 2.0f), _matAct4ConcreteDark);
+                    CreateBox($"PlanterMoss_N_{c}", ctx.props, new Vector3(px + 4.75f, 0.63f, 11.2f), new Vector3(3.9f, 0.06f, 1.7f), _matAct4Moss, collider: false, castShadows: false);
+                    if (_mdlConcourseBench != null)
+                        SpawnAct4Model(_mdlConcourseBench, $"Bench_S_{c}", ctx.props, new Vector3(px + 4.75f, 0f, -9.2f), Quaternion.identity, 1.0f, collider: true, castShadows: true, convexCollider: true);
+                    else
+                        CreateBox($"Bench_S_{c}", ctx.props, new Vector3(px + 4.75f, 0.28f, -9.2f), new Vector3(3.6f, 0.56f, 0.90f), _matAct4ConcreteWarm);
                 }
             }
 
-            // Ornate illuminated Double-Door FALSE EXIT Portal (smoothly slides down the 56m nave!)
+            // Act 5 foreshadow: mysterious recessed EMPTY elevator frame waiting at far East-North end!
+            var ghostLift = new GameObject("Deco_Act5GhostLiftFrame").transform;
+            ghostLift.SetParent(env, false);
+            ghostLift.position = new Vector3(76.2f, 0f, 12.6f);
+            CreateBox("GhostLift_Back", ghostLift, new Vector3(0.18f, 1.6f, 0f), new Vector3(0.24f, 3.2f, 2.5f), _matAct4Dark);
+            CreateBox("GhostLift_JambS", ghostLift, new Vector3(0f, 1.25f, -1.12f), new Vector3(0.38f, 2.5f, 0.24f), _matAct4Steel, collider: false);
+            CreateBox("GhostLift_JambN", ghostLift, new Vector3(0f, 1.25f, 1.12f), new Vector3(0.38f, 2.5f, 0.24f), _matAct4Steel, collider: false);
+            CreateBox("GhostLift_Head", ghostLift, new Vector3(0f, 2.55f, 0f), new Vector3(0.42f, 0.28f, 2.48f), _matAct4Steel, collider: false);
+            CreateBox("GhostLift_SignGlow", ghostLift, new Vector3(-0.22f, 2.86f, 0f), new Vector3(0.06f, 0.16f, 0.72f), _matAct4BeaconAmber, collider: false, castShadows: false);
+
+            // Ornate illuminated Double-Door FALSE EXIT Portal sliding down 92m!
             var portal = new GameObject("FalseExitPortal");
             portal.transform.SetParent(ctx.props, false);
-            portal.transform.localPosition = new Vector3(8.0f, 0f, 1.0f);
+            portal.transform.localPosition = new Vector3(18.0f, 0f, 1.0f);
 
-            CreateBox("Portal_Blocker", portal.transform, new Vector3(0.18f, 2.0f, 0f), new Vector3(0.28f, 4.0f, 4.2f), _matAct4ConcreteDark);
-            CreateBox("Portal_JambS", portal.transform, new Vector3(0f, 2.15f, -2.2f), new Vector3(0.65f, 4.3f, 0.42f), _matAct4Brass, collider: false, castShadows: true);
-            CreateBox("Portal_JambN", portal.transform, new Vector3(0f, 2.15f, 2.2f), new Vector3(0.65f, 4.3f, 0.42f), _matAct4Brass, collider: false, castShadows: true);
-            CreateBox("Portal_Canopy", portal.transform, new Vector3(-0.6f, 4.38f, 0f), new Vector3(1.8f, 0.34f, 5.2f), _matAct4Steel, collider: false, castShadows: true);
-            CreateBox("Portal_DoorDiv", portal.transform, new Vector3(-0.08f, 1.9f, 0f), new Vector3(0.14f, 3.8f, 0.14f), _matAct4Steel, collider: false);
+            CreateBox("Portal_Blocker", portal.transform, new Vector3(0.18f, 2.1f, 0f), new Vector3(0.28f, 4.2f, 4.6f), _matAct4ConcreteDark);
+            CreateBox("Portal_JambS", portal.transform, new Vector3(0f, 2.25f, -2.4f), new Vector3(0.68f, 4.5f, 0.44f), _matAct4Brass, collider: false, castShadows: true);
+            CreateBox("Portal_JambN", portal.transform, new Vector3(0f, 2.25f, 2.4f), new Vector3(0.68f, 4.5f, 0.44f), _matAct4Brass, collider: false, castShadows: true);
+            CreateBox("Portal_Canopy", portal.transform, new Vector3(-0.6f, 4.58f, 0f), new Vector3(1.85f, 0.36f, 5.6f), _matAct4Steel, collider: false, castShadows: true);
+            CreateBox("Portal_DoorDiv", portal.transform, new Vector3(-0.08f, 2.0f, 0f), new Vector3(0.14f, 4.0f, 0.14f), _matAct4Steel, collider: false);
             var glowRoot = new GameObject("Portal_GlowRoot");
             glowRoot.transform.SetParent(portal.transform, false);
-            CreateBox("Portal_GlowL", glowRoot.transform, new Vector3(0.02f, 1.9f, -1.02f), new Vector3(0.06f, 3.65f, 1.80f), _matAct4ExitGlow, collider: false, castShadows: false);
-            CreateBox("Portal_GlowR", glowRoot.transform, new Vector3(0.02f, 1.9f, 1.02f), new Vector3(0.06f, 3.65f, 1.80f), _matAct4ExitGlow, collider: false, castShadows: false);
-            CreateBox("Portal_SignFrame", glowRoot.transform, new Vector3(-1.44f, 4.82f, 0f), new Vector3(0.10f, 0.58f, 3.0f), _matAct4FixtureHousing, collider: false, castShadows: false);
-            CreateBox("Portal_SignBar", glowRoot.transform, new Vector3(-1.50f, 4.82f, 0f), new Vector3(0.06f, 0.36f, 2.72f), _matAct4ExitGlow, collider: false, castShadows: false);
-            var sealedPanel = CreateBox("Portal_SealedPanel", portal.transform, new Vector3(-0.18f, 2.0f, 0f), new Vector3(0.22f, 4.0f, 4.24f), _matBrickWall, collider: false, castShadows: true);
+            CreateBox("Portal_GlowL", glowRoot.transform, new Vector3(0.02f, 2.0f, -1.12f), new Vector3(0.06f, 3.85f, 2.00f), _matAct4ExitGlow, collider: false, castShadows: false);
+            CreateBox("Portal_GlowR", glowRoot.transform, new Vector3(0.02f, 2.0f, 1.12f), new Vector3(0.06f, 3.85f, 2.00f), _matAct4ExitGlow, collider: false, castShadows: false);
+            CreateBox("Portal_SignFrame", glowRoot.transform, new Vector3(-1.44f, 5.02f, 0f), new Vector3(0.10f, 0.60f, 3.2f), _matAct4FixtureHousing, collider: false, castShadows: false);
+            CreateBox("Portal_SignBar", glowRoot.transform, new Vector3(-1.50f, 5.02f, 0f), new Vector3(0.06f, 0.38f, 2.90f), _matAct4ExitGlow, collider: false, castShadows: false);
+            var sealedPanel = CreateBox("Portal_SealedPanel", portal.transform, new Vector3(-0.18f, 2.1f, 0f), new Vector3(0.22f, 4.2f, 4.64f), _matBrickWall, collider: false, castShadows: true);
             sealedPanel.SetActive(false);
 
             var beaconGo = new GameObject("Portal_Beacon");
             beaconGo.transform.SetParent(portal.transform, false);
-            beaconGo.transform.localPosition = new Vector3(-1.2f, 3.6f, 0f);
+            beaconGo.transform.localPosition = new Vector3(-1.2f, 3.8f, 0f);
             beaconGo.transform.localRotation = Quaternion.Euler(18f, -90f, 0f);
             var beacon = beaconGo.AddComponent<Light>();
             LightingStandards.ApplyZeroLeakSpot(
-                beacon, ArtPalette.Act4LightGolden, 28f, 16f, 92f, 52f,
+                beacon, ArtPalette.Act4LightGolden, 42f, 22f, 96f, 56f,
                 LightShadows.Soft, UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
 
             portal.AddComponent<LockedDoorInteractable>().Configure("Exit — Out of Reach");
@@ -1452,152 +1515,125 @@ namespace AllOfTheLights.Editor
                 portal.transform,
                 new[]
                 {
-                    new Vector3(8.0f, 0f, 1.0f),
-                    new Vector3(13.5f, 0f, 1.0f),
-                    new Vector3(19.0f, 0f, 1.0f),
-                    new Vector3(24.5f, 0f, 1.0f),
-                    new Vector3(30.0f, 0f, 1.0f),
-                    new Vector3(35.0f, 0f, 1.0f),
-                    new Vector3(39.2f, 0f, 1.0f),
-                    new Vector3(40.8f, 0f, 1.0f)
+                    new Vector3(18.0f, 0f, 1.0f),
+                    new Vector3(36.0f, 0f, 1.0f),
+                    new Vector3(54.0f, 0f, 1.0f),
+                    new Vector3(68.5f, 0f, 1.0f),
+                    new Vector3(76.0f, 0f, 1.0f)
                 },
                 glowRoot,
                 sealedPanel,
                 beacon);
 
-            // Golden-Dawn Sky Dome & Warm Skyline visible through East glass wall!
-            AddAct4SkyDomeAndCity(env, "golden", new Vector3(16f, 0f, 1f), innerR: 44f, outerR: 68f, seed: 1818);
+            AddAct4SkyDomeAndCity(env, "golden", new Vector3(32f, 0f, 1f), innerR: 68f, outerR: 102f, seed: 1818);
 
+            // ONLY 4 switches: 2 freestanding Standing Switches with guiding beams + 2 flush colonnade wall switches!
             Color gold = ArtPalette.Act4LightGolden;
             Color warm = ArtPalette.Act4LightDaylight;
-            // 8 Coffered-Beam Pendant Light Zones lining the 56m grand hall!
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby West", ctx.zones, ctx.switches,
-                new[] { new Vector3(-9.5f, 7.6f, 1.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(-13.82f, 1.45f, 6.2f), Quaternion.Euler(0f, 90f, 0f), warm, 48f, 16f, 132f, fixtureAttachY: 8.4f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby S1", ctx.zones, ctx.switches,
-                new[] { new Vector3(-2.4f, 7.6f, -4.0f), new Vector3(4.8f, 7.6f, -4.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(-2.4f, 1.45f, -8.82f), Quaternion.identity, gold, 44f, 16f, 130f, fixtureAttachY: 8.4f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby N1", ctx.zones, ctx.switches,
-                new[] { new Vector3(-2.4f, 7.6f, 6.0f), new Vector3(4.8f, 7.6f, 6.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(-2.4f, 1.45f, 10.82f), Quaternion.Euler(0f, 180f, 0f), gold, 44f, 16f, 130f, fixtureAttachY: 8.4f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby S2", ctx.zones, ctx.switches,
-                new[] { new Vector3(12.0f, 7.6f, -4.0f), new Vector3(19.2f, 7.6f, -4.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(16.0f, 1.45f, -8.82f), Quaternion.identity, warm, 44f, 16f, 130f, fixtureAttachY: 8.4f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby N2", ctx.zones, ctx.switches,
-                new[] { new Vector3(12.0f, 7.6f, 6.0f), new Vector3(19.2f, 7.6f, 6.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(16.0f, 1.45f, 10.82f), Quaternion.Euler(0f, 180f, 0f), warm, 44f, 16f, 130f, fixtureAttachY: 8.4f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby S3", ctx.zones, ctx.switches,
-                new[] { new Vector3(26.4f, 7.6f, -4.0f), new Vector3(33.6f, 7.6f, -4.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(30.0f, 1.45f, -8.82f), Quaternion.identity, gold, 44f, 16f, 130f, fixtureAttachY: 8.4f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby N3", ctx.zones, ctx.switches,
-                new[] { new Vector3(26.4f, 7.6f, 6.0f), new Vector3(33.6f, 7.6f, 6.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(30.0f, 1.45f, 10.82f), Quaternion.Euler(0f, 180f, 0f), gold, 44f, 16f, 130f, fixtureAttachY: 8.4f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Lobby East Glass", ctx.zones, ctx.switches,
-                new[] { new Vector3(38.0f, 7.6f, 1.0f) },
-                Act4MountStyle.HighBayPendant, 0f, new Vector3(41.82f, 1.45f, 7.8f), Quaternion.Euler(0f, -90f, 0f), gold, 50f, 18f, 135f, fixtureAttachY: 8.4f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("West Concourse", ctx.zones, ctx.switches,
+                new[] { new Vector3(-8f, 10.6f, 1f), new Vector3(8f, 10.6f, 1f) },
+                Act4MountStyle.HighBayPendant, 0f, new Vector3(-8.5f, 0f, 11.5f), 180f, warm, 110f, 28f, 144f, fixtureAttachY: 11.9f, beamHeight: 10.5f));
+            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("South Colonnade", ctx.zones, ctx.switches,
+                new[] { new Vector3(18f, 10.6f, -6.8f), new Vector3(36f, 10.6f, -6.8f) },
+                Act4MountStyle.HighBayPendant, 0f, new Vector3(24.0f, 1.45f, -15.82f), Quaternion.identity, gold, 115f, 30f, 144f, fixtureAttachY: 11.9f));
+            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("North Colonnade", ctx.zones, ctx.switches,
+                new[] { new Vector3(32f, 10.6f, 8.8f), new Vector3(52f, 10.6f, 8.8f) },
+                Act4MountStyle.HighBayPendant, 0f, new Vector3(48.0f, 1.45f, 17.82f), Quaternion.Euler(0f, 180f, 0f), warm, 115f, 30f, 144f, fixtureAttachY: 11.9f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("East Overlook Pier", ctx.zones, ctx.switches,
+                new[] { new Vector3(66f, 10.6f, 1f) },
+                Act4MountStyle.HighBayPendant, 0f, new Vector3(71.5f, 0f, -10.5f), -90f, gold, 120f, 32f, 146f, fixtureAttachY: 11.9f, beamHeight: 10.5f));
 
-            ctx.allVents.Add(BuildFogVent("FogVent_F18_EastS", ctx.vents, new Vector3(38.0f, 2.25f, -8.84f), Quaternion.identity, wideWarningSignage: true));
-            ctx.allVents.Add(BuildFogVent("FogVent_F18_EastN", ctx.vents, new Vector3(38.0f, 2.25f, 10.84f), Quaternion.Euler(0f, 180f, 0f), wideWarningSignage: true));
+            // 3 recessed industrial FLOOR fog grates along the East concourse (clear of FalseExitPortal keyframes!)
+            ctx.allVents.Add(BuildFloorFogVent("FloorVent_F18_EastS", ctx.vents, new Vector3(64.0f, 0f, -10.5f), 4.2f));
+            ctx.allVents.Add(BuildFloorFogVent("FloorVent_F18_EastN", ctx.vents, new Vector3(64.0f, 0f, 12.0f), 4.2f));
+            ctx.allVents.Add(BuildFloorFogVent("FloorVent_F18_Prom", ctx.vents, new Vector3(71.5f, 0f, -3.5f), 4.2f));
 
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F18_Elevator", ctx.signs, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
-
-            CreateAct4DayShaft(env, "GoldenShaft_01", new Vector3(40f, 7.2f, 1f), new Vector3(14f, 0f, 1f), gold, 32f, 40f, 48f);
+            CreateAct4DayShaft(env, "GoldenShaft_01", new Vector3(74f, 10.0f, 1f), new Vector3(12f, 0f, 1f), gold, 88f, 96f, 58f);
 
             UseAct1Theme();
             return ctx.Finish($"{PrefabDir}/Floor_18.prefab");
         }
 
         // =========================================================================
-        // FLOOR 19 (Act 4 Climax — Option B, Idea #7): FALSE GROUND FLOOR (8 sw)
-        // Dramatic Dusk High-Rise Helipad & Winch Penthouse Crown above a glittering
-        // metropolis! False 'G' ding -> crack to void -> cables snap -> Freefall!
+        // FLOOR 19 (Act 4 Climax — Option B, Idea #7): FALSE GROUND FLOOR (3 sw)
+        // Surreal vast 76m x 64m dusk mega-roof & solitary 48m helipad hovering
+        // above a distant glittering metropolis. False 'G' ding -> Freefall!
         // =========================================================================
         private static GameObject BuildAndSaveFloor19Prefab()
         {
-            UseAct4Theme(5.5f);
+            UseAct4Theme(6.0f);
             var ctx = CreateFloorCtx("Floor_19_Layout");
             var env = ctx.env;
 
-            // T-Shaped Rooftop Deck: West Winch Penthouse Apron + Wide Circular/Octagonal Helipad East!
-            CreateBox("FloorSlab_Pent", env, new Vector3(-9.12f, -0.15f, -2f), new Vector3(10.0f, 0.3f, 20f), _matAct4FloorDark);
-            BuildWestElevatorAnchorWall(env, -12f, 8f, 5.2f, false, _matAct4ConcreteDark);
-            BuildAct4Rail(env, "Rail_Pent_S", new Vector3(-14f, 0f, -11.8f), new Vector3(-4.2f, 0f, -11.8f), 0f);
-            BuildAct4Rail(env, "Rail_Pent_N", new Vector3(-14f, 0f, 7.8f), new Vector3(-4.2f, 0f, 7.8f), 0f);
+            // Huge West Winch Penthouse Apron (open-air standalone 3.2m Elevator Pylon!) + safety bridge to 48m Helipad!
+            CreateBox("FloorSlab_Pent", env, new Vector3(-7.06f, -0.15f, -2f), new Vector3(14.12f, 0.3f, 28f), _matAct4FloorDark);
+            BuildStandaloneElevatorCore(env, _matAct4ConcreteDark, -16f, 12f, railOpenWestEdge: true);
+            BuildAct4Rail(env, "Rail_Pent_S", new Vector3(-14f, 0f, -15.8f), new Vector3(0.0f, 0f, -15.8f), 0f);
+            BuildAct4Rail(env, "Rail_Pent_N", new Vector3(-14f, 0f, 11.8f), new Vector3(0.0f, 0f, 11.8f), 0f);
+            BuildAct4Rail(env, "Rail_Pent_ES", new Vector3(0.0f, 0f, -15.8f), new Vector3(0.0f, 0f, -8.0f), 0f);
+            BuildAct4Rail(env, "Rail_Pent_EN", new Vector3(0.0f, 0f,   4.0f), new Vector3(0.0f, 0f,  11.8f), 0f);
 
-            // Exposed Helipad Octagonal Crown (R = 13.5m centered at (8.5, -2.0))
-            Vector3 heliC = new Vector3(8.5f, 0f, -2.0f);
-            BuildAct4Cylinder("FloorSlab_Helipad", env, new Vector3(heliC.x, -0.15f, heliC.z), 13.5f, 0.3f, Quaternion.identity, _matAct4FloorDark);
-            // Crisp painted Helipad circle + giant 'H' decal (raised +0.015m non-overlapping!)
-            var padDecal = CreateBox("Deco_HelipadPaint", env, new Vector3(heliC.x, 0.015f, heliC.z), new Vector3(16.0f, 0.012f, 16.0f), _matAct4Helipad, collider: false, castShadows: false);
-            // Amber/Red perimeter strobe bollards + safety chain-link rails ringing the rooftop edge!
-            for (int i = 0; i < 12; i++)
+            // Wide steel-grating Safety Bridge seamlessly uniting Penthouse -> Helipad (impossible to fall off!)
+            CreateBox("FloorSlab_PentBridge", env, new Vector3(3.0f, -0.096f, -2.0f), new Vector3(6.4f, 0.20f, 12.0f), _matAct4Grating);
+            BuildAct4Rail(env, "Rail_PentBridge_S", new Vector3(0.0f, 0f, -8.0f), new Vector3(5.8f, 0f, -8.0f), 0f);
+            BuildAct4Rail(env, "Rail_PentBridge_N", new Vector3(0.0f, 0f,  4.0f), new Vector3(5.8f, 0f,  4.0f), 0f);
+
+            Vector3 heliC = new Vector3(24.0f, 0f, -2.0f);
+            float heliR = 24.0f;
+            BuildAct4Cylinder("FloorSlab_Helipad", env, new Vector3(heliC.x, -0.15f, heliC.z), heliR, 0.3f, Quaternion.identity, _matAct4FloorDark);
+            CreateBox("Deco_HelipadPaint", env, new Vector3(heliC.x, 0.015f, heliC.z), new Vector3(30.0f, 0.012f, 30.0f), _matAct4Helipad, collider: false, castShadows: false);
+
+            // Grounded amber/red perimeter strobe bollards ringing the vast rooftop edge!
+            for (int i = 0; i < 16; i++)
             {
-                float a0 = i * Mathf.PI * 2f / 12f;
-                float a1 = (i + 1) * Mathf.PI * 2f / 12f;
-                Vector3 p0 = heliC + new Vector3(Mathf.Cos(a0) * 13.2f, 0f, Mathf.Sin(a0) * 13.2f);
-                Vector3 p1 = heliC + new Vector3(Mathf.Cos(a1) * 13.2f, 0f, Mathf.Sin(a1) * 13.2f);
-                // Leave West mouth open into the Elevator Penthouse apron!
+                float a0 = i * Mathf.PI * 2f / 16f;
+                float a1 = (i + 1) * Mathf.PI * 2f / 16f;
+                Vector3 p0 = heliC + new Vector3(Mathf.Cos(a0) * (heliR - 0.35f), 0f, Mathf.Sin(a0) * (heliR - 0.35f));
+                Vector3 p1 = heliC + new Vector3(Mathf.Cos(a1) * (heliR - 0.35f), 0f, Mathf.Sin(a1) * (heliR - 0.35f));
                 if (Mathf.Cos((a0 + a1) * 0.5f) > -0.78f)
                     BuildAct4Rail(env, $"Rail_Heli_{i}", p0, p1, 0f, collider: true);
-                // Grounded metal bollard housing under every perimeter beacon (no floating cubes!)
-                CreateBox($"Deco_HeliBollard_{i}", env, p0 + Vector3.up * 0.22f, new Vector3(0.24f, 0.44f, 0.24f), _matAct4FixtureHousing, collider: false, castShadows: false);
-                CreateBox($"Deco_HeliBeacon_{i}", env, p0 + Vector3.up * 0.49f, new Vector3(0.20f, 0.12f, 0.20f),
+                CreateBox($"Deco_HeliBollard_{i}", env, p0 + Vector3.up * 0.24f, new Vector3(0.28f, 0.48f, 0.28f), _matAct4FixtureHousing, collider: false, castShadows: false);
+                CreateBox($"Deco_HeliBeacon_{i}", env, p0 + Vector3.up * 0.54f, new Vector3(0.24f, 0.14f, 0.24f),
                     i % 2 == 0 ? _matAct4BeaconAmber : _matAct4BeaconRed, collider: false, castShadows: false);
             }
 
-            // Detailed Elevator Winch Machine House on the West-North corner (foreshadowing cable snap!)
-            CreateBox("WinchHouse_Base", env, new Vector3(-8.5f, 0.35f, 3.8f), new Vector3(6.2f, 0.7f, 6.2f), _matAct4ConcreteDark);
-            CreateBox("WinchHouse_Body", env, new Vector3(-8.5f, 2.2f, 3.8f), new Vector3(5.6f, 3.0f, 5.6f), _matAct4Steel);
-            CreateBox("WinchHouse_Cap", env, new Vector3(-8.5f, 3.82f, 3.8f), new Vector3(6.0f, 0.26f, 6.0f), _matAct4ConcreteDark);
-            BuildAct4Cylinder("WinchDrum_A", env, new Vector3(-9.7f, 4.65f, 3.8f), 0.85f, 0.65f, Quaternion.Euler(0f, 0f, 90f), _matAct4Rust);
-            BuildAct4Cylinder("WinchDrum_B", env, new Vector3(-7.3f, 4.65f, 3.8f), 0.85f, 0.65f, Quaternion.Euler(0f, 0f, 90f), _matAct4Rust);
-            BuildAct4Beam("Deco_SnappedCable_1", env, new Vector3(-9.7f, 4.65f, 3.8f), new Vector3(-9.4f, 16f, 3.4f), 0.06f, _matAct4Steel, false, false);
-            BuildAct4Beam("Deco_SnappedCable_2", env, new Vector3(-7.3f, 4.65f, 3.8f), new Vector3(-7.8f, 13f, 4.6f), 0.06f, _matAct4Rust, false, false);
-            CreateBox("Deco_WinchBeacon", env, new Vector3(-8.5f, 4.35f, 1.2f), new Vector3(0.45f, 0.45f, 0.45f), _matAct4BeaconRed, collider: false, castShadows: false);
+            // Blender Hero Elevator Winch Machine (foreshadowing snapped cables!)
+            if (_mdlWinchMachine != null)
+                SpawnAct4Model(_mdlWinchMachine, "WinchMachine_Hero", env, new Vector3(-8.5f, 0f, 5.5f), Quaternion.Euler(0f, 90f, 0f), 1.0f, collider: true, castShadows: true);
+            else
+            {
+                CreateBox("WinchHouse_Base", env, new Vector3(-8.5f, 0.35f, 5.5f), new Vector3(6.2f, 0.7f, 6.2f), _matAct4ConcreteDark);
+                CreateBox("WinchHouse_Body", env, new Vector3(-8.5f, 2.2f, 5.5f), new Vector3(5.6f, 3.0f, 5.6f), _matAct4Steel);
+            }
 
-            // Rooftop Water Tower silhouette on steel stilts + HVAC chiller units!
-            BuildAct4Cylinder("Deco_WaterTower", env, new Vector3(14.5f, 7.6f, -12.5f), 2.4f, 3.8f, Quaternion.identity, _matAct4Rust, collider: false);
-            BuildAct4Cylinder("Deco_WaterRoof", env, new Vector3(14.5f, 10.0f, -12.5f), 2.6f, 1.0f, Quaternion.identity, _matAct4ConcreteDark, collider: false);
-            BuildAct4Beam("Deco_WT_Leg1", env, new Vector3(12.8f, 0f, -10.8f), new Vector3(13.2f, 5.7f, -11.2f), 0.2f, _matAct4Steel, false);
-            BuildAct4Beam("Deco_WT_Leg2", env, new Vector3(16.2f, 0f, -10.8f), new Vector3(15.8f, 5.7f, -11.2f), 0.2f, _matAct4Steel, false);
-            BuildAct4Beam("Deco_WT_Leg3", env, new Vector3(12.8f, 0f, -14.2f), new Vector3(13.2f, 5.7f, -13.8f), 0.2f, _matAct4Steel, false);
-            BuildAct4Beam("Deco_WT_Leg4", env, new Vector3(16.2f, 0f, -14.2f), new Vector3(15.8f, 5.7f, -13.8f), 0.2f, _matAct4Steel, false);
-            CreateBox("HVAC_1", ctx.props, new Vector3(-8.5f, 0.75f, -9.2f), new Vector3(3.2f, 1.5f, 2.2f), _matAct4Steel);
-            CreateBox("HVAC_2", ctx.props, new Vector3(19.0f, 0.75f, 2.0f), new Vector3(2.2f, 1.5f, 3.6f), _matAct4Rust);
-            SpawnMannequin("F19_Mannequin_Edge", ctx.props, heliC + new Vector3(11.6f, 0f, 0f), -90f, 1);
+            // Blender Hero Staved Rooftop Water Tower with lattice legs, catwalk & ladder!
+            if (_mdlWaterTower != null)
+                SpawnAct4Model(_mdlWaterTower, "WaterTower_Hero", env, new Vector3(36.0f, 0f, -19.0f), Quaternion.Euler(0f, 32f, 0f), 1.05f, collider: false, castShadows: true);
+            else
+                BuildAct4Cylinder("Deco_WaterTower", env, new Vector3(36.0f, 8.2f, -19.0f), 2.8f, 4.4f, Quaternion.identity, _matAct4Rust, collider: false);
 
-            AddAct4SkyDomeAndCity(env, "dusk", heliC, innerR: 40f, outerR: 64f, seed: 1919);
+            // Large-scale Exit-Room-style repeating dusk Abyss Atrium Shaft + dense cloud/smoke sea far below!
+            BuildLargeExitStyleAbyssShaft(env, "Act4_AbyssShaft_F19", heliC, innerW: 88f, innerD: 88f, topY: -2.0f, tiers: 24, isDusk: true);
+            BuildAbyssHazeLayers(env, heliC, 280f, 280f, isDusk: true);
+            CreateBox("HVAC_1", ctx.props, new Vector3(-8.5f, 0.75f, -12.0f), new Vector3(3.6f, 1.5f, 2.4f), _matAct4Steel);
+            CreateBox("HVAC_2", ctx.props, new Vector3(38.5f, 0.75f, 11.5f), new Vector3(2.8f, 1.5f, 4.4f), _matAct4Rust);
+            SpawnMannequin("F19_Mannequin_Edge", ctx.props, heliC + new Vector3(21.2f, 0f, 4.0f), -90f, 1);
 
-            // Switch posts cleanly bolted around Helipad edge, rotated flush to face inward!
+            AddAct4SkyDomeAndCity(env, "dusk", heliC, innerR: 68f, outerR: 98f, seed: 1919);
+
+            // ONLY 3 lonely rooftop Standing Switch beacons rising into the starry dusk sky!
+            // Outdoor dusk (NO sunlight): ZERO fog vents, natural soft cobra-head lamps (zero black square shadows!).
             Color cold = ArtPalette.Act4LightColdSky;
             Color warm = ArtPalette.Act4LightDaylight;
-            float[] postAngs = { -110f, -60f, -15f, 35f, 85f };
-            for (int i = 0; i < postAngs.Length; i++)
-            {
-                float a = postAngs[i] * Mathf.Deg2Rad;
-                Vector3 pp = heliC + new Vector3(Mathf.Cos(a) * 11.4f, 0f, Mathf.Sin(a) * 11.4f);
-                Vector3 inward = (heliC - pp).normalized;
-                Quaternion inRot = Quaternion.LookRotation(inward, Vector3.up);
-                BuildAct4SwitchPost(ctx.props, $"Post_Heli_{i}", pp, 1.95f, inRot);
-                ctx.allSwitches.Add(BuildAct4ZoneAndSwitch($"Helipad Sector {i + 1}", ctx.zones, ctx.switches,
-                    new[] { pp + inward * 1.4f + Vector3.up * 4.4f },
-                    Act4MountStyle.LightPole, 0f, pp + inward * 0.15f + Vector3.up * 1.45f, inRot,
-                    i % 2 == 0 ? cold : warm, 34f, 16f));
-            }
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Penthouse South", ctx.zones, ctx.switches,
-                new[] { new Vector3(-8.5f, 4.4f, -6.5f) },
-                Act4MountStyle.LightPole, 0f, new Vector3(-8.5f, 1.45f, -8.06f), Quaternion.identity, warm, 28f, 14f));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("Winch Face", ctx.zones, ctx.switches,
-                new[] { new Vector3(-5.6f, 3.0f, 3.8f) },
-                Act4MountStyle.WallSconce, 0f, new Vector3(-5.66f, 1.45f, 3.8f), Quaternion.Euler(0f, 90f, 0f), cold, 28f, 14f, 120f, wallMountNormal: Vector3.right));
-            ctx.allSwitches.Add(BuildAct4ZoneAndSwitch("West Wall", ctx.zones, ctx.switches,
-                new[] { new Vector3(-13.7f, 3.0f, 3.5f) },
-                Act4MountStyle.WallSconce, 0f, new Vector3(-13.82f, 1.45f, 1.2f), Quaternion.Euler(0f, 90f, 0f), warm, 26f, 14f, 120f, wallMountNormal: Vector3.right));
-
-            ctx.allVents.Add(BuildFogVent("FogVent_F19_Winch", ctx.vents, new Vector3(-8.5f, 2.25f, 0.96f), Quaternion.Euler(0f, 180f, 0f), wideWarningSignage: true));
-            ctx.allVents.Add(BuildFogVent("FogVent_F19_HVAC", ctx.vents, new Vector3(17.86f, 1.15f, 2.0f), Quaternion.Euler(0f, -90f, 0f), wideWarningSignage: true));
-
-            ctx.allExitSigns.Add(BuildExitSign("ExitSign_F19_Elevator", ctx.signs, new Vector3(-13.6f, 2.70f, -6.0f), Quaternion.Euler(0f, 90f, 0f)));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("Winch Machine House", ctx.zones, ctx.switches,
+                new[] { new Vector3(-3.5f, 5.2f, 5.5f), new Vector3(-3.5f, 5.2f, -6.5f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(-3.2f, 0f, 3.2f), -135f, cold, 68f, 30f, 144f, beamHeight: 18f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("Helipad South Beacon", ctx.zones, ctx.switches,
+                new[] { new Vector3(24.0f, 5.8f, -15.5f), new Vector3(13.5f, 5.8f, -12.0f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(24.0f, 0f, -20.5f), 0f, warm, 76f, 32f, 144f, beamHeight: 18f));
+            ctx.allSwitches.Add(BuildAct4StandingZoneAndSwitch("Helipad Far East", ctx.zones, ctx.switches,
+                new[] { new Vector3(37.5f, 5.8f, -2.0f), new Vector3(29.0f, 5.8f, 11.5f) },
+                Act4MountStyle.LightPole, 0f, new Vector3(42.5f, 0f, -2.0f), -90f, cold, 76f, 32f, 144f, beamHeight: 18f));
 
             UseAct1Theme();
             return ctx.Finish($"{PrefabDir}/Floor_19.prefab");

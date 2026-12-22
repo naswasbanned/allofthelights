@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorConfig_Act4_F19
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
   presetName: Act4_F19 (False Ground Floor Climax)
-  description: Rooftop winch crown triple-vent fast fog (2.1 c/s) -> False Ground-Floor
-    Freefall!
+  description: Vast dusk rooftop helipad crown (0.94 c/s @ 2m = 1.88 m/s) -> False
+    'G' Freefall!
   walkSpeed: 3.5
   sprintSpeed: 6.3
   crouchSpeed: 1.9
@@ -33,7 +33,7 @@ MonoBehaviour:
   flashlightIntensity: 42
   flashlightRange: 24
   flashlightSpotAngle: 60
-  fogSpreadSpeed: 2.1
+  fogSpreadSpeed: 0.94
   closedDoorDelaySeconds: 2.2
   fogDrainSecondsToDeath: 4
   fogBodyColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}

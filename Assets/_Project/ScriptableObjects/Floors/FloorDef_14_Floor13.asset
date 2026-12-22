@@ -19,6 +19,9 @@ MonoBehaviour:
     Kick open Exit Stairs -> impossible abyss -> sprint UP to Act 4.'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 5f5bcbed26c9a9f46993655ae344181e, type: 2}
   layoutPrefab: {fileID: 7273602302867011207, guid: 72b28e954fa0af6409ace4ec03c3ddfe, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}

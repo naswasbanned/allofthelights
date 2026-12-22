@@ -9,6 +9,15 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
         _DriftSpeed ("Swirl Speed", Range(0.0, 1.5)) = 0.24
         _FlashlightScatter ("Flashlight Scatter Strength", Range(0.0, 2.0)) = 0.36
         _PointLightScatter ("Point Light Scatter Strength", Range(0.0, 2.0)) = 0.72
+
+        [Header(Stage A Raymarch)]
+        _BlueNoiseTex ("Blue Noise (64x64)", 2D) = "gray" {}
+        _UseBlueNoise ("Use Blue Noise Jitter", Float) = 1
+        _TargetStepLength ("Target Step Length (m)", Range(0.05, 1.0)) = 0.20
+        _MinSteps ("Min Steps", Range(4, 64)) = 12
+        _MaxSteps ("Max Steps (cap)", Range(16, 256)) = 128
+        _TransmittanceCutoff ("Early Exit Transmittance", Range(0.0, 0.1)) = 0.01
+        _WallMaskSoftness ("Soft Wall Mask Strength", Range(0.0, 1.0)) = 1.0
     }
     SubShader
     {
@@ -16,6 +25,8 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
         {
             "RenderPipeline" = "UniversalPipeline"
             "RenderType" = "Transparent"
+            // After transparent glass (q=3000) so lit glass specular never washes over thick fog,
+            // before GuideFloorRing (q=3030) and ViewmodelCamera overlay.
             "Queue" = "Transparent+20"
         }
 
@@ -25,16 +36,19 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
             Cull Front
             ZTest Always
             ZWrite Off
-            // True Beer-Lambert light absorption: final = accumLight + sceneColor * transmittance
+            // Beer-Lambert: final = accumLight + sceneColor * transmittance
             Blend One OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             TEXTURE2D(_DensityTex);
             SAMPLER(sampler_DensityTex);
+            TEXTURE2D(_BlueNoiseTex);
+            SAMPLER(sampler_BlueNoiseTex);
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _DarkCoreColor;
@@ -44,6 +58,13 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float _DriftSpeed;
                 float _FlashlightScatter;
                 float _PointLightScatter;
+                float4 _BlueNoiseTex_TexelSize;
+                float _UseBlueNoise;
+                float _TargetStepLength;
+                float _MinSteps;
+                float _MaxSteps;
+                float _TransmittanceCutoff;
+                float _WallMaskSoftness;
             CBUFFER_END
 
             float3 _VolumeMin;
@@ -57,6 +78,7 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
             int _FogLightCount;
             float4 _FogLightPosRange[12];
             float4 _FogLightColors[12];
+            float _FloorSpreadMode;
 
             struct Attributes
             {
@@ -116,7 +138,6 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 return lerp(lerp(nx00, nx10, f.y), lerp(nx01, nx11, f.y), f.z);
             }
 
-            // Optimized 2-octave sculptural billowing noise (big chunky CS2 puffs + crisp detail, 33% fewer hashes)
             float BillowFBM(float3 p, float t)
             {
                 float3 drift1 = float3(t * 0.45, -t * 0.16, -t * 0.30);
@@ -138,41 +159,54 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 return SAMPLE_TEXTURE2D_LOD(_DensityTex, sampler_DensityTex, uv, 0).rgb;
             }
 
-            float SampleBaseFill(float3 pos, float3 invVolSize)
+            // Soft occupancy from the bilinear-filtered sub-texel masks (G = wall, B = header height).
+            // Replaces the old binary hard stop: scene depth now handles all visible occlusion,
+            // this only keeps density from straddling the far side of thin walls.
+            float SoftWallMask(float3 fw, float posY)
             {
-                return SampleFillWallCeil(pos, invVolSize).r;
+                float wallFade = 1.0 - smoothstep(0.30, 0.90, fw.g);
+                float headerFade = 1.0;
+                if (fw.b < 0.90)
+                {
+                    float headY = lerp(_VolumeMin.y, _VolumeMax.y, fw.b);
+                    headerFade = 1.0 - smoothstep(headY - 0.20, headY + 0.05, posY);
+                }
+                return lerp(1.0, wallFade * headerFade, _WallMaskSoftness);
             }
 
-            // Ultra-cheap 1-octave shadow proxy (saves ~70% ALU vs full FBM on every shadow check!)
             float SampleSmokeShadowFast(float3 pos, float3 invVolSize, float t)
             {
-                float baseFill = SampleBaseFill(pos, invVolSize);
+                float3 fw = SampleFillWallCeil(pos, invVolSize);
+                float baseFill = fw.r * SoftWallMask(fw, pos.y);
                 if (baseFill <= 0.02) return 0.0;
                 float hNorm = saturate((pos.y - _VolumeMin.y) * invVolSize.y);
-                float maxHeight = lerp(0.36, 1.12, smoothstep(0.05, 0.80, baseFill));
+                float maxHeight = _FloorSpreadMode > 0.5
+                    ? lerp(0.14, 0.68, smoothstep(0.03, 0.85, baseFill))
+                    : lerp(0.36, 1.12, smoothstep(0.05, 0.80, baseFill));
                 if (hNorm > maxHeight + 0.16) return 0.0;
                 float n1 = Noise3D(pos * _NoiseScale + float3(t * 0.45, -t * 0.16, -t * 0.30));
                 float puff = 1.0 - abs(n1 * 2.0 - 1.0);
                 return baseFill * saturate(puff * 1.15) * _DensityScale * 0.85;
             }
 
-            float SampleSmokeDensity(float3 pos, float3 invVolSize, float t, out float outBillow)
+            float SampleSmokeDensity(float3 pos, float baseFill, float3 invVolSize, float t, out float outBillow)
             {
                 outBillow = 0.0;
-                float baseFill = SampleBaseFill(pos, invVolSize);
                 if (baseFill <= 0.015)
                     return 0.0;
 
                 float hNorm = saturate((pos.y - _VolumeMin.y) * invVolSize.y);
-                float maxHeight = lerp(0.36, 1.12, smoothstep(0.05, 0.80, baseFill));
+                float maxHeight = _FloorSpreadMode > 0.5
+                    ? lerp(0.16, 0.72, smoothstep(0.03, 0.85, baseFill))
+                    : lerp(0.36, 1.12, smoothstep(0.05, 0.80, baseFill));
                 if (hNorm > maxHeight + 0.22)
                     return 0.0;
 
                 float billow = BillowFBM(pos, t);
                 outBillow = billow;
 
-                float heightMask = 1.0 - smoothstep(maxHeight - 0.30, maxHeight + 0.18, hNorm - (billow - 0.5) * 0.48);
-                float floorWeight = lerp(1.22, 0.85, hNorm);
+                float heightMask = 1.0 - smoothstep(maxHeight - 0.28, maxHeight + 0.18, hNorm - (billow - 0.5) * 0.44);
+                float floorWeight = _FloorSpreadMode > 0.5 ? lerp(1.75, 0.34, hNorm) : lerp(1.22, 0.85, hNorm);
 
                 float softFill = smoothstep(0.02, 0.60, baseFill);
                 float puffMask = smoothstep(0.24, 0.72, billow * 0.82 + softFill * 0.38);
@@ -186,10 +220,29 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 return frac(magic.z * frac(dot(pixelPos, magic.xy)));
             }
 
+            // Static (non-animated) blue noise: dissolves step banding into fine uncorrelated grain
+            // without frame-to-frame shimmer (no TAA in this project to resolve animated noise).
+            // URP's bundled LDR_LLL1_0.png is Alpha8 (value stored in .a, .r is 0 on DX11/DX12),
+            // so we read both channels safely via .a/.r.
+            float RayJitter(float2 pixelPos)
+            {
+                float j = 0.0;
+                if (_UseBlueNoise > 0.5 && _BlueNoiseTex_TexelSize.z > 1.0)
+                {
+                    float2 uv = (floor(pixelPos) + 0.5) * _BlueNoiseTex_TexelSize.xy;
+                    float4 bn = SAMPLE_TEXTURE2D_LOD(_BlueNoiseTex, sampler_BlueNoiseTex, uv, 0);
+                    j = (bn.r == 0.0 && bn.g == 0.0 && bn.b == 0.0) ? bn.a : bn.r;
+                }
+                else
+                {
+                    j = InterleavedGradientNoise(pixelPos);
+                }
+                return frac(j);
+            }
+
             half4 frag(Varyings IN) : SV_Target
             {
                 float2 screenUV = GetNormalizedScreenSpaceUV(IN.positionHCS);
-                // Reconstruct ray direction strictly from camera far plane (zero _CameraDepthTexture dependency!)
                 #if UNITY_REVERSED_Z
                     float farDepth = 0.0;
                 #else
@@ -197,8 +250,6 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 #endif
                 float3 farWorldPos = ComputeWorldSpacePosition(screenUV, farDepth, UNITY_MATRIX_I_VP);
                 float3 camPos = _WorldSpaceCameraPos;
-                // Camera standing above the floor's ceiling slab (e.g., upper Exit Stairs landing)
-                // cannot see through the concrete slab into the fog volume below!
                 if (camPos.y >= _VolumeMax.y - 0.02)
                     discard;
                 float3 rayDir = normalize(farWorldPos - camPos);
@@ -206,21 +257,27 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float3 invDir = 1.0 / (abs(rayDir) < 1e-5 ? float3(1e-5, 1e-5, 1e-5) : rayDir);
                 float2 boxHit = RayAABB(camPos, invDir, _VolumeMin, _VolumeMax);
 
-                // Keep tEnd bounded cleanly to the fog volume box while the G-channel wall mask
-                // stops rays at solid walls (0 wall bleed AND 0 depth-prepass hole cutouts!).
-                float tStart = max(0.02, boxHit.x);
-                float tEnd = min(boxHit.y, 40.0);
-                if (tEnd <= tStart)
+                // Scene-depth clamp: the ray ends at the first opaque surface (walls, pipes, panels,
+                // turbine drums, door jambs). Eye depth -> distance along this ray.
+                float rawDepth = SampleSceneDepth(screenUV);
+                float eyeDepth = LinearEyeDepth(rawDepth, _ZBufferParams);
+                float3 camFwd = -UNITY_MATRIX_V[2].xyz;
+                float sceneDist = eyeDepth / max(dot(rayDir, camFwd), 1e-4);
+
+                float tStart = max(0.0, boxHit.x);
+                float tEnd = min(min(boxHit.y, sceneDist), 105.0);
+                if (tEnd <= tStart + 1e-3)
                     discard;
 
                 float3 invVolSize = 1.0 / max(_VolumeMax - _VolumeMin, float3(0.001, 0.001, 0.001));
                 float animTime = _Time.y * _DriftSpeed;
 
-                const int STEPS = 72;
+                // Adaptive step count with a hard cap: short indoor rays get fine steps,
+                // long 90m colonnade rays are capped and rely on full-step jitter.
                 float marchLen = tEnd - tStart;
-                float stepSize = marchLen / STEPS;
-                float jitter = InterleavedGradientNoise(IN.positionHCS.xy);
-                float t = tStart + jitter * stepSize * 0.55;
+                int steps = (int)clamp(ceil(marchLen / max(_TargetStepLength, 0.02)), _MinSteps, _MaxSteps);
+                float stepSize = marchLen / steps;
+                float jitter = RayJitter(IN.positionHCS.xy);
 
                 float transmittance = 1.0;
                 float3 accumLight = float3(0.0, 0.0, 0.0);
@@ -231,53 +288,29 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                 float flashRange = _FlashlightDir.w;
 
                 [loop]
-                for (int i = 0; i < STEPS; i++)
+                for (int i = 0; i < steps; i++)
                 {
-                    if (transmittance < 0.02)
+                    if (transmittance < _TransmittanceCutoff)
                         break;
 
+                    // Sample at a jittered point inside each segment; every sample stays in [tStart, tEnd],
+                    // so nothing is ever integrated behind the depth-clamped surface.
+                    float t = tStart + (i + jitter) * stepSize;
                     float3 pos = camPos + rayDir * t;
                     float3 fw = SampleFillWallCeil(pos, invVolSize);
-                    float effStep = stepSize;
-                    bool hitWallStop = false;
-                    // Smooth binary-refined wall & header contact eliminates BOTH wall side gaps
-                    // AND jitter halftone dot bands while keeping zero bleed through solid 0.24m walls!
-                    if (t > 0.18)
-                    {
-                        bool blockedAtPos = fw.g > 0.72 || (fw.b < 0.90 && pos.y > lerp(_VolumeMin.y, _VolumeMax.y, fw.b));
-                        if (blockedAtPos)
-                        {
-                            float tLo = max(tStart, t - stepSize);
-                            float tHi = t;
-                            [unroll]
-                            for (int bi = 0; bi < 4; bi++)
-                            {
-                                float tMid = (tLo + tHi) * 0.5;
-                                float3 pMid = camPos + rayDir * tMid;
-                                float3 fwM = SampleFillWallCeil(pMid, invVolSize);
-                                bool blkM = fwM.g > 0.72 || (fwM.b < 0.90 && pMid.y > lerp(_VolumeMin.y, _VolumeMax.y, fwM.b));
-                                if (blkM) tHi = tMid;
-                                else tLo = tMid;
-                            }
-                            effStep = max(0.0, tLo - (t - stepSize));
-                            pos = camPos + rayDir * tLo;
-                            fw = SampleFillWallCeil(pos, invVolSize);
-                            hitWallStop = true;
-                            if (effStep <= 0.005)
-                                break;
-                        }
-                    }
+                    float baseFill = fw.r * SoftWallMask(fw, pos.y);
+
                     float billow;
-                    float dens = fw.r > 0.015 ? SampleSmokeDensity(pos, invVolSize, animTime, billow) : 0.0;
+                    float dens = SampleSmokeDensity(pos, baseFill, invVolSize, animTime, billow);
 
                     if (dens > 0.01)
                     {
-                        // 1. Thick pitch-dark absorptive smoke core with fast sculpted top-down self-shadow
                         float shadowUp = SampleSmokeShadowFast(pos + float3(0.0, 0.35, 0.0), invVolSize, animTime);
                         float puffRelief = exp(-shadowUp * 1.15) * (0.25 + 0.75 * billow);
                         float3 sampleColor = lerp(_DarkCoreColor.rgb, _RimScatterColor.rgb, puffRelief);
 
-                        // 2. Sculpted Flashlight Surface Scattering (fast 1-octave shadow proxy)
+                        // Flashlight in-scatter: only evaluated on samples in front of the depth-clamped
+                        // surface, so the beam can never light fog behind a wall.
                         if (flashOn)
                         {
                             float3 toSample = pos - flashPos;
@@ -291,17 +324,14 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                                 {
                                     float atten = saturate(1.0 - dFlash / flashRange);
                                     atten = atten * atten;
-
                                     float s1 = SampleSmokeShadowFast(pos - lDir * 0.38, invVolSize, animTime);
                                     float lightTrans = exp(-s1 * 2.1);
-
-                                    float surfaceSculpt = saturate(billow * 1.15) * lightTrans;
+                                    float surfaceSculpt = (0.35 + 0.65 * saturate(billow * 1.15)) * lightTrans;
                                     sampleColor += _FlashlightColor.rgb * (spotMask * atten * surfaceSculpt * _FlashlightScatter);
                                 }
                             }
                         }
 
-                        // 3. Dynamic Local Point Lights (Red Vent Strobes, Green EXIT Signs, Warm Elevator)
                         for (int li = 0; li < _FogLightCount; li++)
                         {
                             float3 lp = _FogLightPosRange[li].xyz;
@@ -318,20 +348,15 @@ Shader "AllOfTheLights/VolumetricHorrorFog"
                             }
                         }
 
-                        float stepOptical = clamp(dens * effStep, 0.0, 2.2);
+                        float stepOptical = clamp(dens * stepSize, 0.0, 2.2);
                         float stepAlpha = 1.0 - exp(-stepOptical);
                         accumLight += transmittance * clamp(sampleColor, 0.0, 3.5) * stepAlpha;
                         transmittance *= (1.0 - stepAlpha);
                     }
-
-                    if (hitWallStop)
-                        break;
-
-                    t += stepSize;
                 }
 
                 float alpha = saturate(1.0 - transmittance);
-                if (alpha <= 0.004)
+                if (alpha <= 0.002)
                     discard;
 
                 accumLight = clamp(accumLight, 0.0, 2.6);

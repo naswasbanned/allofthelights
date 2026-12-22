@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: FloorConfig_Act4_F14
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
   presetName: Act4_F14 (The Great Reveal)
-  description: Open-sky overgrown atrium awe beat with very light fog (0.85 c/s).
+  description: Vast open-sky overgrown canyon awe beat with light fog (0.50 c/s @
+    2m = 1.0 m/s).
   walkSpeed: 3.5
   sprintSpeed: 6.3
   crouchSpeed: 1.9
@@ -32,7 +33,7 @@ MonoBehaviour:
   flashlightIntensity: 42
   flashlightRange: 24
   flashlightSpotAngle: 60
-  fogSpreadSpeed: 0.85
+  fogSpreadSpeed: 0.5
   closedDoorDelaySeconds: 3.2
   fogDrainSecondsToDeath: 4
   fogBodyColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}

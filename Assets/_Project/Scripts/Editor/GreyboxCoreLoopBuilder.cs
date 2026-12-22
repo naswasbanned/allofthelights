@@ -103,9 +103,11 @@ namespace AllOfTheLights.Editor
             _tex = ArtAssetGenerator.GenerateAll();
             CreateMaterials();
             CreateAct4Materials();
+            PrepareAct4BlenderModels();
             BuildReusablePropPrefabs();
             PrepareSwitchAssets();
             PrepareHdVentAssets();
+            PrepareStandingSwitchAssets();
 
             var configs = CreateFloorConfigPresets();
             var narratorLines = CreateNarratorLines();
@@ -507,32 +509,38 @@ namespace AllOfTheLights.Editor
                 d.overrideSpawnPoint = false;
             });
 
-            // Act 4 ("The Reveal", Floors 14–19) — bespoke massive topologies, self-driven, NO monsters, NO narrator
+            // Act 4 ("The Reveal", Floors 14–19) — vast 72m–92m liminal exploration maps, 3–5 switches, wildcard '?' panel (prepares Act 5!)
+            // Outdoor sunlit floors (F14-F16): NO fog, daylight stays bright after final switch!
+            // Indoor floors (F17-F18): floor-mounted grates with ground-hugging creeping mist!
+            // Outdoor dusk floor (F19): NO fog, NO sunlight, natural cobra-head lamps!
             var defFloor14 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_15_Floor14.asset", d =>
             {
                 d.floorId = "floor_14";
-                d.floorDisplayCode = "14";
+                d.floorDisplayCode = "?";
                 d.floorTitle = "Floor 14 · The Great Reveal";
-                d.description = "Act 4 Opener (Option A): Collapsed office vestibule bursting into a 40m sunlit overgrown canyon atrium & ruined upper mezzanine.";
+                d.description = "Act 4 Opener (Option A): Vast 72x56m overgrown sunlit canyon atrium (3 switches, outdoor — no fog, daylight persists).";
                 d.isSafeLobby = false;
-                d.enableFog = true;
-                d.panelButtonLabel = "14";
+                d.enableFog = false;
+                d.preserveDaylightOnEscape = true;
+                d.useFloorFogMode = false;
+                d.outdoorFogMood = OutdoorFogMood.Day;
+                d.panelButtonLabel = "?";
                 d.hiddenUntilUnlocked = true;
                 d.autoSelectNextFloor = false;
                 d.overrideTargetFloorIndex = -1;
-                d.panelAnomalyPulse = false;
+                d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
-                d.useWildcardQuestionPanel = false;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.freeFallClimaxOnCloses = false;
                 d.floorConfig = configs.act4Reveal14;
                 d.layoutPrefab = floor14Prefab;
-                d.fogGridOrigin = new Vector3(-18f, 0f, -15f);
-                d.fogGridWidth = 46;
-                d.fogGridDepth = 35;
-                d.fogCellSize = 1.0f;
-                d.fogCeilingHeight = 7.0f;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -28f);
+                d.fogGridWidth = 40;
+                d.fogGridDepth = 32;
+                d.fogCellSize = 2.0f;
+                d.fogCeilingHeight = 7.5f;
                 d.overrideSpawnPoint = true;
                 d.spawnWorldPosition = new Vector3(-10.8f, 0.05f, -7.8f);
                 d.spawnYaw = 68f;
@@ -541,140 +549,155 @@ namespace AllOfTheLights.Editor
             var defFloor15 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_16_Floor15.asset", d =>
             {
                 d.floorId = "floor_15";
-                d.floorDisplayCode = "15";
+                d.floorDisplayCode = "?";
                 d.floorTitle = "Floor 15 · Shattered Observatory";
-                d.description = "Act 4 (Option C): True octagonal glass rotunda + sky-neck vestibule, sweeping arch ribs, open oculus, derelict telescope pit.";
+                d.description = "Act 4 (Option C): Colossal 52m octagonal glass rotunda & giant derelict telescope (4 standing switches, outdoor — no fog, daylight persists).";
                 d.isSafeLobby = false;
-                d.enableFog = true;
-                d.panelButtonLabel = "15";
+                d.enableFog = false;
+                d.preserveDaylightOnEscape = true;
+                d.useFloorFogMode = false;
+                d.outdoorFogMood = OutdoorFogMood.Day;
+                d.panelButtonLabel = "?";
                 d.hiddenUntilUnlocked = true;
                 d.autoSelectNextFloor = false;
                 d.overrideTargetFloorIndex = -1;
-                d.panelAnomalyPulse = false;
+                d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
-                d.useWildcardQuestionPanel = false;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.freeFallClimaxOnCloses = false;
                 d.floorConfig = configs.act4Observatory15;
                 d.layoutPrefab = floor15Prefab;
-                d.fogGridOrigin = new Vector3(-18f, 0f, -17f);
-                d.fogGridWidth = 42;
-                d.fogGridDepth = 36;
-                d.fogCellSize = 1.0f;
-                d.fogCeilingHeight = 8.0f;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -28f);
+                d.fogGridWidth = 38;
+                d.fogGridDepth = 32;
+                d.fogCellSize = 2.0f;
+                d.fogCeilingHeight = 8.5f;
                 d.overrideSpawnPoint = false;
             });
 
             var defFloor16 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_17_Floor16.asset", d =>
             {
                 d.floorId = "floor_16";
-                d.floorDisplayCode = "16";
+                d.floorDisplayCode = "?";
                 d.floorTitle = "Floor 16 · Vertigo Scaffolding";
-                d.description = "Act 4 (Option B — Idea #1): Open-air multi-tower steel skybridges & elevated scaffolding spanning a deep city chasm with crane overhead.";
+                d.description = "Act 4 (Option B — Idea #1): Vast 76x62m three-island concrete towers & 20m skybridges (4 standing switches, outdoor — no fog, daylight persists).";
                 d.isSafeLobby = false;
-                d.enableFog = true;
-                d.panelButtonLabel = "16";
+                d.enableFog = false;
+                d.preserveDaylightOnEscape = true;
+                d.useFloorFogMode = false;
+                d.outdoorFogMood = OutdoorFogMood.Day;
+                d.panelButtonLabel = "?";
                 d.hiddenUntilUnlocked = true;
                 d.autoSelectNextFloor = false;
                 d.overrideTargetFloorIndex = -1;
-                d.panelAnomalyPulse = false;
+                d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
-                d.useWildcardQuestionPanel = false;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.freeFallClimaxOnCloses = false;
                 d.floorConfig = configs.act4Scaffold16;
                 d.layoutPrefab = floor16Prefab;
-                d.fogGridOrigin = new Vector3(-18f, 0f, -18f);
-                d.fogGridWidth = 48;
-                d.fogGridDepth = 38;
-                d.fogCellSize = 1.0f;
-                d.fogCeilingHeight = 6.5f;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -32f);
+                d.fogGridWidth = 42;
+                d.fogGridDepth = 34;
+                d.fogCellSize = 2.0f;
+                d.fogCeilingHeight = 7.0f;
                 d.overrideSpawnPoint = false;
             });
 
             var defFloor17 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_18_Floor17.asset", d =>
             {
                 d.floorId = "floor_17";
-                d.floorDisplayCode = "17";
+                d.floorDisplayCode = "?";
                 d.floorTitle = "Floor 17 · The Turbine Hall";
-                d.description = "Act 4 (Option A): Colossal 46m hydroelectric turbine cathedral with 4 generator drums, steel catwalk mezzanine, crane & control gallery.";
+                d.description = "Act 4 (Option A): Vast 84x38x18m hydroelectric cathedral with floor-grate creeping fog & standing switches (5 switches).";
                 d.isSafeLobby = false;
                 d.enableFog = true;
-                d.panelButtonLabel = "17";
+                d.preserveDaylightOnEscape = false;
+                d.useFloorFogMode = true;
+                d.outdoorFogMood = OutdoorFogMood.None;
+                d.panelButtonLabel = "?";
                 d.hiddenUntilUnlocked = true;
                 d.autoSelectNextFloor = false;
                 d.overrideTargetFloorIndex = -1;
-                d.panelAnomalyPulse = false;
+                d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
-                d.useWildcardQuestionPanel = false;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.freeFallClimaxOnCloses = false;
                 d.floorConfig = configs.act4Turbine17;
                 d.layoutPrefab = floor17Prefab;
-                d.fogGridOrigin = new Vector3(-18f, 0f, -12f);
-                d.fogGridWidth = 52;
-                d.fogGridDepth = 27;
-                d.fogCellSize = 1.0f;
-                d.fogCeilingHeight = 9.5f;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -20f);
+                d.fogGridWidth = 46;
+                d.fogGridDepth = 22;
+                d.fogCellSize = 2.0f;
+                d.fogCeilingHeight = 10.5f;
                 d.overrideSpawnPoint = false;
             });
 
             var defFloor18 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_19_Floor18.asset", d =>
             {
                 d.floorId = "floor_18";
-                d.floorDisplayCode = "18";
+                d.floorDisplayCode = "?";
                 d.floorTitle = "Floor 18 · The Outer Lobby";
-                d.description = "Act 4 (Option A): Ultra-long 56m golden-dawn perspective colonnade with an ornate double-door false exit sliding further away each switch.";
+                d.description = "Act 4 (Option A): Colossal 92x34m golden-dawn colonnade with floor-grate creeping mist & receding false exit (4 switches).";
                 d.isSafeLobby = false;
                 d.enableFog = true;
-                d.panelButtonLabel = "18";
+                d.preserveDaylightOnEscape = false;
+                d.useFloorFogMode = true;
+                d.outdoorFogMood = OutdoorFogMood.None;
+                d.panelButtonLabel = "?";
                 d.hiddenUntilUnlocked = true;
                 d.autoSelectNextFloor = false;
                 d.overrideTargetFloorIndex = -1;
-                d.panelAnomalyPulse = false;
+                d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
-                d.useWildcardQuestionPanel = false;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.freeFallClimaxOnCloses = false;
                 d.floorConfig = configs.act4OuterLobby18;
                 d.layoutPrefab = floor18Prefab;
-                d.fogGridOrigin = new Vector3(-18f, 0f, -11f);
-                d.fogGridWidth = 62;
-                d.fogGridDepth = 24;
-                d.fogCellSize = 1.0f;
-                d.fogCeilingHeight = 7.0f;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -18f);
+                d.fogGridWidth = 50;
+                d.fogGridDepth = 20;
+                d.fogCellSize = 2.0f;
+                d.fogCeilingHeight = 8.0f;
                 d.overrideSpawnPoint = false;
             });
 
             var defFloor19 = CreateOrUpdateFloorDef($"{FloorSoDir}/FloorDef_20_Floor19.asset", d =>
             {
                 d.floorId = "floor_19";
-                d.floorDisplayCode = "19";
+                d.floorDisplayCode = "?";
                 d.floorTitle = "Floor 19 · False Ground Floor";
-                d.description = "Act 4 Climax (Option B — Idea #7): Dusk high-rise Helipad & winch machine penthouse above a glittering city. False 'G' ding -> cables snap -> Freefall!";
+                d.description = "Act 4 Climax (Option B — Idea #7): Vast 76x64m dusk mega-roof & 48m helipad (3 standing switches, outdoor dusk — no fog).";
                 d.isSafeLobby = false;
-                d.enableFog = true;
-                d.panelButtonLabel = "19";
+                d.enableFog = false;
+                d.preserveDaylightOnEscape = false;
+                d.useFloorFogMode = false;
+                d.outdoorFogMood = OutdoorFogMood.Dusk;
+                d.panelButtonLabel = "?";
                 d.hiddenUntilUnlocked = true;
                 d.autoSelectNextFloor = false;
                 d.overrideTargetFloorIndex = -1;
                 d.panelAnomalyPulse = true;
                 d.lockOutLobbyButton = true;
-                d.useWildcardQuestionPanel = false;
+                d.useWildcardQuestionPanel = true;
                 d.jamElevatorOnEscape = false;
                 d.unlockExitStairsOnEscape = false;
                 d.freeFallClimaxOnCloses = true;
                 d.floorConfig = configs.act4Climax19;
                 d.layoutPrefab = floor19Prefab;
-                d.fogGridOrigin = new Vector3(-18f, 0f, -20f);
-                d.fogGridWidth = 46;
+                d.fogGridOrigin = new Vector3(-18f, 0f, -34f);
+                d.fogGridWidth = 42;
                 d.fogGridDepth = 36;
-                d.fogCellSize = 1.0f;
-                d.fogCeilingHeight = 5.5f;
+                d.fogCellSize = 2.0f;
+                d.fogCeilingHeight = 6.0f;
                 d.overrideSpawnPoint = false;
             });
 
@@ -707,10 +730,21 @@ namespace AllOfTheLights.Editor
                 defLobby.fogGridOrigin, defLobby.fogGridWidth, defLobby.fogGridDepth, defLobby.fogCellSize, WallH,
                 configs.lobby, _matFogCell, player.transform, elevator,
                 new List<FogVent>(), new List<DoorController>());
+            {
+                var legacyMat = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/Mat_HorrorFogCell_Legacy.mat");
+                if (legacyMat != null)
+                {
+                    var soFog = new SerializedObject(fogSystem);
+                    soFog.FindProperty("legacyFogMaterial").objectReferenceValue = legacyMat;
+                    soFog.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
 
             var narrator = systemsGo.AddComponent<NarratorController>();
             narrator.SetLines(narratorLines);
             narrator.SetEnabled(false); // UPD-002: Dumped for self-driven story pivot
+
+            var outdoorFog = systemsGo.AddComponent<OutdoorDistanceFogController>();
 
             var loopManager = systemsGo.AddComponent<GameLoopManager>();
             loopManager.ConfigureMultiFloor(
@@ -722,6 +756,11 @@ namespace AllOfTheLights.Editor
                 fogSystem,
                 elevator,
                 narrator);
+            {
+                var soLoop = new SerializedObject(loopManager);
+                soLoop.FindProperty("outdoorFog").objectReferenceValue = outdoorFog;
+                soLoop.ApplyModifiedPropertiesWithoutUndo();
+            }
             loopManager.ConfigureCustomAudio(
                 new[]
                 {
@@ -1232,8 +1271,8 @@ namespace AllOfTheLights.Editor
             CreateBox("LoungeSofa", propsRoot, new Vector3(0f, 0.34f, 10.5f), new Vector3(4.6f, 0.68f, 1.0f), _matTrim);
             CreateBox("PantryCounter", propsRoot, new Vector3(13.2f, 0.48f, 6.8f), new Vector3(1.1f, 0.96f, 5.2f), _matProp);
 
-            // 7 Zones & Switches
-            allSwitches.Add(BuildZoneAndSwitch("Bullpen West", zonesRoot, switchesRoot, new[] { new Vector3(-10.5f, 3.08f, -5.5f), new Vector3(-6.0f, 3.08f, -5.5f) }, new Vector3(-1.18f, 1.45f, -7.8f), Quaternion.Euler(0f, 90f, 0f)));
+            // 7 Zones & Switches (BullpenCol_3 East face = -1.22 -> mount at -1.160 per Patch #6!)
+            allSwitches.Add(BuildZoneAndSwitch("Bullpen West", zonesRoot, switchesRoot, new[] { new Vector3(-10.5f, 3.08f, -5.5f), new Vector3(-6.0f, 3.08f, -5.5f) }, new Vector3(-1.16f, 1.45f, -7.8f), Quaternion.Euler(0f, 90f, 0f)));
             allSwitches.Add(BuildZoneAndSwitch("Bullpen East", zonesRoot, switchesRoot, new[] { new Vector3(-5.5f, 3.08f, -1.0f), new Vector3(0.5f, 3.08f, -4.5f), new Vector3(1.0f, 3.08f, 1.0f) }, new Vector3(3.82f, 1.45f, -3.4f), Quaternion.Euler(0f, -90f, 0f)));
             allSwitches.Add(BuildZoneAndSwitch("Director Suite", zonesRoot, switchesRoot, new[] { new Vector3(7.5f, 3.08f, -6.0f), new Vector3(11.5f, 3.08f, -6.0f) }, new Vector3(13.82f, 1.45f, -6.0f), Quaternion.Euler(0f, -90f, 0f)));
             allSwitches.Add(BuildZoneAndSwitch("Boardroom NW", zonesRoot, switchesRoot, new[] { new Vector3(-10.0f, 3.08f, 5.0f), new Vector3(-10.0f, 3.08f, 9.2f) }, new Vector3(-13.82f, 1.45f, 7.0f), Quaternion.Euler(0f, 90f, 0f)));
@@ -1449,8 +1488,8 @@ namespace AllOfTheLights.Editor
             var act4Reveal14 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act4_F14.asset", cfg =>
             {
                 cfg.presetName = "Act4_F14 (The Great Reveal)";
-                cfg.description = "Open-sky overgrown atrium awe beat with very light fog (0.85 c/s).";
-                cfg.fogSpreadSpeed = 0.85f;
+                cfg.description = "Vast open-sky overgrown canyon awe beat with light fog (0.50 c/s @ 2m = 1.0 m/s).";
+                cfg.fogSpreadSpeed = 0.50f;
                 cfg.closedDoorDelaySeconds = 3.2f;
                 cfg.fogDrainSecondsToDeath = 4.0f;
                 ApplyAct4PaletteToConfig(cfg, "day");
@@ -1459,8 +1498,8 @@ namespace AllOfTheLights.Editor
             var act4Observatory15 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act4_F15.asset", cfg =>
             {
                 cfg.presetName = "Act4_F15 (Shattered Observatory)";
-                cfg.description = "Fog rising slowly from the central observatory pit (1.05 c/s).";
-                cfg.fogSpreadSpeed = 1.05f;
+                cfg.description = "Fog drifting across vast 52m glass rotunda (0.58 c/s @ 2m = 1.16 m/s).";
+                cfg.fogSpreadSpeed = 0.58f;
                 cfg.closedDoorDelaySeconds = 3.0f;
                 cfg.fogDrainSecondsToDeath = 4.0f;
                 ApplyAct4PaletteToConfig(cfg, "day");
@@ -1469,8 +1508,8 @@ namespace AllOfTheLights.Editor
             var act4Scaffold16 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act4_F16.asset", cfg =>
             {
                 cfg.presetName = "Act4_F16 (Vertigo Scaffolding)";
-                cfg.description = "Multi-level scaffolding route planning with steady fog (1.35 c/s).";
-                cfg.fogSpreadSpeed = 1.35f;
+                cfg.description = "Long 20m skybridge crossings over chasm with steady fog (0.68 c/s @ 2m = 1.36 m/s).";
+                cfg.fogSpreadSpeed = 0.68f;
                 cfg.closedDoorDelaySeconds = 2.8f;
                 cfg.fogDrainSecondsToDeath = 4.0f;
                 ApplyAct4PaletteToConfig(cfg, "day");
@@ -1479,8 +1518,8 @@ namespace AllOfTheLights.Editor
             var act4Turbine17 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act4_F17.asset", cfg =>
             {
                 cfg.presetName = "Act4_F17 (The Turbine Hall)";
-                cfg.description = "Huge turbine hall multi-vent fog (1.55 c/s) closing through the service canyon.";
-                cfg.fogSpreadSpeed = 1.55f;
+                cfg.description = "Vast 84m turbine hall multi-vent fog (0.76 c/s @ 2m = 1.52 m/s).";
+                cfg.fogSpreadSpeed = 0.76f;
                 cfg.closedDoorDelaySeconds = 2.6f;
                 cfg.fogDrainSecondsToDeath = 4.0f;
                 ApplyAct4PaletteToConfig(cfg, "industrial");
@@ -1489,8 +1528,8 @@ namespace AllOfTheLights.Editor
             var act4OuterLobby18 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act4_F18.asset", cfg =>
             {
                 cfg.presetName = "Act4_F18 (The Outer Lobby)";
-                cfg.description = "False sunlit exit receding across a huge hall with fast fog (2.0 c/s).";
-                cfg.fogSpreadSpeed = 2.0f;
+                cfg.description = "Receding false exit down colossal 92m golden colonnade (0.88 c/s @ 2m = 1.76 m/s).";
+                cfg.fogSpreadSpeed = 0.88f;
                 cfg.closedDoorDelaySeconds = 2.3f;
                 cfg.fogDrainSecondsToDeath = 4.0f;
                 ApplyAct4PaletteToConfig(cfg, "golden");
@@ -1499,8 +1538,8 @@ namespace AllOfTheLights.Editor
             var act4Climax19 = CreateOrUpdateAsset<FloorConfigSO>($"{SoDir}/FloorConfig_Act4_F19.asset", cfg =>
             {
                 cfg.presetName = "Act4_F19 (False Ground Floor Climax)";
-                cfg.description = "Rooftop winch crown triple-vent fast fog (2.1 c/s) -> False Ground-Floor Freefall!";
-                cfg.fogSpreadSpeed = 2.1f;
+                cfg.description = "Vast dusk rooftop helipad crown (0.94 c/s @ 2m = 1.88 m/s) -> False 'G' Freefall!";
+                cfg.fogSpreadSpeed = 0.94f;
                 cfg.closedDoorDelaySeconds = 2.2f;
                 cfg.fogDrainSecondsToDeath = 4.0f;
                 ApplyAct4PaletteToConfig(cfg, "dusk");
@@ -1815,6 +1854,30 @@ namespace AllOfTheLights.Editor
             _matFogCell.SetFloat("_DriftSpeed", 0.24f);
             _matFogCell.SetFloat("_FlashlightScatter", 0.36f);
             _matFogCell.SetFloat("_PointLightScatter", 0.72f);
+            // Stage A: URP's bundled 64x64 blue noise (already referenced by PC_RPAsset) for per-pixel ray jitter
+            var blueNoise = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath("e3d24661c1e055f45a7560c033dbb837"));
+            if (blueNoise != null) _matFogCell.SetTexture("_BlueNoiseTex", blueNoise);
+            _matFogCell.SetFloat("_UseBlueNoise", blueNoise != null ? 1f : 0f);
+            _matFogCell.SetFloat("_TargetStepLength", 0.20f);
+            _matFogCell.SetFloat("_MinSteps", 12f);
+            _matFogCell.SetFloat("_MaxSteps", 128f);
+            _matFogCell.SetFloat("_TransmittanceCutoff", 0.01f);
+            _matFogCell.SetFloat("_WallMaskSoftness", 1.0f);
+            _matFogCell.renderQueue = -1;
+
+            Shader legacyFogShader = Shader.Find("AllOfTheLights/VolumetricHorrorFogLegacy");
+            if (legacyFogShader != null)
+            {
+                var legacyMat = CreateOrUpdateCustomMat($"{MatDir}/Mat_HorrorFogCell_Legacy.mat", legacyFogShader);
+                legacyMat.SetColor("_DarkCoreColor", ArtPalette.FogBody);
+                legacyMat.SetColor("_RimScatterColor", ArtPalette.FogEdge);
+                legacyMat.SetFloat("_DensityScale", 4.2f);
+                legacyMat.SetFloat("_NoiseScale", 0.95f);
+                legacyMat.SetFloat("_DriftSpeed", 0.24f);
+                legacyMat.SetFloat("_FlashlightScatter", 0.36f);
+                legacyMat.SetFloat("_PointLightScatter", 0.72f);
+                legacyMat.renderQueue = -1;
+            }
 
             UseAct1Theme();
         }
@@ -2357,7 +2420,7 @@ namespace AllOfTheLights.Editor
             var cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 72f;
             cam.nearClipPlane = 0.08f;
-            cam.farClipPlane = 220f;
+            cam.farClipPlane = 380f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = ArtPalette.CameraBackdropDark;
 

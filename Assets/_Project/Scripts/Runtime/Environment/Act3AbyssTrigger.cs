@@ -20,20 +20,23 @@ namespace AllOfTheLights
             CompleteAct3();
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            if (_triggered) return;
-            if (!other.CompareTag("Player")) return;
-            CompleteAct3();
-        }
-
         private void CompleteAct3()
         {
             if (_triggered) return;
             _triggered = true;
+
+            var cutscene = Act4EntranceCutscene.Instance;
+            if (cutscene != null && cutscene.TryBeginFromExitDoor(this))
+                return;
+
             ProceduralAudioBank.PlayDoor(transform.position, opening: true);
             ProceduralAudioBank.PlayElevatorDing(transform.position);
             GameLoopManager.Instance?.ProceedToNextFloorOnFoot();
+        }
+
+        public void ResetTrigger()
+        {
+            _triggered = false;
         }
     }
 }

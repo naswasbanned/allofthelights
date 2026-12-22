@@ -19,6 +19,9 @@ MonoBehaviour:
     the lift reveals a chair facing the elevator door.'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 15dbe78b236cfeb43a2ac2559cf86b81, type: 2}
   layoutPrefab: {fileID: 8838365502781485768, guid: 36f0b983c3a827d4893f3e182fcf796a, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}

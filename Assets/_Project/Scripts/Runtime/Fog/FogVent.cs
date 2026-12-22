@@ -12,6 +12,7 @@ namespace AllOfTheLights
         [SerializeField] private Renderer warningStripRenderer;
         [SerializeField] private ParticleSystem smokePlume;
         [SerializeField] private float emitForwardOffset = 0.65f;
+        [SerializeField] private bool isFloorVent = false;
         [SerializeField] private Color activeWarningColor = ArtPalette.SignalDanger * 2.8f;
 
         private MaterialPropertyBlock _mpb;
@@ -19,15 +20,20 @@ namespace AllOfTheLights
         private static Material _sharedPlumeMaterial;
         private bool _active;
 
-        public void Configure(Light warnLight, Renderer stripRenderer, ParticleSystem plume = null)
+        public bool IsFloorVent => isFloorVent;
+
+        public void Configure(Light warnLight, Renderer stripRenderer, ParticleSystem plume = null, bool floorVent = false)
         {
             warningLight = warnLight;
             warningStripRenderer = stripRenderer;
             smokePlume = plume;
+            isFloorVent = floorVent;
         }
 
         public Vector3 GetEmitWorldPosition()
         {
+            if (isFloorVent)
+                return transform.position + Vector3.up * 0.18f;
             return transform.position + transform.forward * emitForwardOffset;
         }
 
@@ -82,8 +88,8 @@ namespace AllOfTheLights
 
             var plumeGo = new GameObject("VentSmokePlume");
             plumeGo.transform.SetParent(transform, false);
-            plumeGo.transform.localPosition = new Vector3(0f, -0.04f, 0.12f);
-            plumeGo.transform.localRotation = Quaternion.identity;
+            plumeGo.transform.localPosition = isFloorVent ? new Vector3(0f, 0.08f, 0f) : new Vector3(0f, -0.04f, 0.12f);
+            plumeGo.transform.localRotation = isFloorVent ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
 
             smokePlume = plumeGo.AddComponent<ParticleSystem>();
             smokePlume.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -91,20 +97,20 @@ namespace AllOfTheLights
             var main = smokePlume.main;
             main.playOnAwake = false;
             main.loop = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 3.8f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(1.4f, 2.7f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.85f, 1.65f);
+            main.startLifetime = isFloorVent ? new ParticleSystem.MinMaxCurve(2.8f, 4.4f) : new ParticleSystem.MinMaxCurve(2.4f, 3.8f);
+            main.startSpeed = isFloorVent ? new ParticleSystem.MinMaxCurve(0.65f, 1.35f) : new ParticleSystem.MinMaxCurve(1.4f, 2.7f);
+            main.startSize = isFloorVent ? new ParticleSystem.MinMaxCurve(0.95f, 2.1f) : new ParticleSystem.MinMaxCurve(0.85f, 1.65f);
             main.startColor = new Color(0.24f, 0.29f, 0.31f, 0.88f); // Visible dark slate smoke silhouette even in dark rooms from afar!
-            main.gravityModifier = 0.22f; // Heavy smoke spills outward & downward out of the vent!
+            main.gravityModifier = isFloorVent ? 0.14f : 0.22f; // Floor smoke bubbles gently upward then pools low along the ground!
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 220;
 
             var emission = smokePlume.emission;
-            emission.rateOverTime = 58f;
+            emission.rateOverTime = isFloorVent ? 64f : 58f;
 
             var shape = smokePlume.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(0.76f, 0.66f, 0.10f);
+            shape.scale = isFloorVent ? new Vector3(1.15f, 1.15f, 0.10f) : new Vector3(0.76f, 0.66f, 0.10f);
 
             var sizeOverLifetime = smokePlume.sizeOverLifetime;
             sizeOverLifetime.enabled = true;

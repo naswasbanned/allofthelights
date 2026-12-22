@@ -13,27 +13,30 @@ MonoBehaviour:
   m_Name: FloorDef_19_Floor18
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
   floorId: floor_18
-  floorDisplayCode: 18
+  floorDisplayCode: '?'
   floorTitle: "Floor 18 \xB7 The Outer Lobby"
-  description: 'Act 4 (Option A): Ultra-long 56m golden-dawn perspective colonnade
-    with an ornate double-door false exit sliding further away each switch.'
+  description: 'Act 4 (Option A): Colossal 92x34m golden-dawn colonnade with floor-grate
+    creeping mist & receding false exit (4 switches).'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 1
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 355e7bef0d81c314c8f093d81b4cb162, type: 2}
   layoutPrefab: {fileID: 6965273285662188093, guid: d194cc639a9caac438ad37bc8c230532, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -11}
-  fogGridWidth: 62
-  fogGridDepth: 24
-  fogCellSize: 1
-  fogCeilingHeight: 7
-  panelButtonLabel: 18
+  fogGridOrigin: {x: -18, y: 0, z: -18}
+  fogGridWidth: 50
+  fogGridDepth: 20
+  fogCellSize: 2
+  fogCeilingHeight: 8
+  panelButtonLabel: '?'
   hiddenUntilUnlocked: 1
   autoSelectNextFloor: 0
   autoSelectDelay: 0.75
   overrideTargetFloorIndex: -1
-  panelAnomalyPulse: 0
+  panelAnomalyPulse: 1
   lockOutLobbyButton: 1
-  useWildcardQuestionPanel: 0
+  useWildcardQuestionPanel: 1
   jamElevatorOnEscape: 0
   unlockExitStairsOnEscape: 0
   freeFallClimaxOnCloses: 0

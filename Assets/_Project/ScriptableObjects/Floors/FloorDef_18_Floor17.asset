@@ -13,27 +13,30 @@ MonoBehaviour:
   m_Name: FloorDef_18_Floor17
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
   floorId: floor_17
-  floorDisplayCode: 17
+  floorDisplayCode: '?'
   floorTitle: "Floor 17 \xB7 The Turbine Hall"
-  description: 'Act 4 (Option A): Colossal 46m hydroelectric turbine cathedral with
-    4 generator drums, steel catwalk mezzanine, crane & control gallery.'
+  description: 'Act 4 (Option A): Vast 84x38x18m hydroelectric cathedral with floor-grate
+    creeping fog & standing switches (5 switches).'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 1
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: f5f55e5294068c846bb51ebbe0a63786, type: 2}
   layoutPrefab: {fileID: 178299620306817956, guid: 7087d28e0e9c8c5429ed0f693b014933, type: 3}
-  fogGridOrigin: {x: -18, y: 0, z: -12}
-  fogGridWidth: 52
-  fogGridDepth: 27
-  fogCellSize: 1
-  fogCeilingHeight: 9.5
-  panelButtonLabel: 17
+  fogGridOrigin: {x: -18, y: 0, z: -20}
+  fogGridWidth: 46
+  fogGridDepth: 22
+  fogCellSize: 2
+  fogCeilingHeight: 10.5
+  panelButtonLabel: '?'
   hiddenUntilUnlocked: 1
   autoSelectNextFloor: 0
   autoSelectDelay: 0.75
   overrideTargetFloorIndex: -1
-  panelAnomalyPulse: 0
+  panelAnomalyPulse: 1
   lockOutLobbyButton: 1
-  useWildcardQuestionPanel: 0
+  useWildcardQuestionPanel: 1
   jamElevatorOnEscape: 0
   unlockExitStairsOnEscape: 0
   freeFallClimaxOnCloses: 0

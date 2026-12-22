@@ -37,6 +37,7 @@ namespace AllOfTheLights
         [SerializeField] private FogFloodFillSystem fogSystem;
         [SerializeField] private ElevatorController elevator;
         [SerializeField] private NarratorController narrator;
+        [SerializeField] private OutdoorDistanceFogController outdoorFog;
 
         [Header("Custom Recorded SFX Clips")]
         [SerializeField] private AudioClip[] footstepClips;
@@ -53,8 +54,10 @@ namespace AllOfTheLights
         [SerializeField] private bool showMainMenuOnStart = true;
 
         private const string SaveKeyFloor = "AOTL_SavedFloor";
+        private const float BaseRoomToneVolume = 0.14f;
 
         private AudioSource _roomToneSource;
+        private float _roomToneVolumeMultiplier = 1f;
         private bool _isInMainMenu;
         private bool _isMenuTransitioning;
         private Coroutine _menuTransitionRoutine;
@@ -97,9 +100,18 @@ namespace AllOfTheLights
 
         public PlayerController Player => player;
         public FogFloodFillSystem FogSystem => fogSystem;
+        public ElevatorController Elevator => elevator;
         public FlashlightController Flashlight => flashlight;
         public PlayerInteractor Interactor => interactor;
         public NarratorController Narrator => narrator;
+        public FloorInstanceRoot ActiveFloorRoot => _activeFloorRoot;
+
+        public void SetRoomToneVolumeMultiplier(float multiplier)
+        {
+            _roomToneVolumeMultiplier = Mathf.Clamp01(multiplier);
+            if (_roomToneSource != null)
+                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier;
+        }
 
         public bool IsInMainMenu => _isInMainMenu;
         public int SavedFloorIndex => Mathf.Clamp(PlayerPrefs.GetInt(SaveKeyFloor, 0), 0, Mathf.Max(0, (floorSequence != null ? floorSequence.Count : 1) - 1));
@@ -173,7 +185,7 @@ namespace AllOfTheLights
                 _roomToneSource.clip = ProceduralAudioBank.QuietOfficeLoopClip;
                 _roomToneSource.loop = true;
                 _roomToneSource.spatialBlend = 0f;
-                _roomToneSource.volume = 0.14f;
+                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier;
                 _roomToneSource.playOnAwake = false;
                 _roomToneSource.Play();
             }
@@ -196,6 +208,8 @@ namespace AllOfTheLights
             if (fogSystem == null) fogSystem = FindFirstObjectByType<FogFloodFillSystem>();
             if (elevator == null) elevator = FindFirstObjectByType<ElevatorController>();
             if (narrator == null) narrator = FindFirstObjectByType<NarratorController>();
+            if (outdoorFog == null) outdoorFog = GetComponent<OutdoorDistanceFogController>();
+            if (outdoorFog != null) outdoorFog.OnMoodApplied += HandleOutdoorFogMoodApplied;
             elevator?.RefreshAudioClips();
             fogSystem?.RefreshAudioClips();
             narrator?.SetEnabled(false); // UPD-002: self-driven story pivot (no narrator PA/subtitles)
@@ -204,6 +218,8 @@ namespace AllOfTheLights
                 var go = new GameObject("ActiveFloorContainer");
                 floorContainer = go.transform;
             }
+            if (GetComponent<Act4EntranceCutscene>() == null)
+                gameObject.AddComponent<Act4EntranceCutscene>();
         }
 
         private void Start()
@@ -229,6 +245,7 @@ namespace AllOfTheLights
         public void EnterMainMenu()
         {
             if (floorSequence == null || floorSequence.Count == 0) return;
+            Act4EntranceCutscene.Instance?.CancelAndRestore();
             if (_menuTransitionRoutine != null) { StopCoroutine(_menuTransitionRoutine); _menuTransitionRoutine = null; }
             _isMenuTransitioning = false;
             _isInMainMenu = true;
@@ -330,8 +347,27 @@ namespace AllOfTheLights
 
         private void OnDestroy()
         {
+            if (outdoorFog != null)
+                outdoorFog.OnMoodApplied -= HandleOutdoorFogMoodApplied;
             if (Instance == this)
                 Instance = null;
+        }
+
+        private void HandleOutdoorFogMoodApplied(bool isOutdoorActive, Color sky, Color equator, Color ground)
+        {
+            if (isOutdoorActive)
+            {
+                _targetSkyAmbient = sky;
+                _targetEquatorAmbient = equator;
+                _targetGroundAmbient = ground;
+            }
+            else if (_activeConfig != null)
+            {
+                UpdateTargetAmbient();
+                RenderSettings.ambientSkyColor = _targetSkyAmbient;
+                RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
+                RenderSettings.ambientGroundColor = _targetGroundAmbient;
+            }
         }
 
         private void Update()
@@ -468,9 +504,17 @@ namespace AllOfTheLights
             _phase = FloorPhase.Riding;
             if (flashlight != null && flashlight.IsOn)
                 flashlight.SetState(false, silent: false);
-            fogSystem?.StopFogAndClearVolume();
+            // Keep fog rendered right outside the lift while the doors visibly slide shut!
+            // Pause simulation/drain so player doesn't lose health in the closing doorway.
+            fogSystem?.SetCutscenePaused(true);
             narrator?.Trigger(NarratorTrigger.ElevatorRideStart);
             OnPhaseChanged?.Invoke(_phase);
+        }
+
+        public void NotifyElevatorDoorsClosedForRide()
+        {
+            fogSystem?.SetCutscenePaused(false);
+            fogSystem?.StopFogAndClearVolume();
         }
 
         public void NotifyFloorDoorsOpened()
@@ -479,11 +523,25 @@ namespace AllOfTheLights
             bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
             _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
 
+            SaveCheckpointForCurrentFloor();
+            NotifyFloorArrivedUIOnly();
+        }
+
+        public void SaveCheckpointForCurrentFloor()
+        {
+            if (_currentFloorDef == null) return;
             if (_currentFloorIndex > PlayerPrefs.GetInt(SaveKeyFloor, 0))
             {
                 PlayerPrefs.SetInt(SaveKeyFloor, _currentFloorIndex);
                 PlayerPrefs.Save();
             }
+        }
+
+        public void NotifyFloorArrivedUIOnly()
+        {
+            if (_currentFloorDef == null) return;
+            bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
+            _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
 
             OnFloorArrived?.Invoke(_currentFloorDef);
             OnPhaseChanged?.Invoke(_phase);
@@ -503,6 +561,18 @@ namespace AllOfTheLights
             _targetSkyAmbient = _activeConfig.ambientLitSky;
             _targetEquatorAmbient = _activeConfig.ambientLitEquator;
             _targetGroundAmbient = _activeConfig.ambientLitGround;
+
+            OutdoorFogMood floorMood = _currentFloorDef != null ? _currentFloorDef.outdoorFogMood : OutdoorFogMood.None;
+            bool clearNear = _currentFloorDef != null && _currentFloorDef.clearPlayerAreaOutdoorFog;
+            float fogStart = _currentFloorDef != null ? _currentFloorDef.outdoorFogStartDistance : 28f;
+            float fogEnd = _currentFloorDef != null ? _currentFloorDef.outdoorFogEndDistance : 108f;
+            if (outdoorFog != null && outdoorFog.ApplyForFloor(floorMood, player != null ? player.PlayerCamera : null, clearNear, fogStart, fogEnd, out Color fogSky, out Color fogEq, out Color fogGnd))
+            {
+                _targetSkyAmbient = fogSky;
+                _targetEquatorAmbient = fogEq;
+                _targetGroundAmbient = fogGnd;
+            }
+
             RenderSettings.ambientSkyColor = _targetSkyAmbient;
             RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
             RenderSettings.ambientGroundColor = _targetGroundAmbient;
@@ -531,11 +601,32 @@ namespace AllOfTheLights
 
         private void UpdateTargetAmbient()
         {
-            if (_activeConfig == null || TotalSwitches <= 0) return;
+            if (_activeConfig == null) return;
+            Color fogSky = default, fogEq = default, fogGnd = default;
+            bool hasOutdoorFog = outdoorFog != null && outdoorFog.TryGetActiveAmbient(out fogSky, out fogEq, out fogGnd);
+            if (hasOutdoorFog && outdoorFog.PreviewMoodOverride != OutdoorFogMood.None)
+            {
+                _targetSkyAmbient = fogSky;
+                _targetEquatorAmbient = fogEq;
+                _targetGroundAmbient = fogGnd;
+                return;
+            }
+
+            Color litSky = hasOutdoorFog ? fogSky : _activeConfig.ambientLitSky;
+            Color litEq = hasOutdoorFog ? fogEq : _activeConfig.ambientLitEquator;
+            Color litGnd = hasOutdoorFog ? fogGnd : _activeConfig.ambientLitGround;
+
+            if (TotalSwitches <= 0 || (_currentFloorDef != null && _currentFloorDef.preserveDaylightOnEscape))
+            {
+                _targetSkyAmbient = litSky;
+                _targetEquatorAmbient = litEq;
+                _targetGroundAmbient = litGnd;
+                return;
+            }
             float progress = Mathf.Clamp01(_switchedOffCount / (float)TotalSwitches);
-            _targetSkyAmbient = Color.Lerp(_activeConfig.ambientLitSky, _activeConfig.ambientDarkSky, progress);
-            _targetEquatorAmbient = Color.Lerp(_activeConfig.ambientLitEquator, _activeConfig.ambientDarkEquator, progress);
-            _targetGroundAmbient = Color.Lerp(_activeConfig.ambientLitGround, _activeConfig.ambientDarkGround, progress);
+            _targetSkyAmbient = Color.Lerp(litSky, _activeConfig.ambientDarkSky, progress);
+            _targetEquatorAmbient = Color.Lerp(litEq, _activeConfig.ambientDarkEquator, progress);
+            _targetGroundAmbient = Color.Lerp(litGnd, _activeConfig.ambientDarkGround, progress);
         }
 
         private void TriggerLastSwitchTurn()
@@ -543,8 +634,9 @@ namespace AllOfTheLights
             _phase = FloorPhase.Escape;
             _escapeStartTime = _floorElapsedTime;
 
-            // Auto-switch flashlight ON immediately when the last light goes out (still manually toggleable with [F])
-            if (flashlight != null && !flashlight.IsOn)
+            // Auto-switch flashlight ON immediately when the last light goes out — UNLESS outdoor sunlight stays bright!
+            bool keepDaylight = _currentFloorDef != null && _currentFloorDef.preserveDaylightOnEscape;
+            if (!keepDaylight && flashlight != null && !flashlight.IsOn)
             {
                 flashlight.SetState(true, silent: false);
             }
@@ -665,6 +757,8 @@ namespace AllOfTheLights
             if (floorSequence == null || index < 0 || index >= floorSequence.Count)
                 return;
 
+            Act4EntranceCutscene.Instance?.CancelAndRestore();
+
             if (_isInMainMenu || _isMenuTransitioning)
             {
                 if (_menuTransitionRoutine != null) { StopCoroutine(_menuTransitionRoutine); _menuTransitionRoutine = null; }
@@ -700,6 +794,7 @@ namespace AllOfTheLights
 
         public void RestartFullRun()
         {
+            Act4EntranceCutscene.Instance?.CancelAndRestore();
             PlayerController.LockCursor(true);
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }

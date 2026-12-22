@@ -19,6 +19,9 @@ MonoBehaviour:
     BRICKS. Pressing ''L'' refuses & dynamic button ''10'' forces Act 3!'
   isSafeLobby: 1
   enableFog: 0
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 59d6066038b18014895192eff8b6adf7, type: 2}
   layoutPrefab: {fileID: 7881935520668055096, guid: f1aed3e37f1fe6946bd87ba407087a96, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -14}

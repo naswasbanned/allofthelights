@@ -1,6 +1,7 @@
 # Credits — *All of the Lights*
 
-Third-party 3D assets, textures, and audio used in this project.
+Third-party 3D assets, textures, and audio used in this project.  
+See [ASSET_LICENSES.md](ASSET_LICENSES.md) as the **single source of truth** for commercial-release license tracking of all newly imported environment assets.
 
 ## 3D Models & Rigging
 

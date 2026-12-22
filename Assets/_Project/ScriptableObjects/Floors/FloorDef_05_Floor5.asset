@@ -19,6 +19,9 @@ MonoBehaviour:
     doors), desks facing walls, blood stain by switch.'
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: ea7ac130341e5204eba2d28890a9d882, type: 2}
   layoutPrefab: {fileID: 4948805464974272301, guid: a87b1271afa3f1940a70d76c54d0cc11, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}

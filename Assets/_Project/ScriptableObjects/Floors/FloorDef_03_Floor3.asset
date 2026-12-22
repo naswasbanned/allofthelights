@@ -19,6 +19,9 @@ MonoBehaviour:
     with widened vent warning signage.
   isSafeLobby: 0
   enableFog: 1
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 4fb73fc06ec4e324d86c5e0b0b76e73c, type: 2}
   layoutPrefab: {fileID: 6957841002918038296, guid: a9151e8a8c3031c4bb169b3b14129896, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}

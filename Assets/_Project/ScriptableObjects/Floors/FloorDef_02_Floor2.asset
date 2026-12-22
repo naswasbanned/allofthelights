@@ -19,6 +19,9 @@ MonoBehaviour:
     props yet.'
   isSafeLobby: 0
   enableFog: 0
+  preserveDaylightOnEscape: 0
+  useFloorFogMode: 0
+  outdoorFogMood: 0
   floorConfig: {fileID: 11400000, guid: 4fb73fc06ec4e324d86c5e0b0b76e73c, type: 2}
   layoutPrefab: {fileID: 8300832556341063138, guid: 263fb61af06baa44cbf09ee0f91a5a25, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -13}

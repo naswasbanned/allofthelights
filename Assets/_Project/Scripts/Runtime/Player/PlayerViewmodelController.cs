@@ -34,6 +34,9 @@ namespace AllOfTheLights
         [SerializeField] private Vector3 offEulerOffset = new Vector3(5.5f, -1f, 0.8f);
         [SerializeField] private Vector3 abyssPosOffset = new Vector3(0.02f, -0.14f, -0.06f);
         [SerializeField] private Vector3 abyssEulerOffset = new Vector3(18f, 0f, 0f);
+        [Tooltip("Safe fallback sun-glare pose: cleanly lowers hand & flashlight out of view without breaking Blender grip/parenting.")]
+        [SerializeField] private Vector3 sunShieldPosOffset = new Vector3(0.09f, -0.34f, -0.10f);
+        [SerializeField] private Vector3 sunShieldEulerOffset = new Vector3(34f, 8f, -10f);
         [Tooltip("Subtle upward lift applied during Interact so the reaching hand stays clearly visible even while sprinting, without exposing the shoulder edge.")]
         [SerializeField] private Vector3 interactPosOffset = new Vector3(0.0f, 0.042f, -0.035f);
         [SerializeField] private Vector3 interactEulerOffset = new Vector3(-4.5f, 0.0f, 0.0f);
@@ -47,6 +50,7 @@ namespace AllOfTheLights
         private bool _abyssLowered;
         private float _onBlend;
         private float _abyssBlend;
+        private float _sunShieldBlend;
         private float _interactTimer;
         private float _interactBlend;
         private float _interactPreviewOverride = -1f;
@@ -59,6 +63,7 @@ namespace AllOfTheLights
         private Coroutine _bashRoutine;
 
         public bool IsBashing => _isBashing;
+        public bool IsSunShielded => _sunShieldBlend > 0.01f;
 
         public void Configure(
             GameObject visual,
@@ -119,6 +124,11 @@ namespace AllOfTheLights
         public void SetAbyssStarePose(bool lowered)
         {
             _abyssLowered = lowered;
+        }
+
+        public void SetSunShieldPose(float blend01)
+        {
+            _sunShieldBlend = Mathf.Clamp01(blend01);
         }
 
         public Coroutine PlayDoorBash(bool isBreakthrough)
@@ -249,9 +259,11 @@ namespace AllOfTheLights
 
             Vector3 posePos = Vector3.Lerp(offPosOffset, Vector3.zero, _onBlend)
                 + Vector3.Lerp(Vector3.zero, abyssPosOffset, _abyssBlend)
+                + Vector3.Lerp(Vector3.zero, sunShieldPosOffset, _sunShieldBlend)
                 + Vector3.Lerp(Vector3.zero, interactPosOffset, _interactBlend);
             Vector3 poseRot = Vector3.Lerp(offEulerOffset, Vector3.zero, _onBlend)
                 + Vector3.Lerp(Vector3.zero, abyssEulerOffset, _abyssBlend)
+                + Vector3.Lerp(Vector3.zero, sunShieldEulerOffset, _sunShieldBlend)
                 + Vector3.Lerp(Vector3.zero, interactEulerOffset, _interactBlend);
 
             visualRoot.transform.localPosition = baseLocalPos + posePos + bobPos + _swayPos;

@@ -162,6 +162,15 @@ namespace AllOfTheLights
             return StartCoroutine(AnimateDoors(open: true, duration));
         }
 
+        public Coroutine OpenDoorsWithDing(float duration = 0.95f)
+        {
+            if (leftDoor != null && Vector3.Distance(leftDoor.localPosition, leftDoorOpenPos) <= 0.02f)
+                return null;
+            ProceduralAudioBank.PlayElevatorDing(transform.position);
+            ProceduralAudioBank.PlayElevatorDoors(transform.position);
+            return StartCoroutine(AnimateDoors(open: true, duration));
+        }
+
         public void SetFloorDisplay(string code, Color? accent = null)
         {
             for (int i = 0; i < floorIndicators.Count; i++)
@@ -191,6 +200,11 @@ namespace AllOfTheLights
             var cur = glm != null ? glm.CurrentFloor : null;
             bool startWildcard = cur != null && cur.useWildcardQuestionPanel && !cur.isSafeLobby;
             buttonPanel?.SetWildcardQuestionMode(startWildcard, unlockedAtStart, jammed: false);
+
+            // On Floor 14 (on-foot entry immediately after Floor 13 jammed the lift shut), start doors closed until last switch opens them!
+            bool startClosed = cur != null && cur.floorId == "floor_14" && !unlockedAtStart;
+            if (startClosed)
+                SetDoorsClosedInstant();
 
             RefreshPanelButtonStates();
             UpdateHallLantern(unlockedAtStart, _targetUsesAnomaly);
@@ -239,6 +253,13 @@ namespace AllOfTheLights
         {
             _escapeUnlocked = true;
             SetThroughWallHighlight(true);
+
+            // Guarantee doors actually open if this floor started with the lift closed (e.g. Floor 14 after Floor 13's jammed lift!)
+            if (leftDoor != null && Vector3.Distance(leftDoor.localPosition, leftDoorOpenPos) > 0.02f)
+            {
+                ProceduralAudioBank.PlayElevatorDoors(transform.position);
+                StartCoroutine(AnimateDoors(open: true, 0.90f));
+            }
 
             var glm = GameLoopManager.Instance;
             _wasInsideSafeZone = glm != null && glm.Player != null && IsInsideSafeZone(glm.Player.transform.position);
@@ -652,6 +673,7 @@ namespace AllOfTheLights
             ProceduralAudioBank.PlayElevatorDoors(transform.position);
 
             yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.3f);
+            glm.NotifyElevatorDoorsClosedForRide();
 
             for (int i = 0; i < floorIndicators.Count; i++)
                 floorIndicators[i]?.SetMoving(true, goingUp: goingUp, targetCode: nextCode);
@@ -723,6 +745,7 @@ namespace AllOfTheLights
             ProceduralAudioBank.PlayElevatorDoors(transform.position);
 
             yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.4f);
+            glm?.NotifyElevatorDoorsClosedForRide();
 
             glm?.TriggerFloorEscaped();
         }
@@ -741,6 +764,7 @@ namespace AllOfTheLights
             // 1. Doors close smoothly in the "lone" elevator.
             ProceduralAudioBank.PlayElevatorDoors(transform.position);
             yield return AnimateDoors(open: false, 0.85f);
+            glm?.NotifyElevatorDoorsClosedForRide();
 
             // 2. False Ground-Floor ding: display softly chimes 'G'.
             SetFloorDisplay("G", ArtPalette.LightElevatorCabin);
