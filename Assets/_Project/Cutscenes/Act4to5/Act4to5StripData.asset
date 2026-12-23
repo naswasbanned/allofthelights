@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d39bdc5113c2cfa429faa33c86ef1dcd, type: 3}
+  m_Name: Act4to5StripData
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.Act4to5StripData
+  orderedFileNames:
+  - act4_04_f19_helipad.png
+  - act4_03_f16_skybridges.png
+  - act4_02_f15_observatory.png
+  - act4_01_f14_atrium.png
+  - act3_04_f12_spiral.png
+  - act3_03_f11_cages.png
+  - act3_02_f10_watcher.png
+  - act3_01_f10_barricade.png
+  - act2_04_fake_lobby.png
+  - act2_03_f9_collapse.png
+  - act2_02_f7_darkness.png
+  - act2_01_f5_uncanny.png
+  - act1_04_f4_foyer.png
+  - act1_03_f3_corridor.png
+  - act1_02_f1_office.png
+  - act1_01_lobby.png
+  sliceAverageColors:
+  - {r: 0.19018929, g: 0.19649006, b: 0.2427585, a: 1}
+  - {r: 0.4858363, g: 0.50871253, b: 0.5187201, a: 1}
+  - {r: 0.5297621, g: 0.5445134, b: 0.5488746, a: 1}
+  - {r: 0.43422416, g: 0.4457431, b: 0.44765025, a: 1}
+  - {r: 0.11111268, g: 0.12111823, b: 0.12259565, a: 1}
+  - {r: 0.24291103, g: 0.25682047, b: 0.25760055, a: 1}
+  - {r: 0.111701585, g: 0.13354915, b: 0.13459213, a: 1}
+  - {r: 0.11828893, g: 0.12477097, b: 0.115683384, a: 1}
+  - {r: 0.3817219, g: 0.374715, b: 0.3575585, a: 1}
+  - {r: 0.28629863, g: 0.29804188, b: 0.27228925, a: 1}
+  - {r: 0.13881214, g: 0.14260566, b: 0.12603845, a: 1}
+  - {r: 0.33602875, g: 0.33715445, b: 0.29409543, a: 1}
+  - {r: 0.29526493, g: 0.32064322, b: 0.35071626, a: 1}
+  - {r: 0.35546228, g: 0.37650436, b: 0.39720237, a: 1}
+  - {r: 0.31601095, g: 0.3222072, b: 0.32771012, a: 1}
+  - {r: 0.35339245, g: 0.34870028, b: 0.33686307, a: 1}

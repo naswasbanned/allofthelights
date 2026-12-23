@@ -5419,6 +5419,7 @@ GameObject:
   - component: {fileID: 531575788}
   - component: {fileID: 531575787}
   - component: {fileID: 531575794}
+  - component: {fileID: 531575795}
   m_Layer: 0
   m_Name: CoreLoopSystems
   m_TagString: Untagged
@@ -5484,6 +5485,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d6fef63f4ea9c484c97f446dafa8ef2b, type: 2}
   - {fileID: 11400000, guid: 7da14e6e6decbf547b0c885f53279af5, type: 2}
   - {fileID: 11400000, guid: 37b51632554c7444aa16795dfd61613d, type: 2}
+  - {fileID: 11400000, guid: cd453c61efb78f243a98f21c002ad13d, type: 2}
   floorContainer: {fileID: 687994232}
   player: {fileID: 814445498}
   interactor: {fileID: 814445497}
@@ -5634,9 +5636,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b93e5197c05e3c4fb3be2f1f7360e0f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.WatcherDirector
-  eyeUnitPrefab: {fileID: 7705579315541110279, guid: f9944ddb117c2364cbecff386c89a84d, type: 3}
+  eyeQuadMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+  eyeInstancedMaterial: {fileID: 2100000, guid: 4e1dc16e23ee1c947beba12c5a691730, type: 2}
   ambientBreathClip: {fileID: 0}
-  spiralCueClip: {fileID: 0}
+  introSwarmClip: {fileID: 0}
   minSpawnDistance: 6
   maxSpawnDistance: 25
   playerLeftSpotMinDistance: 5.5
@@ -5660,15 +5663,115 @@ MonoBehaviour:
   eyeCloseStaggerMax: 0.3
   eyeCloseAnimDuration: 0.35
   ambientBreathVolume: 0.11
-  spiralCueVolume: 0.62
-  spiralCuePreSilenceSeconds: 0.5
-  spiralElevatorAnchor: {x: -14, y: 1.5, z: -6}
-  spiralTriggerRadiusFromElevator: 12
-  spiralMinAngleBehindDegrees: 120
-  spiralIntroAllowRepeatOnCheckpoint: 1
   showDebugOverlay: 0
   toggleDebugOverlayKey: 103
   drawDebugGizmos: 1
+--- !u!114 &531575795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531575786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 386476198f33d154f8f117ae230eee79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.Act4to5TransitionCutscene
+  reduceFlashIntensity: 0
+  reducedScrollSpeedMultiplier: 0.65
+  reducedShakeMultiplier: 0.38
+  reducedContrastClamp: 0.62
+  reducedFadeMultiplier: 1.35
+  allowDebugHotkey: 1
+  debugStartKey: 101
+  act4EndFloorIndex: 20
+  act5StartFloorIndex: 21
+  mainStripResourcePath: Cutscenes/Act4to5/Act4to5_MainStrip
+  parallaxStripResourcePath: Cutscenes/Act4to5/Act4to5_ParallaxStrip
+  stripData: {fileID: 11400000, guid: a55d50a050ab907429b4965cab0e5a6f, type: 2}
+  reverseOrderNewestFirst: 1
+  crackAndJoltDuration: 2
+  rumbleStartDuration: 2
+  accelerateScrollDuration: 6
+  freefallDuration: 2
+  impactBlackDuration: 0.45
+  minLoadBlackHold: 1.35
+  wakeUpDuration: 4.6
+  controlReturnNormalized: 0.8
+  doorCrackGapMeters: 0.33
+  maxLookYawDeg: 60
+  maxLookPitchDeg: 32
+  cabinEyeHeight: 1.56
+  cabinStandOffset: {x: -0.18, y: 0, z: 0}
+  baseCabinFov: 70
+  freefallFovAdd: 7.5
+  slowScrollCyclesPerSec: 0.14
+  peakScrollCyclesPerSec: 4.2
+  scrollSpeedCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0.15
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.35
+      value: 0.16
+      inSlope: 0.7
+      outSlope: 0.7
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.75
+      value: 0.56
+      inSlope: 1.5
+      outSlope: 1.5
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2.2
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  peakShakeMeters: 0.055
+  peakShakeRollDeg: 2.8
+  wakeEyeHeight: 0.115
+  wakeRollDeg: -40
+  wakePitchDeg: -11
+  wakeYawOffsetDeg: 4
+  wakeStartFov: 68
+  wakePeakBlurRadius: 1
+  slamCrackClip: {fileID: 0}
+  cableCreakLoopClip: {fileID: 0}
+  windRoarLoopClip: {fileID: 0}
+  impactThudClip: {fileID: 0}
+  wakeBreathClip: {fileID: 0}
+  earRingClip: {fileID: 0}
+  slamVolume: 0.85
+  creakMaxVolume: 0.46
+  windMaxVolume: 0.65
+  impactVolume: 0.9
+  wakeBreathVolume: 0.52
+  earRingVolume: 0.065
+  freefallLowPassHz: 360
+  impactLowPassHz: 280
 --- !u!1 &548331219
 GameObject:
   m_ObjectHideFlags: 0

@@ -32,6 +32,14 @@ namespace AllOfTheLights
         private static AudioClip _elevatorAlarmClip;
         private static AudioClip _watcherBreathClip;
         private static AudioClip _watcherSpiralCueClip;
+        private static AudioClip _watcherIntroSwarmClip;
+        private static AudioClip _watcherBoltUnlockClip;
+        private static AudioClip _elevatorSlamCrackClip;
+        private static AudioClip _cableCreakLoopClip;
+        private static AudioClip _shaftWindRoarLoopClip;
+        private static AudioClip _fallImpactThudClip;
+        private static AudioClip _wakeUpBreathClip;
+        private static AudioClip _fluorescentHumLoopClip;
 
         // Optional real recorded SFX overrides (registered by GameLoopManager at Awake)
         private static AudioClip[] _customFootsteps;
@@ -74,6 +82,14 @@ namespace AllOfTheLights
         public static AudioClip QuietOfficeLoopClip { get { EnsureInit(); return _customQuietOfficeLoopClip; } }
         public static AudioClip WatcherBreathClip { get { EnsureInit(); return _watcherBreathClip; } }
         public static AudioClip WatcherSpiralCueClip { get { EnsureInit(); return _watcherSpiralCueClip; } }
+        public static AudioClip WatcherIntroSwarmClip { get { EnsureInit(); return _watcherIntroSwarmClip; } }
+        public static AudioClip WatcherBoltUnlockClip { get { EnsureInit(); return _watcherBoltUnlockClip; } }
+        public static AudioClip ElevatorSlamCrackClip { get { EnsureInit(); return _elevatorSlamCrackClip; } }
+        public static AudioClip CableCreakLoopClip { get { EnsureInit(); return _cableCreakLoopClip; } }
+        public static AudioClip ShaftWindRoarLoopClip { get { EnsureInit(); return _shaftWindRoarLoopClip; } }
+        public static AudioClip FallImpactThudClip { get { EnsureInit(); return _fallImpactThudClip; } }
+        public static AudioClip WakeUpBreathClip { get { EnsureInit(); return _wakeUpBreathClip; } }
+        public static AudioClip FluorescentHumLoopClip { get { EnsureInit(); return _fluorescentHumLoopClip; } }
 
         private static void EnsureInit()
         {
@@ -101,6 +117,14 @@ namespace AllOfTheLights
             _elevatorAlarmClip = BuildElevatorAlarmClip();
             _watcherBreathClip = BuildWatcherBreathClip();
             _watcherSpiralCueClip = BuildWatcherSpiralCueClip();
+            _watcherIntroSwarmClip = BuildWatcherIntroSwarmClip();
+            _watcherBoltUnlockClip = BuildWatcherBoltUnlockClip();
+            _elevatorSlamCrackClip = BuildElevatorSlamCrackClip();
+            _cableCreakLoopClip = BuildCableCreakLoopClip();
+            _shaftWindRoarLoopClip = BuildShaftWindRoarLoopClip();
+            _fallImpactThudClip = BuildFallImpactThudClip();
+            _wakeUpBreathClip = BuildWakeUpBreathClip();
+            _fluorescentHumLoopClip = BuildFluorescentHumLoopClip();
         }
 
         public static void PlaySwitchOff(Vector3 pos, AudioClip overrideClip = null)
@@ -434,13 +458,121 @@ namespace AllOfTheLights
 
         private static AudioClip BuildWatcherSpiralCueClip()
         {
-            // Placeholder for AUD-17: single distant echoing metallic clunk / pipe creak (1.35s, non-jumpscare)
+            // Placeholder for AUD-17 (retired Spiral Intro cue, kept for asset compatibility)
             return CreateClip("WatcherSpiralCue_Placeholder", 1.35f, (t, u) =>
             {
                 float strike = Mathf.Exp(-t * 16f) * (Mathf.Sin(2f * Mathf.PI * 192f * t) * 0.55f + Mathf.Sin(2f * Mathf.PI * 311f * t) * 0.28f);
                 float ring = Mathf.Exp(-t * 3.8f) * (Mathf.Sin(2f * Mathf.PI * 468f * t) * 0.18f + Mathf.Sin(2f * Mathf.PI * 702f * t) * 0.09f);
                 float scrape = (t > 0.01f && t < 0.24f) ? Mathf.Exp(-(t - 0.01f) * 14f) * Noise((int)(t * SampleRate) + 73) * 0.22f : 0f;
                 return strike + ring + scrape;
+            });
+        }
+
+        private static AudioClip BuildWatcherIntroSwarmClip()
+        {
+            // Placeholder for AUD-18: layered eerie low breathing / hollow room chorus loop (6.0s)
+            return CreateClip("WatcherIntroSwarm_Placeholder", 6.0f, (t, u) =>
+            {
+                float slowA = 0.35f + 0.65f * Mathf.Pow(0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * u), 1.3f);
+                float slowB = 0.35f + 0.65f * Mathf.Pow(0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (u * 2f + 0.37f)), 1.6f);
+                int idx = (int)(t * SampleRate);
+                float whisper = (Noise(idx) + Noise(idx + 11) + Noise(idx + 23) + Noise(idx + 41)) * 0.095f;
+                float sub = Mathf.Sin(2f * Mathf.PI * 44f * t) * 0.16f + Mathf.Sin(2f * Mathf.PI * 66f * t) * 0.09f + Mathf.Sin(2f * Mathf.PI * 89f * t) * 0.05f;
+                return (whisper * slowB) + (sub * slowA);
+            });
+        }
+
+        private static AudioClip BuildWatcherBoltUnlockClip()
+        {
+            // Placeholder for AUD-19: single crisp heavy steel deadbolt slide unlock (0.72s, non-jumpscare)
+            return CreateClip("WatcherBoltUnlock_Placeholder", 0.72f, (t, u) =>
+            {
+                float slide = t < 0.16f ? Mathf.Sin(Mathf.PI * (t / 0.16f)) * (Noise((int)(t * SampleRate) + 17) * 0.30f + Mathf.Sin(2f * Mathf.PI * 680f * t) * 0.12f) : 0f;
+                float clunk = t >= 0.14f ? Mathf.Exp(-(t - 0.14f) * 28f) * (Mathf.Sin(2f * Mathf.PI * 220f * (t - 0.14f)) * 0.68f + Mathf.Sin(2f * Mathf.PI * 520f * (t - 0.14f)) * 0.30f + Noise((int)(t * SampleRate) + 59) * 0.25f) : 0f;
+                float latch = t >= 0.28f ? Mathf.Exp(-(t - 0.28f) * 42f) * Mathf.Sin(2f * Mathf.PI * 890f * (t - 0.28f)) * 0.24f : 0f;
+                return slide + clunk + latch;
+            });
+        }
+
+        public static void PlayBoltUnlock(Vector3 pos, float volume = 0.75f)
+        {
+            EnsureInit();
+            Play3D(_watcherBoltUnlockClip, pos, volume, 1.0f, 14f);
+        }
+
+        private static AudioClip BuildElevatorSlamCrackClip()
+        {
+            // Placeholder for AUD-20: heavy steel elevator door jolt & stop slam (1.1s)
+            return CreateClip("ElevatorSlamCrack_Placeholder", 1.1f, (t, u) =>
+            {
+                float slam = Mathf.Exp(-t * 14f) * (Mathf.Sin(2f * Mathf.PI * 68f * t) * 0.78f + Mathf.Sin(2f * Mathf.PI * 142f * t) * 0.35f + Noise((int)(t * SampleRate) + 19) * 0.45f);
+                float ring = Mathf.Exp(-t * 4.2f) * (Mathf.Sin(2f * Mathf.PI * 310f * t) * 0.16f + Mathf.Sin(2f * Mathf.PI * 485f * t) * 0.08f);
+                return slam + ring;
+            });
+        }
+
+        private static AudioClip BuildCableCreakLoopClip()
+        {
+            // Placeholder for AUD-21: tense metallic cable groan/creak loop (3.6s)
+            return CreateClip("CableCreakLoop_Placeholder", 3.6f, (t, u) =>
+            {
+                float swell = Mathf.Sin(u * Mathf.PI * 2f) * 0.5f + 0.5f;
+                float mod = 0.35f + 0.65f * swell;
+                float freq = 105f + 38f * Mathf.Sin(2f * Mathf.PI * u) + 16f * Mathf.Sin(2f * Mathf.PI * 3f * u);
+                float groan = Mathf.Sin(2f * Mathf.PI * freq * t) * 0.30f + Mathf.Sin(2f * Mathf.PI * freq * 2.04f * t) * 0.14f;
+                float rasp = Noise((int)(t * SampleRate) + 83) * 0.10f * Mathf.Sin(2f * Mathf.PI * 2f * u);
+                return (groan + rasp) * mod;
+            });
+        }
+
+        private static AudioClip BuildShaftWindRoarLoopClip()
+        {
+            // Placeholder for AUD-22: rushing elevator shaft wind roar & low rumble loop (4.0s)
+            float lp = 0f, lp2 = 0f;
+            return CreateClip("ShaftWindRoarLoop_Placeholder", 4.0f, (t, u) =>
+            {
+                float x = Noise((int)(t * SampleRate) + 211);
+                lp += (x - lp) * 0.08f;
+                lp2 += (lp - lp2) * 0.12f;
+                float sub = Mathf.Sin(2f * Mathf.PI * 42f * t) * 0.36f + Mathf.Sin(2f * Mathf.PI * 63f * t) * 0.18f;
+                return lp2 * 1.45f + sub;
+            });
+        }
+
+        private static AudioClip BuildFallImpactThudClip()
+        {
+            // Placeholder for AUD-23: heavy muffled low-pass impact thud (1.4s, non-jumpscare)
+            return CreateClip("FallImpactThud_Placeholder", 1.4f, (t, u) =>
+            {
+                float body = Mathf.Exp(-t * 5.8f) * Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(78f, 31f, Mathf.Clamp01(t * 2.2f)) * t) * 0.92f;
+                float debris = Mathf.Exp(-t * 11f) * Noise((int)(t * SampleRate) + 419) * 0.30f;
+                return body + debris;
+            });
+        }
+
+        private static AudioClip BuildWakeUpBreathClip()
+        {
+            // Placeholder for AUD-24: quiet strained wake-up breath inhale/exhale (3.8s)
+            float lp = 0f;
+            return CreateClip("WakeUpBreath_Placeholder", 3.8f, (t, u) =>
+            {
+                float inh = (u > 0.08f && u < 0.42f) ? Mathf.Sin(Mathf.PI * (u - 0.08f) / 0.34f) : 0f;
+                float exh = (u > 0.50f && u < 0.92f) ? Mathf.Sin(Mathf.PI * (u - 0.50f) / 0.42f) * 0.78f : 0f;
+                lp += (Noise((int)(t * SampleRate) + 607) - lp) * 0.16f;
+                return lp * 1.3f * (inh + exh);
+            });
+        }
+
+        private static AudioClip BuildFluorescentHumLoopClip()
+        {
+            // Placeholder for AUD-25: gentle 60Hz/120Hz yellow fluorescent ballast hum (4.0s loop)
+            return CreateClip("FluorescentHumLoop_Placeholder", 4.0f, (t, u) =>
+            {
+                float h60 = Mathf.Sin(2f * Mathf.PI * 60f * t) * 0.22f;
+                float h120 = Mathf.Sin(2f * Mathf.PI * 120f * t) * 0.14f;
+                float h180 = Mathf.Sin(2f * Mathf.PI * 180f * t) * 0.06f;
+                float air = Noise((int)(t * SampleRate) + 991) * 0.035f;
+                return h60 + h120 + h180 + air;
             });
         }
     }

@@ -221,6 +221,8 @@ namespace AllOfTheLights
             }
             if (GetComponent<Act4EntranceCutscene>() == null)
                 gameObject.AddComponent<Act4EntranceCutscene>();
+            if (GetComponent<Act4to5TransitionCutscene>() == null)
+                gameObject.AddComponent<Act4to5TransitionCutscene>();
             if (watcherDirector == null)
                 watcherDirector = GetComponent<WatcherDirector>();
         }
@@ -249,6 +251,7 @@ namespace AllOfTheLights
         {
             if (floorSequence == null || floorSequence.Count == 0) return;
             Act4EntranceCutscene.Instance?.CancelAndRestore();
+            Act4to5TransitionCutscene.Instance?.CancelAndRestore();
             if (_menuTransitionRoutine != null) { StopCoroutine(_menuTransitionRoutine); _menuTransitionRoutine = null; }
             _isMenuTransitioning = false;
             _isInMainMenu = true;
@@ -469,7 +472,14 @@ namespace AllOfTheLights
             player?.SetInputEnabled(true);
 
             // Reset elevator state for new floor (pass exact index so panel highlights current & target floor buttons!)
-            elevator?.PrepareForFloor(_currentFloorDef.floorDisplayCode, unlockedAtStart: isSafe, currentFloorIndex: _currentFloorIndex);
+            if (elevator != null)
+            {
+                bool hideElevator = _currentFloorDef != null && _currentFloorDef.floorId == "floor_20";
+                if (elevator.gameObject.activeSelf == hideElevator)
+                    elevator.gameObject.SetActive(!hideElevator);
+                if (!hideElevator)
+                    elevator.PrepareForFloor(_currentFloorDef.floorDisplayCode, unlockedAtStart: isSafe, currentFloorIndex: _currentFloorIndex);
+            }
 
             // Place player only on initial load / death retry (mid-ride swap leaves player standing inside cabin!)
             if (spawnInsideElevator)
@@ -537,6 +547,8 @@ namespace AllOfTheLights
         public void SaveCheckpointForCurrentFloor()
         {
             if (_currentFloorDef == null) return;
+            // Never save checkpoint mid-sequence during Floor 10 Watcher Intro Room!
+            if (watcherDirector?.ActiveIntroRoom != null && watcherDirector.ActiveIntroRoom.IsSequenceActive) return;
             if (_currentFloorIndex > PlayerPrefs.GetInt(SaveKeyFloor, 0))
             {
                 PlayerPrefs.SetInt(SaveKeyFloor, _currentFloorIndex);
@@ -578,6 +590,19 @@ namespace AllOfTheLights
                 _targetSkyAmbient = fogSky;
                 _targetEquatorAmbient = fogEq;
                 _targetGroundAmbient = fogGnd;
+            }
+            else if (_currentFloorDef != null && _currentFloorDef.useIndoorDistanceFog)
+            {
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = _currentFloorDef.indoorFogColor;
+                RenderSettings.fogDensity = _currentFloorDef.indoorFogDensity;
+                var cam = player != null ? player.PlayerCamera : null;
+                if (cam != null)
+                {
+                    cam.backgroundColor = _currentFloorDef.indoorFogColor;
+                    cam.farClipPlane = 110f;
+                }
             }
 
             RenderSettings.ambientSkyColor = _targetSkyAmbient;
@@ -740,6 +765,7 @@ namespace AllOfTheLights
         {
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
             _phase = FloorPhase.Dead;
+            watcherDirector?.NotifyPlayerDiedOrReloading();
             narrator?.Trigger(NarratorTrigger.PlayerDeath);
             LockPlayerForEndScreen();
             OnPhaseChanged?.Invoke(_phase);
@@ -765,6 +791,7 @@ namespace AllOfTheLights
                 return;
 
             Act4EntranceCutscene.Instance?.CancelAndRestore();
+            Act4to5TransitionCutscene.Instance?.CancelAndRestore();
 
             if (_isInMainMenu || _isMenuTransitioning)
             {
@@ -802,7 +829,8 @@ namespace AllOfTheLights
         public void RestartFullRun()
         {
             Act4EntranceCutscene.Instance?.CancelAndRestore();
-            WatcherDirector.ResetSpiralIntroSaveFlag();
+            Act4to5TransitionCutscene.Instance?.CancelAndRestore();
+            WatcherIntroRoom.ResetIntroSaveFlag();
             watcherDirector?.ClearAndStop();
             PlayerController.LockCursor(true);
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

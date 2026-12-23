@@ -48,6 +48,7 @@ namespace AllOfTheLights
 
         private bool _flashlightOn;
         private bool _abyssLowered;
+        private bool _cutsceneHidden;
         private float _onBlend;
         private float _abyssBlend;
         private float _sunShieldBlend;
@@ -131,6 +132,13 @@ namespace AllOfTheLights
             _sunShieldBlend = Mathf.Clamp01(blend01);
         }
 
+        public void SetCutsceneHidden(bool hidden)
+        {
+            _cutsceneHidden = hidden;
+            if (visualRoot != null) visualRoot.SetActive(!hidden);
+            if (viewmodelCamera != null) viewmodelCamera.enabled = !hidden;
+        }
+
         public Coroutine PlayDoorBash(bool isBreakthrough)
         {
             if (_bashRoutine != null) StopCoroutine(_bashRoutine);
@@ -183,7 +191,7 @@ namespace AllOfTheLights
         private void LateUpdate()
         {
             var glm = GameLoopManager.Instance;
-            bool hideForMenu = glm != null && glm.IsInMainMenu;
+            bool hideForMenu = _cutsceneHidden || (glm != null && glm.IsInMainMenu);
             if (visualRoot != null && visualRoot.activeSelf == hideForMenu)
                 visualRoot.SetActive(!hideForMenu);
             if (viewmodelCamera != null && viewmodelCamera.enabled == hideForMenu)

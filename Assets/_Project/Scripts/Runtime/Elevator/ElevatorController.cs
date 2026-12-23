@@ -57,6 +57,23 @@ namespace AllOfTheLights
         public bool IsTransitioning => _isTransitioning;
         public int TargetFloorIndex => _targetFloorIndex;
         public ModularElevatorPanel ButtonPanel => buttonPanel;
+        public Transform LeftDoor => leftDoor;
+        public Transform RightDoor => rightDoor;
+        public Light CabinLight => cabinLight;
+        public Vector3 LeftDoorOpenPos => leftDoorOpenPos;
+        public Vector3 LeftDoorClosedPos => leftDoorClosedPos;
+        public Vector3 RightDoorOpenPos => rightDoorOpenPos;
+        public Vector3 RightDoorClosedPos => rightDoorClosedPos;
+
+        public void SetTransitionLock(bool locked)
+        {
+            _isTransitioning = locked;
+            if (locked)
+            {
+                StopAutoSelect();
+                SetThroughWallHighlight(false);
+            }
+        }
 
         public void Configure(
             Transform left,
@@ -544,7 +561,7 @@ namespace AllOfTheLights
                     bool isAllowedTarget =
                         btn.FloorIndex == _targetFloorIndex ||
                         (_targetFloorIndex == 10 && btn.FloorIndex == 0) ||
-                        (btn.FloorIndex == 999 && glm != null && !glm.HasNextFloor);
+                        (btn.FloorIndex == 999 && glm != null && (!glm.HasNextFloor || (glm.CurrentFloor != null && glm.CurrentFloor.freeFallClimaxOnCloses)));
 
                     if (!isAllowedTarget)
                     {
@@ -566,6 +583,13 @@ namespace AllOfTheLights
         private void StartRideOrComplete(GameLoopManager glm, int destFloorIndex, ElevatorButton pressedBtn)
         {
             if (_isTransitioning) return;
+
+            // Floor 19 Climax (Act 4 -> Act 5): ALWAYS play the shaft fall & wake-up cutscene instead of a normal ride!
+            if (glm?.CurrentFloor != null && glm.CurrentFloor.freeFallClimaxOnCloses)
+            {
+                StartCoroutine(CloseAndCompleteRoutine(glm));
+                return;
+            }
 
             if (glm != null && destFloorIndex >= 0 && glm.FloorSequence != null && destFloorIndex < glm.FloorSequence.Count)
             {
@@ -752,6 +776,10 @@ namespace AllOfTheLights
 
         private IEnumerator FreefallClimaxRoutine(GameLoopManager glm)
         {
+            // Act 4 -> Act 5 full shaft fall & wake-up transition cutscene (replaces placeholder drop!)
+            if (Act4to5TransitionCutscene.Instance != null && Act4to5TransitionCutscene.Instance.TryBeginFromElevator(this))
+                yield break;
+
             _isTransitioning = true;
             SetThroughWallHighlight(false);
             if (glm?.Flashlight != null && glm.Flashlight.IsOn)

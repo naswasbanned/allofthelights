@@ -49,6 +49,9 @@ namespace AllOfTheLights
         private float _defaultFov = 72f;
         private Coroutine _kickCoroutine;
         private float _rideShakeIntensity;
+        private Vector3 _cutsceneAdditivePos;
+        private float _cutsceneAdditiveRoll;
+        private float _cutsceneAdditiveFov;
 
         public static float MouseSensitivityScale { get; set; } = 1.0f;
 
@@ -79,6 +82,26 @@ namespace AllOfTheLights
         public void SetRideShake(float intensity)
         {
             _rideShakeIntensity = Mathf.Max(0f, intensity);
+        }
+
+        /// <summary>
+        /// Applies non-blocking additive camera shake, drift, roll & FOV offset while keeping
+        /// full WASD movement and mouse-look freedom (used in Act 4->5 elevator shaft fall).
+        /// </summary>
+        public void SetCutsceneAdditiveFX(Vector3 localPosOffset, float rollDeg, float fovOffset)
+        {
+            _cutsceneAdditivePos = localPosOffset;
+            _cutsceneAdditiveRoll = rollDeg;
+            _cutsceneAdditiveFov = fovOffset;
+        }
+
+        public void ClearCutsceneAdditiveFX()
+        {
+            _cutsceneAdditivePos = Vector3.zero;
+            _cutsceneAdditiveRoll = 0f;
+            _cutsceneAdditiveFov = 0f;
+            if (_playerCam != null && !_cutsceneOverride)
+                _playerCam.fieldOfView = _defaultFov;
         }
 
         public Coroutine PlayDoorKickMotion(bool isBreakthrough)
@@ -244,6 +267,9 @@ namespace AllOfTheLights
         {
             _cutsceneOverride = false;
             _verticalVelocity = 0f;
+            _cutsceneAdditivePos = Vector3.zero;
+            _cutsceneAdditiveRoll = 0f;
+            _cutsceneAdditiveFov = 0f;
             _pitch = Mathf.Clamp(finalPitch, -82f, 82f);
 
             if (_cc != null) _cc.enabled = false;
@@ -376,6 +402,15 @@ namespace AllOfTheLights
             {
                 cameraPivot.localPosition += _kickPosOffset;
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f) * _kickRotOffset;
+            }
+
+            // Non-blocking additive cutscene FX (shake/roll/drift/FOV) applied AFTER movement & look!
+            if (cameraPivot != null && (_cutsceneAdditivePos.sqrMagnitude > 1e-6f || Mathf.Abs(_cutsceneAdditiveRoll) > 0.001f || Mathf.Abs(_cutsceneAdditiveFov) > 0.001f))
+            {
+                cameraPivot.localPosition += _cutsceneAdditivePos;
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, _cutsceneAdditiveRoll) * (_isKickAnimating ? _kickRotOffset : Quaternion.identity);
+                if (_playerCam != null)
+                    _playerCam.fieldOfView = Mathf.Clamp((_defaultFov > 1f ? _defaultFov : 72f) + _cutsceneAdditiveFov, 45f, 100f);
             }
         }
 
