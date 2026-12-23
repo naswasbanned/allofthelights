@@ -17,6 +17,8 @@ namespace AllOfTheLights
         [SerializeField] private Vector3 doorwaySize = new Vector3(1.35f, 2.2f, 0.65f);
 
         private bool _isOpen;
+        private bool _isLocked;
+        private string _lockedPrompt = "Locked";
         private float _targetOpenAngle;
         private float _currentAngle;
         private float _lastSeepAudioTime = -10f;
@@ -24,8 +26,25 @@ namespace AllOfTheLights
         public static event System.Action OnAnyDoorInteracted;
 
         public bool IsOpen => _isOpen;
+        public bool IsLocked => _isLocked;
         public float TargetAngle => _isOpen ? _targetOpenAngle : 0f;
         public float CurrentAngle => _currentAngle;
+
+        public void SetLocked(bool locked, string prompt = "Locked")
+        {
+            _isLocked = locked;
+            _lockedPrompt = string.IsNullOrEmpty(prompt) ? "Locked" : prompt;
+        }
+
+        public void ForceCloseAndLock(bool playAudio = true, string prompt = "Locked")
+        {
+            bool wasOpen = _isOpen;
+            _isOpen = false;
+            _isLocked = true;
+            _lockedPrompt = string.IsNullOrEmpty(prompt) ? "Locked" : prompt;
+            if (playAudio && wasOpen)
+                ProceduralAudioBank.PlayDoor(transform.position, false);
+        }
 
         public void Configure(Transform hinge, float angle, bool startOpen, Vector3 centerOffset, Vector3 size)
         {
@@ -63,11 +82,20 @@ namespace AllOfTheLights
             hingePivot.localRotation = Quaternion.Euler(0f, _currentAngle, 0f);
         }
 
-        public string GetPromptText() => _isOpen ? "[E] Close Door" : "[E] Open Door";
+        public string GetPromptText()
+        {
+            if (_isLocked) return _lockedPrompt;
+            return _isOpen ? "[E] Close Door" : "[E] Open Door";
+        }
         public bool CanInteract() => true;
 
         public void Interact(GameObject interactor)
         {
+            if (_isLocked)
+            {
+                ProceduralAudioBank.PlayLockedRattle(transform.position);
+                return;
+            }
             if (!_isOpen)
             {
                 float mag = Mathf.Abs(openAngle);

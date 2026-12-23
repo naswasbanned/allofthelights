@@ -1,13 +1,11 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace AllOfTheLights
 {
     /// <summary>
-    /// Manages a single pooled cluster (6-8 eyes) of the 2D almond-eye Watcher entity.
-    /// Positions eyes organically RIGHT ACROSS the middle of dark open corridors (not glued
-    /// to a side wall!) with dramatic size hierarchy (1 huge hero eye + mid + outer eyes)
-    /// and depth stagger for haunting 2.5D hallway presence. Zero Instantiate at runtime!
+    /// Manages a single GPU-instanced Roaming cluster (6-8 eyes) of The Watcher (Part B).
+    /// Shares the exact same WatcherEye2D.shader + WatcherEyeInstancePool as the Floor 10 Intro Room!
+    /// Zero per-eye GameObjects, zero runtime Instantiate, zero lights/shadows/colliders.
     /// </summary>
     public class WatcherGroup : MonoBehaviour
     {
@@ -18,36 +16,65 @@ namespace AllOfTheLights
             ClosingOneByOne
         }
 
-        private const int MaxPoolSize = 8;
+        private const int MaxRoamingEyes = 8;
 
-        private readonly List<WatcherEyeUnit> _pool = new List<WatcherEyeUnit>(MaxPoolSize);
-        private readonly List<WatcherEyeUnit> _activeEyes = new List<WatcherEyeUnit>(MaxPoolSize);
+        private WatcherEyeInstancePool _pool;
+        private Mesh _quadMesh;
+        private Material _eyeMaterial;
+        private Camera _mainCam;
 
         private AudioSource _breathSource;
-        private AudioSource _cueSource;
         private float _breathTargetVolume;
-        private bool _poolInitialized;
+        private bool _initialized;
 
         private GroupState _state = GroupState.Hidden;
         private Vector3 _anchorCenter;
         private Vector3 _surfaceNormal = Vector3.forward;
         private LightZone _boundZone;
+        private float _elapsed;
         private float _closingElapsed;
+
+        private float _maxPupilDeg = 32f;
+        private float _baseEmission = 0.88f;
+        private float _fadeStartDist = 14f;
+        private float _fadeEndDist = 28f;
 
         public GroupState State => _state;
         public bool IsVisible => _state != GroupState.Hidden;
         public Vector3 AnchorCenter => _anchorCenter;
         public Vector3 SurfaceNormal => _surfaceNormal;
         public LightZone BoundZone => _boundZone;
-        public int ActiveEyeCount => _activeEyes.Count;
-        public IReadOnlyList<WatcherEyeUnit> ActiveEyes => _activeEyes;
+        public int ActiveEyeCount => _pool != null ? _pool.ActiveCount : 0;
+        public int OpenEyeCount => _pool != null ? _pool.CountOpenOrOpening() : 0;
 
-        public void InitializePool(WatcherEyeUnit eyePrefab, AudioClip breathClip, AudioClip cueClip)
+        // Asymmetric horror cluster framing (1 hero eye + tilted center mid eye + outer depth-staggered eyes)
+        private static readonly (float rx, float ry, float rz, float wMul, float roll)[] ClusterSlots =
         {
-            if (_poolInitialized) return;
-            _poolInitialized = true;
+            (-0.22f,  0.14f,  0.00f, 0.92f,  -5f),
+            ( 0.16f, -0.06f,  0.22f, 0.66f, -12f),
+            ( 0.34f,  0.50f,  0.38f, 0.48f,   3f),
+            ( 0.24f, -0.50f,  0.30f, 0.56f,  -2f),
+            ( 0.62f,  0.16f,  0.55f, 0.42f,   7f),
+            (-0.62f,  0.54f,  0.60f, 0.36f,   5f),
+            (-0.56f, -0.34f,  0.48f, 0.40f,  -4f),
+            ( 0.62f, -0.28f,  0.70f, 0.34f,  -6f),
+        };
 
+        public void Initialize(Mesh quadMesh, Material eyeMaterial, AudioClip breathClip)
+        {
+            if (_initialized)
+            {
+                if (quadMesh != null) _quadMesh = quadMesh;
+                if (eyeMaterial != null) _eyeMaterial = eyeMaterial;
+                UpdateAudioClip(breathClip);
+                return;
+            }
+            _initialized = true;
             gameObject.layer = 0;
+
+            _quadMesh = quadMesh != null ? quadMesh : Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            _eyeMaterial = eyeMaterial;
+            _pool = new WatcherEyeInstancePool(MaxRoamingEyes);
 
             _breathSource = gameObject.AddComponent<AudioSource>();
             _breathSource.clip = breathClip != null ? breathClip : ProceduralAudioBank.WatcherBreathClip;
@@ -58,55 +85,15 @@ namespace AllOfTheLights
             _breathSource.minDistance = 2.5f;
             _breathSource.maxDistance = 20.0f;
             _breathSource.volume = 0f;
-
-            _cueSource = gameObject.AddComponent<AudioSource>();
-            _cueSource.clip = cueClip != null ? cueClip : ProceduralAudioBank.WatcherSpiralCueClip;
-            _cueSource.loop = false;
-            _cueSource.playOnAwake = false;
-            _cueSource.spatialBlend = 1.0f;
-            _cueSource.rolloffMode = AudioRolloffMode.Logarithmic;
-            _cueSource.minDistance = 3.0f;
-            _cueSource.maxDistance = 28.0f;
-            _cueSource.volume = 0.65f;
-
-            if (eyePrefab == null) return;
-            for (int i = 0; i < MaxPoolSize; i++)
-            {
-                var eye = Instantiate(eyePrefab, transform);
-                eye.name = $"WatcherEye2D_Pool_{i:00}";
-                eye.gameObject.layer = 0;
-                eye.DeactivateImmediate();
-                _pool.Add(eye);
-            }
         }
 
-        public void UpdateAudioClips(AudioClip breathClip, AudioClip cueClip)
+        public void UpdateAudioClip(AudioClip breathClip)
         {
             if (_breathSource != null)
                 _breathSource.clip = breathClip != null ? breathClip : ProceduralAudioBank.WatcherBreathClip;
-            if (_cueSource != null)
-                _cueSource.clip = cueClip != null ? cueClip : ProceduralAudioBank.WatcherSpiralCueClip;
         }
 
-        // Hand-tuned asymmetric composition slots (normalized width, height, depthOffset, widthScale, rollDeg)
-        // Mirrors the iconic reference framing: 1 huge hero eye + tilted center mid eye + outer depth-staggered eyes!
-        private static readonly (float rx, float ry, float rz, float wMul, float roll)[] ClusterSlots =
-        {
-            (-0.22f,  0.14f,  0.00f, 0.92f,  -5f),  // Hero large eye slightly off-center
-            ( 0.16f, -0.06f,  0.22f, 0.66f, -12f),  // Iconic tilted mid-center eye
-            ( 0.34f,  0.50f,  0.38f, 0.48f,   3f),  // Upper-right
-            ( 0.24f, -0.50f,  0.30f, 0.56f,  -2f),  // Lower-right-center
-            ( 0.62f,  0.16f,  0.55f, 0.42f,   7f),  // Far right upper
-            (-0.62f,  0.54f,  0.60f, 0.36f,   5f),  // Far left upper (clear of hero!)
-            (-0.56f, -0.34f,  0.48f, 0.40f,  -4f),  // Far left lower
-            ( 0.62f, -0.28f,  0.70f, 0.34f,  -6f),  // Far right lower
-        };
-
-        /// <summary>
-        /// Spawns an eerie 2D almond-eye curtain RIGHT IN THE MIDDLE of an open dark corridor
-        /// centered at anchorCenter facing corridorForward toward the player.
-        /// </summary>
-        public bool SpawnClusterAtSurface(
+        public bool SpawnCluster(
             Vector3 anchorCenter,
             Vector3 corridorForward,
             LightZone boundZone,
@@ -118,19 +105,23 @@ namespace AllOfTheLights
             float fadeStartDist,
             float fadeEndDist,
             float breathVolume,
-            Transform targetCam,
-            float corridorHalfWidth = 1.15f,
-            float corridorHalfHeight = 0.78f,
-            float wallOffset = 0.0f)
+            Camera targetCam,
+            float corridorHalfWidth = 1.12f,
+            float corridorHalfHeight = 0.72f)
         {
-            if (!_poolInitialized || _pool.Count == 0) return false;
+            if (!_initialized || _pool == null || _quadMesh == null || _eyeMaterial == null) return false;
 
             HideImmediate();
 
+            _mainCam = targetCam;
             _surfaceNormal = corridorForward.sqrMagnitude > 0.001f ? corridorForward.normalized : Vector3.forward;
-            _anchorCenter = anchorCenter + _surfaceNormal * wallOffset;
+            _anchorCenter = anchorCenter;
             _boundZone = boundZone;
             _breathTargetVolume = Mathf.Clamp01(breathVolume);
+            _maxPupilDeg = maxPupilDeg;
+            _baseEmission = baseEmission;
+            _fadeStartDist = fadeStartDist;
+            _fadeEndDist = fadeEndDist;
 
             transform.position = _anchorCenter;
             transform.rotation = Quaternion.LookRotation(_surfaceNormal, Vector3.up);
@@ -138,50 +129,49 @@ namespace AllOfTheLights
             Vector3 right = Vector3.Cross(Vector3.up, _surfaceNormal);
             if (right.sqrMagnitude < 0.001f) right = Vector3.right;
             else right.Normalize();
-            Vector3 up = Vector3.up;
 
-            // Clamp horizontal span cleanly to the real flanking hallway walls so NO eye clips through walls!
             float maxLeft = corridorHalfWidth;
             float maxRight = corridorHalfWidth;
             if (Physics.Raycast(_anchorCenter, -right, out RaycastHit hitL, corridorHalfWidth + 1.2f, ~0, QueryTriggerInteraction.Ignore))
-                if (!(hitL.collider is CharacterController)) maxLeft = Mathf.Max(0.45f, hitL.distance - 0.22f);
+                if (!(hitL.collider is CharacterController)) maxLeft = Mathf.Max(0.45f, hitL.distance - 0.18f);
             if (Physics.Raycast(_anchorCenter, right, out RaycastHit hitR, corridorHalfWidth + 1.2f, ~0, QueryTriggerInteraction.Ignore))
-                if (!(hitR.collider is CharacterController)) maxRight = Mathf.Max(0.45f, hitR.distance - 0.22f);
+                if (!(hitR.collider is CharacterController)) maxRight = Mathf.Max(0.45f, hitR.distance - 0.18f);
 
-            int desired = Mathf.Clamp(eyeCount, 1, Mathf.Min(MaxPoolSize, _pool.Count));
-            float heroWidth = Mathf.Clamp(Mathf.Lerp(0.76f, 1.08f, maxScale / 1.5f), 0.72f, 1.12f);
+            int desired = Mathf.Clamp(eyeCount, 1, MaxRoamingEyes);
+            float heroWidth = Mathf.Clamp(Mathf.Lerp(0.76f, 1.02f, maxScale / 1.5f), 0.70f, 1.02f);
 
             for (int i = 0; i < desired; i++)
             {
                 var slot = ClusterSlots[i % ClusterSlots.Length];
-                // Subtle organic jitter so every spawn feels uniquely unsettling
-                float jx = Random.Range(-0.07f, 0.07f);
-                float jy = Random.Range(-0.07f, 0.07f);
-                float nx = Mathf.Clamp(slot.rx + jx, -1f, 1f);
-                float ny = Mathf.Clamp(slot.ry + jy, -1f, 1f);
+                float nx = Mathf.Clamp(slot.rx + Random.Range(-0.06f, 0.06f), -1f, 1f);
+                float ny = Mathf.Clamp(slot.ry + Random.Range(-0.06f, 0.06f), -1f, 1f);
 
                 float eyeWidth = Mathf.Clamp(heroWidth * slot.wMul * Random.Range(0.92f, 1.05f), 0.28f, 0.98f);
-                float roll = slot.roll + Random.Range(-3.5f, 3.5f);
-
-                // Subtract eye half-width so even the HUGE hero eye NEVER clips into a side wall!
                 float halfW = eyeWidth * 0.48f;
                 float safeLeft = Mathf.Max(0.18f, maxLeft - halfW);
                 float safeRight = Mathf.Max(0.18f, maxRight - halfW);
                 float worldOffX = nx < 0f ? nx * safeLeft : nx * safeRight;
                 float worldOffY = ny * corridorHalfHeight;
-                float worldOffZ = -slot.rz * 0.85f; // deeper along corridor away from player
+                float worldOffZ = -slot.rz * 0.85f;
 
-                Vector3 eyePos = _anchorCenter + right * worldOffX + up * worldOffY + _surfaceNormal * worldOffZ;
+                Vector3 eyePos = _anchorCenter + right * worldOffX + Vector3.up * worldOffY + _surfaceNormal * worldOffZ;
                 eyePos.y = Mathf.Clamp(eyePos.y, 0.85f, 2.38f);
 
-                var unit = _pool[i];
-                unit.Activate(eyePos, _surfaceNormal, eyeWidth, targetCam, maxPupilDeg, baseEmission, fadeStartDist, fadeEndDist, roll, startOpenWeight: 1f);
-                _activeEyes.Add(unit);
+                _pool.AddEye(
+                    eyePos,
+                    _surfaceNormal,
+                    eyeWidth,
+                    slot.roll + Random.Range(-3.5f, 3.5f),
+                    billboardBlend: 0.85f,
+                    openStartTime: 0f,
+                    openDuration: 0.35f,
+                    startVisibility: 1f);
             }
 
-            if (_activeEyes.Count == 0) return false;
+            if (_pool.ActiveCount == 0) return false;
 
             _state = GroupState.Watching;
+            _elapsed = 0f;
             _closingElapsed = 0f;
 
             if (_breathSource != null && _breathSource.clip != null)
@@ -193,44 +183,20 @@ namespace AllOfTheLights
             return true;
         }
 
-        public void PlayOneShotCueFromCluster(float volume)
-        {
-            if (_cueSource == null || _cueSource.clip == null) return;
-            _cueSource.transform.position = _anchorCenter;
-            _cueSource.PlayOneShot(_cueSource.clip, Mathf.Clamp01(volume));
-        }
-
         public void BeginCloseOneByOne(float staggerMin, float staggerMax, float closeAnimDuration)
         {
-            if (_state != GroupState.Watching) return;
+            if (_state != GroupState.Watching || _pool == null) return;
             _state = GroupState.ClosingOneByOne;
             _closingElapsed = 0f;
-
-            var order = new List<int>(_activeEyes.Count);
-            for (int i = 0; i < _activeEyes.Count; i++) order.Add(i);
-            for (int i = order.Count - 1; i > 0; i--)
-            {
-                int j = Random.Range(0, i + 1);
-                (order[i], order[j]) = (order[j], order[i]);
-            }
-
-            float accumDelay = 0f;
-            for (int k = 0; k < order.Count; k++)
-            {
-                var eye = _activeEyes[order[k]];
-                if (eye != null)
-                    eye.BeginClose(accumDelay, closeAnimDuration);
-                accumDelay += Random.Range(staggerMin, staggerMax);
-            }
+            _pool.TriggerStaggeredClose(staggerMin, staggerMax, closeAnimDuration);
         }
 
         public void HideImmediate()
         {
-            for (int i = 0; i < _pool.Count; i++)
-                if (_pool[i] != null) _pool[i].DeactivateImmediate();
-            _activeEyes.Clear();
+            _pool?.Clear();
             _boundZone = null;
             _state = GroupState.Hidden;
+            _elapsed = 0f;
             _closingElapsed = 0f;
             if (_breathSource != null)
             {
@@ -239,10 +205,13 @@ namespace AllOfTheLights
             }
         }
 
-        private void Update()
+        private void LateUpdate()
         {
-            if (_state == GroupState.Hidden) return;
+            if (_state == GroupState.Hidden || _pool == null) return;
             float dt = Time.deltaTime;
+            _elapsed += dt;
+
+            if (_mainCam == null) _mainCam = Camera.main;
 
             if (_state == GroupState.Watching)
             {
@@ -255,20 +224,14 @@ namespace AllOfTheLights
                 if (_breathSource != null)
                     _breathSource.volume = Mathf.MoveTowards(_breathSource.volume, 0f, dt * 0.45f);
 
-                bool allClosed = true;
-                for (int i = 0; i < _activeEyes.Count; i++)
-                {
-                    if (_activeEyes[i] != null && !_activeEyes[i].IsFullyClosed)
-                    {
-                        allClosed = false;
-                        break;
-                    }
-                }
-                if (allClosed || _closingElapsed > 5.0f)
+                if (_pool.AreAllClosed() || _closingElapsed > 5.0f)
                 {
                     HideImmediate();
+                    return;
                 }
             }
+
+            _pool.UpdateAndDraw(_quadMesh, _eyeMaterial, _mainCam, dt, _elapsed, _maxPupilDeg, _baseEmission, _fadeStartDist, _fadeEndDist);
         }
     }
 }

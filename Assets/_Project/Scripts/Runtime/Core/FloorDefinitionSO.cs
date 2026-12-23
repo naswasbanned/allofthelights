@@ -10,6 +10,13 @@ namespace AllOfTheLights
         Night
     }
 
+    public enum WatcherMode
+    {
+        None,
+        IntroRoom,
+        Roaming
+    }
+
     /// <summary>
     /// Data-driven definition of a single building floor (Hotel Lobby, Floor 1, Floor 2, Secret Floor, etc.).
     /// Paired with a self-contained floor layout prefab aligned to the persistent Elevator doorway at (-14, 0, -6).
@@ -44,6 +51,12 @@ namespace AllOfTheLights
         public float outdoorFogStartDistance = 28f;
         [Tooltip("Distance (m) where near-clear outdoor Linear fog reaches full opacity.")]
         public float outdoorFogEndDistance = 108f;
+
+        [Header("Optional Indoor Distance Haze (e.g. Act 5 Floor 1)")]
+        [Tooltip("Applies subtle native URP ExponentialSquared haze without touching volumetric fog or outdoor presets.")]
+        public bool useIndoorDistanceFog = false;
+        public Color indoorFogColor = new Color(0.60f, 0.56f, 0.28f, 1f);
+        public float indoorFogDensity = 0.042f;
 
         public FloorConfigSO floorConfig;
         public GameObject layoutPrefab;
@@ -87,9 +100,7 @@ namespace AllOfTheLights
         public float spawnYaw = 90f;
 
         [Header("The Watcher Entity (Non-Hostile Darkness Swarm)")]
-        [Tooltip("Enable passive 'The Watcher' darkness eye clusters on this floor.")]
-        public bool enableWatcher = false;
-        [Tooltip("Enable the one-shot behind-the-player spiral intro scenario (Act 3 Floor 12).")]
-        public bool watcherSpiralIntro = false;
+        [Tooltip("None = disabled, IntroRoom = Floor 10 sealed barricade room sequence, Roaming = Act 3 F11-F13 darkened-spot clusters.")]
+        public WatcherMode watcherMode = WatcherMode.None;
     }
 }

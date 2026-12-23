@@ -45,5 +45,4 @@ MonoBehaviour:
   overrideSpawnPoint: 1
   spawnWorldPosition: {x: 1.5, y: 0.05, z: -6}
   spawnYaw: -90
-  enableWatcher: 0
-  watcherSpiralIntro: 0
+  watcherMode: 0

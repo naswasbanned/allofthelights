@@ -26,6 +26,13 @@ namespace AllOfTheLights
 
         private void Update()
         {
+            if (_mpb == null)
+            {
+                _mpb = new MaterialPropertyBlock();
+                _baseScale = transform.localScale;
+                if (targetRenderer == null) targetRenderer = GetComponent<Renderer>();
+            }
+
             float w = 0.5f + 0.5f * Mathf.Sin(Time.time * pulseSpeed);
             float s = 1f + (w - 0.5f) * 2f * scaleAmplitude;
             transform.localScale = new Vector3(_baseScale.x * s, _baseScale.y, _baseScale.z * s);
