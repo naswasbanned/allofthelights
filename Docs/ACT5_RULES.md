@@ -30,4 +30,15 @@ Berlaku untuk floor yang punya gambar referensi. Lihat `AGENTS.md` Patch #7.
 ## 6. Keputusan render (diisi agent setelah pilot Floor 23)
 - Mode render terpilih: **Forward+ (`PC_Renderer.asset`, `m_RenderingMode: 2`)**. Setelah diverifikasi langsung pada `UniversalRendererData.renderingMode`, renderer aktif **sudah** Forward+ (bukan Deferred). Shader custom `PoolroomsMosaicTile` & `PoolroomsWater` (`UniversalForward`) mendukung penuh MainLight Directional soft shadow, Additional Light shadow, dan light cookie di Forward+.
 - Metode GI terpilih: **Soft upward bounce fill Spots (`LightShadows.Soft`, tier High/Medium) + `ReflectionProbe` box-projected `512px` + warm Trilight ambient per-floor (`FloorConfig_Act5_F23`)**. Alasan: Floor 23 dimuat dinamis sebagai prefab tunggal ke dalam `ActiveFloorContainer` pada scene persisten `Greybox_CoreLoop.unity` (bukan scene aditif), sehingga Lightmap/APV baked per-scene tidak terbawa otomatis ke prefab.
-- Budget shadow final: **Main Light Directional = `4096²` (`shadowDist = 85 m`, `4` cascade)**; Additional Light atlas = `4096²` dengan **`6` Spot tier High (`1024 px`, ≤ 8)**, **`6` Spot tier Medium (`512 px`)**, dan **`2` switch LED indicator tier Low (`256 px`, range `1.6 m`)** — total `14` shadowed Spot + `1` Directional sun (`≤ 24`).
+- Budget shadow final (F23): **Main Light Directional = `4096²` (`shadowDist = 165 m`, `4` cascade)**; Additional Light atlas = `4096²` (`≤ 24` shadowed lights per floor).
+
+## 7. Standar Polish Act 5 (`F22`, `F24–F27` — 2026-12-24)
+- **Complete 8-floor Act 5 (`Floor_20`–`Floor_27`, total `28` floor di `Greybox_CoreLoop.unity`):**
+  - `Floor_22` (`1000`): Switch Canyon (`1,008` switch fisik 3D, `3` master bank asli).
+  - `Floor_23` (`B-∞`): Serpentine Curved Poolrooms (`699m`, 1 Directional sun + jendela putih raksasa, planar water reflection).
+  - `Floor_24` (`???`): Cave Playground (`Rock030`, `Ground054`, `Wood066`, `Rust004`, `Moss001`, stalaktit/stalagmit, genangan organik, mainan/kapur/sepatu/balon, `7` shadowed lights).
+  - `Floor_25` (`777`): Dead Mall (`Terrazzo006`, `Plaster007`, `CorrugatedSteel005`, 14 etalase & rolling shutter, food court, 5 alcove lift bercermin + `Act5DistantLiftDingAudio`, `7` shadowed lights).
+  - `Floor_26` (`666`): Endless Red Waiting Room (`Marble012`, `Fabric030`, `Wood066`, `Plaster007`, grime decals, 14+2 jam terbalik `Mesh_ClockDialDisk`, `8` shadowed lights).
+  - `Floor_27` (`000`): Infinite Keycard Hall (meja `40m`, 12 badge, 6 vitrine relik, 1 switch).
+- **Tekstur & efisiensi Act 5:** Gunakan `Act5RealmGeometryUtil.CreateTiledBox(...)` untuk kerapatan texel seragam di semua permukaan, `AddBoxReflectionProbe(..., OnAwake)` untuk pantulan murah (`0 ms/frame`), `enableInstancing = true` pada material prop, dan **tanpa** menambah lampu real-time Spot bershadow baru.
+- **Catatan decal transparan URP:** Untuk tekstur PNG ber-alpha (kapur, grime, rembesan), selalu set `alphaIsTransparency = true`, `wrapMode = Clamp`, dan matikan `_ENVIRONMENTREFLECTIONS` + `_SPECULARHIGHLIGHTS` (bila non-wet) agar tidak muncul border kotak di sekeliling decal.

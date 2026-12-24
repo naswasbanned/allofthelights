@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e006f10d41ff90e45a508b40491e7f47, type: 3}
+  m_Name: FloorConfig_Act5_F24
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
+  presetName: "Act5_F24 (Cave Playground \xB7 Memory Tunnel)"
+  description: Oversized nostalgic plastic playground buried inside damp basalt cavern;
+    crouch tubes & Trace #4 crayon mural.
+  walkSpeed: 3.5
+  sprintSpeed: 6
+  crouchSpeed: 2
+  mouseSensitivity: 0.14
+  standHeight: 1.8
+  crouchHeight: 1.05
+  standCameraY: 1.62
+  crouchCameraY: 0.9
+  ambientLitSky: {r: 0.18, g: 0.2, b: 0.26, a: 1}
+  ambientLitEquator: {r: 0.13, g: 0.14, b: 0.18, a: 1}
+  ambientLitGround: {r: 0.07, g: 0.07, b: 0.09, a: 1}
+  ambientDarkSky: {r: 0.08, g: 0.09, b: 0.13, a: 1}
+  ambientDarkEquator: {r: 0.06, g: 0.06, b: 0.09, a: 1}
+  ambientDarkGround: {r: 0.03, g: 0.03, b: 0.05, a: 1}
+  moonlightIntensity: 0
+  flashlightIntensity: 40
+  flashlightRange: 26
+  flashlightSpotAngle: 60
+  fogSpreadSpeed: 2.1
+  closedDoorDelaySeconds: 2.5
+  fogDrainSecondsToDeath: 4
+  fogBodyColor: {r: 0.023529412, g: 0.039215688, b: 0.050980393, a: 1}
+  fogEdgeColor: {r: 0.08627451, g: 0.12941177, b: 0.14901961, a: 1}
+  elevatorDoorCloseDuration: 1.4
+  switchHudRevealSeconds: 2.3
+  spawnMonstersAtStart: 0
+  activeRuleIds: []

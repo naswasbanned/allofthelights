@@ -22,7 +22,12 @@ namespace AllOfTheLights
         None,
         BackroomsGrainy,
         SuburbanNostalgic,
-        PoolroomsShinyBlue
+        PoolroomsShinyBlue,
+        BrutalistSwitchCanyon,
+        CavePlayground,
+        DeadMallPastel,
+        CrimsonWaitingRoom,
+        InfiniteWhiteAtrium
     }
 
     /// <summary>
@@ -122,5 +127,9 @@ namespace AllOfTheLights
         [Header("The Watcher Entity (Non-Hostile Darkness Swarm)")]
         [Tooltip("None = disabled, IntroRoom = Floor 10 sealed barricade room sequence, Roaming = Act 3 F11-F13 darkened-spot clusters.")]
         public WatcherMode watcherMode = WatcherMode.None;
+
+        [Header("Act 5 / Story HUD Overrides")]
+        [Tooltip("When > 0 (e.g. 1000 on Floor 22 False 1,000-Switch Canyon), HUD displays X / 1000 until the real master switches complete.")]
+        public int fakeSwitchTotalOverride = 0;
     }
 }

@@ -1,14 +1,15 @@
 # TO-DO — *All of the Lights*
 
 > **Actionable task queue for agents and contributors.**  
-> Last synced: `2026-12-22` (`origin/main` `2319aa8`, `v0.9.8-env-and-furniture`).  
-> Read [AGENTS.md](AGENTS.md), [PLANNING.md](PLANNING.md), [WORKFLOW.md](WORKFLOW.md), and [ASSET_LICENSES.md](ASSET_LICENSES.md) before starting any item.
+> Last synced: `2026-12-24` (complete 8-floor Act 5 `F20–F27` + F24/F25/F26 visual polish).  
+> Read [AGENTS.md](AGENTS.md), [Docs/ACT5_RULES.md](Docs/ACT5_RULES.md), [PLANNING.md](PLANNING.md), [WORKFLOW.md](WORKFLOW.md), and [ASSET_LICENSES.md](ASSET_LICENSES.md) before starting any item.
 
 ---
 
 ## Hard Budgets & Guardrails (Do Not Break)
-- **Zero Light Leaks:** `LightLeakAuditor.RunFullAudit()` (`AgentScripts/RunAudit.cs` → `RunAudit.Go`) MUST return `PASS` (`477 lights, 813 structural meshes, 129 switches, 0 leaks, 0 buried/floating switches, atlas=4096`) and `consoleErrors == 0`.
-- **VRAM (`Texture2D`) Cap:** Baseline `183.6 MB` · Hard cap **`223.6 MB`** (`+40 MB` net) · Current live Play Mode **`211.2 MB`** (**`12.4 MB` headroom left!**). Reuse existing loaded PBR materials whenever adding geometry; keep new textures `1K` max (`512px` for minor patches), compressed + mipmapped.
+- **Zero Light Leaks:** `LightLeakAuditor.RunFullAudit()` (`All of the Lights -> Audit Scene & Prefabs (Zero Light Leaks)`) MUST return `PASS` (current: **`550 lights, 1435 structural meshes, 146 switches, 0 leaks, 0 buried/floating switches, atlas=4096`**) and `consoleErrors == 0`.
+- **VRAM (`Texture2D`) Cap:** Baseline `183.6 MB` · Hard cap **`223.6 MB`** (`+40 MB` net). Reuse existing loaded PBR materials whenever adding geometry; keep new textures `1K` max (`512px` for minor patches), compressed + mipmapped.
+- **No Bot / External Contributors in Commits:** Never add `Co-authored-by` trailers.
 - **On Hold / DUMPED (DO NOT re-enable unless user explicitly asks):**
   - **Monsters (`MON-01/02/03`)** — shelved during self-driven story & atmosphere pivot.
   - **Narrator PA** — shelved; keep core loop running cleanly without narrator voice lines.
@@ -16,37 +17,20 @@
 
 ---
 
-## P0 — Immediate User Audits & Verification
-- [ ] **Audit Furniture Makeover V2 live in-game** (`Assets/_Project/Models/Furniture_V2/`, `53` swaps across `12` prefabs):
-  - Check `Floor_HotelLobby` (fluted reception desk + tufted bench) and **`Floor_09B_FakeLobby`** (verify `Mat_Morph_LobbyWall` / `Mat_Morph_LobbyTrim` hallway morph transition still blends cleanly).
-  - Check `Floor_01` (reception, meeting table without glass cover, 42U server racks without stray cyan strips, break counter), `Floor_02` (concrete planter + moss bed, `V2_201_Bed` rotated upright `(0,0,0)` against south window wall, `V2_206_Bed`), `Floor_03` (sofa, boardroom, pantry), `Floor_04` (12 archive shelves + card catalog + switch reachability), `Floor_05` (tall lockers), `Floor_08` (inverted ceiling tables), `Floor_09` (tilted desk + clean workstation).
-  - *1-click undo:* `ApplyFurnitureMakeover.RevertAll()` (`AgentScripts/furniture_undo_map.json`).
-- [ ] **Verify & push `Floor_15` Shattered Observatory bridge** (currently local-only, not yet on `origin/main`): confirm steel-grating bridge + seam guard rails feel fall-safe and Tier 1 Kenney towers + Tier 2 surfaces render properly (push without bot `Co-authored-by` trailers).
-- [ ] **Verify Act 4 Entrance Cutscene (`Floor_13` → `Floor_14`) in final build**: `[E]`-only trigger, `F9` debug shortcut, ~16s white-out, spawn at Exit Stairs door `(-12.2, 0.05, -3.1), yaw 90°`, `Linear` near-clear fog `28m–108m` on `Floor_14`, elevator opens with `*ding*` after recovery, `Reduce flash intensity` toggle.
+## Completed Milestones (Synced 2026-12-24)
+- [x] **Act 1–3 + Tier 1 Skyline + Tier 2 Surfaces + Furniture Makeover V2 + Tier 3 Industrial & 17 Small Props** (`v0.9.9-f15-bridge-and-tier3`, `67d51b3`, `77f9a03`).
+- [x] **The Watcher V2** (GPU-instanced 2D almond-eye swarm, F10 East Annex intro room 179 eyes + F11–F13 roaming, `a458d9e`).
+- [x] **Act 4→5 HD Elevator Fall Cutscene & Act 5 Trio** (`2c32613`, `c179766`): F20 Yellow Corridor (`999`), F21 Green Suburban Basement (`404`), F23 Curved Serpentine Poolrooms (`B-∞`, single Directional sun + giant pure-white cathedral windows).
+- [x] **Remaining Act 5 Realms Built & Wired (`28` total floors):** F22 Switch Gallery (`1000`), F24 Cave Playground (`???`), F25 Multi-Lift Dead Mall (`777`), F26 Endless Red Waiting Room (`666`), F27 Infinite Keycard Hall (`000`).
+- [x] **Act 5 Cave / Mall / Red Visual Polish (`2026-12-24`):** 8 new CC0 `1K` ambientCG PBR sets (`AmbientCG_Polish/`), `CreateTiledBox` uniform texel density, `OnAwake` box-projected `ReflectionProbe`s, organic puddles, alpha-transparent grime/chalk decals, mall storefronts/rolling shutters/directory/mirrors/`Act5DistantLiftDingAudio`, crimson marble/mahogany/velvet/circular backward clocks. Zero new shadowed lights (`F24: 7, F25: 7, F26: 8`).
 
 ---
 
-## P1 — Tier 3 Environment Upgrade (Stop & Show Before/After)
-*(Follow [WORKFLOW.md](WORKFLOW.md) licensing gate — CC0 / CC-BY / MIT / free Unity Asset Store only; record every addition in [ASSET_LICENSES.md](ASSET_LICENSES.md).)*
-- [ ] **Dirty Hazard Stripe Trim:** Import CC0 `ambientCG Sign031B` (`https://ambientcg.com/a/Sign031B`, `1K` or `512px` compressed) to replace flat hazard stripes on parapets/vents/machinery.
-- [ ] **Modular Steel Railings:** First test existing CC0 `Assets/_Project/ThirdParty/Tier1_Skyline/Quaternius_DowntownCityMegaKit/Exports/FBX (Unity)/Stairs_Rails_Metal*.fbx` (already in repo, `0 MB` extra texture memory if reusing project metal materials!). Fallback: Sketchfab *Metal Railing Modular* (Mark Peters, CC-BY) / Unity Asset Store *Modular Industrial Catwalk Kit [Free]* (LineKotsi) / procedural Blender 5.3 railing.
-- [ ] **Industrial Grating, Metal Plates & Cranes:** Search/apply CC0 grating + worn steel materials on `Floor_16` skybridges, `Floor_17` turbine hall, `Floor_18`, `Floor_19`, and tower cranes (stay strictly `<= 223.6 MB` `Texture2D`!).
-- [ ] **Small Unupgraded Props (Tier 4 leftover):**
-  - Upgrade `Floor_01` `Prop_WaterCooler_Base/Jug` (simple cylinder/box placeholder).
-  - Add/source high-value narrative & dressing props logged in Google Sheet `Assets` tab (`11 Needed`, `6 Partial`):
-    - `3D-08` Detailed Office Door Leaf/Frame + Steel Fire Exit Push-Bar Door (`High`)
-    - `3D-11` Corded Office Desk Phone (`High`)
-    - `3D-12` Coffee Mug & Thermo Cup (`High` — Floor 2 warm mug detail)
-    - `3D-13` Loose Desk Paper Stacks, Folders & Clipboard (`Partial` — shelf binders done)
-    - `3D-14` Minimalist Desk Lamp / Lobby Reception Lamp (`Medium`)
-    - `3D-16` Coat Rack & Trash Bin (`Partial` — banker boxes done)
-    - `3D-17` Coffee Table & Key Rack (`Partial` — sofa & bench done)
-    - `3D-18` Minimalist Potted Indoor Plant (`Partial` — concrete planter box done)
-    - `3D-19` Analog Round Wall Clock (`Medium`)
-    - `3D-20` Water Dispenser / Vending Machine & Yellow Wet Floor Sign (`Medium`)
-    - `3D-21` Intercom Speaker Box & Recessed Ceiling Troffer Fixture (`Medium`)
-    - `3D-22` Hanging Double-Sided `EXIT` Sign Housing (`Low`)
-  - Note: `Quaternius_DowntownCityMegaKit` already contains `Prop_ACUnit.fbx` (`136` tris, CC0) for rooftop/industrial dressing.
+## Immediate Optional Polish (Act 5)
+- [ ] **F24 Cave:** Optional subtle ceiling fill/hopscotch contrast bump so stalactites read slightly more even without flashlight.
+- [ ] **F25 Mall:** Optional upper food-court wall dressing (`Z=90..115`). Ideas requiring new logic (portal door loop, swapping lift indicators, lure ding lantern trigger) are intentionally NOT implemented yet.
+- [ ] **F26 Red:** Boost `GiantRotundaClock_W/E` dial emission slightly (~`2.0×`) so the colossal backward clocks read vividly from the Rotunda entrance.
+- [ ] **F21 Suburban:** Optional `3D-28` street props enhancement (globe lamps, picket fence, mailbox).
 
 ---
 

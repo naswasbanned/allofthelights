@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_27_Floor26
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: floor_26
+  floorDisplayCode: 666
+  floorTitle: "Floor 666 \xB7 Red Waiting Room"
+  description: Crimson waiting room lined with clocks ticking backward; silence the
+    neon roar to reach the quiet lift.
+  isSafeLobby: 0
+  enableFog: 0
+  preserveDaylightOnEscape: 1
+  useFloorFogMode: 0
+  outdoorFogMood: 0
+  clearPlayerAreaOutdoorFog: 0
+  outdoorFogStartDistance: 28
+  outdoorFogEndDistance: 108
+  useIndoorDistanceFog: 1
+  indoorFogColor: {r: 0.18, g: 0.03, b: 0.04, a: 1}
+  indoorFogDensity: 0.0085
+  postFilterPreset: 7
+  hidePersistentElevator: 0
+  useRelocatingElevator: 1
+  elevatorHasEntryAnchor: 1
+  elevatorEntryWorldPos: {x: 0, y: 0, z: -1.5}
+  elevatorEntryWorldYaw: -90
+  elevatorExitWorldPos: {x: 0, y: 0, z: 113.5}
+  elevatorExitWorldYaw: 90
+  floorConfig: {fileID: 11400000, guid: 44b696b6bedb31e498c17b6c56dca93c, type: 2}
+  layoutPrefab: {fileID: 6276041105482051226, guid: 9ed40ca5e9b3ba84d98d38eaeb7d8ef5, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridWidth: 33
+  fogGridDepth: 24
+  fogCellSize: 1
+  fogCeilingHeight: 3.2
+  panelButtonLabel: 666
+  hiddenUntilUnlocked: 1
+  autoSelectNextFloor: 0
+  autoSelectDelay: 0.75
+  overrideTargetFloorIndex: -1
+  panelAnomalyPulse: 0
+  lockOutLobbyButton: 0
+  useWildcardQuestionPanel: 1
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
+  freeFallClimaxOnCloses: 0
+  overrideSpawnPoint: 1
+  spawnWorldPosition: {x: 0, y: 0.05, z: 2.5}
+  spawnYaw: 0
+  watcherMode: 0
+  fakeSwitchTotalOverride: 0

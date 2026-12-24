@@ -109,7 +109,8 @@ namespace AllOfTheLights.Editor
         {
             if (string.IsNullOrEmpty(name)) return false;
             return name.StartsWith("Floor_20") || name.StartsWith("Floor_21") || name.StartsWith("Floor_22") ||
-                   name.StartsWith("Floor_23") || name.StartsWith("Floor_24") || name.Contains("Act5");
+                   name.StartsWith("Floor_23") || name.StartsWith("Floor_24") || name.StartsWith("Floor_25") ||
+                   name.StartsWith("Floor_26") || name.StartsWith("Floor_27") || name.Contains("Act5");
         }
 
         private static void AuditLight(Light l, string label, List<string> issues, ref int count, bool allowAct5Directional, ref int directionalCount)

@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_26_Floor25
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: floor_25
+  floorDisplayCode: 777
+  floorTitle: "Floor 777 \xB7 Dead Mall"
+  description: Empty sunlit mall wing ending at 5 identical elevators; only one is
+    real.
+  isSafeLobby: 0
+  enableFog: 0
+  preserveDaylightOnEscape: 1
+  useFloorFogMode: 0
+  outdoorFogMood: 0
+  clearPlayerAreaOutdoorFog: 0
+  outdoorFogStartDistance: 28
+  outdoorFogEndDistance: 108
+  useIndoorDistanceFog: 1
+  indoorFogColor: {r: 0.86, g: 0.83, b: 0.85, a: 1}
+  indoorFogDensity: 0.0042
+  postFilterPreset: 6
+  hidePersistentElevator: 0
+  useRelocatingElevator: 1
+  elevatorHasEntryAnchor: 1
+  elevatorEntryWorldPos: {x: 0, y: 0, z: -1.5}
+  elevatorEntryWorldYaw: -90
+  elevatorExitWorldPos: {x: 4.8, y: 0, z: 117.5}
+  elevatorExitWorldYaw: 90
+  floorConfig: {fileID: 11400000, guid: 08ddcf255bf9c7446926cc4f965fd729, type: 2}
+  layoutPrefab: {fileID: 7265060271275456156, guid: 6e143e6131695334090a8cb2da2d09f4, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridWidth: 33
+  fogGridDepth: 24
+  fogCellSize: 1
+  fogCeilingHeight: 3.2
+  panelButtonLabel: 777
+  hiddenUntilUnlocked: 1
+  autoSelectNextFloor: 0
+  autoSelectDelay: 0.75
+  overrideTargetFloorIndex: -1
+  panelAnomalyPulse: 0
+  lockOutLobbyButton: 0
+  useWildcardQuestionPanel: 1
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
+  freeFallClimaxOnCloses: 0
+  overrideSpawnPoint: 1
+  spawnWorldPosition: {x: 0, y: 0.05, z: 2.5}
+  spawnYaw: 0
+  watcherMode: 0
+  fakeSwitchTotalOverride: 0

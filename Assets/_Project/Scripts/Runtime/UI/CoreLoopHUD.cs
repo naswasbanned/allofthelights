@@ -484,7 +484,10 @@ namespace AllOfTheLights
         {
             if (_switchCounterText != null)
             {
-                _switchCounterText.text = $"{switchedOff} / {total}";
+                var floor = GameLoopManager.Instance?.CurrentFloor;
+                int fakeTotal = floor != null ? floor.fakeSwitchTotalOverride : 0;
+                int shownTotal = (fakeTotal > 0 && switchedOff < total) ? fakeTotal : total;
+                _switchCounterText.text = $"{switchedOff} / {shownTotal}";
                 _switchCounterText.color = switchedOff >= total ? new Color(0.84f, 0.48f, 0.42f, 1f) : WarmPlaster;
             }
 

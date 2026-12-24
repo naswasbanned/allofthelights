@@ -5467,7 +5467,6 @@ MonoBehaviour:
   floorSequence:
   - {fileID: 11400000, guid: 047da57f8315af44e9611e03c016ee87, type: 2}
   - {fileID: 11400000, guid: c2573d40eb4f1624897a4caafeadedbc, type: 2}
-  - {fileID: 11400000, guid: 8cd2ebc6d79d0fd469a9cbc329f0830d, type: 2}
   - {fileID: 11400000, guid: eaa4dcaf8732c314581f8e7d7cd3efe1, type: 2}
   - {fileID: 11400000, guid: 70cdd130c14f6eb43979f85f89654733, type: 2}
   - {fileID: 11400000, guid: 3b05f6fc06b8f5e4ba0714d3413dabfe, type: 2}
@@ -5488,7 +5487,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 37b51632554c7444aa16795dfd61613d, type: 2}
   - {fileID: 11400000, guid: cd453c61efb78f243a98f21c002ad13d, type: 2}
   - {fileID: 11400000, guid: c1cc98e617b967d4f8d6f6f6940bd4ee, type: 2}
+  - {fileID: 11400000, guid: 4ac59b9eabfcfec48b1554ebdd4a3752, type: 2}
   - {fileID: 11400000, guid: f45630b8f2343ed499d726342a9b72a4, type: 2}
+  - {fileID: 11400000, guid: 8d840b98fd066cd4bb18687a7b86ed18, type: 2}
+  - {fileID: 11400000, guid: 6946cf093e565924f9451d1a8f8c57bc, type: 2}
+  - {fileID: 11400000, guid: 97e38ee3d987d1248a7f51dcb5065cd7, type: 2}
+  - {fileID: 11400000, guid: 35e9c4fbff028224c9714bcbe2370200, type: 2}
   floorContainer: {fileID: 687994232}
   player: {fileID: 814445498}
   interactor: {fileID: 814445497}

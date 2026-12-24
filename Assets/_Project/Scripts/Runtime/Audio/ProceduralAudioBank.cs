@@ -230,6 +230,7 @@ namespace AllOfTheLights
         public static AudioClip FogLoopClip { get { EnsureInit(); return _customFogHissLoopClip != null ? _customFogHissLoopClip : _fogLoopClip; } }
         public static AudioClip HeartbeatClip { get { EnsureInit(); return _customHeartbeatLoopClip != null ? _customHeartbeatLoopClip : _heartbeatClip; } }
         public static AudioClip ElevatorRideLoopClip { get { EnsureInit(); return _customElevatorRideLoopClip != null ? _customElevatorRideLoopClip : _elevatorRideLoopClip; } }
+        public static AudioClip ElevatorDingClip { get { EnsureInit(); return _customElevatorDingClip != null ? _customElevatorDingClip : _elevatorDingClip; } }
         public static AudioClip QuietOfficeLoopClip { get { EnsureInit(); return _customQuietOfficeLoopClip; } }
         public static AudioClip WatcherBreathClip { get { EnsureInit(); return _watcherBreathClip; } }
         public static AudioClip WatcherSpiralCueClip { get { EnsureInit(); return _watcherSpiralCueClip; } }
