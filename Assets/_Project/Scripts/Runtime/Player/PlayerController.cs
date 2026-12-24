@@ -52,6 +52,12 @@ namespace AllOfTheLights
         private Vector3 _cutsceneAdditivePos;
         private float _cutsceneAdditiveRoll;
         private float _cutsceneAdditiveFov;
+        private float _moveSpeedMultiplier = 1.0f;
+
+        public void SetMoveSpeedMultiplier(float multiplier)
+        {
+            _moveSpeedMultiplier = Mathf.Clamp(multiplier, 0.4f, 1.5f);
+        }
 
         public static float MouseSensitivityScale { get; set; } = 1.0f;
 
@@ -489,11 +495,11 @@ namespace AllOfTheLights
             IsMoving = moveDir.sqrMagnitude > 0.01f;
             IsSprinting = IsMoving && !_isCrouching && _sprintAction.IsPressed() && moveInput.y > -0.1f;
 
-            float speed = _isCrouching
+            float speed = (_isCrouching
                 ? (config != null ? config.crouchSpeed : crouchSpeed)
                 : (IsSprinting
                     ? (config != null ? config.sprintSpeed : sprintSpeed)
-                    : (config != null ? config.walkSpeed : walkSpeed));
+                    : (config != null ? config.walkSpeed : walkSpeed))) * _moveSpeedMultiplier;
 
             if (_cc.isGrounded && _verticalVelocity < 0f)
                 _verticalVelocity = -2f;
@@ -522,7 +528,7 @@ namespace AllOfTheLights
                 if (_lastSin >= 0f && sinVal < 0f)
                 {
                     float vol = _isCrouching ? 0.14f : (IsSprinting ? 0.36f : 0.24f);
-                    ProceduralAudioBank.PlayFootstep(transform.position, vol, IsSprinting ? 1.12f : (_isCrouching ? 0.82f : 1.0f));
+                    ProceduralAudioBank.PlayFootstepOnSurface(transform.position, vol, IsSprinting ? 1.12f : (_isCrouching ? 0.82f : 1.0f), DetectFootstepSurface());
                 }
                 _lastSin = sinVal;
 
@@ -538,6 +544,33 @@ namespace AllOfTheLights
             }
 
             cameraPivot.localPosition = localPos;
+        }
+
+        private FootstepSurface DetectFootstepSurface()
+        {
+            if (Physics.Raycast(transform.position + Vector3.up * 0.45f, Vector3.down, out RaycastHit hit, 1.35f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                // Only play wet wading footsteps when genuinely standing in submerged basin water (below Y = -0.08m),
+                // NEVER on raised dry walkways, decks, islands, or upper staircases!
+                if (_moveSpeedMultiplier < 0.90f && hit.point.y < -0.08f)
+                    return FootstepSurface.Water;
+
+                string colName = hit.collider != null ? hit.collider.name.ToLowerInvariant() : string.Empty;
+                var mr = hit.collider != null ? hit.collider.GetComponent<Renderer>() : null;
+                string matName = (mr != null && mr.sharedMaterial != null) ? mr.sharedMaterial.name.ToLowerInvariant() : string.Empty;
+                string k = colName + " " + matName;
+
+                if (k.Contains("carpet") || k.Contains("rug")) return FootstepSurface.Carpet;
+                if (k.Contains("grass") || k.Contains("turf") || k.Contains("astroturf") || k.Contains("moss") || k.Contains("lawn")) return FootstepSurface.Grass;
+                if (k.Contains("wood") || k.Contains("oak") || k.Contains("plank") || k.Contains("stair_interior")) return FootstepSurface.Wood;
+                if (k.Contains("grate") || k.Contains("catwalk") || k.Contains("metal") || k.Contains("steel") || k.Contains("truss") || k.Contains("walkway")) return FootstepSurface.Metal;
+                if (k.Contains("concrete") || k.Contains("asphalt") || k.Contains("road") || k.Contains("sidewalk") || k.Contains("walk") || k.Contains("paver") || k.Contains("helipad") || k.Contains("roof") || k.Contains("plaza")) return FootstepSurface.Concrete;
+            }
+            else if (_moveSpeedMultiplier < 0.90f && transform.position.y < -0.08f)
+            {
+                return FootstepSurface.Water;
+            }
+            return FootstepSurface.Tile;
         }
 
         private float GetStandHeight() => config != null ? config.standHeight : 1.8f;

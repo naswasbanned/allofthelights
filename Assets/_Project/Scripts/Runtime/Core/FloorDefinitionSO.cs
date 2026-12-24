@@ -17,6 +17,14 @@ namespace AllOfTheLights
         Roaming
     }
 
+    public enum FloorPostFilterPreset
+    {
+        None,
+        BackroomsGrainy,
+        SuburbanNostalgic,
+        PoolroomsShinyBlue
+    }
+
     /// <summary>
     /// Data-driven definition of a single building floor (Hotel Lobby, Floor 1, Floor 2, Secret Floor, etc.).
     /// Paired with a self-contained floor layout prefab aligned to the persistent Elevator doorway at (-14, 0, -6).
@@ -57,6 +65,18 @@ namespace AllOfTheLights
         public bool useIndoorDistanceFog = false;
         public Color indoorFogColor = new Color(0.60f, 0.56f, 0.28f, 1f);
         public float indoorFogDensity = 0.042f;
+        [Tooltip("Optional per-floor visual post-processing filter overlay (Act 5 signature looks).")]
+        public FloorPostFilterPreset postFilterPreset = FloorPostFilterPreset.None;
+        [Header("Act 5 Relocating Persistent Elevator")]
+        [Tooltip("Hides the persistent core-loop Elevator (legacy standalone exit lifts). Leave FALSE when using useRelocatingElevator.")]
+        public bool hidePersistentElevator = false;
+        [Tooltip("Uses the EXACT real persistent Elevator model & COP button panel, relocated to entry/exit wall pockets.")]
+        public bool useRelocatingElevator = false;
+        public bool elevatorHasEntryAnchor = false;
+        public Vector3 elevatorEntryWorldPos = new Vector3(-15.5f, 0f, -6.0f);
+        public float elevatorEntryWorldYaw = 0f;
+        public Vector3 elevatorExitWorldPos = new Vector3(-15.5f, 0f, -6.0f);
+        public float elevatorExitWorldYaw = 0f;
 
         public FloorConfigSO floorConfig;
         public GameObject layoutPrefab;

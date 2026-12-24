@@ -55,13 +55,13 @@ namespace AllOfTheLights
         [Tooltip("True = newest->oldest (Act 4 first, Hotel Lobby last).")]
         [SerializeField] private bool reverseOrderNewestFirst = true;
 
-        [Header("Phase Durations (~18.5s total)")]
+        [Header("Phase Durations (~17.0s total)")]
         [SerializeField] private float crackAndJoltDuration = 2.0f;
-        [SerializeField] private float rumbleStartDuration = 2.0f;
-        [SerializeField] private float accelerateScrollDuration = 6.0f;
-        [SerializeField] private float freefallDuration = 1.8f;
-        [SerializeField] private float collapseCloseEyesDuration = 1.35f;
-        [SerializeField] private float impactBlackHoldDuration = 0.25f;
+        [SerializeField] private float rumbleStartDuration = 2.2f;
+        [SerializeField] private float accelerateScrollDuration = 5.4f;
+        [SerializeField] private float freefallDuration = 1.45f;
+        [SerializeField] private float rollerCoasterPlungeDuration = 0.26f;
+        [SerializeField] private float impactBlackHoldDuration = 0.18f;
         [SerializeField] private float minLoadBlackHold = 1.25f;
         [SerializeField] private float wakeUpDuration = 4.6f;
         [Range(0.55f, 0.98f)] [SerializeField] private float controlReturnNormalized = 0.80f;
@@ -79,10 +79,10 @@ namespace AllOfTheLights
         [SerializeField] private float peakShakeMeters = 0.050f;
         [SerializeField] private float peakShakeRollDeg = 2.6f;
 
-        [Header("Collapse-to-Floor & Act 5 Wake-Up Pose")]
-        [SerializeField] private float collapseFloorEyeHeight = 0.22f;
-        [SerializeField] private float collapseRollDeg = -36f;
-        [SerializeField] private float collapsePitchDeg = 16f;
+        [Header("Roller-Coaster Plunge & Act 5 Wake-Up Pose")]
+        [SerializeField] private float plungeDropMeters = 0.24f;
+        [SerializeField] private float plungePitchDeg = 11f;
+        [SerializeField] private float plungeRollDeg = -10f;
         [SerializeField] private float wakeEyeHeight = 0.115f;
         [SerializeField] private float wakeRollDeg = -40f;
         [SerializeField] private float wakePitchDeg = -11f;
@@ -90,18 +90,24 @@ namespace AllOfTheLights
         [SerializeField] private float wakeStartFov = 68f;
         [SerializeField] private float wakePeakBlurRadius = 1.0f;
 
-        [Header("Audio (Optional overrides — ProceduralAudioBank placeholders used if empty)")]
+        [Header("Audio (CC0 clips — ProceduralAudioBank overrides used if empty)")]
         [SerializeField] private AudioClip slamCrackClip;
         [SerializeField] private AudioClip cableCreakLoopClip;
         [SerializeField] private AudioClip windRoarLoopClip;
+        [SerializeField] private AudioClip fallWhooshLoopClip;
+        [SerializeField] private AudioClip elevRailLoopClip;
+        [SerializeField] private AudioClip railScrapeClip;
         [SerializeField] private AudioClip impactThudClip;
         [SerializeField] private AudioClip wakeBreathClip;
         [SerializeField] private AudioClip earRingClip;
-        [Range(0f, 1f)] [SerializeField] private float slamVolume = 0.85f;
-        [Range(0f, 1f)] [SerializeField] private float creakMaxVolume = 0.46f;
-        [Range(0f, 1f)] [SerializeField] private float windMaxVolume = 0.65f;
-        [Range(0f, 1f)] [SerializeField] private float impactVolume = 0.90f;
-        [Range(0f, 1f)] [SerializeField] private float wakeBreathVolume = 0.52f;
+        [Range(0f, 1f)] [SerializeField] private float slamVolume = 0.92f;
+        [Range(0f, 1f)] [SerializeField] private float creakMaxVolume = 0.80f;
+        [Range(0f, 1f)] [SerializeField] private float windMaxVolume = 0.52f;
+        [Range(0f, 1f)] [SerializeField] private float fallWhooshMaxVolume = 0.62f;
+        [Range(0f, 1f)] [SerializeField] private float elevRailMaxVolume = 0.76f;
+        [Range(0f, 1f)] [SerializeField] private float railScrapeVolume = 0.72f;
+        [Range(0f, 1f)] [SerializeField] private float impactVolume = 0.96f;
+        [Range(0f, 1f)] [SerializeField] private float wakeBreathVolume = 0.58f;
         [Range(0f, 0.2f)] [SerializeField] private float earRingVolume = 0.065f;
         [SerializeField] private float freefallLowPassHz = 380f;
         [SerializeField] private float impactLowPassHz = 260f;
@@ -134,6 +140,8 @@ namespace AllOfTheLights
         private Quaternion _origCabinLightRot;
         private bool _savedCabinLight;
         private readonly List<GameObject> _shaftObjects = new List<GameObject>();
+        private GameObject _shaftVisualGroup;
+        private Transform _lipCurtain;
         private Material _scrollMat;
         private Material _shaftDarkMat;
         private Light _sweepLight;
@@ -155,6 +163,9 @@ namespace AllOfTheLights
         private AudioSource _sfxSource;
         private AudioSource _creakSource;
         private AudioSource _windSource;
+        private AudioSource _whooshSource;
+        private AudioSource _railSource;
+        private AudioSource _scrapeSource;
         private AudioSource _breathSource;
         private AudioSource _ringSource;
         private AudioLowPassFilter _lowPass;
@@ -264,6 +275,9 @@ namespace AllOfTheLights
             if (_sfxSource != null) { if (paused) _sfxSource.Pause(); else _sfxSource.UnPause(); }
             if (_creakSource != null) { if (paused) _creakSource.Pause(); else _creakSource.UnPause(); }
             if (_windSource != null) { if (paused) _windSource.Pause(); else _windSource.UnPause(); }
+            if (_whooshSource != null) { if (paused) _whooshSource.Pause(); else _whooshSource.UnPause(); }
+            if (_railSource != null) { if (paused) _railSource.Pause(); else _railSource.UnPause(); }
+            if (_scrapeSource != null) { if (paused) _scrapeSource.Pause(); else _scrapeSource.UnPause(); }
             if (_breathSource != null) { if (paused) _breathSource.Pause(); else _breathSource.UnPause(); }
             if (_ringSource != null) { if (paused) _ringSource.Pause(); else _ringSource.UnPause(); }
             if (_pauseCard != null) _pauseCard.SetActive(paused);
@@ -276,8 +290,8 @@ namespace AllOfTheLights
             _isPaused = false;
             _floorSwapped = false;
             _elapsed = 0f;
-            // Start cleanly centered on slice 0 (Act 4 F19 helipad at top of StripA -> global v = 1 - 0.5/16)
-            _scrollV = reverseOrderNewestFirst ? (1f - 0.5f / 16f) : (0.5f / 16f);
+            // Start strip at slice 1 (f16_skybridges) so after LIVE Floor 19 drops away, the next floor up flashes past!
+            _scrollV = reverseOrderNewestFirst ? (1f - 1.5f / 16f) : (1.5f / 16f);
             _parallaxV = _scrollV;
             _blur = 0f;
             _stage = startStage;
@@ -334,6 +348,13 @@ namespace AllOfTheLights
             {
                 LoadStripTextures();
                 BuildShaftRig();
+                // Keep shaft walls & strip HIDDEN initially so Stage 1 & early Stage 2 show LIVE real Floor 19!
+                SetShaftVisualActive(startStage >= Act4to5Stage.AccelerateScroll);
+                if (_lipCurtain != null)
+                {
+                    _lipCurtain.gameObject.SetActive(false);
+                    _lipCurtain.localPosition = new Vector3(1.88f, 3.60f, 0f);
+                }
                 SetShaftShader(0f, 0f, 0f, 0f);
                 SetBlackOverlay(0f);
                 SetEyelids(0f);
@@ -413,25 +434,58 @@ namespace AllOfTheLights
                     _activeElevator.RightDoor.localPosition = Vector3.Lerp(_activeElevator.RightDoorClosedPos, _activeElevator.RightDoorOpenPos, crackLerp);
             }
 
-            // --- STAGE 2: RumbleStart (2.0 - 4.0s) — Free movement + slow HD scroll begins ---
+            // --- STAGE 2: RumbleStart (2.0 - 4.2s) — Live Floor 19 drops behind concrete slab -> seamless strip reveal! ---
             if (startStage <= Act4to5Stage.RumbleStart)
             {
                 _stage = Act4to5Stage.RumbleStart;
                 StartLoop(_creakSource, cableCreakLoopClip != null ? cableCreakLoopClip : ProceduralAudioBank.CableCreakLoopClip, 0f);
                 StartLoop(_windSource, windRoarLoopClip != null ? windRoarLoopClip : ProceduralAudioBank.ShaftWindRoarLoopClip, 0f);
+                StartLoop(_railSource, elevRailLoopClip != null ? elevRailLoopClip : ProceduralAudioBank.ElevRailLoopClip, 0f);
+                StartLoop(_whooshSource, fallWhooshLoopClip != null ? fallWhooshLoopClip : ProceduralAudioBank.FallWhooshClip, 0f);
+
+                bool stripSwappedIn = false;
                 float t = 0f;
                 float dur = rumbleStartDuration;
                 float dir = reverseOrderNewestFirst ? -1f : 1f;
+                if (_lipCurtain != null) _lipCurtain.gameObject.SetActive(true);
+
                 while (t < dur)
                 {
                     t += Time.deltaTime;
                     float u = Mathf.Clamp01(t / dur);
-                    float speed = slowScrollCyclesPerSec * Mathf.SmoothStep(0f, 1f, u) * speedMul;
-                    _scrollV = Mathf.Repeat(_scrollV + dir * speed * Time.deltaTime, 1f);
-                    _parallaxV = Mathf.Repeat(_parallaxV + dir * speed * 0.56f * Time.deltaTime, 1f);
-                    _blur = Mathf.Lerp(0f, 0.14f, u);
-                    SetShaftShader(_blur, 0f, 0f, 0f);
-                    UpdateSweepLight(_scrollV, Mathf.Lerp(0f, 14f, u), u);
+
+                    // Physical concrete shaft floor-lip sweeps upward across doorway (Y: -2.0 -> +4.2 -> mimics cabin dropping BELOW F19!)
+                    // Wait on live F19 until u=0.22, wipe smoothly across opening u=0.22..0.72, reveal already-moving shaft strip behind it!
+                    if (_lipCurtain != null)
+                    {
+                        float wipeU = Mathf.Clamp01((u - 0.22f) / 0.50f);
+                        float curtainY = Mathf.Lerp(-2.15f, 4.35f, wipeU);
+                        _lipCurtain.localPosition = new Vector3(1.88f, curtainY, 0f);
+                        _lipCurtain.gameObject.SetActive(wipeU > 0.001f && wipeU < 0.999f);
+                    }
+
+                    // At u=0.48 the concrete slab covers the 33cm crack cleanly -> swap in moving HD strip with zero pop!
+                    if (!stripSwappedIn && u >= 0.48f)
+                    {
+                        stripSwappedIn = true;
+                        SetShaftVisualActive(true);
+                    }
+
+                    if (stripSwappedIn)
+                    {
+                        float su = Mathf.Clamp01((u - 0.48f) / 0.52f);
+                        float speed = Mathf.Lerp(slowScrollCyclesPerSec * 1.4f, slowScrollCyclesPerSec * 2.2f, su) * speedMul;
+                        _scrollV = Mathf.Repeat(_scrollV + dir * speed * Time.deltaTime, 1f);
+                        _parallaxV = Mathf.Repeat(_parallaxV + dir * speed * 0.56f * Time.deltaTime, 1f);
+                        _blur = Mathf.Lerp(0.24f, 0.28f, su);
+                        SetShaftShader(_blur, 0f, 0f, 0f);
+                        UpdateSweepLight(_scrollV, Mathf.Lerp(10f, 16f, su), su);
+                    }
+                    else
+                    {
+                        // Subtle drop sensation while viewing live real Floor 19 through doorway crack
+                        UpdateSweepLight(_scrollV, 0f, 0f);
+                    }
 
                     if (cabLight != null)
                     {
@@ -439,16 +493,21 @@ namespace AllOfTheLights
                         float sway = Mathf.Sin(t * 2.1f) * 6.5f * u;
                         cabLight.transform.localRotation = _origCabinLightRot * Quaternion.Euler(sway, 0f, sway * 0.6f);
                     }
-                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(0f, creakMaxVolume, u);
-                    if (_windSource != null) _windSource.volume = Mathf.Lerp(0f, windMaxVolume * 0.22f, u);
+                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(0.08f, creakMaxVolume * 0.85f, u);
+                    if (_railSource != null) _railSource.volume = Mathf.Lerp(0.10f, elevRailMaxVolume * 0.72f, u);
+                    if (_windSource != null) _windSource.volume = Mathf.Lerp(0f, windMaxVolume * 0.34f, u);
+                    if (_whooshSource != null) _whooshSource.volume = Mathf.Lerp(0f, fallWhooshMaxVolume * 0.28f, u);
 
-                    float sh = Mathf.Lerp(0.004f, 0.014f, u) * shakeMul;
+                    float sh = Mathf.Lerp(0.004f, 0.015f, u) * shakeMul;
                     player?.SetCutsceneAdditiveFX(
                         new Vector3(Mathf.Sin(t * 29f) * sh * 0.5f, Mathf.Cos(t * 37f) * sh, Mathf.Sin(t * 23f) * sh * 0.6f),
                         Mathf.Sin(t * 17f) * 0.55f * u * shakeMul,
                         0f);
                     yield return null;
                 }
+
+                if (!stripSwappedIn) SetShaftVisualActive(true);
+                if (_lipCurtain != null) _lipCurtain.gameObject.SetActive(false);
             }
 
             // --- STAGE 3: AccelerateScroll (4.0 - 10.0s) — Free movement + ease-in HD shaft fall ---
@@ -456,9 +515,15 @@ namespace AllOfTheLights
             {
                 _stage = Act4to5Stage.AccelerateScroll;
                 if (_creakSource != null && !_creakSource.isPlaying)
-                    StartLoop(_creakSource, cableCreakLoopClip != null ? cableCreakLoopClip : ProceduralAudioBank.CableCreakLoopClip, creakMaxVolume);
+                    StartLoop(_creakSource, cableCreakLoopClip != null ? cableCreakLoopClip : ProceduralAudioBank.CableCreakLoopClip, creakMaxVolume * 0.85f);
                 if (_windSource != null && !_windSource.isPlaying)
-                    StartLoop(_windSource, windRoarLoopClip != null ? windRoarLoopClip : ProceduralAudioBank.ShaftWindRoarLoopClip, windMaxVolume * 0.22f);
+                    StartLoop(_windSource, windRoarLoopClip != null ? windRoarLoopClip : ProceduralAudioBank.ShaftWindRoarLoopClip, windMaxVolume * 0.34f);
+                if (_railSource != null && !_railSource.isPlaying)
+                    StartLoop(_railSource, elevRailLoopClip != null ? elevRailLoopClip : ProceduralAudioBank.ElevRailLoopClip, elevRailMaxVolume * 0.72f);
+                if (_whooshSource != null && !_whooshSource.isPlaying)
+                    StartLoop(_whooshSource, fallWhooshLoopClip != null ? fallWhooshLoopClip : ProceduralAudioBank.FallWhooshClip, fallWhooshMaxVolume * 0.28f);
+
+                bool scrape1 = false, scrape2 = false;
 
                 float t = 0f;
                 float dur = accelerateScrollDuration;
@@ -489,8 +554,21 @@ namespace AllOfTheLights
                         cabLight.intensity = Mathf.Lerp(_origCabinLightIntensity * 0.48f, _origCabinLightIntensity * 0.24f, u);
                         cabLight.transform.localRotation = _origCabinLightRot * Quaternion.Euler(sway, 0f, sway * 0.8f);
                     }
-                    if (_windSource != null) _windSource.volume = Mathf.Lerp(windMaxVolume * 0.22f, windMaxVolume, u);
-                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(creakMaxVolume, creakMaxVolume * 0.45f, u);
+                    if (_windSource != null) { _windSource.volume = Mathf.Lerp(windMaxVolume * 0.34f, windMaxVolume, u); _windSource.pitch = Mathf.Lerp(0.92f, 1.24f, u); }
+                    if (_whooshSource != null) { _whooshSource.volume = Mathf.Lerp(fallWhooshMaxVolume * 0.28f, fallWhooshMaxVolume, u); _whooshSource.pitch = Mathf.Lerp(0.88f, 1.18f, u); }
+                    if (_railSource != null) { _railSource.volume = Mathf.Lerp(elevRailMaxVolume * 0.72f, elevRailMaxVolume, u); _railSource.pitch = Mathf.Lerp(0.95f, 1.38f, u); }
+                    if (_creakSource != null) { _creakSource.volume = Mathf.Lerp(creakMaxVolume * 0.85f, creakMaxVolume, u); _creakSource.pitch = Mathf.Lerp(0.92f, 1.12f, u); }
+                    if (!scrape1 && u >= 0.28f)
+                    {
+                        scrape1 = true;
+                        PlayOneShot(_scrapeSource, railScrapeClip != null ? railScrapeClip : ProceduralAudioBank.RailScrapeClip, railScrapeVolume);
+                    }
+                    if (!scrape2 && u >= 0.72f)
+                    {
+                        scrape2 = true;
+                        if (_scrapeSource != null) _scrapeSource.pitch = 1.16f;
+                        PlayOneShot(_scrapeSource, railScrapeClip != null ? railScrapeClip : ProceduralAudioBank.RailScrapeClip, railScrapeVolume * 0.92f);
+                    }
 
                     int ci = Mathf.FloorToInt(t * (3f + u * 9f)) % spinCodes.Length;
                     if (ci != lastCode && _activeElevator != null)
@@ -509,10 +587,11 @@ namespace AllOfTheLights
                 }
             }
 
-            // --- STAGE 4: Freefall (10.0 - 11.8s) — Weightless lift + muffled sound, still free to look around ---
+            // --- STAGE 4: Freefall (Weightless Apex, ~1.45s) — STILL CONSCIOUS! Sound hushes, body floats up like a roller-coaster crest! ---
             if (startStage <= Act4to5Stage.Freefall)
             {
                 _stage = Act4to5Stage.Freefall;
+                SetShaftVisualActive(true);
                 float t = 0f;
                 float dur = freefallDuration;
                 float dir = reverseOrderNewestFirst ? -1f : 1f;
@@ -520,111 +599,81 @@ namespace AllOfTheLights
                 {
                     t += Time.deltaTime;
                     float u = Mathf.Clamp01(t / dur);
-                    float speed = peakScrollCyclesPerSec * speedMul * Mathf.Lerp(1.0f, 1.35f, u);
+                    // Slow down cleanly at the crest of floating weightlessness so player feels suspended & conscious!
+                    float floatCurve = Mathf.Lerp(0.85f, 0.28f, Mathf.SmoothStep(0f, 0.72f, u));
+                    float speed = peakScrollCyclesPerSec * speedMul * floatCurve;
                     _scrollV = Mathf.Repeat(_scrollV + dir * speed * Time.deltaTime, 1f);
                     _parallaxV = Mathf.Repeat(_parallaxV + dir * speed * 0.55f * Time.deltaTime, 1f);
 
-                    float fadeBlack = Mathf.SmoothStep(0.32f, 1.0f, u);
-                    _blur = 1.0f;
-                    SetShaftShader(1.0f, contrastCap, fadeBlack, 1.0f);
-                    UpdateSweepLight(_scrollV, Mathf.Lerp(32f, 0f, fadeBlack), 1f - fadeBlack);
+                    // Stay fully VISIBLE while floating (zero premature fade-out!)
+                    _blur = Mathf.Lerp(0.92f, 0.58f, u);
+                    SetShaftShader(_blur, contrastCap * 0.85f, 0.0f, Mathf.Lerp(1.0f, 0.55f, u));
+                    UpdateSweepLight(_scrollV, Mathf.Lerp(30f, 18f, u), 0.75f);
 
+                    // Sudden hushed weightless silence (like hitting zero-G at a coaster crest)
                     if (_lowPass != null)
-                        _lowPass.cutoffFrequency = Mathf.Lerp(22000f, freefallLowPassHz, Mathf.Pow(u, 0.45f));
-                    if (_windSource != null) _windSource.volume = Mathf.Lerp(windMaxVolume, windMaxVolume * 0.25f, u);
-                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(creakMaxVolume * 0.45f, 0f, u);
+                        _lowPass.cutoffFrequency = Mathf.Lerp(22000f, freefallLowPassHz, Mathf.Pow(u, 0.35f));
+                    if (_windSource != null) _windSource.volume = Mathf.Lerp(windMaxVolume, windMaxVolume * 0.14f, Mathf.SmoothStep(0f, 0.55f, u));
+                    if (_whooshSource != null) _whooshSource.volume = Mathf.Lerp(fallWhooshMaxVolume, fallWhooshMaxVolume * 0.10f, Mathf.SmoothStep(0f, 0.50f, u));
+                    if (_railSource != null) _railSource.volume = Mathf.Lerp(elevRailMaxVolume, elevRailMaxVolume * 0.08f, Mathf.SmoothStep(0f, 0.45f, u));
+                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(creakMaxVolume, creakMaxVolume * 0.12f, u);
 
-                    float lift = Mathf.Sin(Mathf.Clamp01(u * 1.15f) * Mathf.PI * 0.5f) * 0.11f;
-                    float fovOff = Mathf.Lerp(2.0f, freefallFovAdd, Mathf.SmoothStep(0f, 1f, u));
-                    player?.SetCutsceneAdditiveFX(new Vector3(0f, lift, 0f), Mathf.Sin(t * 7f) * 1.4f * shakeMul, fovOff);
+                    float lift = Mathf.Sin(u * Mathf.PI * 0.65f) * 0.13f;
+                    float fovOff = Mathf.Lerp(2.0f, freefallFovAdd, Mathf.SmoothStep(0f, 0.75f, u));
+                    player?.SetCutsceneAdditiveFX(new Vector3(0f, lift, 0f), Mathf.Sin(t * 5.2f) * 1.1f * shakeMul, fovOff);
                     yield return null;
                 }
             }
 
-            // --- STAGE 5: CollapseAndCloseEyes (~1.35s) — Physical fall down to floor + eyelids closing shut! ---
+            // --- STAGE 5: Sudden Roller-Coaster Plunge (0.26s) -> INSTANT 100% BLACKOUT (ZERO delay, unconscious on impact!) ---
             if (startStage <= Act4to5Stage.ImpactBlack)
             {
                 _stage = Act4to5Stage.ImpactBlack;
-                Transform camTr = player != null ? player.CameraPivot : null;
-                Vector3 fallStartPos = camTr != null ? camTr.position : (elevPos + Vector3.up * 1.62f);
-                Quaternion fallStartRot = camTr != null ? camTr.rotation : Quaternion.Euler(0f, 90f, 0f);
-                float fallStartYaw = fallStartRot.eulerAngles.y;
-                float fallStartPitch = fallStartRot.eulerAngles.x;
-                if (fallStartPitch > 180f) fallStartPitch -= 360f;
-                float fallStartFov = (player != null && player.PlayerCamera != null) ? player.PlayerCamera.fieldOfView : 74f;
-
-                Vector3 floorTargetPos = new Vector3(fallStartPos.x, elevPos.y + collapseFloorEyeHeight, fallStartPos.z);
-                float targetRoll = collapseRollDeg;
-                float targetPitch = collapsePitchDeg;
-
-                // Stop free movement seamlessly right as gravity throws the player onto the cabin floor!
-                player?.ClearCutsceneAdditiveFX();
-                player?.SetCutsceneCameraOverride(fallStartPos, fallStartRot, fallStartFov);
-
-                bool thudPlayed = false;
+                float dir = reverseOrderNewestFirst ? -1f : 1f;
                 float t = 0f;
-                float dur = collapseCloseEyesDuration * fadeMul;
+                float dur = rollerCoasterPlungeDuration;
+                float startLift = 0.115f;
+
+                // Brief violent drop surge right into the floor — still fully conscious until the exact frame of impact!
+                if (_lowPass != null) _lowPass.cutoffFrequency = 2600f;
+                if (_windSource != null) { _windSource.volume = windMaxVolume; _windSource.pitch = 1.32f; }
+                if (_whooshSource != null) { _whooshSource.volume = fallWhooshMaxVolume; _whooshSource.pitch = 1.28f; }
+                if (_railSource != null) { _railSource.volume = elevRailMaxVolume; _railSource.pitch = 1.48f; }
+
                 while (t < dur)
                 {
                     t += Time.deltaTime;
                     float u = Mathf.Clamp01(t / dur);
+                    float plunge = u * u * u; // whip-fast roller-coaster drop acceleration!
 
-                    // Accelerating stumble-and-drop curve with small impact settle bounce at u=0.62!
-                    float dropE;
-                    if (u < 0.62f)
-                    {
-                        float d = u / 0.62f;
-                        dropE = d * d * (1.0f + 0.15f * d);
-                    }
-                    else
-                    {
-                        float b = (u - 0.62f) / 0.38f;
-                        dropE = 1.0f - Mathf.Exp(-b * 7.5f) * Mathf.Sin(b * 12f) * 0.08f;
-                    }
-                    dropE = Mathf.Clamp01(dropE);
+                    float speed = peakScrollCyclesPerSec * speedMul * Mathf.Lerp(0.6f, 2.2f, plunge);
+                    _scrollV = Mathf.Repeat(_scrollV + dir * speed * Time.deltaTime, 1f);
+                    _parallaxV = Mathf.Repeat(_parallaxV + dir * speed * 0.55f * Time.deltaTime, 1f);
+                    _blur = 1.0f;
+                    SetShaftShader(1.0f, contrastCap, 0.0f, 1.0f);
+                    UpdateSweepLight(_scrollV, Mathf.Lerp(22f, 40f, plunge), 1.0f);
 
-                    if (!thudPlayed && u >= 0.56f)
-                    {
-                        thudPlayed = true;
-                        if (_windSource != null) { _windSource.Stop(); _windSource.volume = 0f; }
-                        if (_creakSource != null) { _creakSource.Stop(); _creakSource.volume = 0f; }
-                        if (_lowPass != null) _lowPass.cutoffFrequency = impactLowPassHz;
-                        PlayOneShot(_sfxSource, impactThudClip != null ? impactThudClip : ProceduralAudioBank.FallImpactThudClip, impactVolume);
-                    }
-
-                    // Camera collapses downward & rolls sideways onto the floor matching Act 5 wake roll!
-                    Vector3 curPos = Vector3.Lerp(fallStartPos, floorTargetPos, dropE);
-                    float curShake = thudPlayed ? Mathf.Exp(-(u - 0.56f) * 10f) * Mathf.Sin(u * 80f) * 0.025f * shakeMul : 0f;
-                    curPos.y += curShake;
-                    Quaternion curRot = Quaternion.Euler(
-                        Mathf.Lerp(fallStartPitch, targetPitch, Mathf.SmoothStep(0f, 1f, u)),
-                        fallStartYaw + Mathf.Lerp(0f, -6f, dropE),
-                        Mathf.Lerp(0f, targetRoll, Mathf.SmoothStep(0.08f, 0.82f, u)));
-                    player?.SetCutsceneCameraOverride(curPos, curRot, Mathf.Lerp(fallStartFov, wakeStartFov, dropE));
-
-                    // Lower hands/viewmodel out of view naturally as player falls
-                    if (u >= 0.38f && vm != null) vm.SetCutsceneHidden(true);
-
-                    // Heavy drowsy double-blink eyelids closing completely into black!
-                    float lidClosed;
-                    if (u < 0.34f)
-                        lidClosed = Mathf.SmoothStep(0f, 0.50f, u / 0.34f);
-                    else if (u < 0.48f)
-                        lidClosed = Mathf.Lerp(0.50f, 0.34f, (u - 0.34f) / 0.14f);
-                    else
-                        lidClosed = Mathf.SmoothStep(0.34f, 1.0f, (u - 0.48f) / 0.44f);
-
-                    SetEyelids(lidClosed);
-                    SetBlackOverlay(Mathf.SmoothStep(0.55f, 1.0f, u));
-                    ApplyWakePostEffects(lidClosed, Mathf.Lerp(0f, wakePeakBlurRadius, lidClosed), Mathf.Lerp(0f, 0.45f, lidClosed));
+                    float dropY = Mathf.Lerp(startLift, -plungeDropMeters, plunge);
+                    float roll = Mathf.Lerp(0f, plungeRollDeg, plunge) * shakeMul;
+                    float fovOff = Mathf.Lerp(freefallFovAdd, freefallFovAdd + 5.5f, plunge);
+                    player?.SetCutsceneAdditiveFX(new Vector3(0f, dropY, plunge * 0.08f), roll, fovOff);
                     yield return null;
                 }
 
-                SetEyelids(1f);
+                // INSTANT HARD CUT TO BLACK (NO eyelid droop delay, NO white flash — instant unconsciousness!)
+                if (_windSource != null) { _windSource.Stop(); _windSource.volume = 0f; _windSource.pitch = 1f; }
+                if (_whooshSource != null) { _whooshSource.Stop(); _whooshSource.volume = 0f; _whooshSource.pitch = 1f; }
+                if (_railSource != null) { _railSource.Stop(); _railSource.volume = 0f; _railSource.pitch = 1f; }
+                if (_scrapeSource != null) { _scrapeSource.Stop(); _scrapeSource.volume = 0f; _scrapeSource.pitch = 1f; }
+                if (_creakSource != null) { _creakSource.Stop(); _creakSource.volume = 0f; _creakSource.pitch = 1f; }
+                if (_lowPass != null) _lowPass.cutoffFrequency = impactLowPassHz;
+                if (vm != null) vm.SetCutsceneHidden(true);
+                player?.ClearCutsceneAdditiveFX();
                 SetBlackOverlay(1f);
-                yield return null;
-                yield return null;
+                SetEyelids(1f);
+                PlayOneShot(_sfxSource, impactThudClip != null ? impactThudClip : ProceduralAudioBank.FallImpactThudClip, impactVolume);
 
+                yield return null;
                 float bt = 0f;
                 while (bt < impactBlackHoldDuration * fadeMul)
                 {
@@ -698,7 +747,8 @@ namespace AllOfTheLights
             float endFov = player != null ? player.DefaultFov : 72f;
 
             StartLoop(_breathSource, wakeBreathClip != null ? wakeBreathClip : ProceduralAudioBank.WakeUpBreathClip, wakeBreathVolume, loop: false);
-            StartLoop(_ringSource, earRingClip != null ? earRingClip : _procRingClip, earRingVolume * 0.7f, loop: true);
+            AudioClip activeRing = earRingClip != null ? earRingClip : (ProceduralAudioBank.EarRingLoopClip != null ? ProceduralAudioBank.EarRingLoopClip : _procRingClip);
+            StartLoop(_ringSource, activeRing, earRingVolume * 0.7f, loop: true);
 
             float wt = 0f;
             while (wt < durWake)
@@ -808,14 +858,35 @@ namespace AllOfTheLights
 
             Shader unlit = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
             _shaftDarkMat = new Material(unlit) { name = "Mat_ShaftDark_Temp" };
-            _shaftDarkMat.SetColor("_BaseColor", new Color(0.01f, 0.012f, 0.015f, 1f));
+            _shaftDarkMat.SetColor("_BaseColor", new Color(0.015f, 0.018f, 0.022f, 1f));
+
+            // Concrete floor-lip curtain that physically wipes upward past the crack as the cabin drops below live Floor 19!
+            var lipGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            lipGo.name = "Shaft_LipCurtain";
+            lipGo.transform.SetParent(root.transform, false);
+            lipGo.transform.localPosition = new Vector3(1.88f, -2.15f, 0f);
+            lipGo.transform.localScale = new Vector3(0.42f, 1.85f, 3.60f);
+            var lipCol = lipGo.GetComponent<Collider>();
+            if (lipCol != null) Destroy(lipCol);
+            var lipMr = lipGo.GetComponent<Renderer>();
+            lipMr.sharedMaterial = _shaftDarkMat;
+            lipMr.shadowCastingMode = ShadowCastingMode.Off;
+            lipMr.receiveShadows = false;
+            lipGo.SetActive(false);
+            _lipCurtain = lipGo.transform;
+            _shaftObjects.Add(lipGo);
+
+            // Toggleable group holding shaft walls + scrolling HD strip + sweep light (stays OFF during live Floor 19 view!)
+            _shaftVisualGroup = new GameObject("ShaftVisualGroup");
+            _shaftVisualGroup.transform.SetParent(root.transform, false);
+            _shaftObjects.Add(_shaftVisualGroup);
 
             // Tight airtight pitch-dark shaft walls sealing behind the crack from EVERY position inside the cabin
-            AddBox(root.transform, "Shaft_L", new Vector3(1.94f, 1.8f, -2.55f), new Vector3(1.05f, 5.6f, 0.16f), _shaftDarkMat);
-            AddBox(root.transform, "Shaft_R", new Vector3(1.94f, 1.8f,  2.55f), new Vector3(1.05f, 5.6f, 0.16f), _shaftDarkMat);
-            AddBox(root.transform, "Shaft_Top", new Vector3(1.94f, 4.55f, 0f), new Vector3(1.05f, 0.16f, 5.26f), _shaftDarkMat);
-            AddBox(root.transform, "Shaft_Bot", new Vector3(1.94f, -0.95f, 0f), new Vector3(1.05f, 0.16f, 5.26f), _shaftDarkMat);
-            AddBox(root.transform, "Shaft_Back", new Vector3(2.42f, 1.8f, 0f), new Vector3(0.10f, 5.6f, 5.26f), _shaftDarkMat);
+            AddBox(_shaftVisualGroup.transform, "Shaft_L", new Vector3(1.94f, 1.8f, -2.55f), new Vector3(1.05f, 5.6f, 0.16f), _shaftDarkMat);
+            AddBox(_shaftVisualGroup.transform, "Shaft_R", new Vector3(1.94f, 1.8f,  2.55f), new Vector3(1.05f, 5.6f, 0.16f), _shaftDarkMat);
+            AddBox(_shaftVisualGroup.transform, "Shaft_Top", new Vector3(1.94f, 4.55f, 0f), new Vector3(1.05f, 0.16f, 5.26f), _shaftDarkMat);
+            AddBox(_shaftVisualGroup.transform, "Shaft_Bot", new Vector3(1.94f, -0.95f, 0f), new Vector3(1.05f, 0.16f, 5.26f), _shaftDarkMat);
+            AddBox(_shaftVisualGroup.transform, "Shaft_Back", new Vector3(2.42f, 1.8f, 0f), new Vector3(0.10f, 5.6f, 5.26f), _shaftDarkMat);
 
             // Large HD unlit vertical scroll quad inside dark shaft facing -X
             Shader scrollShader = Shader.Find("AllOfTheLights/ShaftScrollBlur") ?? unlit;
@@ -828,7 +899,7 @@ namespace AllOfTheLights
 
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = "ShaftScrollQuad";
-            quad.transform.SetParent(root.transform, false);
+            quad.transform.SetParent(_shaftVisualGroup.transform, false);
             quad.transform.localPosition = new Vector3(2.14f, 1.50f, 0f);
             quad.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
             quad.transform.localScale = new Vector3(4.90f, 5.30f, 1f);
@@ -842,7 +913,7 @@ namespace AllOfTheLights
 
             // Single cabin sweep Spot light (Patch #1 compliant: Soft shadows + tight thin-wall bias!)
             var lightGo = new GameObject("TempShaft_SweepLight");
-            lightGo.transform.SetParent(root.transform, false);
+            lightGo.transform.SetParent(_shaftVisualGroup.transform, false);
             lightGo.transform.localPosition = new Vector3(1.26f, 1.35f, 0f);
             lightGo.transform.localRotation = Quaternion.Euler(10f, -90f, 0f);
             _sweepLight = lightGo.AddComponent<Light>();
@@ -852,6 +923,12 @@ namespace AllOfTheLights
                 UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow,
                 shadowBias: 0.005f, shadowNormalBias: 0.015f, shadowNearPlane: 0.12f);
             _shaftObjects.Add(lightGo);
+        }
+
+        private void SetShaftVisualActive(bool active)
+        {
+            if (_shaftVisualGroup != null && _shaftVisualGroup.activeSelf != active)
+                _shaftVisualGroup.SetActive(active);
         }
 
         private void AddBox(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat)
@@ -909,6 +986,8 @@ namespace AllOfTheLights
             for (int i = 0; i < _shaftObjects.Count; i++)
                 if (_shaftObjects[i] != null) Destroy(_shaftObjects[i]);
             _shaftObjects.Clear();
+            _shaftVisualGroup = null;
+            _lipCurtain = null;
             _sweepLight = null;
             if (_scrollMat != null) { Destroy(_scrollMat); _scrollMat = null; }
             if (_shaftDarkMat != null) { Destroy(_shaftDarkMat); _shaftDarkMat = null; }
@@ -1078,9 +1157,12 @@ namespace AllOfTheLights
             if (_sfxSource == null) _sfxSource = Make2DSrc("Act4to5_SFX", false, false);
             if (_creakSource == null) _creakSource = Make2DSrc("Act4to5_Creak", true, false);
             if (_windSource == null) _windSource = Make2DSrc("Act4to5_Wind", true, false);
+            if (_whooshSource == null) _whooshSource = Make2DSrc("Act4to5_FallWhoosh", true, false);
+            if (_railSource == null) _railSource = Make2DSrc("Act4to5_ElevRail", true, false);
+            if (_scrapeSource == null) _scrapeSource = Make2DSrc("Act4to5_RailScrape", false, false);
             if (_breathSource == null) _breathSource = Make2DSrc("Act4to5_Breath", false, true);
             if (_ringSource == null) _ringSource = Make2DSrc("Act4to5_EarRing", true, true);
-            if (earRingClip == null && _procRingClip == null) _procRingClip = BuildEarRingClip();
+            if (earRingClip == null && ProceduralAudioBank.EarRingLoopClip == null && _procRingClip == null) _procRingClip = BuildEarRingClip();
 
             AudioListener listener = player != null && player.PlayerCamera != null
                 ? player.PlayerCamera.GetComponent<AudioListener>()
@@ -1129,8 +1211,11 @@ namespace AllOfTheLights
         private void StopAllAudio()
         {
             if (_sfxSource != null) { _sfxSource.Stop(); _sfxSource.volume = 0f; }
-            if (_creakSource != null) { _creakSource.Stop(); _creakSource.volume = 0f; }
-            if (_windSource != null) { _windSource.Stop(); _windSource.volume = 0f; }
+            if (_creakSource != null) { _creakSource.Stop(); _creakSource.volume = 0f; _creakSource.pitch = 1f; }
+            if (_windSource != null) { _windSource.Stop(); _windSource.volume = 0f; _windSource.pitch = 1f; }
+            if (_whooshSource != null) { _whooshSource.Stop(); _whooshSource.volume = 0f; _whooshSource.pitch = 1f; }
+            if (_railSource != null) { _railSource.Stop(); _railSource.volume = 0f; _railSource.pitch = 1f; }
+            if (_scrapeSource != null) { _scrapeSource.Stop(); _scrapeSource.volume = 0f; _scrapeSource.pitch = 1f; }
             if (_breathSource != null) { _breathSource.Stop(); _breathSource.volume = 0f; }
             if (_ringSource != null) { _ringSource.Stop(); _ringSource.volume = 0f; }
             if (_lowPass != null) { _lowPass.cutoffFrequency = 22000f; _lowPass.enabled = false; }

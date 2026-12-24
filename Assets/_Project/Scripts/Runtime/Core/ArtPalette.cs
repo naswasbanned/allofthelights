@@ -118,6 +118,31 @@ namespace AllOfTheLights
         public static readonly Color AmbientDarkEquator  = Hex("#050912");
         public static readonly Color AmbientDarkGround   = Hex("#030509");
 
+        // --- Act 5 Floor 23 Poolrooms (Luminous Warm Ivory Cream Ceramic <= 0.88 + Soft Light Grout + Emerald-Teal Water, Target Ref #1) ---
+        public static readonly Color PoolTileIvory       = Hex("#E0DDD0"); // (0.878, 0.867, 0.816) <= 0.88
+        public static readonly Color PoolTileFloorIvory  = Hex("#DEDBD0"); // (0.871, 0.859, 0.816) <= 0.88
+        public static readonly Color PoolTileWarmNat     = Hex("#DDD9CC"); // (0.867, 0.851, 0.800) <= 0.88
+        public static readonly Color PoolGroutGreenGrey  = Hex("#CBCAC0"); // subtle light grey-cream (~9% below tile)
+        public static readonly Color PoolGroutWarm       = Hex("#C9C6BB"); // subtle warm cream grout (~9% below tile)
+        public static readonly Color PoolTerracotta      = Hex("#91503A");
+        public static readonly Color PoolStripeAmber     = Hex("#CC703D");
+        public static readonly Color PoolTunnelWarmDark  = Hex("#282520");
+        public static readonly Color PoolSkylightWarm    = Hex("#FEFBF0");
+        public static readonly Color PoolWaterShallow    = Hex("#1C9486"); // ~(0.11, 0.58, 0.52) Ref #1 shallow turquoise-green
+        public static readonly Color PoolWaterDeep       = Hex("#0B524C"); // ~(0.043, 0.322, 0.298) rich emerald-teal deep
+        public static readonly Color PoolWaterOliveShal  = Hex("#22887D");
+        public static readonly Color PoolWaterOliveDeep  = Hex("#0C4B45");
+        public static readonly Color PoolCausticsWarm    = Hex("#FFFBE8");
+        public static readonly Color PoolCausticsWater   = Hex("#CEF2E8");
+        public static readonly Color PoolSunKeyWarm      = Hex("#FFF8E6");
+        public static readonly Color PoolFillCream       = Hex("#F7F4E9");
+        public static readonly Color PoolBounceWarm      = Hex("#F5F1E5");
+        public static readonly Color PoolAmbientSky      = Hex("#C2BDA9");
+        public static readonly Color PoolAmbientEquator  = Hex("#ABA694");
+        public static readonly Color PoolAmbientGround   = Hex("#908C7B");
+        public static readonly Color PoolHazeCream       = Hex("#ECEAE0");
+        public static readonly Color PoolLadderSteel     = Hex("#EBEAE6");
+
         public static readonly Color CameraBackdropDark  = Hex("#05080F");
 
         // --- Strictly Reserved Gameplay Signal Colors ---

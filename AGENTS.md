@@ -6,7 +6,7 @@ Every agent modifying scenes, prefabs, floors, lights, or materials in this repo
 Never leave any light unshadowed or allow light to bleed through solid walls, ceilings, floors, or closed doors.
 
 1. **NO `LightShadows.None` on any real-time light:** Every light in the game (ceiling fixtures, lobby lights, elevator cabin, moonlight spots, `EXIT` sign glow, `FogVent` warning strobe, switch indicator LEDs, flashlight, monster lights) MUST cast shadows (`LightShadows.Soft` or `LightShadows.Hard`).
-2. **NO `LightType.Point` for room/fixture/sign/vent/switch lights:** Point lights burn **6 cubemap shadow faces** each, overflowing the shadow atlas and tanking FPS. Always route lights through `AllOfTheLights.LightingStandards.ApplyZeroLeakSpot(...)` (`Assets/_Project/Scripts/Runtime/Core/LightingStandards.cs`):
+2. **NO `LightType.Point` for room/fixture/sign/vent/switch lights:** Point lights burn **6 cubemap shadow faces** each, overflowing the shadow atlas and tanking FPS. Always route lights through `AllOfTheLights.LightingStandards.ApplyZeroLeakSpot(...)` (`Assets/_Project/Scripts/Runtime/Core/LightingStandards.cs`): *(Exception approved for Act 5 only: each Act 5 floor may use **1 `LightType.Directional` sun** with `LightShadows.Soft`, `usePipelineSettings = false`, and tight biases — see [Docs/ACT5_RULES.md](Docs/ACT5_RULES.md) and Patch #7.)*
    - Ceiling fixtures, Lobby, Elevator Cabin, `EXIT` signs → wide downward **`Spot`** (`150°–158°`, `1` shadow face).
    - `FogVent` warning & `LightSwitch` indicator → outward-facing **`Spot`** aimed away from mounting wall (`+Z`).
    - `MoonSpot` windows → exterior **`Spot`** aimed inward through the opening (`76°`).
@@ -19,6 +19,7 @@ Never leave any light unshadowed or allow light to bleed through solid walls, ce
 ## IMPORTANT PATCH #2 — Anti-Z-Fighting & Airtight Doors
 - Keep `alongZ` walls/trims `-0.004m` thinner and `-0.004m` shorter in trim height than `alongX` segments; inset free wall trim ends by `0.004m`.
 - Keep `ArchTrim_Top` and elevator `Facade_Top` bottom faces **`>= 0.006m` below** `Header_LobbyArch` / `Header_Elevator` (`Y <= 2.394m` under a `Y = 2.400m` header bottom) so horizontal underside faces NEVER Z-fight!
+- **Elevator doorway flanking wall clearance (CRITICAL — prevents vertical jamb Z-fighting!):** On the persistent `Elevator`, `Facade_L/R` inner vertical faces sit at **`±0.990m`** and outer edges at **`±1.130m`**. Always cut elevator wall openings at **`doorHalfW >= 1.04m`** (so flanking walls + baseboards including `+0.010m..+0.012m` end overshoot terminate at **`±1.028m..±1.030m`**, keeping `>= 0.038m` clear behind inner steel jambs AND `0.100m` solid overlap behind `Facade_L/R` — zero Z-fighting AND zero light cracks!). Keep flanking walls continuous past `±1.77m` so open sliding doors never overflow.
 - Add brushed-steel corner posts (`0.30 × 3.2 × 0.30m`) at every perpendicular glass partition corner.
 - Closed door leaves (`1.335m × 2.295m`, `y: -0.025..2.27m`) must overlap frame jambs (`±0.66m`), lintel (`2.25m`), and tuck `2.5cm` into `FloorSlab` (so shadow bias never leaks under closed doors!), and snap to exact `0.0°` in `DoorController`.
 - Keep floor slabs ending at `X = -14.12m` so they never overlap persistent `CabinFloor`; maintain `>= 0.005m` vertical separation on floor decals/rugs (or place non-overlapping).
@@ -51,3 +52,9 @@ Never leave any light unshadowed or allow light to bleed through solid walls, ce
   - `gap = fpBack - wallD` strictly in **`[-0.006m, +0.025m]`** and `frontClear >= +0.019m`.
   - Zero `OverlapBox` collisions at the faceplate front face; walkable floor collider `0.85m` in front of the switch; trigger `BoxCollider` present.
 - **Act 4+ Design Rule:** Act 4 transitions from switch-hunting to vast liminal exploration (**`3–5` switches** on huge `70m–92m` maps, wildcard `?` elevator buttons like Act 3, preparing for Act 5's relocating elevator).
+
+
+## IMPORTANT PATCH #7 — Act 5 Exceptions & Visual Fidelity Gate
+- **Act 5 exceptions:** Floors in Act 5 follow [Docs/ACT5_RULES.md](Docs/ACT5_RULES.md), which **overrides Patch #1 points 1–2 where they conflict** (one shadow-casting `Directional` sun per floor is allowed; shadow resolution tiers must follow the Act 5 shadow budget; Act 5 may use baked lightmaps / Adaptive Probe Volumes and custom shaders). `Point` lights and unshadowed lights stay forbidden. Acts 1–4 are unchanged.
+- **Visual Fidelity Gate (floors with a reference image):** An audit `PASS` is NOT proof of visual quality. Before declaring a floor done, you MUST (1) capture screenshots from a camera aligned with the reference into `Screenshots/`, (2) measure and report average RGB per area (floor, bright wall, ceiling, whole frame) against the reference values given in the task, (3) list the 3 biggest remaining differences vs the reference and fix them, repeating at least 3 iterations. Never claim "similar to reference" without numbers and side-by-side screenshots.
+- Do not only tweak numeric parameters of existing shaders/lights; add the missing rendering technique (lighting, GI, reflections, procedural geometry) when the reference requires it.

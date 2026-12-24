@@ -44,6 +44,14 @@ namespace AllOfTheLights
         private bool _targetUsesAnomaly;
         private bool _autoSelectArmed;
         private bool _wasInsideSafeZone;
+        private bool _relocateArmed;
+        private bool _relocateDoorsReady;
+        private bool _relocateAtExit = true;
+        private Vector3 _defaultWorldPos;
+        private Quaternion _defaultWorldRot;
+        private Vector3 _relocateExitPos;
+        private float _relocateExitYaw;
+        private GameObject _relocateEntryPlug;
         private Coroutine _autoSelectRoutine;
         private Coroutine _displayFlashRoutine;
         private AudioSource _rideAudioSource;
@@ -55,6 +63,8 @@ namespace AllOfTheLights
         public bool IsJammed => _isJammed;
         public bool IsClosing => _isTransitioning;
         public bool IsTransitioning => _isTransitioning;
+        public bool IsRelocateAtExit => _relocateAtExit;
+        public bool IsRelocateArmed => _relocateArmed;
         public int TargetFloorIndex => _targetFloorIndex;
         public ModularElevatorPanel ButtonPanel => buttonPanel;
         public Transform LeftDoor => leftDoor;
@@ -115,6 +125,8 @@ namespace AllOfTheLights
 
         private void Awake()
         {
+            _defaultWorldPos = transform.position;
+            _defaultWorldRot = transform.rotation;
             _lanternMpb = new MaterialPropertyBlock();
             _rideAudioSource = gameObject.AddComponent<AudioSource>();
             _rideAudioSource.clip = ProceduralAudioBank.ElevatorRideLoopClip;
@@ -151,7 +163,88 @@ namespace AllOfTheLights
                     float delay = glm.CurrentFloor != null ? glm.CurrentFloor.autoSelectDelay : 0.75f;
                     _autoSelectRoutine = StartCoroutine(AutoPressTargetRoutine(delay));
                 }
+
+                // Act 5 Relocating Persistent Elevator:
+                // Exact moment player exits the cabin AND stops looking back at the entry doorway,
+                // seal the South entry wall plug & relocate this SAME persistent Elevator to ExitAnchor!
+                if (_relocateArmed && _relocateDoorsReady && !_relocateAtExit)
+                {
+                    Vector3 doorWorld = transform.TransformPoint(new Vector3(1.50f, 0f, 0f));
+                    Vector3 flat = glm.Player.transform.position - doorWorld;
+                    flat.y = 0f;
+                    Camera cam = glm.Player.PlayerCamera != null ? glm.Player.PlayerCamera : Camera.main;
+                    if (!insideNow && flat.magnitude >= 2.2f && (cam == null || !IsDoorwayVisibleToCamera(cam, doorWorld + Vector3.up * 1.35f)))
+                    {
+                        RelocateToExitNow(playDistantShift: true);
+                    }
+                }
             }
+        }
+
+        private bool IsDoorwayVisibleToCamera(Camera cam, Vector3 center)
+        {
+            Vector3 toDoor = center - cam.transform.position;
+            if (toDoor.sqrMagnitude < 0.01f) return true;
+            if (Vector3.Dot(cam.transform.forward, toDoor.normalized) < 0.12f) return false;
+            Bounds b = new Bounds(center, new Vector3(2.8f, 3.0f, 2.8f));
+            var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            return GeometryUtility.TestPlanesAABB(planes, b);
+        }
+
+        public void ConfigureRelocationForFloor(FloorDefinitionSO def, bool placeAtEntry, GameObject entryWallPlug)
+        {
+            _relocateArmed = false;
+            _relocateDoorsReady = false;
+            _relocateEntryPlug = entryWallPlug;
+
+            if (def == null || !def.useRelocatingElevator)
+            {
+                _relocateAtExit = true;
+                _relocateEntryPlug = null;
+                transform.SetPositionAndRotation(_defaultWorldPos, _defaultWorldRot);
+                return;
+            }
+
+            _relocateExitPos = def.elevatorExitWorldPos;
+            _relocateExitYaw = def.elevatorExitWorldYaw;
+
+            if (placeAtEntry && def.elevatorHasEntryAnchor)
+            {
+                _relocateAtExit = false;
+                _relocateArmed = true;
+                if (_relocateEntryPlug != null) _relocateEntryPlug.SetActive(false);
+                transform.SetPositionAndRotation(def.elevatorEntryWorldPos, Quaternion.Euler(0f, def.elevatorEntryWorldYaw, 0f));
+                UpdateHallLantern(unlocked: true, anomaly: false);
+            }
+            else
+            {
+                _relocateAtExit = true;
+                if (_relocateEntryPlug != null) _relocateEntryPlug.SetActive(true);
+                transform.SetPositionAndRotation(def.elevatorExitWorldPos, Quaternion.Euler(0f, def.elevatorExitWorldYaw, 0f));
+                if (!_escapeUnlocked) SetDoorsClosedInstant();
+            }
+        }
+
+        public void ArmRelocationAfterDoorsOpen()
+        {
+            if (_relocateArmed)
+                _relocateDoorsReady = true;
+        }
+
+        public void RelocateToExitNow(bool playDistantShift)
+        {
+            _relocateArmed = false;
+            _relocateDoorsReady = false;
+            _relocateAtExit = true;
+            if (_relocateEntryPlug != null) _relocateEntryPlug.SetActive(true);
+            transform.SetPositionAndRotation(_relocateExitPos, Quaternion.Euler(0f, _relocateExitYaw, 0f));
+            if (!_escapeUnlocked)
+                SetDoorsClosedInstant();
+            else
+                SetDoorsOpenInstant();
+            UpdateHallLantern(_escapeUnlocked, _targetUsesAnomaly);
+            if (playDistantShift)
+                ProceduralAudioBank.PlayElevatorDoors(transform.position);
         }
 
         public void SetDoorsOpenInstant()

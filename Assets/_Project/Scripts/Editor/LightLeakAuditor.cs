@@ -49,11 +49,13 @@ namespace AllOfTheLights.Editor
 
             // 2. Audit open scene lights (skip transient __EDITOR_FLOOR_PREVIEW__ objects already audited via prefabs in step 3)
             var sceneLights = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            int sceneDirCount = 0;
             foreach (var l in sceneLights)
             {
                 if (l.transform.root != null && l.transform.root.name == FloorPreviewWindow.PreviewRootName)
                     continue;
-                AuditLight(l, $"Scene/{l.transform.name}", issues, ref lightsChecked);
+                bool inAct5Root = l.transform.root != null && IsAct5Name(l.transform.root.name);
+                AuditLight(l, $"Scene/{l.transform.name}", issues, ref lightsChecked, inAct5Root, ref sceneDirCount);
             }
 
             // 3. Audit every floor prefab in PrefabDir
@@ -64,8 +66,10 @@ namespace AllOfTheLights.Editor
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab == null) continue;
 
+                bool isAct5 = IsAct5Name(prefab.name);
+                int prefabDirCount = 0;
                 foreach (var l in prefab.GetComponentsInChildren<Light>(true))
-                    AuditLight(l, $"{prefab.name}/{GetPath(l.transform, prefab.transform)}", issues, ref lightsChecked);
+                    AuditLight(l, $"{prefab.name}/{GetPath(l.transform, prefab.transform)}", issues, ref lightsChecked, isAct5, ref prefabDirCount);
 
                 foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
                 {
@@ -101,7 +105,14 @@ namespace AllOfTheLights.Editor
             return sb.ToString();
         }
 
-        private static void AuditLight(Light l, string label, List<string> issues, ref int count)
+        private static bool IsAct5Name(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            return name.StartsWith("Floor_20") || name.StartsWith("Floor_21") || name.StartsWith("Floor_22") ||
+                   name.StartsWith("Floor_23") || name.StartsWith("Floor_24") || name.Contains("Act5");
+        }
+
+        private static void AuditLight(Light l, string label, List<string> issues, ref int count, bool allowAct5Directional, ref int directionalCount)
         {
             count++;
             if (l.shadows == LightShadows.None)
@@ -109,6 +120,15 @@ namespace AllOfTheLights.Editor
 
             if (l.type == LightType.Point)
                 issues.Add($"{label}: LightType.Point detected (use directional Spot via LightingStandards.ApplyZeroLeakSpot to avoid 6-face shadow atlas overflow!)");
+
+            if (l.type == LightType.Directional)
+            {
+                directionalCount++;
+                if (!allowAct5Directional)
+                    issues.Add($"{label}: LightType.Directional forbidden outside Act 5 floors (see AGENTS.md Patch #1 & ACT5_RULES.md)!");
+                else if (directionalCount > 1)
+                    issues.Add($"{label}: more than 1 Directional light in Act 5 floor (count={directionalCount}, max=1)!");
+            }
 
             if (l.transform.parent != null && l.transform.parent.lossyScale != Vector3.one)
             {

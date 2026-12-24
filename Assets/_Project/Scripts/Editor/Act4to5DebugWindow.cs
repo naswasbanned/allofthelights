@@ -162,39 +162,44 @@ namespace AllOfTheLights.Editor
                 _sb.AppendLine($"Double-interact ignored cleanly: {dupIgnored}");
 
                 // Smoothly turn player toward crack (simulating natural player look, no teleport!)
-                yield return WaitAndCapture(cs, 1.95f, "Screenshots/A45_V2_02s_CrackFree.png");
+                yield return WaitAndCapture(cs, 0.25f, "Screenshots/A45_V3_00_NoTeleport.png");
                 glm.Player?.Teleport(new Vector3(-15.55f, 0.05f, -6.0f), 90f, 0f);
-                yield return WaitAndCapture(cs, 3.60f, "Screenshots/A45_V2_04s_HD_Rumble.png");
-                yield return WaitAndCapture(cs, 6.40f, "Screenshots/A45_V2_06s_HD_Mid.png");
+                yield return WaitAndCapture(cs, 1.85f, "Screenshots/A45_V3_01_LiveF19Crack.png");
+                yield return WaitAndCapture(cs, 3.05f, "Screenshots/A45_V3_02_SlabWipe.png");
+                yield return WaitAndCapture(cs, 3.85f, "Screenshots/A45_V3_03_StripTakeover.png");
+                yield return WaitAndCapture(cs, 7.20f, "Screenshots/A45_V3_04_FastFallStreaks.png");
                 float peakMs = 0f;
                 yield return MeasureFrameMs(15, v => peakMs = v);
                 long peakStripBytes = cs.LoadedStripBytesEstimate;
-                yield return WaitAndCapture(cs, 9.60f, "Screenshots/A45_V2_10s_HD_Streaks.png");
 
-                // Capture Collapse-to-Floor & Closing Eyelids!
+                // Roller-coaster weightless apex (STILL CONSCIOUS & VISIBLE!)
+                yield return WaitForStage(cs, Act4to5Stage.Freefall, 8f);
+                yield return new WaitForSeconds(0.65f);
+                yield return Capture("Screenshots/A45_V3_05_WeightlessConscious.png");
+
+                // Sudden plunge -> INSTANT 100% BLACKOUT (zero eyelid droop delay!)
                 yield return WaitForStage(cs, Act4to5Stage.ImpactBlack, 6f);
-                yield return new WaitForSeconds(0.42f);
-                yield return Capture("Screenshots/A45_V2_12s_CollapseMid.png");
-                yield return new WaitForSeconds(0.48f);
-                yield return Capture("Screenshots/A45_V2_13s_EyesClosing.png");
+                yield return new WaitForSeconds(0.32f);
+                yield return Capture("Screenshots/A45_V3_06_InstantBlackout.png");
 
                 // Wait for WakeUp open eyelids & low rolled pose
                 yield return WaitForStage(cs, Act4to5Stage.WakeUp, 8f);
                 yield return new WaitForSeconds(1.15f);
-                yield return Capture("Screenshots/A45_V2_15s_WakeEyelids.png");
+                yield return Capture("Screenshots/A45_V3_07_WakeYellowCarpet.png");
                 yield return new WaitForSeconds(3.2f);
-                yield return Capture("Screenshots/A45_V2_18s_Standing.png");
+                yield return Capture("Screenshots/A45_V3_08_Standing.png");
                 yield return new WaitForSeconds(0.9f);
 
                 int savedAfter = PlayerPrefs.GetInt("AOTL_SavedFloor", 0);
-                bool elevHidden = glm.Elevator != null && !glm.Elevator.gameObject.activeSelf;
+                bool elevAtF20Exit = glm.Elevator != null && glm.Elevator.gameObject.activeSelf && glm.Elevator.transform.position.z > 80f;
                 float act5Ms = 0f;
                 yield return MeasureFrameMs(25, v => act5Ms = v);
                 _sb.AppendLine($"Peak scroll frame: {peakMs:F2} ms ({1000f / Mathf.Max(0.1f, peakMs):F1} FPS), HD Strip VRAM: {peakStripBytes / 1024} KB");
                 _sb.AppendLine($"Act 5 Floor 20 frame: {act5Ms:F2} ms ({1000f / Mathf.Max(0.1f, act5Ms):F1} FPS)");
                 _sb.AppendLine($"LoadFloor: {cs.LastLoadMs:F1} ms, Unload: {cs.LastUnloadMs:F1} ms");
                 _sb.AppendLine($"Checkpoint saved after standing (expect 21): {savedAfter}");
-                _sb.AppendLine($"Elevator deactivated on Act 5: {elevHidden}");
+                _sb.AppendLine($"Real persistent Elevator relocated to F20 Exit: {elevAtF20Exit} ({glm.Elevator?.transform.position})");
+                _sb.AppendLine($"Audio CC0 check: slam={ProceduralAudioBank.ElevatorSlamCrackClip?.name}, creak={ProceduralAudioBank.CableCreakLoopClip?.name}, wind={ProceduralAudioBank.ShaftWindRoarLoopClip?.name}, impact={ProceduralAudioBank.FallImpactThudClip?.name}, breath={ProceduralAudioBank.WakeUpBreathClip?.name}, ring={ProceduralAudioBank.EarRingLoopClip?.name}, hum={ProceduralAudioBank.FluorescentHumLoopClip?.name}");
 
                 // Restore user's original PlayerPrefs saved floor
                 PlayerPrefs.SetInt("AOTL_SavedFloor", prevSaved);

@@ -5420,6 +5420,7 @@ GameObject:
   - component: {fileID: 531575787}
   - component: {fileID: 531575794}
   - component: {fileID: 531575795}
+  - component: {fileID: 531575796}
   m_Layer: 0
   m_Name: CoreLoopSystems
   m_TagString: Untagged
@@ -5486,6 +5487,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7da14e6e6decbf547b0c885f53279af5, type: 2}
   - {fileID: 11400000, guid: 37b51632554c7444aa16795dfd61613d, type: 2}
   - {fileID: 11400000, guid: cd453c61efb78f243a98f21c002ad13d, type: 2}
+  - {fileID: 11400000, guid: c1cc98e617b967d4f8d6f6f6940bd4ee, type: 2}
+  - {fileID: 11400000, guid: f45630b8f2343ed499d726342a9b72a4, type: 2}
   floorContainer: {fileID: 687994232}
   player: {fileID: 814445498}
   interactor: {fileID: 814445497}
@@ -5508,6 +5511,23 @@ MonoBehaviour:
   fogHissLoopClip: {fileID: 8300000, guid: da72f2e9ca000744d8f47f2b06f003af, type: 3}
   quietOfficeLoopClip: {fileID: 8300000, guid: 3fe176ab1ec8a6f46ba495939b131f4d, type: 3}
   heartbeatLoopClip: {fileID: 8300000, guid: 65a83ccb24132a3468de1bdc9c439b6c, type: 3}
+  elevatorDoorsClip: {fileID: 8300000, guid: a4888b1a8b6bed345ae34f51c703e39f, type: 3}
+  elevatorSlamCrackClip: {fileID: 8300000, guid: 46288bc510344c442a663ef25148e313, type: 3}
+  cableCreakLoopClip: {fileID: 8300000, guid: f34f918a5757ae6439a9447d18f35212, type: 3}
+  shaftWindRoarLoopClip: {fileID: 8300000, guid: 9594ba1365f859145a1de07bdc4a4913, type: 3}
+  fallImpactThudClip: {fileID: 8300000, guid: f3ea0190f107bf348a4c594858816bae, type: 3}
+  wakeUpBreathClip: {fileID: 8300000, guid: ea76e8e81bcdc6a479315fd6b47d5e43, type: 3}
+  earRingLoopClip: {fileID: 8300000, guid: 12501dc1e3b81ac4ba0ea3ef3680627e, type: 3}
+  fluorescentHumLoopClip: {fileID: 8300000, guid: 52d86892eaaeb4f4f98fce26a5b151d4, type: 3}
+  fallWhooshClip: {fileID: 8300000, guid: cb747f006965efb43b188966525ce003, type: 3}
+  elevRailLoopClip: {fileID: 8300000, guid: 99c20c8c2afad4549a2ee1b06d050b9a, type: 3}
+  railScrapeClip: {fileID: 8300000, guid: 9eac9893fe2f1954c93b03e1283d599f, type: 3}
+  stepCarpetClip: {fileID: 8300000, guid: 9c9b82d4143a7db4ca3d7d3474370bee, type: 3}
+  stepConcreteClip: {fileID: 8300000, guid: da3dc64bd4139c64ab339956121013cb, type: 3}
+  stepGrassClip: {fileID: 8300000, guid: b5ac15ea9c292264789093043bca0de7, type: 3}
+  stepWoodClip: {fileID: 8300000, guid: 2b7d0c84a51ae1045b42d7921c796063, type: 3}
+  stepWaterClip: {fileID: 8300000, guid: 68349233a03571541b3e73d217af03df, type: 3}
+  stepMetalClip: {fileID: 8300000, guid: 33f021822e94ca647a9a7a8106e6b07b, type: 3}
   showMainMenuOnStart: 1
 --- !u!114 &531575790
 MonoBehaviour:
@@ -5687,7 +5707,8 @@ MonoBehaviour:
   debugStartKey: 101
   act4EndFloorIndex: 20
   act5StartFloorIndex: 21
-  mainStripResourcePath: Cutscenes/Act4to5/Act4to5_MainStrip
+  stripAResourcePath: Cutscenes/Act4to5/Act4to5_StripA
+  stripBResourcePath: Cutscenes/Act4to5/Act4to5_StripB
   parallaxStripResourcePath: Cutscenes/Act4to5/Act4to5_ParallaxStrip
   stripData: {fileID: 11400000, guid: a55d50a050ab907429b4965cab0e5a6f, type: 2}
   reverseOrderNewestFirst: 1
@@ -5695,16 +5716,12 @@ MonoBehaviour:
   rumbleStartDuration: 2
   accelerateScrollDuration: 6
   freefallDuration: 2
-  impactBlackDuration: 0.45
+  rollerCoasterPlungeDuration: 0.26
+  impactBlackHoldDuration: 0.25
   minLoadBlackHold: 1.35
   wakeUpDuration: 4.6
   controlReturnNormalized: 0.8
   doorCrackGapMeters: 0.33
-  maxLookYawDeg: 60
-  maxLookPitchDeg: 32
-  cabinEyeHeight: 1.56
-  cabinStandOffset: {x: -0.18, y: 0, z: 0}
-  baseCabinFov: 70
   freefallFovAdd: 7.5
   slowScrollCyclesPerSec: 0.14
   peakScrollCyclesPerSec: 4.2
@@ -5752,26 +5769,320 @@ MonoBehaviour:
     m_RotationOrder: 4
   peakShakeMeters: 0.055
   peakShakeRollDeg: 2.8
+  plungeDropMeters: 0.24
+  plungePitchDeg: 11
+  plungeRollDeg: -10
   wakeEyeHeight: 0.115
   wakeRollDeg: -40
   wakePitchDeg: -11
   wakeYawOffsetDeg: 4
   wakeStartFov: 68
   wakePeakBlurRadius: 1
-  slamCrackClip: {fileID: 0}
-  cableCreakLoopClip: {fileID: 0}
-  windRoarLoopClip: {fileID: 0}
-  impactThudClip: {fileID: 0}
-  wakeBreathClip: {fileID: 0}
-  earRingClip: {fileID: 0}
-  slamVolume: 0.85
-  creakMaxVolume: 0.46
-  windMaxVolume: 0.65
-  impactVolume: 0.9
+  slamCrackClip: {fileID: 8300000, guid: 46288bc510344c442a663ef25148e313, type: 3}
+  cableCreakLoopClip: {fileID: 8300000, guid: f34f918a5757ae6439a9447d18f35212, type: 3}
+  windRoarLoopClip: {fileID: 8300000, guid: 9594ba1365f859145a1de07bdc4a4913, type: 3}
+  fallWhooshLoopClip: {fileID: 8300000, guid: cb747f006965efb43b188966525ce003, type: 3}
+  elevRailLoopClip: {fileID: 8300000, guid: 99c20c8c2afad4549a2ee1b06d050b9a, type: 3}
+  railScrapeClip: {fileID: 8300000, guid: 9eac9893fe2f1954c93b03e1283d599f, type: 3}
+  impactThudClip: {fileID: 8300000, guid: f3ea0190f107bf348a4c594858816bae, type: 3}
+  wakeBreathClip: {fileID: 8300000, guid: ea76e8e81bcdc6a479315fd6b47d5e43, type: 3}
+  earRingClip: {fileID: 8300000, guid: 12501dc1e3b81ac4ba0ea3ef3680627e, type: 3}
+  slamVolume: 0.92
+  creakMaxVolume: 0.8
+  windMaxVolume: 0.52
+  fallWhooshMaxVolume: 0.62
+  elevRailMaxVolume: 0.76
+  railScrapeVolume: 0.72
+  impactVolume: 0.96
   wakeBreathVolume: 0.52
   earRingVolume: 0.065
   freefallLowPassHz: 360
   impactLowPassHz: 280
+--- !u!114 &531575796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531575786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa7e1b54dd0e70a44b7c6160af388a94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.Act4EntranceCutscene
+  reduceFlashIntensity: 0
+  reducedFlashPeakColor: {r: 0.68, g: 0.7, b: 0.73, a: 1}
+  reducedFlashFadeMultiplier: 1.45
+  reducedPeakExposure: 1.8
+  reducedPeakBloom: 3
+  allowDebugTrigger: 1
+  debugTriggerKey: 102
+  act3EndFloorIndex: 14
+  act4StartFloorIndex: 15
+  alignDuration: 0.7
+  doorOpenDuration: 5
+  blindDuration: 2.1
+  whiteHoldMinDuration: 2.2
+  recoveryDuration: 6
+  controlReturnNormalized: 0.56
+  alignCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  doorOpenCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0.25
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.35
+      value: 0.14
+      inSlope: 0.7
+      outSlope: 0.7
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 1.4
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  creepForwardCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  exposureCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0.2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.6
+      value: 0.35
+      inSlope: 1.1
+      outSlope: 1.1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 1.6
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  bloomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0.3
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 1.8
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  whiteOutCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0.15
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.45
+      value: 0.32
+      inSlope: 1.1
+      outSlope: 1.1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 1.8
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  recoveryCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0.4
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.45
+      value: 0.55
+      inSlope: 1.3
+      outSlope: 1.3
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.2
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  handShieldCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  standOffsetFromDoor: 1.42
+  doorEyeHeight: 1.56
+  creepForwardDistance: 0.68
+  doorOpenAngleY: -88
+  cutsceneFov: 70
+  arrivalLookPitchDeg: 4
+  arrivalLookYawOffsetDeg: 0
+  spillLightColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+  spillLightIntensity: 185
+  spillLightRange: 18
+  spillLightSpotAngle: 62
+  spillLightInnerAngle: 36
+  whitePlaneDoorOpenMaxEmission: 2.9
+  whitePlanePeakEmission: 11
+  peakPostExposure: 5
+  peakBloomIntensity: 12
+  bloomThreshold: 0.72
+  bloomScatter: 0.78
+  peakVignetteIntensity: 0.22
+  recoveryDesaturation: -68
+  peakGainLift: 0.35
+  dimStairwellLightMultiplier: 0.03
+  doorCreakClip: {fileID: 8300000, guid: 241e60ef1810e2b41a7bf7140c61aed7, type: 3}
+  risingWindClip: {fileID: 8300000, guid: 0786521581754d744adeea3ac08c8c40, type: 3}
+  distantOutsideClip: {fileID: 8300000, guid: b805d7912cd631446a190873a4d0e8db, type: 3}
+  earRingClip: {fileID: 8300000, guid: 12501dc1e3b81ac4ba0ea3ef3680627e, type: 3}
+  muffledCutoffHz: 480
+  earRingVolume: 0.085
+  windMaxVolume: 0.58
+  outsideMaxVolume: 0.34
 --- !u!1 &548331219
 GameObject:
   m_ObjectHideFlags: 0

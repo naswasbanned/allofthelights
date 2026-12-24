@@ -13,11 +13,10 @@ MonoBehaviour:
   m_Name: FloorDef_21_Floor20
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
   floorId: floor_20
-  floorDisplayCode: '?'
-  floorTitle: Floor 20
-  description: "Act 5 arrival floor \u2014 endless mono-yellow wallpaper & damp carpet
-    maze."
-  isSafeLobby: 1
+  floorDisplayCode: 999
+  floorTitle: "Floor 20 \xB7 Yellow Corridor"
+  description: Act 5 Opener (80% explore, 2 switches, Trace #1, real relocating Elevator).
+  isSafeLobby: 0
   enableFog: 0
   preserveDaylightOnEscape: 1
   useFloorFogMode: 0
@@ -27,7 +26,15 @@ MonoBehaviour:
   outdoorFogEndDistance: 108
   useIndoorDistanceFog: 1
   indoorFogColor: {r: 0.76, g: 0.71, b: 0.39, a: 1}
-  indoorFogDensity: 0.048
+  indoorFogDensity: 0.046
+  postFilterPreset: 1
+  hidePersistentElevator: 0
+  useRelocatingElevator: 1
+  elevatorHasEntryAnchor: 0
+  elevatorEntryWorldPos: {x: 0, y: 0, z: 0}
+  elevatorEntryWorldYaw: 0
+  elevatorExitWorldPos: {x: 0, y: 0, z: 85.5}
+  elevatorExitWorldYaw: 90
   floorConfig: {fileID: 11400000, guid: 311a53a1f7060d941b900754d9444e78, type: 2}
   layoutPrefab: {fileID: 8793401113416994089, guid: c8684876a4e78024a8105375838b0181, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}
@@ -35,14 +42,14 @@ MonoBehaviour:
   fogGridDepth: 24
   fogCellSize: 1
   fogCeilingHeight: 3.2
-  panelButtonLabel: '?'
+  panelButtonLabel: 999
   hiddenUntilUnlocked: 1
   autoSelectNextFloor: 0
   autoSelectDelay: 0.75
   overrideTargetFloorIndex: -1
   panelAnomalyPulse: 0
   lockOutLobbyButton: 0
-  useWildcardQuestionPanel: 0
+  useWildcardQuestionPanel: 1
   jamElevatorOnEscape: 0
   unlockExitStairsOnEscape: 0
   freeFallClimaxOnCloses: 0

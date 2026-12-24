@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_22_Floor21
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: floor_21
+  floorDisplayCode: 404
+  floorTitle: "Floor 21 \xB7 Green Basement"
+  description: Indoor warehouse suburbia with hedge maze, glowing gazebo & two-story
+    house overlook (3 switches, Trace #2, real relocating Elevator).
+  isSafeLobby: 0
+  enableFog: 0
+  preserveDaylightOnEscape: 1
+  useFloorFogMode: 0
+  outdoorFogMood: 0
+  clearPlayerAreaOutdoorFog: 0
+  outdoorFogStartDistance: 28
+  outdoorFogEndDistance: 108
+  useIndoorDistanceFog: 1
+  indoorFogColor: {r: 0.64, g: 0.62, b: 0.52, a: 1}
+  indoorFogDensity: 0.011
+  postFilterPreset: 2
+  hidePersistentElevator: 0
+  useRelocatingElevator: 1
+  elevatorHasEntryAnchor: 1
+  elevatorEntryWorldPos: {x: 0, y: 3.2, z: -13.5}
+  elevatorEntryWorldYaw: -90
+  elevatorExitWorldPos: {x: 0, y: 0, z: 99.5}
+  elevatorExitWorldYaw: 90
+  floorConfig: {fileID: 11400000, guid: 1dc78e54d07e1ac49ac86fa2c8fec79a, type: 2}
+  layoutPrefab: {fileID: 935378837493931350, guid: 51141a36a00f1e343867ca0b6f35e4c6, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridWidth: 33
+  fogGridDepth: 24
+  fogCellSize: 1
+  fogCeilingHeight: 3.2
+  panelButtonLabel: 404
+  hiddenUntilUnlocked: 1
+  autoSelectNextFloor: 0
+  autoSelectDelay: 0.75
+  overrideTargetFloorIndex: -1
+  panelAnomalyPulse: 0
+  lockOutLobbyButton: 0
+  useWildcardQuestionPanel: 1
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
+  freeFallClimaxOnCloses: 0
+  overrideSpawnPoint: 1
+  spawnWorldPosition: {x: 0, y: 3.25, z: -3.6}
+  spawnYaw: 0
+  watcherMode: 0

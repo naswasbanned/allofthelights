@@ -2,6 +2,17 @@ using UnityEngine;
 
 namespace AllOfTheLights
 {
+    public enum FootstepSurface
+    {
+        Tile,
+        Carpet,
+        Concrete,
+        Grass,
+        Wood,
+        Water,
+        Metal
+    }
+
     /// <summary>
     /// Generates lightweight procedural placeholder SFX at runtime so the greybox core loop
     /// has immediate spatial horror feedback without requiring external audio assets.
@@ -52,6 +63,22 @@ namespace AllOfTheLights
         private static AudioClip _customFogHissLoopClip;
         private static AudioClip _customQuietOfficeLoopClip;
         private static AudioClip _customHeartbeatLoopClip;
+        private static AudioClip _customElevatorDoorsClip;
+        private static AudioClip _customElevatorSlamCrackClip;
+        private static AudioClip _customCableCreakLoopClip;
+        private static AudioClip _customShaftWindRoarLoopClip;
+        private static AudioClip _customFallImpactThudClip;
+        private static AudioClip _customWakeUpBreathClip;
+        private static AudioClip _customEarRingLoopClip;
+        private static AudioClip _customFluorescentHumLoopClip;
+        private static AudioClip _customFallWhooshClip;
+        private static AudioClip _customElevRailLoopClip;
+        private static AudioClip _customRailScrapeClip;
+
+        private static readonly System.Collections.Generic.Dictionary<FootstepSurface, AudioClip[]> _surfaceStepSlices =
+            new System.Collections.Generic.Dictionary<FootstepSurface, AudioClip[]>();
+        private static readonly System.Collections.Generic.Dictionary<FootstepSurface, int> _lastSurfaceStepIdx =
+            new System.Collections.Generic.Dictionary<FootstepSurface, int>();
 
         public static void RegisterCustomClips(
             AudioClip[] footsteps,
@@ -62,7 +89,18 @@ namespace AllOfTheLights
             AudioClip elevatorRideLoopClip = null,
             AudioClip fogHissLoopClip = null,
             AudioClip quietOfficeLoopClip = null,
-            AudioClip heartbeatLoopClip = null)
+            AudioClip heartbeatLoopClip = null,
+            AudioClip elevatorDoorsClip = null,
+            AudioClip elevatorSlamCrackClip = null,
+            AudioClip cableCreakLoopClip = null,
+            AudioClip shaftWindRoarLoopClip = null,
+            AudioClip fallImpactThudClip = null,
+            AudioClip wakeUpBreathClip = null,
+            AudioClip earRingLoopClip = null,
+            AudioClip fluorescentHumLoopClip = null,
+            AudioClip fallWhooshClip = null,
+            AudioClip elevRailLoopClip = null,
+            AudioClip railScrapeClip = null)
         {
             _customFootsteps = footsteps;
             _lastFootstepIndex = -1;
@@ -74,6 +112,119 @@ namespace AllOfTheLights
             _customFogHissLoopClip = fogHissLoopClip;
             _customQuietOfficeLoopClip = quietOfficeLoopClip;
             _customHeartbeatLoopClip = heartbeatLoopClip;
+            _customElevatorDoorsClip = elevatorDoorsClip;
+            _customElevatorSlamCrackClip = elevatorSlamCrackClip;
+            _customCableCreakLoopClip = cableCreakLoopClip;
+            _customShaftWindRoarLoopClip = shaftWindRoarLoopClip;
+            _customFallImpactThudClip = fallImpactThudClip;
+            _customWakeUpBreathClip = wakeUpBreathClip;
+            _customEarRingLoopClip = earRingLoopClip;
+            _customFluorescentHumLoopClip = fluorescentHumLoopClip;
+            _customFallWhooshClip = fallWhooshClip;
+            _customElevRailLoopClip = elevRailLoopClip;
+            _customRailScrapeClip = railScrapeClip;
+        }
+
+        public static void RegisterSurfaceFootsteps(
+            AudioClip carpetClip,
+            AudioClip concreteClip,
+            AudioClip grassClip,
+            AudioClip woodClip,
+            AudioClip waterClip,
+            AudioClip metalClip)
+        {
+            _surfaceStepSlices.Clear();
+            _lastSurfaceStepIdx.Clear();
+            TrySliceAndStore(FootstepSurface.Carpet, carpetClip, 0.34f, 0.014f, maxSlices: 4);
+            TrySliceAndStore(FootstepSurface.Concrete, concreteClip, 0.30f, 0.025f, maxSlices: 4);
+            TrySliceAndStore(FootstepSurface.Grass, grassClip, 0.36f, 0.018f, maxSlices: 4);
+            TrySliceAndStore(FootstepSurface.Wood, woodClip, 0.30f, 0.025f, maxSlices: 4);
+            // User-selected EminYILDIRIM 619849: strictly focus on the first 3 water footsteps!
+            TrySliceAndStore(FootstepSurface.Water, waterClip, 0.42f, 0.022f, maxSlices: 3);
+            TrySliceAndStore(FootstepSurface.Metal, metalClip, 0.30f, 0.025f, maxSlices: 4);
+        }
+
+        private static void TrySliceAndStore(FootstepSurface surface, AudioClip src, float sliceDur, float minRmsThresh, int maxSlices = 4)
+        {
+            if (src == null || src.loadState == AudioDataLoadState.Failed) return;
+            try
+            {
+                int ch = Mathf.Max(1, src.channels);
+                int sr = src.frequency;
+                int totalFrames = src.samples;
+                if (totalFrames < sr / 4) return;
+                // Only read up to first 16 seconds so slicing is instant (<10ms at startup!)
+                int readFrames = Mathf.Min(totalFrames, sr * 16);
+                float[] raw = new float[readFrames * ch];
+                if (!src.GetData(raw, 0)) return;
+
+                float[] mono = new float[readFrames];
+                float maxAbs = 0.0001f;
+                for (int i = 0; i < readFrames; i++)
+                {
+                    float sum = 0f;
+                    int b = i * ch;
+                    for (int c = 0; c < ch; c++) sum += raw[b + c];
+                    float m = sum / ch;
+                    mono[i] = m;
+                    float a = Mathf.Abs(m);
+                    if (a > maxAbs) maxAbs = a;
+                }
+
+                int hop = Mathf.Max(1, sr / 100); // 10ms window
+                int sliceFrames = Mathf.Clamp(Mathf.RoundToInt(sr * sliceDur), sr / 10, readFrames);
+                int minGap = Mathf.RoundToInt(sr * 0.45f);
+                var list = new System.Collections.Generic.List<AudioClip>(maxSlices);
+
+                for (int pass = 0; pass < 2 && list.Count == 0; pass++)
+                {
+                    float mult = pass == 0 ? 0.25f : 0.14f;
+                    float floorT = pass == 0 ? minRmsThresh : minRmsThresh * 0.5f;
+                    float thresh = Mathf.Max(floorT, maxAbs * mult);
+                    int idx = Mathf.RoundToInt(sr * 0.03f);
+                    while (idx + sliceFrames < readFrames && list.Count < maxSlices)
+                    {
+                        int winEnd = Mathf.Min(readFrames, idx + hop);
+                        float winPeak = 0f;
+                        int peakAt = idx;
+                        for (int j = idx; j < winEnd; j++)
+                        {
+                            float a = Mathf.Abs(mono[j]);
+                            if (a > winPeak) { winPeak = a; peakAt = j; }
+                        }
+                        if (winPeak >= thresh)
+                        {
+                            int start = Mathf.Max(0, peakAt - Mathf.RoundToInt(sr * 0.025f));
+                            int len = Mathf.Min(sliceFrames, readFrames - start);
+                            float[] seg = new float[len];
+                            int fadeIn = Mathf.Max(1, Mathf.RoundToInt(sr * 0.008f));
+                            int fadeOut = Mathf.Max(1, Mathf.RoundToInt(sr * 0.055f));
+                            float norm = 0.85f / maxAbs;
+                            for (int k = 0; k < len; k++)
+                            {
+                                float env = 1f;
+                                if (k < fadeIn) env = k / (float)fadeIn;
+                                else if (k > len - fadeOut) env = (len - k) / (float)fadeOut;
+                                seg[k] = Mathf.Clamp(mono[start + k] * norm * env, -1f, 1f);
+                            }
+                            var c = AudioClip.Create($"{src.name}_Step{list.Count + 1}", len, 1, sr, false);
+                            c.SetData(seg, 0);
+                            list.Add(c);
+                            idx = peakAt + minGap;
+                        }
+                        else
+                        {
+                            idx += hop;
+                        }
+                    }
+                }
+                if (list.Count > 0)
+                    _surfaceStepSlices[surface] = list.ToArray();
+            }
+            catch (System.Exception)
+            {
+                // Keep fallback safe if streaming/compressed read fails
+            }
         }
 
         public static AudioClip FogLoopClip { get { EnsureInit(); return _customFogHissLoopClip != null ? _customFogHissLoopClip : _fogLoopClip; } }
@@ -84,12 +235,16 @@ namespace AllOfTheLights
         public static AudioClip WatcherSpiralCueClip { get { EnsureInit(); return _watcherSpiralCueClip; } }
         public static AudioClip WatcherIntroSwarmClip { get { EnsureInit(); return _watcherIntroSwarmClip; } }
         public static AudioClip WatcherBoltUnlockClip { get { EnsureInit(); return _watcherBoltUnlockClip; } }
-        public static AudioClip ElevatorSlamCrackClip { get { EnsureInit(); return _elevatorSlamCrackClip; } }
-        public static AudioClip CableCreakLoopClip { get { EnsureInit(); return _cableCreakLoopClip; } }
-        public static AudioClip ShaftWindRoarLoopClip { get { EnsureInit(); return _shaftWindRoarLoopClip; } }
-        public static AudioClip FallImpactThudClip { get { EnsureInit(); return _fallImpactThudClip; } }
-        public static AudioClip WakeUpBreathClip { get { EnsureInit(); return _wakeUpBreathClip; } }
-        public static AudioClip FluorescentHumLoopClip { get { EnsureInit(); return _fluorescentHumLoopClip; } }
+        public static AudioClip ElevatorSlamCrackClip { get { EnsureInit(); return _customElevatorSlamCrackClip != null ? _customElevatorSlamCrackClip : _elevatorSlamCrackClip; } }
+        public static AudioClip CableCreakLoopClip { get { EnsureInit(); return _customCableCreakLoopClip != null ? _customCableCreakLoopClip : _cableCreakLoopClip; } }
+        public static AudioClip ShaftWindRoarLoopClip { get { EnsureInit(); return _customShaftWindRoarLoopClip != null ? _customShaftWindRoarLoopClip : _shaftWindRoarLoopClip; } }
+        public static AudioClip FallImpactThudClip { get { EnsureInit(); return _customFallImpactThudClip != null ? _customFallImpactThudClip : _fallImpactThudClip; } }
+        public static AudioClip WakeUpBreathClip { get { EnsureInit(); return _customWakeUpBreathClip != null ? _customWakeUpBreathClip : _wakeUpBreathClip; } }
+        public static AudioClip EarRingLoopClip { get { EnsureInit(); return _customEarRingLoopClip; } }
+        public static AudioClip FluorescentHumLoopClip { get { EnsureInit(); return _customFluorescentHumLoopClip != null ? _customFluorescentHumLoopClip : _fluorescentHumLoopClip; } }
+        public static AudioClip FallWhooshClip { get { EnsureInit(); return _customFallWhooshClip; } }
+        public static AudioClip ElevRailLoopClip { get { EnsureInit(); return _customElevRailLoopClip; } }
+        public static AudioClip RailScrapeClip { get { EnsureInit(); return _customRailScrapeClip; } }
 
         private static void EnsureInit()
         {
@@ -155,7 +310,20 @@ namespace AllOfTheLights
         }
         public static void PlayLockedRattle(Vector3 pos) => Play3D(_lockedRattleClip, pos, 0.6f, Random.Range(0.96f, 1.04f), 12f);
         public static void PlayFootstep(Vector3 pos, float volume, float pitch)
+            => PlayFootstepOnSurface(pos, volume, pitch, FootstepSurface.Tile);
+
+        public static void PlayFootstepOnSurface(Vector3 pos, float volume, float pitch, FootstepSurface surface)
         {
+            if (surface != FootstepSurface.Tile && _surfaceStepSlices.TryGetValue(surface, out var slices) && slices != null && slices.Length > 0)
+            {
+                _lastSurfaceStepIdx.TryGetValue(surface, out int prev);
+                int idx = Random.Range(0, slices.Length);
+                if (slices.Length > 1 && idx == prev) idx = (idx + 1) % slices.Length;
+                _lastSurfaceStepIdx[surface] = idx;
+                float gain = surface == FootstepSurface.Water ? 1.45f : (surface == FootstepSurface.Carpet ? 0.90f : 1.18f);
+                Play3D(slices[idx], pos, Mathf.Clamp01(volume * gain), pitch * Random.Range(0.93f, 1.07f), surface == FootstepSurface.Water ? 14f : 11f);
+                return;
+            }
             if (_customFootsteps != null && _customFootsteps.Length > 0)
             {
                 int idx = Random.Range(0, _customFootsteps.Length);
@@ -191,7 +359,13 @@ namespace AllOfTheLights
                 Play3D(_elevatorDingClip, pos, 0.85f, 1f, 38f);
         }
         public static void PlayElevatorLocked(Vector3 pos) => Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
-        public static void PlayElevatorDoors(Vector3 pos) => Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
+        public static void PlayElevatorDoors(Vector3 pos)
+        {
+            if (_customElevatorDoorsClip != null)
+                Play3D(_customElevatorDoorsClip, pos, 0.72f, Random.Range(0.96f, 1.04f), 20f);
+            else
+                Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
+        }
         public static void PlayDoorSeep(Vector3 pos) => Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);
         public static void PlayElevatorButtonClick(Vector3 pos, bool heavy = false) => Play3D(_elevatorButtonClickClip, pos, heavy ? 0.85f : 0.65f, heavy ? 0.80f : Random.Range(0.97f, 1.04f), 10f);
         public static void PlayElevatorPanelExpand(Vector3 pos) => Play3D(_elevatorPanelExpandClip, pos, 0.88f, 1f, 16f);

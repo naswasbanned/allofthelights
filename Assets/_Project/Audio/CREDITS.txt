@@ -32,3 +32,78 @@
 - SFX_Heartbeat_Loop.wav (from 332820): "heartbeat-80bpm.wav" by loudernoises
   Source: https://freesound.org/people/loudernoises/sounds/332820/
   License: Creative Commons 0 (CC0)
+- SFX_Act4to5_DoorSlam_570004.mp3: "Metal Door Slam Heavy Reverb 1" by Sheyvan
+  Source: https://freesound.org/people/Sheyvan/sounds/570004/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_CableCreak_861827.mp3: "Creaking Metal Wire of Wooden Gate" by qubodup
+  Source: https://freesound.org/people/qubodup/sounds/861827/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_WindRoar_875997.mp3: "Storm_Boelo_Heavy_Wind_Gusts_Whistling_5" by SignatureSoundsOrg
+  Source: https://freesound.org/people/SignatureSoundsOrg/sounds/875997/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_FallImpact_673424.mp3: "Falling body hits the floor" by courtneyeck
+  Source: https://freesound.org/people/courtneyeck/sounds/673424/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_WakeBreath_808406.mp3: "Heavy breathing, from a sudden fall" by crackedlilith
+  Source: https://freesound.org/people/crackedlilith/sounds/808406/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_EarRing_456698.mp3: "Ear Ringing Long (Extended Falloff)" by deleted_user_9482149
+  Source: https://freesound.org/people/deleted_user_9482149/sounds/456698/
+  License: Creative Commons 0 (CC0)
+- SFX_ElevatorDoorSlide_843022.mp3: "Elevator door closing" by LukaCafuka
+  Source: https://freesound.org/people/LukaCafuka/sounds/843022/
+  License: Creative Commons 0 (CC0)
+- SFX_Act5_FluorescentHum_119838.mp3: "Flourescentlight_hum.aif" by kbnevel
+  Source: https://freesound.org/people/kbnevel/sounds/119838/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_ExtremeWind_334452.mp3: "Extreme Winds" by j0rd4nkzf
+  Source: https://freesound.org/people/j0rd4nkzf/sounds/334452/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_FallWhoosh_730959.mp3: "Heavy Whoosh" by SoundBiterSFX
+  Source: https://freesound.org/people/SoundBiterSFX/sounds/730959/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_ElevRail_531791.mp3: "Elevator going down.WAV" by conath
+  Source: https://freesound.org/people/conath/sounds/531791/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_RailScrape_385939.mp3: "S023_Metal_Rail_Scrape_Mono.wav" by Pól
+  Source: https://freesound.org/people/P%C3%B3l/sounds/385939/
+  License: Creative Commons 0 (CC0)
+- SFX_Act4to5_MetalSqueak_742598.mp3: "Squeaky metal piece 03" by xkeril
+  Source: https://freesound.org/people/xkeril/sounds/742598/
+  License: Creative Commons 0 (CC0)
+- SFX_Step_Carpet_371018.mp3: "Footsteps on carpet 2.wav" by theshuggie
+  Source: https://freesound.org/people/theshuggie/sounds/371018/
+  License: Creative Commons 0 (CC0)
+- SFX_Step_Concrete_455056.mp3: "footsteps-concrete-asphalt.wav" by audioninja001
+  Source: https://freesound.org/people/audioninja001/sounds/455056/
+  License: Creative Commons 0 (CC0)
+- SFX_Step_Grass_521587.mp3: "Hiking Boot Footsteps on Grass" by Fission9
+  Source: https://freesound.org/people/Fission9/sounds/521587/
+  License: Creative Commons 0 (CC0)
+- SFX_Step_Wood_536770.mp3: "Footsteps on a wooden floor.wav" by doctorphil
+  Source: https://freesound.org/people/doctorphil/sounds/536770/
+  License: Creative Commons 0 (CC0)
+- SFX_Step_Water_861369.mp3: "Splashing Footsteps Shallow Water" by ChristopherJngs
+  Source: https://freesound.org/people/ChristopherJngs/sounds/861369/
+  License: Creative Commons 0 (CC0)
+- SFX_Step_Metal_698697.mp3: "Footsteps on Metal" by IENBA
+  Source: https://freesound.org/people/IENBA/sounds/698697/
+  License: Creative Commons 0 (CC0)
+- SFX_Act3to4_DoorCreak_402459.mp3: "Door Close Heavy Metal Glass Slow Creak Seal Theatre" by LampEight
+  Source: https://freesound.org/people/LampEight/sounds/402459/
+  License: Creative Commons 0 (CC0)
+- SFX_Act3to4_WindSwell_390740.mp3: "Wind 2.mp3" by FunWithSound
+  Source: https://freesound.org/people/FunWithSound/sounds/390740/
+  License: Creative Commons 0 (CC0)
+- SFX_Act3to4_DistantCity_475867.mp3: "street distant tram noise" by rionka
+  Source: https://freesound.org/people/rionka/sounds/475867/
+  License: Creative Commons 0 (CC0)
+- SFX_Step_Water_619849.mp3: "Footstes Water" by EminYILDIRIM
+  Source: https://freesound.org/people/EminYILDIRIM/sounds/619849/
+  License: Creative Commons Attribution 4.0 (CC BY 4.0)
+- SFX_Act5_WarehouseVent_671456.mp3: "Arena Underground Ventilation Hum and Rumble" by jamesdrake89
+  Source: https://freesound.org/people/jamesdrake89/sounds/671456/
+  License: Creative Commons 0 (CC0)
+- SFX_Act5_PoolWaterLap_817173.mp3: "Water Laps in Tank" by craigsmith
+  Source: https://freesound.org/people/craigsmith/sounds/817173/
+  License: Creative Commons 0 (CC0)

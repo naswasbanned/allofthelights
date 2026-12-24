@@ -50,6 +50,25 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip fogHissLoopClip;
         [SerializeField] private AudioClip quietOfficeLoopClip;
         [SerializeField] private AudioClip heartbeatLoopClip;
+        [SerializeField] private AudioClip elevatorDoorsClip;
+        [SerializeField] private AudioClip elevatorSlamCrackClip;
+        [SerializeField] private AudioClip cableCreakLoopClip;
+        [SerializeField] private AudioClip shaftWindRoarLoopClip;
+        [SerializeField] private AudioClip fallImpactThudClip;
+        [SerializeField] private AudioClip wakeUpBreathClip;
+        [SerializeField] private AudioClip earRingLoopClip;
+        [SerializeField] private AudioClip fluorescentHumLoopClip;
+        [SerializeField] private AudioClip fallWhooshClip;
+        [SerializeField] private AudioClip elevRailLoopClip;
+        [SerializeField] private AudioClip railScrapeClip;
+
+        [Header("Surface Footstep Clips (CC0 — Auto-sliced into 1-shots)")]
+        [SerializeField] private AudioClip stepCarpetClip;
+        [SerializeField] private AudioClip stepConcreteClip;
+        [SerializeField] private AudioClip stepGrassClip;
+        [SerializeField] private AudioClip stepWoodClip;
+        [SerializeField] private AudioClip stepWaterClip;
+        [SerializeField] private AudioClip stepMetalClip;
 
         [Header("Flow")]
         [SerializeField] private bool showMainMenuOnStart = true;
@@ -178,7 +197,14 @@ namespace AllOfTheLights
             ProceduralAudioBank.RegisterCustomClips(
                 footstepClips, doorClip, gasReleaseClip,
                 powerDownClip, elevatorDingClip, elevatorRideLoopClip,
-                fogHissLoopClip, quietOfficeLoopClip, heartbeatLoopClip);
+                fogHissLoopClip, quietOfficeLoopClip, heartbeatLoopClip,
+                elevatorDoorsClip, elevatorSlamCrackClip, cableCreakLoopClip,
+                shaftWindRoarLoopClip, fallImpactThudClip, wakeUpBreathClip,
+                earRingLoopClip, fluorescentHumLoopClip,
+                fallWhooshClip, elevRailLoopClip, railScrapeClip);
+            ProceduralAudioBank.RegisterSurfaceFootsteps(
+                stepCarpetClip, stepConcreteClip, stepGrassClip,
+                stepWoodClip, stepWaterClip, stepMetalClip);
 
             if (ProceduralAudioBank.QuietOfficeLoopClip != null)
             {
@@ -416,7 +442,9 @@ namespace AllOfTheLights
             }
         }
 
-        public void LoadFloor(int index, bool spawnInsideElevator)
+        public void LoadFloor(int index, bool spawnInsideElevator) => LoadFloorInternal(index, spawnInsideElevator, isMidRideSwap: false);
+
+        private void LoadFloorInternal(int index, bool spawnInsideElevator, bool isMidRideSwap)
         {
             if (floorSequence == null || index < 0 || index >= floorSequence.Count)
                 return;
@@ -471,21 +499,44 @@ namespace AllOfTheLights
             interactor?.SetInteractionEnabled(true);
             player?.SetInputEnabled(true);
 
-            // Reset elevator state for new floor (pass exact index so panel highlights current & target floor buttons!)
+            // Reset elevator state for new floor (Act 5 uses real persistent Elevator relocated to entry/exit wall pockets!)
             if (elevator != null)
             {
-                bool hideElevator = _currentFloorDef != null && _currentFloorDef.floorId == "floor_20";
+                bool hideElevator = _currentFloorDef != null && _currentFloorDef.hidePersistentElevator && !_currentFloorDef.useRelocatingElevator;
                 if (elevator.gameObject.activeSelf == hideElevator)
                     elevator.gameObject.SetActive(!hideElevator);
                 if (!hideElevator)
+                {
+                    GameObject entryPlug = null;
+                    if (_activeFloorRoot != null)
+                    {
+                        var plugTr = _activeFloorRoot.transform.Find("Geometry/Walls/Wall_EntryPlug");
+                        if (plugTr != null) entryPlug = plugTr.gameObject;
+                    }
+                    bool placeAtEntry = _currentFloorDef.useRelocatingElevator && _currentFloorDef.elevatorHasEntryAnchor && (isMidRideSwap || spawnInsideElevator);
                     elevator.PrepareForFloor(_currentFloorDef.floorDisplayCode, unlockedAtStart: isSafe, currentFloorIndex: _currentFloorIndex);
+                    elevator.ConfigureRelocationForFloor(_currentFloorDef, placeAtEntry, entryPlug);
+                }
             }
 
-            // Place player only on initial load / death retry (mid-ride swap leaves player standing inside cabin!)
-            if (spawnInsideElevator)
+            // Place player only on initial load / death retry (mid-ride swap preserves player inside closed cabin!)
+            if (isMidRideSwap)
             {
-                elevator?.SetDoorsOpenInstant();
-                player?.Teleport(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f);
+                // Handled in LoadFloorByIndexMidRide so player keeps exact local pose inside moving cabin!
+            }
+            else if (spawnInsideElevator && elevator != null && elevator.gameObject.activeSelf)
+            {
+                elevator.SetDoorsOpenInstant();
+                if (_currentFloorDef.useRelocatingElevator)
+                {
+                    Vector3 insidePos = elevator.transform.TransformPoint(new Vector3(0.30f, 0.05f, 0f));
+                    player?.Teleport(insidePos, elevator.transform.eulerAngles.y + 90f, 0f);
+                    elevator.ArmRelocationAfterDoorsOpen();
+                }
+                else
+                {
+                    player?.Teleport(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f);
+                }
             }
             else if (!isSafe || _activeFloorRoot == null || _activeFloorRoot.CustomSpawnPoint == null)
             {
@@ -512,7 +563,22 @@ namespace AllOfTheLights
         public void LoadFloorByIndexMidRide(int targetIndex)
         {
             if (floorSequence == null || targetIndex < 0 || targetIndex >= floorSequence.Count) return;
-            LoadFloor(targetIndex, spawnInsideElevator: false);
+
+            // Preserve player's exact local standing pose inside the real persistent Elevator across rotation/relocation!
+            bool hasLift = elevator != null && player != null && elevator.gameObject.activeSelf;
+            Vector3 localPos = hasLift ? elevator.transform.InverseTransformPoint(player.transform.position) : Vector3.zero;
+            float oldElevYaw = hasLift ? elevator.transform.eulerAngles.y : 0f;
+
+            LoadFloorInternal(targetIndex, spawnInsideElevator: false, isMidRideSwap: true);
+
+            if (hasLift && elevator.gameObject.activeSelf)
+            {
+                elevator.SetDoorsClosedInstant();
+                float deltaYaw = Mathf.DeltaAngle(oldElevYaw, elevator.transform.eulerAngles.y);
+                Vector3 newWorldPos = elevator.transform.TransformPoint(localPos);
+                float newYaw = player.transform.eulerAngles.y + deltaYaw;
+                player.Teleport(newWorldPos, newYaw, player.PlayerCamera != null ? player.PlayerCamera.transform.localEulerAngles.x : 0f);
+            }
             _phase = FloorPhase.Riding;
         }
 
@@ -540,6 +606,7 @@ namespace AllOfTheLights
             bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
             _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
 
+            elevator?.ArmRelocationAfterDoorsOpen();
             SaveCheckpointForCurrentFloor();
             NotifyFloorArrivedUIOnly();
         }
@@ -608,6 +675,10 @@ namespace AllOfTheLights
             RenderSettings.ambientSkyColor = _targetSkyAmbient;
             RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
             RenderSettings.ambientGroundColor = _targetGroundAmbient;
+
+            var postFilter = GetComponent<FloorPostFilterVolume>();
+            if (postFilter == null) postFilter = gameObject.AddComponent<FloorPostFilterVolume>();
+            postFilter.ApplyPreset(_currentFloorDef != null ? _currentFloorDef.postFilterPreset : FloorPostFilterPreset.None);
 
             for (int i = 0; i < _moonlightLights.Count; i++)
             {
