@@ -570,19 +570,30 @@ namespace AllOfTheLights
             }
         }
 
+        private static bool IsPermeableFogProp(Collider col)
+        {
+            if (col == null) return false;
+            string n = col.name;
+            if (n.Contains("Glass") || n.Contains("Window")) return true;
+            // See-through wire cages / chain-link fences (Floor 11) & open shelving/racks/cabinets (Floor 4 Records, Floor 5)
+            if (n.StartsWith("Fence_") || n.StartsWith("Cage_") || n.StartsWith("Shelf_") ||
+                n.StartsWith("Rack_") || n.StartsWith("ArchiveShelf") || n.StartsWith("Bookshelf") ||
+                n.StartsWith("TallCabinet"))
+                return true;
+            var r = col.GetComponentInChildren<Renderer>(true);
+            if (r != null && r.sharedMaterial != null && r.sharedMaterial.name.Contains("ChainLink"))
+                return true;
+            return false;
+        }
+
         private static bool IsOpaqueFogOccluder(Collider col)
         {
             if (col == null || col.isTrigger) return false;
+            if (IsPermeableFogProp(col)) return false;
             string n = col.name;
-            if (n.Contains("Glass") || n.Contains("Window")) return false;
-            // See-through chain-link wire fences (Floor 11) must NEVER block fog visibility!
-            if (n.StartsWith("Fence_")) return false;
             // Freestanding interior hero machines/props (e.g. F17 Turbine drums, F15 Telescope, F18 planters/benches)
             // should NOT stamp coarse rectangular vertical walls slicing straight across open smoke!
             if (n.StartsWith("Turbine") || n.StartsWith("Tele_") || n.StartsWith("Pit_") || n.StartsWith("Planter_") || n.StartsWith("Bench_") || n.StartsWith("Pole") || n.StartsWith("Standing"))
-                return false;
-            var r = col.GetComponentInChildren<Renderer>(true);
-            if (r != null && r.sharedMaterial != null && r.sharedMaterial.name.Contains("ChainLink"))
                 return false;
             // Open Elevator doorway pocket doors must not narrow the doorway sightline into smoke!
             // Keep InteriorJamb_L / InteriorJamb_R / COP_BackingFrame solid so fog NEVER paints over cabin metal framing.
@@ -627,6 +638,7 @@ namespace AllOfTheLights
             if (col.GetComponentInParent<LightSwitch>() != null) return false;
             if (col.GetComponentInParent<FogVent>() != null) return false;
             if (col.GetComponentInParent<ElevatorButton>() != null) return false;
+            if (IsPermeableFogProp(col)) return false;
 
             string cn = col.name;
             if (cn.StartsWith("Turbine") || cn.StartsWith("Tele_") || cn.StartsWith("Planter_") || cn.StartsWith("Bench_") || cn.StartsWith("Standing"))

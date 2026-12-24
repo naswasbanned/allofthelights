@@ -15,13 +15,14 @@ namespace AllOfTheLights
         private InputAction _interactAction;
         private InputAction _clickAction;
         private IInteractable _currentTarget;
+        private int _currentGallerySlot = -1;
         private bool _enabled = true;
 
         private readonly RaycastHit[] _rayHits = new RaycastHit[16];
 
         public IInteractable CurrentTarget => _currentTarget;
-        public string CurrentPrompt => _currentTarget != null ? _currentTarget.GetPromptText() : string.Empty;
-        public bool HasInteractable => _currentTarget != null && _currentTarget.CanInteract();
+        public string CurrentPrompt => _currentTarget != null ? _currentTarget.GetPromptText() : (_currentGallerySlot >= 0 ? "[E] Switch Off" : string.Empty);
+        public bool HasInteractable => (_currentTarget != null && _currentTarget.CanInteract()) || _currentGallerySlot >= 0;
 
         public event Action<string, bool> OnPromptChanged;
         private string _lastPrompt = string.Empty;
@@ -33,6 +34,7 @@ namespace AllOfTheLights
             if (!enabled)
             {
                 _currentTarget = null;
+                _currentGallerySlot = -1;
                 EmitPromptIfChanged(string.Empty, false);
             }
         }
@@ -86,6 +88,17 @@ namespace AllOfTheLights
                 else
                     EmitPromptIfChanged(string.Empty, false);
             }
+            else if (_currentGallerySlot >= 0 && pressedE)
+            {
+                var gallery = SwitchWallGallerySystem.ActiveInstance;
+                if (gallery != null)
+                {
+                    viewmodel?.PlayInteract();
+                    gallery.InteractSlot(_currentGallerySlot);
+                    _currentGallerySlot = -1;
+                    EmitPromptIfChanged(string.Empty, false);
+                }
+            }
         }
 
         private void ScanTarget()
@@ -93,23 +106,34 @@ namespace AllOfTheLights
             Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
             // 1. Exact center raycast (ignoring Player's own colliders and non-interactable triggers like ElevatorSafeZone)
-            IInteractable found = FindFirstValidInteractable(ray, useSphereCast: false, out bool hitElevatorPanel);
+            IInteractable found = FindFirstValidInteractable(ray, useSphereCast: false, out bool hitElevatorPanel, out float solidHitDist);
 
-            // 2. Gentle aim-assist spherecast ONLY when not aiming directly at the dense elevator button panel
-            if (found == null && !hitElevatorPanel && assistSphereRadius > 0.01f)
+            // 2. Check GPU-instanced Floor 22 wall switch gallery before spherecast fallback so aiming at a specific dummy switch is razor sharp
+            int gallerySlot = -1;
+            if (found == null && SwitchWallGallerySystem.ActiveInstance != null)
             {
-                found = FindFirstValidInteractable(ray, useSphereCast: true, out _);
+                float maxGalleryDist = Mathf.Min(interactDistance, solidHitDist + 0.10f);
+                if (SwitchWallGallerySystem.ActiveInstance.TryRaycastSwitch(ray, maxGalleryDist, out int slotIdx, out bool isOff, out _) && !isOff)
+                    gallerySlot = slotIdx;
+            }
+
+            // 3. Gentle aim-assist spherecast ONLY when not aiming directly at the dense elevator button panel or a gallery switch
+            if (found == null && gallerySlot < 0 && !hitElevatorPanel && assistSphereRadius > 0.01f)
+            {
+                found = FindFirstValidInteractable(ray, useSphereCast: true, out _, out _);
             }
 
             _currentTarget = found;
-            string prompt = found != null ? found.GetPromptText() : string.Empty;
-            bool canInteract = found != null && found.CanInteract();
+            _currentGallerySlot = gallerySlot;
+            string prompt = found != null ? found.GetPromptText() : (gallerySlot >= 0 ? "[E] Switch Off" : string.Empty);
+            bool canInteract = found != null ? found.CanInteract() : (gallerySlot >= 0);
             EmitPromptIfChanged(prompt, canInteract);
         }
 
-        private IInteractable FindFirstValidInteractable(Ray ray, bool useSphereCast, out bool hitElevatorPanel)
+        private IInteractable FindFirstValidInteractable(Ray ray, bool useSphereCast, out bool hitElevatorPanel, out float solidHitDist)
         {
             hitElevatorPanel = false;
+            solidHitDist = interactDistance;
             int count = useSphereCast
                 ? Physics.SphereCastNonAlloc(ray, assistSphereRadius, _rayHits, interactDistance, interactLayerMask, QueryTriggerInteraction.Collide)
                 : Physics.RaycastNonAlloc(ray, _rayHits, interactDistance, interactLayerMask, QueryTriggerInteraction.Collide);
@@ -160,7 +184,8 @@ namespace AllOfTheLights
                 if (col.GetComponentInParent<ModularElevatorPanel>() != null)
                     hitElevatorPanel = true;
 
-                // Hit a solid wall or non-interactable surface — stop scanning further
+                // Record solid wall distance and stop scanning further
+                solidHitDist = _rayHits[i].distance;
                 return null;
             }
 

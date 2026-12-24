@@ -362,7 +362,7 @@ namespace AllOfTheLights.Editor
             spawn.rotation = Quaternion.Euler(0f, 0f, 0f);
 
             // Base astroturf ground across X[-30..30], Z[-12..98.12] (meets north CabinFloor without Z-fighting!)
-            CreateBox("FloorSlab_GrassMain", floors, new Vector3(0f, -0.10f, 43.06f), new Vector3(60.4f, 0.20f, 110.24f), matGrass, true);
+            CreateBox("FloorSlab_GrassMain", floors, new Vector3(0f, -0.10f, 43.03f), new Vector3(60.4f, 0.20f, 110.18f), matGrass, true);
 
             // Giant warm-beige indoor warehouse enclosure + exact persistent Elevator wall pockets (South Entry Y=3.20, North Exit Y=0.00)!
             AddWall(walls, "Wall_Bunker_W", -30f, -12f, -30f, 98f, CeilH, matBunker, matTrim, true);

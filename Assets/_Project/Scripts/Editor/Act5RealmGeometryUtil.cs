@@ -310,19 +310,28 @@ namespace AllOfTheLights.Editor
             }
             if (addSimpleBoxCollider && inst.GetComponentInChildren<Collider>(true) == null)
             {
-                Bounds b = new Bounds(inst.transform.position, Vector3.zero);
+                // Compute TRUE local-space mesh vertex bounds so rotated FBX props (yaw 90°/270°/45°)
+                // NEVER get swapped X/Z or inflated diagonal BoxColliders!
+                Bounds lb = new Bounds();
                 bool hasB = false;
-                foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                Matrix4x4 invRoot = inst.transform.worldToLocalMatrix;
+                foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    if (!hasB) { b = r.bounds; hasB = true; }
-                    else b.Encapsulate(r.bounds);
+                    if (mf.sharedMesh == null) continue;
+                    var verts = mf.sharedMesh.vertices;
+                    Matrix4x4 xform = invRoot * mf.transform.localToWorldMatrix;
+                    for (int i = 0; i < verts.Length; i++)
+                    {
+                        Vector3 lp = xform.MultiplyPoint3x4(verts[i]);
+                        if (!hasB) { lb = new Bounds(lp, Vector3.zero); hasB = true; }
+                        else lb.Encapsulate(lp);
+                    }
                 }
                 if (hasB)
                 {
                     var bc = inst.AddComponent<BoxCollider>();
-                    bc.center = inst.transform.InverseTransformPoint(b.center);
-                    Vector3 sz = b.size / Mathf.Max(0.01f, scale);
-                    bc.size = new Vector3(Mathf.Max(0.15f, sz.x), Mathf.Max(0.15f, sz.y), Mathf.Max(0.15f, sz.z));
+                    bc.center = lb.center;
+                    bc.size = new Vector3(Mathf.Max(0.15f, lb.size.x), Mathf.Max(0.15f, lb.size.y), Mathf.Max(0.15f, lb.size.z));
                 }
             }
             return inst;
@@ -736,6 +745,142 @@ namespace AllOfTheLights.Editor
             mr.receiveShadows = true;
             var mc = root.AddComponent<MeshCollider>();
             mc.sharedMesh = mesh;
+            return root;
+        }
+
+        /// <summary>
+        /// Floor 24: Airtight circular/flat-bottom basalt bulkhead wall sealing around a CreateRibbedPlaygroundTube
+        /// with ZERO rectangular corners or void gaps, plus molded plastic flange collar rings on both faces.
+        /// </summary>
+        public static GameObject CreateCircularTunnelBulkhead(string name, Transform parent, float zCenter,
+            float tubeInnerRadius, float wallHalfW, float wallTopH, float thickness,
+            Material rockMat, Material collarMat, int segs = 24)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = new Vector3(0f, 0f, zCenter);
+
+            float floorCutY = -tubeInnerRadius * 0.78f;
+            float centerOffsetY = tubeInnerRadius * 0.82f;
+            float holeR = tubeInnerRadius + 0.025f;
+            float hz = thickness * 0.5f;
+            float wallBotY = -0.30f;
+
+            // Inner hole loop matching exact tube cross-section (CCW in XY looking toward +Z)
+            var inner = new Vector2[segs];
+            var outer = new Vector2[segs];
+            for (int i = 0; i < segs; i++)
+            {
+                float a = (i / (float)segs) * Mathf.PI * 2f;
+                float dx = Mathf.Cos(a);
+                float dy = Mathf.Sin(a);
+                inner[i] = new Vector2(dx * holeR, Mathf.Max(floorCutY, dy * holeR) + centerOffsetY);
+
+                // Project ray from hole center (0, centerOffsetY) outward onto outer rectangle [-wallHalfW..wallHalfW, wallBotY..wallTopH]
+                float tx = Mathf.Abs(dx) > 1e-4f ? ((dx > 0f ? wallHalfW : -wallHalfW) / dx) : 1e6f;
+                float ty = Mathf.Abs(dy) > 1e-4f ? ((dy > 0f ? (wallTopH - centerOffsetY) : (wallBotY - centerOffsetY)) / dy) : 1e6f;
+                float t = Mathf.Min(tx, ty);
+                outer[i] = new Vector2(dx * t, centerOffsetY + dy * t);
+            }
+
+            // Build solid front, back, and inner rim faces
+            var verts = new List<Vector3>(segs * 12);
+            var uvs = new List<Vector2>(segs * 12);
+            var tris = new List<int>(segs * 18);
+
+            void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+            {
+                int i0 = verts.Count;
+                verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+                uvs.Add(ua); uvs.Add(ub); uvs.Add(uc); uvs.Add(ud);
+                tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2);
+                tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3);
+            }
+
+            const float uvScale = 0.28f;
+            for (int i = 0; i < segs; i++)
+            {
+                int j = (i + 1) % segs;
+                Vector2 i0 = inner[i], i1 = inner[j];
+                Vector2 o0 = outer[i], o1 = outer[j];
+
+                // Front face (-Z normal, CW viewed from -Z)
+                AddQuad(
+                    new Vector3(i0.x, i0.y, -hz), new Vector3(i1.x, i1.y, -hz),
+                    new Vector3(o1.x, o1.y, -hz), new Vector3(o0.x, o0.y, -hz),
+                    i0 * uvScale, i1 * uvScale, o1 * uvScale, o0 * uvScale);
+
+                // Back face (+Z normal, CW viewed from +Z)
+                AddQuad(
+                    new Vector3(i0.x, i0.y, hz), new Vector3(o0.x, o0.y, hz),
+                    new Vector3(o1.x, o1.y, hz), new Vector3(i1.x, i1.y, hz),
+                    i0 * uvScale, o0 * uvScale, o1 * uvScale, i1 * uvScale);
+
+                // Inner circular tunnel sleeve (inward normal toward tube center)
+                float u0 = (i / (float)segs) * 4f;
+                float u1 = ((i + 1) / (float)segs) * 4f;
+                AddQuad(
+                    new Vector3(i0.x, i0.y, -hz), new Vector3(i0.x, i0.y,  hz),
+                    new Vector3(i1.x, i1.y,  hz), new Vector3(i1.x, i1.y, -hz),
+                    new Vector2(u0, 0f), new Vector2(u0, 0.4f), new Vector2(u1, 0.4f), new Vector2(u1, 0f));
+            }
+
+            var mesh = SaveMeshAsset($"{MeshDir}/Mesh_Bulkhead_{name}.asset", $"Mesh_Bulkhead_{name}", verts, uvs, tris);
+            var wallGo = new GameObject($"{name}_Rock");
+            wallGo.transform.SetParent(root.transform, false);
+            wallGo.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = wallGo.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = rockMat;
+            mr.shadowCastingMode = ShadowCastingMode.TwoSided;
+            mr.receiveShadows = true;
+            wallGo.AddComponent<MeshCollider>().sharedMesh = mesh;
+
+            // Molded plastic circular flange collar rings on BOTH faces (frames tube entry cleanly, zero inner clip!)
+            if (collarMat != null)
+            {
+                float cIn = tubeInnerRadius + 0.018f;
+                float cOut = tubeInnerRadius + 0.21f;
+                float cDepth = 0.11f;
+                var cv = new List<Vector3>(segs * 12);
+                var cu = new List<Vector2>(segs * 12);
+                var ct = new List<int>(segs * 18);
+                void AddCQ(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+                {
+                    int k = cv.Count;
+                    cv.Add(a); cv.Add(b); cv.Add(c); cv.Add(d);
+                    cu.Add(new Vector2(0, 0)); cu.Add(new Vector2(1, 0)); cu.Add(new Vector2(1, 1)); cu.Add(new Vector2(0, 1));
+                    ct.Add(k); ct.Add(k + 1); ct.Add(k + 2);
+                    ct.Add(k); ct.Add(k + 2); ct.Add(k + 3);
+                }
+                for (int i = 0; i < segs; i++)
+                {
+                    int j = (i + 1) % segs;
+                    float a0 = (i / (float)segs) * Mathf.PI * 2f;
+                    float a1 = (j / (float)segs) * Mathf.PI * 2f;
+                    Vector2 in0 = new Vector2(Mathf.Cos(a0) * cIn, Mathf.Max(floorCutY - 0.01f, Mathf.Sin(a0) * cIn) + centerOffsetY);
+                    Vector2 in1 = new Vector2(Mathf.Cos(a1) * cIn, Mathf.Max(floorCutY - 0.01f, Mathf.Sin(a1) * cIn) + centerOffsetY);
+                    Vector2 out0 = new Vector2(Mathf.Cos(a0) * cOut, Mathf.Max(floorCutY - 0.04f, Mathf.Sin(a0) * cOut) + centerOffsetY);
+                    Vector2 out1 = new Vector2(Mathf.Cos(a1) * cOut, Mathf.Max(floorCutY - 0.04f, Mathf.Sin(a1) * cOut) + centerOffsetY);
+
+                    // Front face (+Z normal), outer rim (outward), inner rim (inward) of molded collar
+                    AddCQ(new Vector3(in0.x, in0.y, cDepth), new Vector3(out0.x, out0.y, cDepth), new Vector3(out1.x, out1.y, cDepth), new Vector3(in1.x, in1.y, cDepth));
+                    AddCQ(new Vector3(out0.x, out0.y, cDepth), new Vector3(out0.x, out0.y, 0f), new Vector3(out1.x, out1.y, 0f), new Vector3(out1.x, out1.y, cDepth));
+                    AddCQ(new Vector3(in0.x, in0.y, 0f), new Vector3(in0.x, in0.y, cDepth), new Vector3(in1.x, in1.y, cDepth), new Vector3(in1.x, in1.y, 0f));
+                }
+                var cMesh = SaveMeshAsset($"{MeshDir}/Mesh_Collar_{name}.asset", $"Mesh_Collar_{name}", cv, cu, ct);
+                foreach (float sideSign in new[] { -1f, 1f })
+                {
+                    var cg = new GameObject($"{name}_Collar_{(sideSign < 0f ? "S" : "N")}");
+                    cg.transform.SetParent(root.transform, false);
+                    cg.transform.localPosition = new Vector3(0f, 0f, sideSign * (hz + 0.002f));
+                    cg.transform.localRotation = sideSign < 0f ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+                    cg.AddComponent<MeshFilter>().sharedMesh = cMesh;
+                    var cmr = cg.AddComponent<MeshRenderer>();
+                    cmr.sharedMaterial = collarMat;
+                    cmr.shadowCastingMode = ShadowCastingMode.TwoSided;
+                    cmr.receiveShadows = true;
+                }
+            }
             return root;
         }
 

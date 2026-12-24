@@ -5,6 +5,8 @@ Shader "AllOfTheLights/PoolroomsWater"
         _ShallowColor ("Shallow Turquoise-Green", Color) = (0.11, 0.58, 0.52, 1.0)
         _DeepColor ("Deep Emerald Teal", Color) = (0.043, 0.322, 0.298, 1.0)
         _DepthFade ("Color Absorption Depth (m)", Float) = 0.58
+        _BodyOpacity ("Water Tint Opacity", Range(0.05, 0.95)) = 0.42
+        _WaterAlpha ("Surface Alpha", Range(0.15, 1.0)) = 0.88
         _EdgeSoftness ("Rim Edge Blend (m)", Float) = 0.05
         _RefractionStrength ("Subtle Floor Refraction", Range(0.0, 0.04)) = 0.010
         _CausticsTex ("Caustics Texture (Calinou CC0)", 2D) = "black" {}
@@ -14,6 +16,10 @@ Shader "AllOfTheLights/PoolroomsWater"
         _RippleScale ("Calm Micro-Ripple Scale", Float) = 3.4
         _RippleSpeed ("Calm Ripple Speed", Float) = 0.06
         _RippleStrength ("Calm Ripple Strength", Range(0.001, 0.05)) = 0.004
+        _WaterNormalMap ("Water Normal Map (optional)", 2D) = "bump" {}
+        _UseWaterNormalMap ("Use Water Normal Map", Float) = 0
+        _WaterNormalScale ("Water Normal Scale", Float) = 0.34
+        _WaterNormalStrength ("Water Normal Strength", Range(0.0, 2.5)) = 1.15
         _PlanarDistort ("Planar Reflection Ripple Distortion", Range(0.0, 0.04)) = 0.006
         _FresnelPower ("Fresnel Power", Range(1.5, 6.0)) = 2.7
         _ReflectStrength ("Real Reflection Strength", Range(0.0, 0.95)) = 0.72
@@ -56,6 +62,8 @@ Shader "AllOfTheLights/PoolroomsWater"
 
             TEXTURE2D(_CausticsTex);
             SAMPLER(sampler_CausticsTex);
+            TEXTURE2D(_WaterNormalMap);
+            SAMPLER(sampler_WaterNormalMap);
             TEXTURE2D(_PoolPlanarReflectionTex);
             SAMPLER(sampler_PoolPlanarReflectionTex);
             float _PoolPlanarEnabled;
@@ -64,6 +72,8 @@ Shader "AllOfTheLights/PoolroomsWater"
                 half4 _ShallowColor;
                 half4 _DeepColor;
                 float _DepthFade;
+                float _BodyOpacity;
+                float _WaterAlpha;
                 float _EdgeSoftness;
                 float _RefractionStrength;
                 half4 _CausticsColor;
@@ -72,6 +82,9 @@ Shader "AllOfTheLights/PoolroomsWater"
                 float _RippleScale;
                 float _RippleSpeed;
                 float _RippleStrength;
+                float _UseWaterNormalMap;
+                float _WaterNormalScale;
+                float _WaterNormalStrength;
                 float _PlanarDistort;
                 float _FresnelPower;
                 float _ReflectStrength;
@@ -137,12 +150,25 @@ Shader "AllOfTheLights/PoolroomsWater"
                 float t = _Time.y * _RippleSpeed;
                 float2 xz = IN.positionWS.xz;
 
-                // Calm micro-normal via finite differences
-                float eps = 0.05;
-                float hC = calmRippleHeight(xz, t);
-                float hX = calmRippleHeight(xz + float2(eps, 0.0), t);
-                float hZ = calmRippleHeight(xz + float2(0.0, eps), t);
-                float3 n = normalize(float3((hC - hX) * _RippleStrength / eps, 1.0, (hC - hZ) * _RippleStrength / eps));
+                // Calm micro-normal via finite differences OR dual-scale author water normal map!
+                float3 n;
+                if (_UseWaterNormalMap > 0.5)
+                {
+                    float2 nuv1 = xz * _WaterNormalScale + float2(t * 0.24, t * 0.16);
+                    float2 nuv2 = xz * (_WaterNormalScale * 1.62) + float2(-t * 0.19, t * 0.22);
+                    float3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_WaterNormalMap, sampler_WaterNormalMap, nuv1), _WaterNormalStrength);
+                    float3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_WaterNormalMap, sampler_WaterNormalMap, nuv2), _WaterNormalStrength * 0.72);
+                    // Convert tangent normal (Z up) to world Y-up water normal
+                    n = normalize(float3(n1.x + n2.x, max(0.25, n1.z * n2.z), n1.y + n2.y));
+                }
+                else
+                {
+                    float eps = 0.05;
+                    float hC = calmRippleHeight(xz, t);
+                    float hX = calmRippleHeight(xz + float2(eps, 0.0), t);
+                    float hZ = calmRippleHeight(xz + float2(0.0, eps), t);
+                    n = normalize(float3((hC - hX) * _RippleStrength / eps, 1.0, (hC - hZ) * _RippleStrength / eps));
+                }
 
                 // True linear water depth via _CameraDepthTexture
                 float2 screenUV = IN.screenPos.xy / max(IN.screenPos.w, 0.0001);
@@ -162,8 +188,8 @@ Shader "AllOfTheLights/PoolroomsWater"
                 float depthT = saturate(1.0 - exp(-waterDepth / max(_DepthFade, 0.08)));
                 half3 absorptionTint = lerp(_ShallowColor.rgb, _DeepColor.rgb, depthT);
 
-                // Blend refracted submerged mosaic floor (now carrying true floor caustics!) with clean emerald-teal absorption
-                half3 waterBody = lerp(sceneCol * lerp(half3(1, 1, 1), _ShallowColor.rgb * 1.40, 0.62), absorptionTint, lerp(0.42, 0.78, depthT));
+                // Blend refracted submerged mosaic floor with clean emerald-teal absorption
+                half3 waterBody = lerp(sceneCol * lerp(half3(1, 1, 1), _ShallowColor.rgb * 1.25, 0.38), absorptionTint, lerp(_BodyOpacity * 0.65, min(0.92, _BodyOpacity * 1.35), depthT));
 
                 // Surface caustics kept near ZERO (Tahap D: real caustics live on the submerged pool floor & inner walls!)
                 if (_CausticsIntensity > 0.002)
@@ -223,7 +249,7 @@ Shader "AllOfTheLights/PoolroomsWater"
                 col = MixFog(col, IN.fogFactor);
 
                 half rimAlpha = smoothstep(0.0, max(_EdgeSoftness, 0.01), waterDepth);
-                half alpha = saturate(lerp(0.86, 0.97, depthT) * rimAlpha + 0.20 * (1.0 - rimAlpha));
+                half alpha = saturate(lerp(_WaterAlpha * 0.82, _WaterAlpha, depthT) * rimAlpha + 0.18 * (1.0 - rimAlpha));
                 return half4(col, alpha);
             }
             ENDHLSL

@@ -26,6 +26,8 @@ namespace AllOfTheLights
 
         private bool _isSwitchedOff;
         private float _currentAngleX;
+        private Transform _visualRoot;
+        private Vector3 _visualBaseLocalPos;
         private MaterialPropertyBlock _mpb;
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -35,6 +37,7 @@ namespace AllOfTheLights
         public bool IsStandingMount => isStandingMount;
         public LightZone TargetZone => targetZone;
         public AudioClip SwitchToggleClip => switchToggleClip;
+        public Renderer LedRenderer => ledRenderer;
 
         public void Configure(LightZone zone, Transform lever, Renderer led, Light indicator, AudioClip customClip = null, Renderer pilotLed = null, GameObject guideBeam = null, bool standingMount = false)
         {
@@ -58,9 +61,26 @@ namespace AllOfTheLights
         private void Awake()
         {
             _mpb = new MaterialPropertyBlock();
+            _visualRoot = transform.Find("SwitchVisual");
+            if (_visualRoot != null) _visualBaseLocalPos = _visualRoot.localPosition;
             _currentAngleX = _isSwitchedOff ? offAngleX : onAngleX;
             ApplyLeverRotationInstant();
             UpdateSwitchVisuals();
+        }
+
+        /// <summary>
+        /// Subtle micro-vibration & LED emission pulse used on Floor 22's 3 real master switches
+        /// so they remain visually identical to dummy switches from afar.
+        /// </summary>
+        public void SetSubtlePulse(Vector3 localPosOffset, float emissionMultiplier)
+        {
+            if (_visualRoot != null)
+                _visualRoot.localPosition = _visualBaseLocalPos + localPosOffset;
+
+            if (_isSwitchedOff || ledRenderer == null) return;
+            Color baseCol = new Color(0.02f, 0.72f, 0.14f, 1f);
+            Color emitCol = ArtPalette.SwitchLedGreen * (2.1f * Mathf.Max(0.2f, emissionMultiplier));
+            ApplyLedRenderer(ledRenderer, baseCol, emitCol);
         }
 
         private void Update()

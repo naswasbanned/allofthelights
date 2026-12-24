@@ -5467,6 +5467,7 @@ MonoBehaviour:
   floorSequence:
   - {fileID: 11400000, guid: 047da57f8315af44e9611e03c016ee87, type: 2}
   - {fileID: 11400000, guid: c2573d40eb4f1624897a4caafeadedbc, type: 2}
+  - {fileID: 11400000, guid: 8cd2ebc6d79d0fd469a9cbc329f0830d, type: 2}
   - {fileID: 11400000, guid: eaa4dcaf8732c314581f8e7d7cd3efe1, type: 2}
   - {fileID: 11400000, guid: 70cdd130c14f6eb43979f85f89654733, type: 2}
   - {fileID: 11400000, guid: 3b05f6fc06b8f5e4ba0714d3413dabfe, type: 2}

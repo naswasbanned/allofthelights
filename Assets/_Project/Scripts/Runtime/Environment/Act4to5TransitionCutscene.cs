@@ -309,21 +309,13 @@ namespace AllOfTheLights
             var flashlight = glm != null ? glm.Flashlight : FindFirstObjectByType<FlashlightController>();
             var vm = player != null ? player.GetComponentInChildren<PlayerViewmodelController>(true) : null;
 
-            // Keep FULL WASD + mouse-look freedom inside the elevator cabin during Stages 1-4!
-            // Disable ONLY elevator/world interactions so player cannot double-trigger buttons.
+            // LOCK WASD movement, interact & flashlight strictly inside the cabin during the fall,
+            // while KEEPING FREE MOUSE-LOOK so the player can look around the cracking cabin & shaft!
             interactor?.SetInteractionEnabled(false);
             flashlight?.SetInputEnabled(false);
             if (flashlight != null && flashlight.IsOn) flashlight.SetState(false, silent: false);
-            if (startStage <= Act4to5Stage.Freefall)
-            {
-                player?.SetInputEnabled(true);
-                player?.ClearCutsceneAdditiveFX();
-                PlayerController.LockCursor(true);
-            }
-            else
-            {
-                player?.SetInputEnabled(false);
-            }
+            player?.ClearCutsceneAdditiveFX();
+            PlayerController.LockCursor(true);
 
             EnsureOverlayAndVolume();
             EnsureAudioRig(player);
@@ -334,6 +326,39 @@ namespace AllOfTheLights
             float contrastCap = reduceFlashIntensity ? reducedContrastClamp : 1.0f;
 
             Vector3 elevPos = _activeElevator != null ? _activeElevator.transform.position : new Vector3(-15.50f, 0f, -6.00f);
+            Transform elevTr = _activeElevator != null ? _activeElevator.transform : null;
+            float baseFov = (player != null && player.DefaultFov > 1f) ? player.DefaultFov : 72f;
+            float standY = glm != null && glm.Config != null ? glm.Config.standCameraY : 1.62f;
+
+            // Place player squarely in the center of the cabin with WASD locked & FREE mouse-look!
+            if (startStage <= Act4to5Stage.Freefall && player != null)
+            {
+                Vector3 centerWorld = elevTr != null
+                    ? elevTr.TransformPoint(new Vector3(-0.22f, 0.05f, 0.0f))
+                    : (elevPos + new Vector3(-0.22f, 0.05f, 0.0f));
+                float startYaw = elevTr != null ? (elevTr.eulerAngles.y + 90f) : player.transform.eulerAngles.y;
+                float startPitch = player.CurrentPitch;
+                player.ReleaseCutsceneCamera(centerWorld, startYaw, startPitch, baseFov);
+                player.SetLookOnlyMode(true);
+            }
+            else
+            {
+                player?.SetInputEnabled(false);
+            }
+
+            void ApplyLockedCabinCam(Vector3 localOffset, float pitchOffsetDeg, float rollDeg, float fovOffset)
+            {
+                if (player == null) return;
+                // Strictly clamp inside cabin bounds so player NEVER clips through the 3.06m ceiling or floor!
+                // Note: cameraPivot is local to player (who faces +X when yaw = elevYaw+90).
+                Vector3 clamped = new Vector3(
+                    Mathf.Clamp(localOffset.z, -0.35f, 0.35f),
+                    Mathf.Clamp(localOffset.y, -0.45f, 0.45f),
+                    Mathf.Clamp(localOffset.x, -0.45f, 0.45f));
+                player.SetCutsceneAdditiveFX(clamped, rollDeg, fovOffset);
+            }
+            if (startStage <= Act4to5Stage.Freefall)
+                ApplyLockedCabinCam(Vector3.zero, 0f, 0f, 0f);
 
             Light cabLight = _activeElevator != null ? _activeElevator.CabinLight : null;
             if (cabLight != null)
@@ -420,7 +445,7 @@ namespace AllOfTheLights
                         float jt = (u - 0.62f) / 0.38f;
                         jolt = Mathf.Exp(-jt * 5.2f) * Mathf.Sin(jt * 36f) * 0.048f * shakeMul;
                     }
-                    player?.SetCutsceneAdditiveFX(new Vector3(0f, jolt, jolt * 0.35f), jolt * 42f, 0f);
+                    ApplyLockedCabinCam(new Vector3(jolt * 0.35f, jolt, 0f), 0f, jolt * 42f, 0f);
                     yield return null;
                 }
                 if (lDoor != null) lDoor.localPosition = lCrack;
@@ -499,8 +524,9 @@ namespace AllOfTheLights
                     if (_whooshSource != null) _whooshSource.volume = Mathf.Lerp(0f, fallWhooshMaxVolume * 0.28f, u);
 
                     float sh = Mathf.Lerp(0.004f, 0.015f, u) * shakeMul;
-                    player?.SetCutsceneAdditiveFX(
-                        new Vector3(Mathf.Sin(t * 29f) * sh * 0.5f, Mathf.Cos(t * 37f) * sh, Mathf.Sin(t * 23f) * sh * 0.6f),
+                    ApplyLockedCabinCam(
+                        new Vector3(Mathf.Sin(t * 23f) * sh * 0.6f, Mathf.Cos(t * 37f) * sh, Mathf.Sin(t * 29f) * sh * 0.5f),
+                        0f,
                         Mathf.Sin(t * 17f) * 0.55f * u * shakeMul,
                         0f);
                     yield return null;
@@ -579,8 +605,9 @@ namespace AllOfTheLights
 
                     float sh = Mathf.Lerp(0.014f, peakShakeMeters, u) * shakeMul;
                     float rollSh = Mathf.Sin(t * (22f + u * 26f)) * Mathf.Lerp(0.55f, peakShakeRollDeg, u) * shakeMul;
-                    player?.SetCutsceneAdditiveFX(
-                        new Vector3(Mathf.Sin(t * 41f) * sh * 0.45f, Mathf.Cos(t * 53f) * sh, Mathf.Sin(t * 37f) * sh * 0.7f),
+                    ApplyLockedCabinCam(
+                        new Vector3(Mathf.Sin(t * 37f) * sh * 0.7f, Mathf.Cos(t * 53f) * sh, Mathf.Sin(t * 41f) * sh * 0.45f),
+                        Mathf.Lerp(0f, 3.0f, u),
                         rollSh,
                         Mathf.Lerp(0f, 2.0f, u));
                     yield return null;
@@ -618,9 +645,10 @@ namespace AllOfTheLights
                     if (_railSource != null) _railSource.volume = Mathf.Lerp(elevRailMaxVolume, elevRailMaxVolume * 0.08f, Mathf.SmoothStep(0f, 0.45f, u));
                     if (_creakSource != null) _creakSource.volume = Mathf.Lerp(creakMaxVolume, creakMaxVolume * 0.12f, u);
 
-                    float lift = Mathf.Sin(u * Mathf.PI * 0.65f) * 0.13f;
+                    // Smooth controlled zero-G weightless float (strictly capped at +0.20m — NEVER hits ceiling!)
+                    float lift = Mathf.Sin(u * Mathf.PI * 0.65f) * 0.20f;
                     float fovOff = Mathf.Lerp(2.0f, freefallFovAdd, Mathf.SmoothStep(0f, 0.75f, u));
-                    player?.SetCutsceneAdditiveFX(new Vector3(0f, lift, 0f), Mathf.Sin(t * 5.2f) * 1.1f * shakeMul, fovOff);
+                    ApplyLockedCabinCam(new Vector3(0f, lift, 0f), Mathf.Lerp(3f, 6f, u), Mathf.Sin(t * 5.2f) * 1.1f * shakeMul, fovOff);
                     yield return null;
                 }
             }
@@ -653,10 +681,11 @@ namespace AllOfTheLights
                     SetShaftShader(1.0f, contrastCap, 0.0f, 1.0f);
                     UpdateSweepLight(_scrollV, Mathf.Lerp(22f, 40f, plunge), 1.0f);
 
-                    float dropY = Mathf.Lerp(startLift, -plungeDropMeters, plunge);
+                    float dropY = Mathf.Lerp(0.18f, -Mathf.Max(0.26f, plungeDropMeters), plunge);
+                    float pitchOff = Mathf.Lerp(6f, plungePitchDeg, plunge);
                     float roll = Mathf.Lerp(0f, plungeRollDeg, plunge) * shakeMul;
                     float fovOff = Mathf.Lerp(freefallFovAdd, freefallFovAdd + 5.5f, plunge);
-                    player?.SetCutsceneAdditiveFX(new Vector3(0f, dropY, plunge * 0.08f), roll, fovOff);
+                    ApplyLockedCabinCam(new Vector3(plunge * 0.08f, dropY, 0f), pitchOff, roll, fovOff);
                     yield return null;
                 }
 
@@ -668,6 +697,8 @@ namespace AllOfTheLights
                 if (_creakSource != null) { _creakSource.Stop(); _creakSource.volume = 0f; _creakSource.pitch = 1f; }
                 if (_lowPass != null) _lowPass.cutoffFrequency = impactLowPassHz;
                 if (vm != null) vm.SetCutsceneHidden(true);
+                player?.SetLookOnlyMode(false);
+                player?.SetInputEnabled(false);
                 player?.ClearCutsceneAdditiveFX();
                 SetBlackOverlay(1f);
                 SetEyelids(1f);

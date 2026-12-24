@@ -42,6 +42,7 @@ namespace AllOfTheLights
         private float _lastSin;
         private bool _isCrouching;
         private bool _inputEnabled = true;
+        private bool _lookOnlyMode = false;
         private bool _cutsceneOverride;
         private bool _isKickAnimating;
         private Vector3 _kickPosOffset;
@@ -52,6 +53,8 @@ namespace AllOfTheLights
         private Vector3 _cutsceneAdditivePos;
         private float _cutsceneAdditiveRoll;
         private float _cutsceneAdditiveFov;
+        private Vector3 _baseCamLocalPos;
+        private bool _hasBaseCamLocalPos;
         private float _moveSpeedMultiplier = 1.0f;
 
         public void SetMoveSpeedMultiplier(float multiplier)
@@ -78,8 +81,25 @@ namespace AllOfTheLights
         public void SetInputEnabled(bool enabled)
         {
             _inputEnabled = enabled;
-            if (!enabled)
+            if (enabled)
+                _lookOnlyMode = false;
+            else
             {
+                IsSprinting = false;
+                IsMoving = false;
+            }
+        }
+
+        /// <summary>
+        /// Locks WASD movement & crouch while allowing free mouse-look from a fixed position
+        /// (used in Act 4 -> Act 5 elevator fall cutscene so the player can look around without walking/clipping).
+        /// </summary>
+        public void SetLookOnlyMode(bool enabled)
+        {
+            _lookOnlyMode = enabled;
+            if (enabled)
+            {
+                _inputEnabled = false;
                 IsSprinting = false;
                 IsMoving = false;
             }
@@ -254,6 +274,7 @@ namespace AllOfTheLights
             if (!_cutsceneOverride)
             {
                 _cutsceneOverride = true;
+                _lookOnlyMode = false;
                 SetInputEnabled(false);
                 if (_cc != null) _cc.enabled = false;
             }
@@ -284,7 +305,9 @@ namespace AllOfTheLights
 
             if (cameraPivot != null)
             {
-                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f);
+                _baseCamLocalPos = new Vector3(0f, _currentCameraY, 0f);
+                _hasBaseCamLocalPos = true;
+                cameraPivot.localPosition = _baseCamLocalPos;
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
             }
             if (_playerCam != null)
@@ -305,7 +328,9 @@ namespace AllOfTheLights
             _verticalVelocity = 0f;
             if (cameraPivot != null)
             {
-                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f);
+                _baseCamLocalPos = new Vector3(0f, _currentCameraY, 0f);
+                _hasBaseCamLocalPos = true;
+                cameraPivot.localPosition = _baseCamLocalPos;
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
             }
             if (_cc != null && wasEnabled) _cc.enabled = true;
@@ -324,6 +349,8 @@ namespace AllOfTheLights
             if (_playerCam != null) _defaultFov = _playerCam.fieldOfView;
 
             _currentCameraY = GetStandCameraY();
+            _baseCamLocalPos = new Vector3(0f, _currentCameraY, 0f);
+            _hasBaseCamLocalPos = true;
             SetupInputActions();
         }
 
@@ -383,22 +410,52 @@ namespace AllOfTheLights
 
             HandleCursorToggle();
 
+            if (cameraPivot != null)
+            {
+                if (!_hasBaseCamLocalPos)
+                {
+                    _baseCamLocalPos = new Vector3(0f, _currentCameraY, 0f);
+                    _hasBaseCamLocalPos = true;
+                }
+                if (!_inputEnabled)
+                {
+                    // When input is locked (e.g., riding or paused), reset base cleanly so additive FX never accumulates
+                    _baseCamLocalPos = new Vector3(0f, _currentCameraY, 0f);
+                    cameraPivot.localPosition = _baseCamLocalPos;
+                }
+            }
+
             if (_rideShakeIntensity > 0.0001f && cameraPivot != null)
             {
                 Vector3 shake = new Vector3(
                     Mathf.Sin(Time.time * 43f) * _rideShakeIntensity,
                     Mathf.Cos(Time.time * 57f) * _rideShakeIntensity * 0.7f,
                     0f);
-                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f) + shake + _kickPosOffset;
+                cameraPivot.localPosition = _baseCamLocalPos + shake + _kickPosOffset;
             }
             else if (_isKickAnimating && cameraPivot != null)
             {
-                cameraPivot.localPosition = new Vector3(0f, _currentCameraY, 0f) + _kickPosOffset;
+                cameraPivot.localPosition = _baseCamLocalPos + _kickPosOffset;
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f) * _kickRotOffset;
             }
 
             if (!_inputEnabled)
+            {
+                if (_lookOnlyMode)
+                {
+                    HandleLook();
+                    if (cameraPivot != null)
+                    {
+                        Vector3 pos = _baseCamLocalPos + _cutsceneAdditivePos;
+                        pos.y = Mathf.Clamp(pos.y, 0.20f, 2.55f);
+                        cameraPivot.localPosition = pos;
+                        cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, _cutsceneAdditiveRoll);
+                        if (_playerCam != null)
+                            _playerCam.fieldOfView = Mathf.Clamp((_defaultFov > 1f ? _defaultFov : 72f) + _cutsceneAdditiveFov, 45f, 100f);
+                    }
+                }
                 return;
+            }
 
             HandleLook();
             HandleCrouch();
@@ -406,14 +463,26 @@ namespace AllOfTheLights
 
             if (_isKickAnimating && cameraPivot != null)
             {
-                cameraPivot.localPosition += _kickPosOffset;
+                cameraPivot.localPosition = _baseCamLocalPos + _kickPosOffset;
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f) * _kickRotOffset;
             }
 
-            // Non-blocking additive cutscene FX (shake/roll/drift/FOV) applied AFTER movement & look!
+            // Apply elevator travel shake AFTER HandleMovement/UpdateHeadBobAndSteps so head-bob never overwrites it!
+            if (_rideShakeIntensity > 0.0001f && cameraPivot != null)
+            {
+                Vector3 rideShake = new Vector3(
+                    Mathf.Sin(Time.time * 43f) * _rideShakeIntensity,
+                    Mathf.Cos(Time.time * 57f) * _rideShakeIntensity * 0.72f,
+                    0f);
+                cameraPivot.localPosition = _baseCamLocalPos + (_isKickAnimating ? _kickPosOffset : Vector3.zero) + rideShake;
+            }
+
+            // Non-blocking additive cutscene FX applied on top of _baseCamLocalPos (NEVER accumulates across frames!)
             if (cameraPivot != null && (_cutsceneAdditivePos.sqrMagnitude > 1e-6f || Mathf.Abs(_cutsceneAdditiveRoll) > 0.001f || Mathf.Abs(_cutsceneAdditiveFov) > 0.001f))
             {
-                cameraPivot.localPosition += _cutsceneAdditivePos;
+                Vector3 pos = _baseCamLocalPos + (_isKickAnimating ? _kickPosOffset : Vector3.zero) + _cutsceneAdditivePos;
+                pos.y = Mathf.Clamp(pos.y, 0.20f, 2.55f);
+                cameraPivot.localPosition = pos;
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, _cutsceneAdditiveRoll) * (_isKickAnimating ? _kickRotOffset : Quaternion.identity);
                 if (_playerCam != null)
                     _playerCam.fieldOfView = Mathf.Clamp((_defaultFov > 1f ? _defaultFov : 72f) + _cutsceneAdditiveFov, 45f, 100f);
@@ -422,7 +491,7 @@ namespace AllOfTheLights
 
         private void HandleCursorToggle()
         {
-            if (!_inputEnabled)
+            if (!_inputEnabled && !_lookOnlyMode)
                 return;
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -471,9 +540,8 @@ namespace AllOfTheLights
 
             if (Mathf.Abs(prevHeight - _cc.height) > 0.0001f && cameraPivot != null)
             {
-                Vector3 lp = cameraPivot.localPosition;
-                lp.y = _currentCameraY;
-                cameraPivot.localPosition = lp;
+                _baseCamLocalPos.y = _currentCameraY;
+                cameraPivot.localPosition = _baseCamLocalPos;
             }
         }
 
@@ -516,7 +584,7 @@ namespace AllOfTheLights
         {
             if (cameraPivot == null) return;
 
-            Vector3 localPos = cameraPivot.localPosition;
+            Vector3 localPos = _baseCamLocalPos;
             if (moveMagnitude > 0.05f && _cc.isGrounded)
             {
                 float freq = _isCrouching ? crouchBobFrequency : (IsSprinting ? sprintBobFrequency : walkBobFrequency);
@@ -543,7 +611,8 @@ namespace AllOfTheLights
                 localPos.x = Mathf.Lerp(localPos.x, 0f, Time.deltaTime * 10f);
             }
 
-            cameraPivot.localPosition = localPos;
+            _baseCamLocalPos = localPos;
+            cameraPivot.localPosition = _baseCamLocalPos;
         }
 
         private FootstepSurface DetectFootstepSurface()

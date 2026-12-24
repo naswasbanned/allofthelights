@@ -66,84 +66,104 @@ namespace AllOfTheLights.Editor
             string plasDir = $"{U.PolishTexDir}/Plaster007";
             string shutDir = $"{U.PolishTexDir}/CorrugatedSteel005";
             string woodDir = $"{U.PolishTexDir}/Wood066";
+            string marbDir = $"{U.PolishTexDir}/Marble012";
 
-            var matTerrazzo = U.MakeMat($"{U.MatDir}/Mat_F25_Terrazzo.mat", lit, new Color(0.90f, 0.87f, 0.84f), 0.62f, 0.04f,
+            // 90s Sun-Bleached Liminal Pastel Material Palette (soft, nostalgic, airy — zero harsh black caves!)
+            var matTerrazzo = U.MakeMat($"{U.MatDir}/Mat_F25_Terrazzo.mat", lit, new Color(0.91f, 0.89f, 0.86f), 0.62f, 0.04f,
                 $"{terrDir}/Terrazzo006_1K-JPG_Color.jpg", $"{terrDir}/Terrazzo006_1K-JPG_NormalGL.jpg", Vector2.one, 0.42f);
-            var matTerrazzoTrim = U.MakeMat($"{U.MatDir}/Mat_F25_TerrazzoDark.mat", lit, new Color(0.68f, 0.65f, 0.63f), 0.56f, 0.06f,
+            var matTerrazzoTrim = U.MakeMat($"{U.MatDir}/Mat_F25_TerrazzoDark.mat", lit, new Color(0.62f, 0.60f, 0.59f), 0.56f, 0.06f,
                 $"{terrDir}/Terrazzo006_1K-JPG_Color.jpg", $"{terrDir}/Terrazzo006_1K-JPG_NormalGL.jpg", Vector2.one, 0.48f);
-            var matPeachWall = U.MakeMat($"{U.MatDir}/Mat_F25_PastelPeach.mat", lit, new Color(0.88f, 0.81f, 0.77f), 0.16f, 0f,
-                $"{plasDir}/Plaster007_1K-JPG_Color.jpg", $"{plasDir}/Plaster007_1K-JPG_NormalGL.jpg", Vector2.one, 0.45f, $"{plasDir}/Plaster007_1K-JPG_AmbientOcclusion.jpg");
-            var matTealTrim = U.MakeMat($"{U.MatDir}/Mat_F25_PastelTeal.mat", lit, new Color(0.36f, 0.58f, 0.59f), 0.34f, 0.10f);
-            var matWhiteBeam = U.MakeMat($"{U.MatDir}/Mat_F25_SkylightBeam.mat", lit, new Color(0.93f, 0.92f, 0.90f), 0.28f, 0.10f);
-            var matShutter = U.MakeMat($"{U.MatDir}/Mat_F25_RollingShutter.mat", lit, new Color(0.76f, 0.79f, 0.82f), 0.44f, 0.72f,
+            var matLobbyMarble = U.MakeMat($"{U.MatDir}/Mat_F25_LobbyMarble.mat", lit, new Color(0.32f, 0.34f, 0.36f), 0.72f, 0.08f,
+                $"{marbDir}/Marble012_1K-JPG_Color.jpg", $"{marbDir}/Marble012_1K-JPG_NormalGL.jpg", Vector2.one, 0.40f);
+            var matPeachWall = U.MakeMat($"{U.MatDir}/Mat_F25_PastelPeach.mat", lit, new Color(0.89f, 0.84f, 0.80f), 0.16f, 0f,
+                $"{plasDir}/Plaster007_1K-JPG_Color.jpg", $"{plasDir}/Plaster007_1K-JPG_NormalGL.jpg", Vector2.one, 0.42f, $"{plasDir}/Plaster007_1K-JPG_AmbientOcclusion.jpg");
+            var matShopCream = U.MakeMat($"{U.MatDir}/Mat_F25_ShopCream.mat", lit, new Color(0.76f, 0.73f, 0.69f), 0.16f, 0f,
+                $"{plasDir}/Plaster007_1K-JPG_Color.jpg", $"{plasDir}/Plaster007_1K-JPG_NormalGL.jpg", Vector2.one, 0.38f);
+            var matShopMint = U.MakeMat($"{U.MatDir}/Mat_F25_ShopMint.mat", lit, new Color(0.66f, 0.74f, 0.72f), 0.18f, 0f,
+                $"{plasDir}/Plaster007_1K-JPG_Color.jpg", $"{plasDir}/Plaster007_1K-JPG_NormalGL.jpg", Vector2.one, 0.38f);
+            var matShopRose = U.MakeMat($"{U.MatDir}/Mat_F25_ShopRose.mat", lit, new Color(0.76f, 0.68f, 0.70f), 0.18f, 0f,
+                $"{plasDir}/Plaster007_1K-JPG_Color.jpg", $"{plasDir}/Plaster007_1K-JPG_NormalGL.jpg", Vector2.one, 0.38f);
+            var matShopFloor = U.MakeMat($"{U.MatDir}/Mat_F25_ShopFloor.mat", lit, new Color(0.66f, 0.58f, 0.50f), 0.34f, 0f,
+                $"{woodDir}/Wood066_1K-JPG_Color.jpg", $"{woodDir}/Wood066_1K-JPG_NormalGL.jpg", Vector2.one, 0.55f);
+            var matTealTrim = U.MakeMat($"{U.MatDir}/Mat_F25_PastelTeal.mat", lit, new Color(0.36f, 0.56f, 0.57f), 0.34f, 0.12f);
+            var matBrassTrim = U.MakeMat($"{U.MatDir}/Mat_F25_BrassTrim.mat", lit, new Color(0.76f, 0.65f, 0.44f), 0.62f, 0.78f);
+            var matWhiteBeam = U.MakeMat($"{U.MatDir}/Mat_F25_SkylightBeam.mat", lit, new Color(0.92f, 0.91f, 0.89f), 0.28f, 0.08f);
+            var matShutter = U.MakeMat($"{U.MatDir}/Mat_F25_RollingShutter.mat", lit, new Color(0.74f, 0.77f, 0.80f), 0.44f, 0.72f,
                 $"{shutDir}/CorrugatedSteel005_1K-JPG_Color.jpg", $"{shutDir}/CorrugatedSteel005_1K-JPG_NormalGL.jpg", Vector2.one, 0.95f, $"{shutDir}/CorrugatedSteel005_1K-JPG_AmbientOcclusion.jpg");
-            var matShopInterior = U.MakeMat($"{U.MatDir}/Mat_F25_ShopInteriorDark.mat", lit, new Color(0.14f, 0.14f, 0.16f), 0.12f, 0f);
-            var matBenchWood = U.MakeMat($"{U.MatDir}/Mat_F25_BenchWood.mat", lit, new Color(0.62f, 0.50f, 0.40f), 0.30f, 0f,
+            var matBenchWood = U.MakeMat($"{U.MatDir}/Mat_F25_BenchWood.mat", lit, new Color(0.62f, 0.50f, 0.40f), 0.32f, 0f,
                 $"{woodDir}/Wood066_1K-JPG_Color.jpg", $"{woodDir}/Wood066_1K-JPG_NormalGL.jpg", Vector2.one, 0.55f);
             var matSteel = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Mat_ElevatorPanelSteel.mat")
                         ?? U.MakeMat($"{U.MatDir}/Mat_F25_Steel.mat", lit, ArtPalette.ElevatorSteel, 0.55f, 0.82f);
             var matDarkRecess = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Mat_ElevatorDarkRecess.mat")
                              ?? U.MakeMat($"{U.MatDir}/Mat_F25_DarkRecess.mat", lit, ArtPalette.ElevatorDarkRecess, 0.24f, 0.20f);
-            var matGlass = U.MakeGlassMat($"{U.MatDir}/Mat_F25_MallGlass.mat", lit, new Color(0.84f, 0.93f, 0.95f, 0.22f));
+            var matGlass = U.MakeGlassMat($"{U.MatDir}/Mat_F25_MallGlass.mat", lit, new Color(0.84f, 0.92f, 0.94f, 0.16f));
             var matMirror = U.MakeMirrorMat($"{U.MatDir}/Mat_F25_LiftMirror.mat", lit);
-            var matNeonPink = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_NeonPink.mat", lit, new Color(1.0f, 0.56f, 0.72f), new Color(1.0f, 0.44f, 0.66f) * 2.1f);
-            var matNeonCyan = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_NeonCyan.mat", lit, new Color(0.45f, 0.95f, 0.92f), new Color(0.32f, 0.92f, 0.90f) * 1.9f);
-            var matFluorOn = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_FluorStripOn.mat", lit, new Color(0.98f, 0.96f, 0.92f), new Color(0.96f, 0.94f, 0.88f) * 1.65f);
-            var matFluorDead = U.MakeMat($"{U.MatDir}/Mat_F25_FluorStripDead.mat", lit, new Color(0.30f, 0.31f, 0.33f), 0.30f, 0.15f);
-            var matSkyWhite = U.MakeUnlitMat($"{U.MatDir}/Mat_F25_SkyPanel.mat", new Color(2.2f, 2.16f, 2.10f, 1f));
-            var matChalkArrow = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_ChalkArrow.mat", lit, ArtPalette.SwitchLedGreen, ArtPalette.SwitchLedGreen * 1.4f);
+            var matNeonPink = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_NeonPink.mat", lit, new Color(1.0f, 0.58f, 0.74f), new Color(1.0f, 0.46f, 0.68f) * 1.65f);
+            var matNeonCyan = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_NeonCyan.mat", lit, new Color(0.45f, 0.92f, 0.90f), new Color(0.32f, 0.88f, 0.86f) * 1.50f);
+            var matFluorOn = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_FluorStripOn.mat", lit, new Color(0.98f, 0.96f, 0.92f), new Color(0.96f, 0.94f, 0.88f) * 1.55f);
+            var matFluorDim = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_FluorStripDim.mat", lit, new Color(0.92f, 0.90f, 0.82f), new Color(0.86f, 0.82f, 0.72f) * 0.65f);
+            var matFluorDead = U.MakeMat($"{U.MatDir}/Mat_F25_FluorStripDead.mat", lit, new Color(0.34f, 0.35f, 0.37f), 0.30f, 0.15f);
+            var matSkyWhite = U.MakeUnlitMat($"{U.MatDir}/Mat_F25_SkyPanel.mat", new Color(1.85f, 1.84f, 1.80f, 1f));
+            var matChalkArrow = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_ChalkArrow.mat", lit, ArtPalette.SwitchLedGreen, ArtPalette.SwitchLedGreen * 1.1f);
+            var matStockA = U.MakeMat($"{U.MatDir}/Mat_F25_StockMutedA.mat", lit, new Color(0.58f, 0.42f, 0.42f), 0.25f, 0f);
+            var matStockB = U.MakeMat($"{U.MatDir}/Mat_F25_StockMutedB.mat", lit, new Color(0.40f, 0.50f, 0.54f), 0.25f, 0f);
+            var matStockC = U.MakeMat($"{U.MatDir}/Mat_F25_StockMutedC.mat", lit, new Color(0.68f, 0.62f, 0.48f), 0.25f, 0f);
+            var matStockD = U.MakeMat($"{U.MatDir}/Mat_F25_StockMutedD.mat", lit, new Color(0.76f, 0.74f, 0.72f), 0.25f, 0f);
+            Material[] stockMats = { matStockA, matStockB, matStockC, matStockD };
 
-            // Helper for crisp fictional backlit / partially-dead store signs (auto-fit & horizontally centered — zero clipping!)
+            // Auto-fit centered mall signs with generous margin so ZERO letters ever clip!
             Material MakeMallSignMat(string tag, string label, Color bg, Color fg, float emitBoost)
             {
                 var tex = U.EnsureProceduralSignTexture($"Tex_F25_Sign_{tag}.png", 512, 128, t =>
                 {
                     U.FillRect(t, 0, 0, 512, 128, bg);
-                    U.FillRect(t, 8, 8, 496, 6, fg * 0.7f);
-                    U.FillRect(t, 8, 114, 496, 6, fg * 0.7f);
-                    int scale = Mathf.Clamp(Mathf.FloorToInt(460f / Mathf.Max(1, label.Length * 6)), 2, 5);
-                    int textW = label.Length * 6 * scale;
-                    int sx = Mathf.Max(16, (512 - textW) / 2);
+                    U.FillRect(t, 8, 8, 496, 5, fg * 0.65f);
+                    U.FillRect(t, 8, 115, 496, 5, fg * 0.65f);
+                    // Exact pixel font advance = 6 * scale per char (5 glyph + 1 gap); fit strictly inside 430px!
+                    int scale = 4;
+                    while (scale > 2 && label.Length * 6 * scale > 430) scale--;
+                    int textW = label.Length * 6 * scale - scale;
+                    int sx = Mathf.Max(24, (512 - textW) / 2);
                     int sy = (128 - 7 * scale) / 2;
                     U.DrawPixelText(t, label, sx, sy, scale, fg);
                 });
                 if (emitBoost > 0.05f)
                     return U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_Sign_{tag}.mat", lit, Color.white, fg * emitBoost, tex);
-                var m = U.MakeMat($"{U.MatDir}/Mat_F25_Sign_{tag}.mat", lit, new Color(0.52f, 0.52f, 0.54f), 0.25f, 0f);
+                var m = U.MakeMat($"{U.MatDir}/Mat_F25_Sign_{tag}.mat", lit, new Color(0.56f, 0.56f, 0.58f), 0.25f, 0f);
                 m.SetTexture("_BaseMap", tex);
                 EditorUtility.SetDirty(m);
                 return m;
             }
 
-            var matSignVelvet   = MakeMallSignMat("Velvet",   "VELVET CO",     new Color(0.14f, 0.11f, 0.16f), new Color(1.00f, 0.60f, 0.78f), 1.35f);
-            var matSignOptica   = MakeMallSignMat("Optica",   "OPTICA 94",     new Color(0.10f, 0.16f, 0.18f), new Color(0.45f, 0.94f, 0.92f), 1.25f);
-            var matSignArcade   = MakeMallSignMat("Arcade",   "SUNSET ARCADE", new Color(0.16f, 0.10f, 0.18f), new Color(1.00f, 0.55f, 0.74f), 0.42f); // half-dead dim!
-            var matSignRecords  = MakeMallSignMat("Records",  "MALL RECORDS",  new Color(0.14f, 0.14f, 0.15f), new Color(0.88f, 0.86f, 0.80f), 0.00f); // completely dead!
-            var matSignBooks    = MakeMallSignMat("Books",    "LUNA BOOKS",    new Color(0.11f, 0.14f, 0.17f), new Color(0.95f, 0.88f, 0.68f), 1.05f);
-            var matSignShoes    = MakeMallSignMat("Shoes",    "SILVER SHOES",  new Color(0.15f, 0.15f, 0.16f), new Color(0.75f, 0.82f, 0.86f), 0.00f); // dead!
-            var matSignVideo    = MakeMallSignMat("Video",    "DREAM VIDEO",   new Color(0.10f, 0.12f, 0.20f), new Color(0.55f, 0.88f, 1.00f), 1.30f);
-            var matSignOpen24   = MakeMallSignMat("Open24",   "OPEN  24H",     new Color(0.12f, 0.14f, 0.18f), new Color(1.00f, 0.58f, 0.76f), 1.45f);
-            var matSignBurger   = MakeMallSignMat("Burger",   "BURGER PALACE", new Color(0.20f, 0.10f, 0.08f), new Color(1.00f, 0.82f, 0.36f), 1.15f);
-            var matSignNoodle   = MakeMallSignMat("Noodle",   "NOODLE BAR",    new Color(0.14f, 0.12f, 0.10f), new Color(0.95f, 0.64f, 0.42f), 0.35f);
-            var matSignSlush    = MakeMallSignMat("Slush",    "SLUSH STOP",    new Color(0.10f, 0.16f, 0.20f), new Color(0.48f, 0.92f, 0.96f), 0.00f);
+            var matSignVelvet   = MakeMallSignMat("Velvet",   "VELVET CO",     new Color(0.14f, 0.11f, 0.16f), new Color(1.00f, 0.62f, 0.78f), 1.10f);
+            var matSignOptica   = MakeMallSignMat("Optica",   "OPTICA 94",     new Color(0.10f, 0.16f, 0.18f), new Color(0.45f, 0.92f, 0.90f), 1.05f);
+            var matSignArcade   = MakeMallSignMat("Arcade",   "SUNSET ARCADE", new Color(0.16f, 0.10f, 0.18f), new Color(1.00f, 0.56f, 0.74f), 0.55f);
+            var matSignRecords  = MakeMallSignMat("Records",  "MALL RECORDS",  new Color(0.14f, 0.14f, 0.15f), new Color(0.88f, 0.86f, 0.80f), 0.25f);
+            var matSignBooks    = MakeMallSignMat("Books",    "LUNA BOOKS",    new Color(0.11f, 0.14f, 0.17f), new Color(0.95f, 0.88f, 0.68f), 0.92f);
+            var matSignShoes    = MakeMallSignMat("Shoes",    "SILVER SHOES",  new Color(0.15f, 0.15f, 0.16f), new Color(0.75f, 0.82f, 0.86f), 0.00f);
+            var matSignVideo    = MakeMallSignMat("Video",    "DREAM VIDEO",   new Color(0.10f, 0.12f, 0.20f), new Color(0.55f, 0.88f, 1.00f), 1.05f);
+            var matSignOpen24   = MakeMallSignMat("Open24",   "OPEN 24H",      new Color(0.12f, 0.14f, 0.18f), new Color(1.00f, 0.60f, 0.76f), 1.15f);
+            var matSignBurger   = MakeMallSignMat("Burger",   "BURGER PALACE", new Color(0.22f, 0.11f, 0.09f), new Color(1.00f, 0.82f, 0.36f), 0.95f);
+            var matSignNoodle   = MakeMallSignMat("Noodle",   "NOODLE BAR",    new Color(0.15f, 0.12f, 0.10f), new Color(0.95f, 0.64f, 0.42f), 0.55f);
+            var matSignSlush    = MakeMallSignMat("Slush",    "SLUSH STOP",    new Color(0.10f, 0.16f, 0.20f), new Color(0.48f, 0.92f, 0.96f), 0.45f);
+            var matSignCafe     = MakeMallSignMat("Cafe94",   "CAFE 94",       new Color(0.15f, 0.13f, 0.12f), new Color(0.95f, 0.84f, 0.64f), 0.75f);
+            var matSignKioskW   = MakeMallSignMat("KioskW",   "INFO & KEYS",   new Color(0.10f, 0.15f, 0.16f), new Color(1.00f, 0.74f, 0.82f), 0.95f);
+            var matSignKioskE   = MakeMallSignMat("KioskE",   "WATCH REPAIR",  new Color(0.10f, 0.14f, 0.17f), new Color(0.55f, 0.94f, 0.94f), 0.95f);
 
-            // Procedural Mall Directory & "YOU ARE HERE" Impossible Map Board
             var texDirMap = U.EnsureProceduralSignTexture("Tex_F25_MallDirectory.png", 512, 512, t =>
             {
-                U.FillRect(t, 0, 0, 512, 512, new Color(0.10f, 0.14f, 0.16f, 1f));
+                U.FillRect(t, 0, 0, 512, 512, new Color(0.10f, 0.13f, 0.15f, 1f));
                 Color teal = new Color(0.45f, 0.86f, 0.84f, 1f);
                 Color pink = new Color(1.00f, 0.56f, 0.72f, 1f);
                 Color wht  = new Color(0.94f, 0.92f, 0.88f, 1f);
                 U.DrawPixelText(t, "MALL DIRECTORY", 46, 444, 4, teal);
                 U.DrawPixelText(t, "LEVEL 777 - WING ?", 46, 404, 3, pink);
-                // Looping impossible floorplan corridors
                 U.FillRect(t, 64, 150, 384, 210, new Color(0.16f, 0.20f, 0.24f, 1f));
                 U.DrawLine(t, 96, 180, 416, 180, 6, teal);
                 U.DrawLine(t, 96, 330, 416, 330, 6, teal);
                 U.DrawLine(t, 96, 180, 96, 330, 6, teal);
                 U.DrawLine(t, 416, 180, 416, 330, 6, teal);
                 U.DrawLine(t, 256, 180, 256, 330, 6, wht);
-                // 5 identical lift boxes at top AND bottom (disorienting!)
                 for (int i = 0; i < 5; i++)
                 {
                     U.FillRect(t, 118 + i * 62, 336, 34, 18, pink);
@@ -153,9 +173,7 @@ namespace AllOfTheLights.Editor
                 U.DrawPixelText(t, "YOU ARE HERE", 132, 102, 3, new Color(1f, 0.32f, 0.34f, 1f));
                 U.DrawPixelText(t, "LIFTS A-A-C-B-A", 86, 52, 3, wht);
             });
-            var matDirMap = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_DirectoryMap.mat", lit, Color.white, new Color(0.45f, 0.52f, 0.55f), texDirMap);
-
-            // Confusing overhead directional signs
+            var matDirMap = U.MakeEmissiveMat($"{U.MatDir}/Mat_F25_DirectoryMap.mat", lit, Color.white, new Color(0.36f, 0.42f, 0.44f), texDirMap);
             var matDirSign1 = MakeMallSignMat("Confuse1", "LIFTS A-D  -  LIFTS A-D", new Color(0.11f, 0.16f, 0.18f), new Color(0.92f, 0.96f, 0.96f), 0.72f);
             var matDirSign2 = MakeMallSignMat("Confuse2", "LEVEL 777 - SAME FLOOR",  new Color(0.14f, 0.11f, 0.15f), new Color(1.00f, 0.74f, 0.84f), 0.65f);
 
@@ -169,7 +187,7 @@ namespace AllOfTheLights.Editor
             var switchesRoot = U.MakeChild(root.transform, "LightSwitches");
             var zonesRoot = U.MakeChild(root.transform, "LightZones");
 
-            // Entry Elevator at (0, 0, -1.50), yaw=-90; REAL Exit Elevator at (4.8, 0, 117.50), yaw=+90 (UNCHANGED!)
+            // Entry Elevator (0, 0, -1.50), yaw=-90; REAL Exit Elevator (4.8, 0, 117.50), yaw=+90 (UNCHANGED!)
             var spawn = new GameObject("SpawnPoint").transform;
             spawn.SetParent(root.transform, false);
             spawn.position = new Vector3(0f, 0.05f, 2.5f);
@@ -177,20 +195,20 @@ namespace AllOfTheLights.Editor
 
             const float AtriumH = 10.2f;
 
-            // Uniform-texel glossy Terrazzo atrium floor + terrazzo runner accents
-            U.CreateTiledBox("FloorSlab_Mall", floors, new Vector3(0f, -0.25f, 58f), new Vector3(31f, 0.50f, 118f), matTerrazzo, 0.45f, true, true);
-            // Recessed darker terrazzo promenade inlay strips (zero Z-fighting at +0.008m!)
-            U.CreateTiledBox("TerrazzoBand_W", props, new Vector3(-6.2f, 0.006f, 56f), new Vector3(0.45f, 0.012f, 108f), matTerrazzoTrim, 0.5f, false, false);
-            U.CreateTiledBox("TerrazzoBand_E", props, new Vector3( 6.2f, 0.006f, 56f), new Vector3(0.45f, 0.012f, 108f), matTerrazzoTrim, 0.5f, false, false);
+            // Watertight Terrazzo atrium floor (116.24m -> 0.02m clear of CabinFloor!) + inlaid promenade bands
+            U.CreateTiledBox("FloorSlab_Mall", floors, new Vector3(0f, -0.25f, 58f), new Vector3(31f, 0.50f, 116.24f), matTerrazzo, 0.45f, true, true);
+            U.CreateTiledBox("TerrazzoBand_W", props, new Vector3(-6.2f, 0.006f, 54f), new Vector3(0.45f, 0.012f, 106f), matTerrazzoTrim, 0.5f, false, false);
+            U.CreateTiledBox("TerrazzoBand_E", props, new Vector3( 6.2f, 0.006f, 54f), new Vector3(0.45f, 0.012f, 106f), matTerrazzoTrim, 0.5f, false, false);
+            // Brass center runner inlay strips guiding subtly down the atrium
+            U.CreateBox("BrassInlay_W", props, new Vector3(-5.90f, 0.008f, 54f), new Vector3(0.06f, 0.012f, 106f), matBrassTrim, false, false);
+            U.CreateBox("BrassInlay_E", props, new Vector3( 5.90f, 0.008f, 54f), new Vector3(0.06f, 0.012f, 106f), matBrassTrim, false, false);
 
-            // Outer watertight perimeter walls (X = ±15.2) with uniform tiled plaster
+            // Outer watertight perimeter walls (X = ±15.2) + Entry South pocket wall
             U.AddTiledWallZ(walls, "Wall_MallOuter_W", -15.2f, 0f, 116f, 0f, AtriumH, matPeachWall, 0.35f);
             U.AddTiledWallZ(walls, "Wall_MallOuter_E",  15.2f, 0f, 116f, 0f, AtriumH, matPeachWall, 0.35f);
-
-            // Entry South pocket wall (Z=0.0)
             U.AddTiledElevatorPocketAlongZ(walls, "EntryS", -15.2f, 15.2f, 0f, 0.0f, 0f, AtriumH, matPeachWall, matSteel, props, createEntryPlug: true, 0.35f);
 
-            // Solid side roofs + CENTRAL RIBBED SKYLIGHT ATRIUM (X=-5.0..+5.0)
+            // Side ceilings + Central Ribbed Skylight Atrium (X=-5.0..+5.0)
             U.CreateTiledBox("CeilingSlab_MallW", ceilings, new Vector3(-10.1f, AtriumH + 0.2f, 58f), new Vector3(10.6f, 0.4f, 118f), matPeachWall, 0.35f, true, true);
             U.CreateTiledBox("CeilingSlab_MallE", ceilings, new Vector3( 10.1f, AtriumH + 0.2f, 58f), new Vector3(10.6f, 0.4f, 118f), matPeachWall, 0.35f, true, true);
             U.CreateBox("Skylight_Mall_Glass", ceilings, new Vector3(0f, AtriumH + 0.10f, 58f), new Vector3(10.2f, 0.06f, 116f), matGlass, true, false);
@@ -202,268 +220,429 @@ namespace AllOfTheLights.Editor
                     U.CreateBox($"SkylightCrossTie_{rz}", ceilings, new Vector3(0f, AtriumH - 0.36f, rz), new Vector3(10.2f, 0.08f, 0.08f), matTealTrim, false, false);
             }
 
-            // Second-story unreachable mezzanine balconies along both sides (Y=4.8m) + structural columns + partially dead ceiling strips!
-            U.CreateTiledBox("Mezzanine_W", walls, new Vector3(-11.4f, 4.8f, 44f), new Vector3(7.6f, 0.36f, 84f), matPeachWall, 0.35f, true, true);
-            U.CreateTiledBox("Mezzanine_E", walls, new Vector3( 11.4f, 4.8f, 44f), new Vector3(7.6f, 0.36f, 84f), matPeachWall, 0.35f, true, true);
-            U.CreateBox("MezzFascia_W", props, new Vector3(-7.62f, 4.80f, 44f), new Vector3(0.12f, 0.42f, 84f), matTealTrim, false, true);
-            U.CreateBox("MezzFascia_E", props, new Vector3( 7.62f, 4.80f, 44f), new Vector3(0.12f, 0.42f, 84f), matTealTrim, false, true);
-            U.CreateBox("MezzRail_W_Glass", props, new Vector3(-7.7f, 5.45f, 44f), new Vector3(0.06f, 1.0f, 84f), matGlass, false, false);
-            U.CreateBox("MezzRail_E_Glass", props, new Vector3( 7.7f, 5.45f, 44f), new Vector3(0.06f, 1.0f, 84f), matGlass, false, false);
-            U.CreateBox("MezzTopTrim_W", props, new Vector3(-7.7f, 5.98f, 44f), new Vector3(0.14f, 0.08f, 84f), matSteel, false, true);
-            U.CreateBox("MezzTopTrim_E", props, new Vector3( 7.7f, 5.98f, 44f), new Vector3(0.14f, 0.08f, 84f), matSteel, false, true);
+            // Second-story continuous Mezzanine Balconies (Y=4.8m, Z=4..98) with glass balustrades, brass handrails & columns!
+            U.CreateTiledBox("Mezzanine_W", walls, new Vector3(-11.4f, 4.8f, 51f), new Vector3(7.6f, 0.36f, 94f), matPeachWall, 0.35f, true, true);
+            U.CreateTiledBox("Mezzanine_E", walls, new Vector3( 11.4f, 4.8f, 51f), new Vector3(7.6f, 0.36f, 94f), matPeachWall, 0.35f, true, true);
+            U.CreateBox("MezzFascia_W", props, new Vector3(-7.62f, 4.80f, 51f), new Vector3(0.14f, 0.44f, 94f), matTealTrim, false, true);
+            U.CreateBox("MezzFascia_E", props, new Vector3( 7.62f, 4.80f, 51f), new Vector3(0.14f, 0.44f, 94f), matTealTrim, false, true);
+            U.CreateBox("MezzBrassLip_W", props, new Vector3(-7.53f, 5.00f, 51f), new Vector3(0.06f, 0.06f, 94f), matBrassTrim, false, false);
+            U.CreateBox("MezzBrassLip_E", props, new Vector3( 7.53f, 5.00f, 51f), new Vector3(0.06f, 0.06f, 94f), matBrassTrim, false, false);
+            U.CreateBox("MezzRail_W_Glass", props, new Vector3(-7.7f, 5.45f, 51f), new Vector3(0.06f, 1.0f, 94f), matGlass, false, false);
+            U.CreateBox("MezzRail_E_Glass", props, new Vector3( 7.7f, 5.45f, 51f), new Vector3(0.06f, 1.0f, 94f), matGlass, false, false);
+            U.CreateBox("MezzTopTrim_W", props, new Vector3(-7.7f, 5.98f, 51f), new Vector3(0.14f, 0.08f, 94f), matBrassTrim, false, true);
+            U.CreateBox("MezzTopTrim_E", props, new Vector3( 7.7f, 5.98f, 51f), new Vector3(0.14f, 0.08f, 94f), matBrassTrim, false, true);
 
-            // Tall atrium columns supporting the mezzanine + partially dead soffit light strips (emissive only, 0 extra lights!)
-            for (int cz = 8; cz <= 80; cz += 12)
+            // Tall atrium columns + brass base collars + under-mezzanine recessed fluorescent strips!
+            for (int cz = 8; cz <= 92; cz += 12)
             {
-                U.CreateTiledBox($"AtriumCol_W_{cz}", walls, new Vector3(-7.8f, 2.4f, cz), new Vector3(0.56f, 4.8f, 0.56f), matWhiteBeam, 0.5f, true, true);
-                U.CreateTiledBox($"AtriumCol_E_{cz}", walls, new Vector3( 7.8f, 2.4f, cz), new Vector3(0.56f, 4.8f, 0.56f), matWhiteBeam, 0.5f, true, true);
-                // Mezzanine rail steel stanchions
-                U.CreateBox($"MezzPost_W_{cz}", props, new Vector3(-7.7f, 5.45f, cz), new Vector3(0.10f, 1.05f, 0.10f), matSteel, false, false);
-                U.CreateBox($"MezzPost_E_{cz}", props, new Vector3( 7.7f, 5.45f, cz), new Vector3(0.10f, 1.05f, 0.10f), matSteel, false, false);
-                // Under-mezzanine soffit fluorescent panels (~40% dead!)
-                bool onW = (cz % 24 != 8);
-                bool onE = (cz % 24 != 20);
-                U.CreateBox($"SoffitLight_W_{cz}", ceilings, new Vector3(-9.5f, 4.60f, cz + 4f), new Vector3(0.45f, 0.05f, 2.8f), onW ? matFluorOn : matFluorDead, false, false);
-                U.CreateBox($"SoffitLight_E_{cz}", ceilings, new Vector3( 9.5f, 4.60f, cz + 4f), new Vector3(0.45f, 0.05f, 2.8f), onE ? matFluorOn : matFluorDead, false, false);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    float cx = side * 7.8f;
+                    U.CreateTiledBox($"AtriumCol_{(side < 0 ? "W" : "E")}_{cz}", walls, new Vector3(cx, 2.4f, cz), new Vector3(0.56f, 4.8f, 0.56f), matWhiteBeam, 0.5f, true, true);
+                    U.CreateBox($"AtriumColBase_{(side < 0 ? "W" : "E")}_{cz}", props, new Vector3(cx, 0.14f, cz), new Vector3(0.68f, 0.28f, 0.68f), matTerrazzoTrim, false, true);
+                    U.CreateBox($"AtriumColCap_{(side < 0 ? "W" : "E")}_{cz}", props, new Vector3(cx, 4.56f, cz), new Vector3(0.68f, 0.14f, 0.68f), matBrassTrim, false, false);
+                    U.CreateBox($"MezzPost_{(side < 0 ? "W" : "E")}_{cz}", props, new Vector3(side * 7.7f, 5.45f, cz), new Vector3(0.10f, 1.05f, 0.10f), matSteel, false, false);
+                    Material lm = ((cz + (side > 0 ? 12 : 0)) % 36 == 8) ? matFluorDead : (((cz % 24) == 8) ? matFluorDim : matFluorOn);
+                    U.CreateBox($"SoffitLight_{(side < 0 ? "W" : "E")}_{cz}", ceilings, new Vector3(side * 9.3f, 4.60f, cz + 4f), new Vector3(0.45f, 0.05f, 2.8f), lm, false, false);
+                }
+            }
+
+            // Helper: Stock a realistic shelf rack with muted colorful merchandise boxes
+            void StockShelf(string tag, Vector3 shelfPos, float shelfYaw, int rows = 3)
+            {
+                var sh = U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_ArchiveShelf_V2.fbx", tag, shelfPos, shelfYaw, 1.0f, null, true);
+                if (sh == null) return;
+                for (int r = 0; r < rows; r++)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float lx = -0.58f + k * 0.38f;
+                        float ly = 0.56f + r * 0.52f;
+                        float bh = 0.22f + ((r * 3 + k) % 3) * 0.06f;
+                        var b = U.CreateBox($"{tag}_Item_{r}_{k}", sh.transform, new Vector3(lx, ly + bh * 0.5f, 0.02f),
+                            new Vector3(0.28f, bh, 0.24f), stockMats[(r * 5 + k) % stockMats.Length], false, false);
+                        b.transform.localRotation = Quaternion.Euler(0f, ((k + r) % 2 == 0) ? 4f : -6f, 0f);
+                    }
             }
 
             // =================================================================
-            // ROWS OF 1990s MALL STOREFRONTS ON BOTH SIDES (X = ±10.6m facade, Z = 6..76)
-            // Alternating closed corrugated metal rolling shutters & empty glass display windows!
+            // REALISTIC 90s STOREFRONTS WITH LIT INTERIORS & 3 WALKABLE SHOPS!
             // =================================================================
-            void BuildStorefrontBay(string tag, float sideSign, float zCenter, float bayLen, bool isShutter, float shutterGapY, Material signMat, bool addEmptyDisplayPedestals)
+            void BuildStorefrontBay(string tag, float sideSign, float zCenter, float bayLen, int mode, Material signMat, Material wallMat, bool foodCourt = false)
             {
-                float fx = sideSign * 10.6f; // facade plane inside outer wall (±15.2)
-                float inX = sideSign * 12.8f; // shop interior center
-                float signX = fx - sideSign * 0.20f;
-                float faceYaw = sideSign < 0f ? -90f : 90f; // Quad front (-Z) faces into atrium center!
+                // mode: 0 = glass window w/ stocked interior, 1 = rolling shutter (closed/partial), 2 = WIDE OPEN walkable anchor shop!
+                float fx = sideSign * 10.6f;
+                float signX = fx - sideSign * 0.24f;
+                float faceYaw = sideSign < 0f ? -90f : 90f;
+                float z0 = zCenter - bayLen * 0.5f;
+                float z1 = zCenter + bayLen * 0.5f;
+                float inX = sideSign * 12.9f;
 
-                // Structural storefront piers & fascia header
-                U.CreateTiledBox($"StorePierA_{tag}", walls, new Vector3(fx, 2.3f, zCenter - bayLen * 0.5f), new Vector3(0.42f, 4.6f, 0.48f), matPeachWall, 0.45f, true, true);
-                U.CreateTiledBox($"StoreHeader_{tag}", walls, new Vector3(fx, 4.05f, zCenter), new Vector3(0.36f, 1.15f, bayLen), matTealTrim, 0.45f, true, true);
-                // Dark interior backdrop wall behind storefront
-                U.CreateBox($"StoreBack_{tag}", props, new Vector3(sideSign * 14.95f, 2.2f, zCenter), new Vector3(0.12f, 4.4f, bayLen - 0.3f), matShopInterior, false, false);
+                // Solid interior partition walls separating every shop cleanly (NO endless void behind glass!)
+                U.CreateTiledBox($"ShopDivA_{tag}", walls, new Vector3(inX, 2.25f, z0), new Vector3(4.6f, 4.5f, 0.24f), wallMat, 0.45f, true, true);
+                U.CreateTiledBox($"ShopDivB_{tag}", walls, new Vector3(inX, 2.25f, z1), new Vector3(4.6f, 4.5f, 0.24f), wallMat, 0.45f, true, true);
+                U.CreateTiledBox($"ShopBackWall_{tag}", props, new Vector3(sideSign * 14.95f, 2.25f, zCenter), new Vector3(0.14f, 4.5f, bayLen - 0.1f), wallMat, 0.45f, false, false);
+                U.CreateTiledBox($"ShopFloor_{tag}", props, new Vector3(inX, 0.008f, zCenter), new Vector3(4.4f, 0.016f, bayLen - 0.2f), matShopFloor, 0.55f, false, false);
 
-                if (isShutter)
+                // Shop ceiling fluorescent tubes (soft lit emissive depth visible through glass!)
+                U.CreateBox($"ShopLightA_{tag}", ceilings, new Vector3(sideSign * 12.2f, 4.46f, zCenter - bayLen * 0.22f), new Vector3(0.32f, 0.04f, 2.2f), mode == 1 ? matFluorDim : matFluorOn, false, false);
+                U.CreateBox($"ShopLightB_{tag}", ceilings, new Vector3(sideSign * 13.6f, 4.46f, zCenter + bayLen * 0.22f), new Vector3(0.32f, 0.04f, 2.2f), mode == 2 ? matFluorOn : matFluorDim, false, false);
+
+                // Facade piers, teal fascia header, brass trim lip & aluminum window frame
+                U.CreateTiledBox($"StorePierA_{tag}", walls, new Vector3(fx, 2.3f, z0), new Vector3(0.42f, 4.6f, 0.48f), matPeachWall, 0.45f, true, true);
+                U.CreateTiledBox($"StoreHeader_{tag}", walls, new Vector3(fx, 4.05f, zCenter), new Vector3(0.38f, 1.15f, bayLen), matTealTrim, 0.45f, true, true);
+                U.CreateBox($"StoreBrassTrim_{tag}", props, new Vector3(fx - sideSign * 0.20f, 3.49f, zCenter), new Vector3(0.06f, 0.08f, bayLen), matBrassTrim, false, false);
+
+                if (mode == 1)
                 {
-                    // Corrugated steel rolling shutter (closed or stuck slightly open revealing dark gap!)
-                    float shH = 3.45f - shutterGapY;
-                    U.CreateTiledBox($"RollingShutter_{tag}", walls, new Vector3(fx + sideSign * 0.04f, shutterGapY + shH * 0.5f, zCenter),
+                    float gapY = foodCourt ? 0.95f : (tag.Contains("Records") ? 0.52f : (tag.Contains("Arcade") ? 0.38f : 0.0f));
+                    float shH = 3.45f - gapY;
+                    U.CreateBox($"ShutterBox_{tag}", props, new Vector3(fx + sideSign * 0.04f, 3.42f, zCenter), new Vector3(0.28f, 0.24f, bayLen - 0.44f), matDarkRecess, false, true);
+                    U.CreateBox($"ShutterTrackA_{tag}", props, new Vector3(fx + sideSign * 0.04f, 1.72f, z0 + 0.26f), new Vector3(0.16f, 3.44f, 0.08f), matSteel, false, false);
+                    U.CreateBox($"ShutterTrackB_{tag}", props, new Vector3(fx + sideSign * 0.04f, 1.72f, z1 - 0.26f), new Vector3(0.16f, 3.44f, 0.08f), matSteel, false, false);
+                    U.CreateTiledBox($"RollingShutter_{tag}", walls, new Vector3(fx + sideSign * 0.04f, gapY + shH * 0.5f, zCenter),
                         new Vector3(0.12f, shH, bayLen - 0.52f), matShutter, 0.85f, true, true);
-                    U.CreateBox($"ShutterBottomBar_{tag}", props, new Vector3(fx + sideSign * 0.02f, shutterGapY + 0.05f, zCenter),
-                        new Vector3(0.16f, 0.10f, bayLen - 0.50f), matSteel, false, false);
+                    U.CreateBox($"ShutterBar_{tag}", props, new Vector3(fx + sideSign * 0.02f, gapY + 0.05f, zCenter),
+                        new Vector3(0.18f, 0.10f, bayLen - 0.50f), matSteel, false, false);
+                }
+                else if (mode == 0)
+                {
+                    // Full window showcase with mullions, kickplate & solid glass (non-walkable display window)
+                    U.CreateBox($"StoreKick_{tag}", walls, new Vector3(fx, 0.22f, zCenter), new Vector3(0.24f, 0.44f, bayLen - 0.48f), matTerrazzoTrim, true, true);
+                    U.CreateBox($"StoreWin_{tag}_Glass", walls, new Vector3(fx, 1.96f, zCenter), new Vector3(0.05f, 3.04f, bayLen - 0.50f), matGlass, true, false);
+                    for (int m = -1; m <= 1; m++)
+                        U.CreateBox($"StoreMullion_{tag}_{m}", props, new Vector3(fx, 1.96f, zCenter + m * (bayLen * 0.25f)), new Vector3(0.10f, 3.06f, 0.07f), matSteel, false, false);
                 }
                 else
                 {
-                    // Empty glass storefront window + aluminum mullions & kickplate
-                    U.CreateBox($"StoreKick_{tag}", walls, new Vector3(fx, 0.24f, zCenter), new Vector3(0.24f, 0.48f, bayLen - 0.48f), matTerrazzoTrim, true, true);
-                    U.CreateBox($"StoreWin_{tag}_Glass", walls, new Vector3(fx, 1.98f, zCenter), new Vector3(0.06f, 3.00f, bayLen - 0.50f), matGlass, true, false);
-                    U.CreateBox($"StoreMullion_{tag}", props, new Vector3(fx, 1.98f, zCenter), new Vector3(0.10f, 3.02f, 0.08f), matSteel, false, false);
-                    if (addEmptyDisplayPedestals)
+                    // WIDE OPEN walkable anchor storefront (side window panels + huge 3.8m walk-in doorway!)
+                    float winW = Mathf.Max(1.0f, (bayLen - 4.0f) * 0.5f);
+                    foreach (float sgn in new[] { -1f, 1f })
                     {
-                        U.CreateTiledBox($"DisplayPed1_{tag}", props, new Vector3(inX - sideSign * 1.1f, 0.38f, zCenter - 1.6f), new Vector3(1.1f, 0.76f, 1.1f), matWhiteBeam, 0.6f, false, true);
-                        U.CreateTiledBox($"DisplayPed2_{tag}", props, new Vector3(inX - sideSign * 1.1f, 0.28f, zCenter + 1.6f), new Vector3(0.9f, 0.56f, 0.9f), matWhiteBeam, 0.6f, false, true);
+                        float wz = zCenter + sgn * (2.0f + winW * 0.5f);
+                        U.CreateBox($"OpenKick_{tag}_{sgn}", walls, new Vector3(fx, 0.22f, wz), new Vector3(0.24f, 0.44f, winW), matTerrazzoTrim, true, true);
+                        U.CreateBox($"OpenWin_{tag}_{sgn}_Glass", walls, new Vector3(fx, 1.96f, wz), new Vector3(0.05f, 3.04f, winW), matGlass, true, false);
                     }
+                    // Door jamb frame + open glass sliding header
+                    U.CreateBox($"DoorJambA_{tag}", props, new Vector3(fx, 1.72f, zCenter - 2.0f), new Vector3(0.14f, 3.44f, 0.12f), matBrassTrim, false, false);
+                    U.CreateBox($"DoorJambB_{tag}", props, new Vector3(fx, 1.72f, zCenter + 2.0f), new Vector3(0.14f, 3.44f, 0.12f), matBrassTrim, false, false);
+                    U.CreateBox($"DoorLintel_{tag}", props, new Vector3(fx, 3.38f, zCenter), new Vector3(0.16f, 0.14f, 4.12f), matBrassTrim, false, false);
                 }
 
-                // Storefront backlit / dead signboard (upright Quad!)
+                // Storefront crisp framed backlit signboard (zero clipped letters!)
                 if (signMat != null)
                 {
-                    U.CreateBox($"SignBox_{tag}", props, new Vector3(fx - sideSign * 0.10f, 4.08f, zCenter), new Vector3(0.16f, 0.78f, 3.6f), matDarkRecess, false, false);
-                    U.CreateDecalQuad($"SignFace_{tag}", props, new Vector3(signX, 4.08f, zCenter), Quaternion.Euler(0f, faceYaw, 0f), new Vector2(3.45f, 0.70f), signMat);
+                    U.CreateBox($"SignFrame_{tag}", props, new Vector3(fx - sideSign * 0.11f, 4.08f, zCenter), new Vector3(0.18f, 0.86f, 3.84f), matBrassTrim, false, false);
+                    U.CreateBox($"SignBox_{tag}", props, new Vector3(fx - sideSign * 0.13f, 4.08f, zCenter), new Vector3(0.18f, 0.78f, 3.72f), matDarkRecess, false, false);
+                    U.CreateDecalQuad($"SignFace_{tag}", props, new Vector3(signX, 4.08f, zCenter), Quaternion.Euler(0f, faceYaw, 0f), new Vector2(3.56f, 0.70f), signMat);
                 }
             }
 
-            // West Wing Storefronts (keep Z=35..49 for iconic 12 Wall-Facing Desks shop!)
-            BuildStorefrontBay("W1_Velvet",  -1f, 11f, 9.5f, true,  0.00f, matSignVelvet,  false);
-            BuildStorefrontBay("W2_Records", -1f, 21f, 9.5f, true,  0.42f, matSignRecords, false);
-            BuildStorefrontBay("W3_Books",   -1f, 30f, 8.2f, false, 0.00f, matSignBooks,   true);
-            BuildStorefrontBay("W4_Desks",   -1f, 42f, 14.0f, false, 0.00f, matSignOpen24, false);
-            BuildStorefrontBay("W5_Shoes",   -1f, 55f, 9.8f, true,  0.00f, matSignShoes,   false);
-            BuildStorefrontBay("W6_Video",   -1f, 66f, 10.5f, false, 0.00f, matSignVideo,  true);
+            // West Wing Storefronts (Z = 6..72) — W3 & W4 are WIDE OPEN walkable shops!
+            BuildStorefrontBay("W1_Velvet",  -1f, 11f, 9.5f, 0, matSignVelvet,  matShopRose);
+            BuildStorefrontBay("W2_Records", -1f, 21f, 9.5f, 1, matSignRecords, matShopCream);
+            BuildStorefrontBay("W3_Books",   -1f, 30f, 8.2f, 2, matSignBooks,   matShopCream);  // WALKABLE #1: Luna Books!
+            BuildStorefrontBay("W4_Desks",   -1f, 42f, 14.0f, 2, matSignOpen24, matShopMint);   // WALKABLE #2: 8 Desks Facing Wall!
+            BuildStorefrontBay("W5_Shoes",   -1f, 55f, 9.8f, 1, matSignShoes,   matShopCream);
+            BuildStorefrontBay("W6_Video",   -1f, 66f, 10.5f, 0, matSignVideo,  matShopMint);
 
-            // East Wing Storefronts (keep Z=35..49 for iconic Mannequin Circle + Floating Chair shop!)
-            BuildStorefrontBay("E1_Optica",  1f, 11f, 9.5f, false, 0.00f, matSignOptica,  true);
-            BuildStorefrontBay("E2_Arcade",  1f, 21f, 9.5f, true,  0.35f, matSignArcade,  false);
-            BuildStorefrontBay("E3_Shutter", 1f, 30f, 8.2f, true,  0.00f, matSignShoes,   false);
-            BuildStorefrontBay("E4_Manneq",  1f, 42f, 14.0f, false, 0.00f, matSignVelvet, false);
-            BuildStorefrontBay("E5_Books",   1f, 55f, 9.8f, false, 0.00f, matSignBooks,   true);
-            BuildStorefrontBay("E6_Closed",  1f, 66f, 10.5f, true,  0.00f, matSignRecords, false);
+            // East Wing Storefronts (Z = 6..72) — E4 is WIDE OPEN walkable boutique!
+            BuildStorefrontBay("E1_Optica",  1f, 11f, 9.5f, 0, matSignOptica,  matShopMint);
+            BuildStorefrontBay("E2_Arcade",  1f, 21f, 9.5f, 1, matSignArcade,  matShopRose);
+            BuildStorefrontBay("E3_Shoes",   1f, 30f, 8.2f, 1, matSignShoes,   matShopCream);
+            BuildStorefrontBay("E4_Manneq",  1f, 42f, 14.0f, 2, matSignVelvet, matShopRose);   // WALKABLE #3: Mannequin Circle Boutique!
+            BuildStorefrontBay("E5_Books",   1f, 55f, 9.8f, 0, matSignBooks,   matShopCream);
+            BuildStorefrontBay("E6_Closed",  1f, 66f, 10.5f, 1, matSignRecords, matShopMint);
 
-            // Upper mezzanine shutters (2nd floor empty shops visible over glass railing!)
-            for (int uz = 12; uz <= 72; uz += 12)
+            // --- Rich Shop Interiors (Visible through every window + Walkable inside W3, W4, E4!) ---
+            // W1 Velvet Boutique window display
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_CoatRack_V2.fbx", "W1_CoatRack1", new Vector3(-13.4f, 0.01f, 9.2f), 90f, 1.0f, null, false);
+            U.SpawnProp(props, "Prop_Mannequin_01_TripodArms", "W1_Manneq", new Vector3(-11.8f, 0.01f, 12.2f), 108f);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_ReceptionDesk_Compact_V2.fbx", "W1_Counter", new Vector3(-13.8f, 0.01f, 13.0f), 90f, 0.9f, null, false);
+            // W2 Records partially open shutter (visible racks inside gap!)
+            StockShelf("W2_RecShelf1", new Vector3(-13.6f, 0.01f, 19.2f), 90f, 3);
+            StockShelf("W2_RecShelf2", new Vector3(-13.6f, 0.01f, 22.8f), 90f, 3);
+            // W3 Luna Books (WALKABLE!)
+            StockShelf("W3_BookShelf_A", new Vector3(-13.9f, 0.01f, 27.6f), 90f, 3);
+            StockShelf("W3_BookShelf_B", new Vector3(-13.9f, 0.01f, 32.4f), 90f, 3);
+            StockShelf("W3_BookShelf_C", new Vector3(-12.2f, 0.01f, 32.8f), 0f, 3);
+            var w3Desk = U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_ReceptionDesk_Compact_V2.fbx", "W3_Checkout", new Vector3(-13.3f, 0.01f, 29.8f), 90f, 0.85f, null, true);
+            if (w3Desk != null)
             {
-                U.CreateTiledBox($"UpperShutter_W_{uz}", props, new Vector3(-14.95f, 7.1f, uz), new Vector3(0.14f, 3.6f, 8.8f), matShutter, 0.7f, false, false);
-                U.CreateTiledBox($"UpperShutter_E_{uz}", props, new Vector3( 14.95f, 7.1f, uz), new Vector3(0.14f, 3.6f, 8.8f), matShutter, 0.7f, false, false);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_DeskLamp_V2.fbx", "W3_Lamp", new Vector3(-13.1f, 0.88f, 29.5f), 40f, 1.0f, null, false);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_PaperStack_V2.fbx", "W3_Papers", new Vector3(-13.2f, 0.88f, 30.2f), 12f, 1.0f, null, false);
             }
-
-            // Iconic Shop Interiors: W4 (12 Desks Facing Back Wall) & E4 (8 Mannequins + Floating Chair)
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_WallClock_V2.fbx", "W3_Clock", new Vector3(-14.84f, 2.85f, 30.0f), 90f, 1.2f, null, false);
+            // W4 Open 24H (WALKABLE iconic surreal room: 8 desks facing back wall!)
             for (int r = 0; r < 2; r++)
                 for (int c = 0; c < 4; c++)
-                    U.SpawnProp(props, "Prop_OfficeDesk_OakWhite", $"BackWallDesk_{r}_{c}", new Vector3(-13.8f + r * 1.85f, 0f, 37.2f + c * 3.1f), -90f);
-
-            U.CreateBox("ShopE_Neon", props, new Vector3(10.35f, 3.55f, 42f), new Vector3(0.08f, 0.12f, 10f), matNeonCyan, false, false);
-            Vector3 ringCenter = new Vector3(12.9f, 0f, 42f);
+                    U.SpawnProp(props, "Prop_OfficeDesk_OakWhite", $"BackWallDesk_{r}_{c}", new Vector3(-13.9f + r * 1.9f, 0.01f, 37.2f + c * 3.1f), -90f);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_WaterCooler_V2.fbx", "W4_Cooler", new Vector3(-11.4f, 0.01f, 36.2f), 180f, 1.0f, null, true);
+            // W6 Dream Video showcase
+            StockShelf("W6_VhsShelf1", new Vector3(-13.8f, 0.01f, 63.2f), 90f, 3);
+            StockShelf("W6_VhsShelf2", new Vector3(-13.8f, 0.01f, 66.2f), 90f, 3);
+            StockShelf("W6_VhsShelf3", new Vector3(-13.8f, 0.01f, 69.2f), 90f, 3);
+            U.SpawnProp(props, "Prop_Mannequin_03_ArmlessSquareBase", "WindowMannequin_W6", new Vector3(-11.9f, 0.01f, 64.6f), 85f);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_ReceptionDesk_Compact_V2.fbx", "W6_Counter", new Vector3(-12.2f, 0.01f, 68.2f), 90f, 0.9f, null, false);
+            // E1 Optica 94 window display
+            StockShelf("E1_OptShelf1", new Vector3(13.8f, 0.01f, 9.0f), -90f, 3);
+            StockShelf("E1_OptShelf2", new Vector3(13.8f, 0.01f, 13.0f), -90f, 3);
+            U.SpawnProp(props, "Prop_Mannequin_02_HeadArmsPedestal", "WindowMannequin_E1", new Vector3(12.0f, 0.01f, 10.6f), -95f);
+            // E4 Velvet Co Boutique (WALKABLE iconic mannequin circle + floating chair!)
+            U.CreateBox("ShopE_Neon", props, new Vector3(10.35f, 3.44f, 42f), new Vector3(0.06f, 0.10f, 11f), matNeonCyan, false, false);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_CoatRack_V2.fbx", "E4_Rack1", new Vector3(14.0f, 0.01f, 36.8f), -90f, 1.0f, null, true);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_CoatRack_V2.fbx", "E4_Rack2", new Vector3(14.0f, 0.01f, 47.2f), -90f, 1.0f, null, true);
+            Vector3 ringCenter = new Vector3(12.9f, 0.01f, 42f);
             for (int m = 0; m < 8; m++)
             {
                 float a = (m / 8f) * Mathf.PI * 2f;
-                Vector3 mp = ringCenter + new Vector3(Mathf.Cos(a) * 1.85f, 0f, Mathf.Sin(a) * 1.85f);
+                Vector3 mp = ringCenter + new Vector3(Mathf.Cos(a) * 1.80f, 0f, Mathf.Sin(a) * 1.80f);
                 float faceIn = Mathf.Atan2(ringCenter.x - mp.x, ringCenter.z - mp.z) * Mathf.Rad2Deg;
                 string pf = (m % 3 == 0) ? "Prop_Mannequin_01_TripodArms" : (m % 3 == 1 ? "Prop_Mannequin_02_HeadArmsPedestal" : "Prop_Mannequin_03_ArmlessSquareBase");
                 U.SpawnProp(props, pf, $"MallMannequin_{m}", mp, faceIn);
             }
             U.SpawnProp(props, "Prop_OfficeChair", "FloatingMallChair", ringCenter + Vector3.up * 2.55f, 35f, new Vector3(14f, 35f, 172f));
+            // E5 East Books display
+            StockShelf("E5_BookShelf1", new Vector3(13.8f, 0.01f, 52.8f), -90f, 3);
+            StockShelf("E5_BookShelf2", new Vector3(13.8f, 0.01f, 57.2f), -90f, 3);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_LoungeSofa_V2.fbx", "E5_ReadingSofa", new Vector3(12.1f, 0.01f, 55.0f), -90f, 0.9f, null, false);
 
-            // Lone eerie mannequin standing in empty E1 Optica window & W6 Video window
-            U.SpawnProp(props, "Prop_Mannequin_02_HeadArmsPedestal", "WindowMannequin_E1", new Vector3(11.9f, 0.76f, 9.4f), -95f);
-            U.SpawnProp(props, "Prop_Mannequin_03_ArmlessSquareBase", "WindowMannequin_W6", new Vector3(-11.9f, 0.76f, 64.4f), 85f);
+            // Upper mezzanine 2nd-story dressed shopfronts (rolling shutters + framed upper signs + potted plants!)
+            Material[] upperSigns = { matSignVelvet, matSignOptica, matSignBooks, matSignArcade, matSignVideo, matSignRecords };
+            for (int ui = 0; ui < 6; ui++)
+            {
+                float uz = 14f + ui * 14f;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    string sfx = side < 0f ? "W" : "E";
+                    U.CreateTiledBox($"UpperShutter_{sfx}_{uz:F0}", props, new Vector3(side * 14.90f, 6.85f, uz), new Vector3(0.14f, 3.6f, 8.8f), (ui % 2 == 0) ? matShutter : matGlass, 0.7f, false, false);
+                    U.CreateBox($"UpperFascia_{sfx}_{uz:F0}", props, new Vector3(side * 14.82f, 8.95f, uz), new Vector3(0.20f, 0.85f, 9.2f), matTealTrim, false, false);
+                    U.CreateDecalQuad($"UpperSign_{sfx}_{uz:F0}", props, new Vector3(side * 14.68f, 8.95f, uz), Quaternion.Euler(0f, side < 0 ? -90f : 90f, 0f), new Vector2(3.4f, 0.65f), upperSigns[(ui + (side > 0 ? 2 : 0)) % upperSigns.Length]);
+                    U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_PottedPlant_V2.fbx", $"UpperPlant_{sfx}_{uz:F0}", new Vector3(side * 8.4f, 4.98f, uz), uz * 13f, 1.15f, null, false);
+                }
+            }
 
-            // --- MALL DIRECTORY & MAP BOARD NEAR ENTRY (Z = 8.6, West of centerline, >= 4.5m clear pass!) ---
+            // --- SLEEK MALL DIRECTORY TOTEM (Z = 8.4, clean brushed steel & brass frame!) ---
             var dirKiosk = new GameObject("MallDirectoryBoard").transform;
             dirKiosk.SetParent(props, false);
-            dirKiosk.localPosition = new Vector3(-3.0f, 0f, 8.6f);
-            dirKiosk.localRotation = Quaternion.Euler(0f, 22f, 0f);
-            U.CreateTiledBox("DirBase", dirKiosk, new Vector3(0f, 0.42f, 0f), new Vector3(1.55f, 0.84f, 0.36f), matTealTrim, 0.8f, true, true);
-            U.CreateBox("DirFrame", dirKiosk, new Vector3(0f, 1.62f, 0f), new Vector3(1.62f, 1.62f, 0.18f), matSteel, true, true);
-            U.CreateDecalQuad("DirMapFront", dirKiosk, new Vector3(0f, 1.62f, -0.10f), Quaternion.identity, new Vector2(1.44f, 1.44f), matDirMap);
-            U.CreateDecalQuad("DirMapBack",  dirKiosk, new Vector3(0f, 1.62f,  0.10f), Quaternion.Euler(0f, 180f, 0f), new Vector2(1.44f, 1.44f), matDirMap);
+            dirKiosk.localPosition = new Vector3(-3.3f, 0f, 8.4f);
+            dirKiosk.localRotation = Quaternion.Euler(0f, 18f, 0f);
+            U.CreateTiledBox("DirPlinth", dirKiosk, new Vector3(0f, 0.14f, 0f), new Vector3(1.52f, 0.28f, 0.42f), matLobbyMarble, 0.7f, true, true);
+            U.CreateTiledBox("DirStem", dirKiosk, new Vector3(0f, 0.56f, 0f), new Vector3(1.24f, 0.58f, 0.20f), matSteel, 0.8f, true, true);
+            U.CreateBox("DirBezel", dirKiosk, new Vector3(0f, 1.62f, 0f), new Vector3(1.58f, 1.58f, 0.16f), matBrassTrim, true, true);
+            U.CreateBox("DirFrame", dirKiosk, new Vector3(0f, 1.62f, 0f), new Vector3(1.50f, 1.50f, 0.18f), matDarkRecess, false, true);
+            U.CreateDecalQuad("DirMapFront", dirKiosk, new Vector3(0f, 1.62f, -0.10f), Quaternion.identity, new Vector2(1.40f, 1.40f), matDirMap);
+            U.CreateDecalQuad("DirMapBack",  dirKiosk, new Vector3(0f, 1.62f,  0.10f), Quaternion.Euler(0f, 180f, 0f), new Vector2(1.40f, 1.40f), matDirMap);
 
-            // --- TWIN DEAD ESCALATORS (Z=14..24) WITH CLEAN STRUCTURAL LANDING DECKS (NO FLOATING CUBES!) ---
-            U.CreateDeadEscalator("DeadEscalator_ToNowhere_W", props, new Vector3(-4.4f, 0f, 14f), 0f, 1.55f, 9.6f, 4.85f, matSteel, matDarkRecess, matGlass);
-            U.CreateDeadEscalator("DeadEscalator_ToNowhere_E", props, new Vector3( 4.4f, 0f, 24f), 180f, 1.55f, 9.6f, 4.85f, matSteel, matDarkRecess, matGlass);
-            // Clean architectural skybridge/landing bridge connecting to West & East mezzanines + sealed plaster bulkhead!
-            U.CreateTiledBox("EscLanding_W", walls, new Vector3(-5.8f, 4.80f, 24.4f), new Vector3(4.2f, 0.36f, 2.2f), matPeachWall, 0.4f, true, true);
-            U.CreateTiledBox("EscSealWall_W", walls, new Vector3(-4.4f, 6.20f, 23.6f), new Vector3(2.4f, 2.60f, 0.36f), matPeachWall, 0.4f, true, true);
-            U.CreateBox("EscTrim_W", props, new Vector3(-4.4f, 4.82f, 23.4f), new Vector3(2.5f, 0.20f, 0.14f), matTealTrim, false, false);
-            U.CreateTiledBox("EscLanding_E", walls, new Vector3( 5.8f, 4.80f, 13.6f), new Vector3(4.2f, 0.36f, 2.2f), matPeachWall, 0.4f, true, true);
-            U.CreateTiledBox("EscSealWall_E", walls, new Vector3( 4.4f, 6.20f, 14.4f), new Vector3(2.4f, 2.60f, 0.36f), matPeachWall, 0.4f, true, true);
-            U.CreateBox("EscTrim_E", props, new Vector3( 4.4f, 4.82f, 14.6f), new Vector3(2.5f, 0.20f, 0.14f), matTealTrim, false, false);
+            // --- STRUCTURALLY REAL MALL ESCALATORS CONNECTED TO COLUMNED MEZZANINE BRIDGES (NO FLOATING SLABS!) ---
+            U.CreateDeadEscalator("Escalator_Mezz_W", props, new Vector3(-5.6f, 0f, 14.0f), 0f, 1.50f, 9.6f, 4.82f, matSteel, matDarkRecess, matGlass);
+            U.CreateDeadEscalator("Escalator_Mezz_E", props, new Vector3( 5.6f, 0f, 23.6f), 180f, 1.50f, 9.6f, 4.82f, matSteel, matDarkRecess, matGlass);
+            // West solid mezzanine landing bridge spanning X = -7.8 .. -4.4 (flush into Mezzanine_W!), supported by 2 grounded columns!
+            U.CreateTiledBox("EscLandingBridge_W", walls, new Vector3(-6.1f, 4.80f, 24.8f), new Vector3(3.6f, 0.36f, 2.6f), matPeachWall, 0.45f, true, true);
+            U.CreateBox("EscLandingTrim_W", props, new Vector3(-6.1f, 4.80f, 26.12f), new Vector3(3.68f, 0.42f, 0.08f), matTealTrim, false, false);
+            U.CreateBox("EscLandingGlassN_W", props, new Vector3(-6.1f, 5.45f, 26.05f), new Vector3(3.5f, 1.0f, 0.06f), matGlass, false, false);
+            U.CreateBox("EscLandingRailN_W", props, new Vector3(-6.1f, 5.96f, 26.05f), new Vector3(3.6f, 0.08f, 0.12f), matBrassTrim, false, false);
+            U.CreateBox("EscLandingGlassE_W", props, new Vector3(-4.35f, 5.45f, 24.8f), new Vector3(0.06f, 1.0f, 2.5f), matGlass, false, false);
+            U.CreateBox("EscLandingRailE_W", props, new Vector3(-4.35f, 5.96f, 24.8f), new Vector3(0.12f, 0.08f, 2.6f), matBrassTrim, false, false);
+            U.CreateTiledBox("EscCol_W1", walls, new Vector3(-4.55f, 2.38f, 25.8f), new Vector3(0.42f, 4.76f, 0.42f), matWhiteBeam, 0.5f, true, true);
+            U.CreateTiledBox("EscCol_W2", walls, new Vector3(-4.55f, 2.38f, 23.8f), new Vector3(0.42f, 4.76f, 0.42f), matWhiteBeam, 0.5f, true, true);
+            U.CreateBox("EscColBase_W1", props, new Vector3(-4.55f, 0.12f, 25.8f), new Vector3(0.54f, 0.24f, 0.54f), matTerrazzoTrim, false, false);
+            U.CreateBox("EscColBase_W2", props, new Vector3(-4.55f, 0.12f, 23.8f), new Vector3(0.54f, 0.24f, 0.54f), matTerrazzoTrim, false, false);
 
-            // --- PROMENADE STREET FURNITURE: BENCHES, PLANTERS, POTTED PLANTS, TRASH BINS & WET FLOOR SIGNS ---
+            // East solid mezzanine landing bridge spanning X = +4.4 .. +7.8 (flush into Mezzanine_E!), supported by 2 grounded columns!
+            U.CreateTiledBox("EscLandingBridge_E", walls, new Vector3(6.1f, 4.80f, 12.8f), new Vector3(3.6f, 0.36f, 2.6f), matPeachWall, 0.45f, true, true);
+            U.CreateBox("EscLandingTrim_E", props, new Vector3(6.1f, 4.80f, 11.48f), new Vector3(3.68f, 0.42f, 0.08f), matTealTrim, false, false);
+            U.CreateBox("EscLandingGlassS_E", props, new Vector3(6.1f, 5.45f, 11.55f), new Vector3(3.5f, 1.0f, 0.06f), matGlass, false, false);
+            U.CreateBox("EscLandingRailS_E", props, new Vector3(6.1f, 5.96f, 11.55f), new Vector3(3.6f, 0.08f, 0.12f), matBrassTrim, false, false);
+            U.CreateBox("EscLandingGlassW_E", props, new Vector3(4.35f, 5.45f, 12.8f), new Vector3(0.06f, 1.0f, 2.5f), matGlass, false, false);
+            U.CreateBox("EscLandingRailW_E", props, new Vector3(4.35f, 5.96f, 12.8f), new Vector3(0.12f, 0.08f, 2.6f), matBrassTrim, false, false);
+            U.CreateTiledBox("EscCol_E1", walls, new Vector3(4.55f, 2.38f, 11.8f), new Vector3(0.42f, 4.76f, 0.42f), matWhiteBeam, 0.5f, true, true);
+            U.CreateTiledBox("EscCol_E2", walls, new Vector3(4.55f, 2.38f, 13.8f), new Vector3(0.42f, 4.76f, 0.42f), matWhiteBeam, 0.5f, true, true);
+            U.CreateBox("EscColBase_E1", props, new Vector3(4.55f, 0.12f, 11.8f), new Vector3(0.54f, 0.24f, 0.54f), matTerrazzoTrim, false, false);
+            U.CreateBox("EscColBase_E2", props, new Vector3(4.55f, 0.12f, 13.8f), new Vector3(0.54f, 0.24f, 0.54f), matTerrazzoTrim, false, false);
+
+            // --- PROMENADE SEATING, PLANTERS, POTTED PLANTS, TRASH BINS & WET FLOOR SIGNS ---
             foreach (float fz in new[] { 10f, 28f, 48f, 68f })
             {
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_LoungeBench_V2.fbx", $"MallBench_W_{fz:F0}", new Vector3(-6.4f, 0f, fz),  90f, 1.0f, matBenchWood, true);
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_LoungeBench_V2.fbx", $"MallBench_E_{fz:F0}", new Vector3( 6.4f, 0f, fz), -90f, 1.0f, matBenchWood, true);
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", $"MallBin_W_{fz:F0}", new Vector3(-6.4f, 0f, fz + 1.55f), 0f, 1.05f, matSteel, true);
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", $"MallBin_E_{fz:F0}", new Vector3( 6.4f, 0f, fz - 1.55f), 180f, 1.05f, matSteel, true);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_LoungeBench_V2.fbx", $"MallBench_W_{fz:F0}", new Vector3(-6.7f, 0f, fz),  90f, 1.0f, matBenchWood, true);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_LoungeBench_V2.fbx", $"MallBench_E_{fz:F0}", new Vector3( 6.7f, 0f, fz), -90f, 1.0f, matBenchWood, true);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", $"MallBin_W_{fz:F0}", new Vector3(-6.7f, 0f, fz + 1.65f), 0f, 1.05f, matSteel, true);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", $"MallBin_E_{fz:F0}", new Vector3( 6.7f, 0f, fz - 1.65f), 180f, 1.05f, matSteel, true);
             }
             foreach (float pz in new[] { 17f, 38f, 58f, 76f })
             {
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PlanterBox_V2.fbx", $"MallPlanter_W_{pz:F0}", new Vector3(-6.6f, 0f, pz), 90f, 1.0f, null, true);
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PlanterBox_V2.fbx", $"MallPlanter_E_{pz:F0}", new Vector3( 6.6f, 0f, pz), -90f, 1.0f, null, true);
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_PottedPlant_V2.fbx", $"MallPlant_W_{pz:F0}", new Vector3(-7.1f, 0f, pz + 1.4f), pz * 17f, 1.15f, null, false);
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_PottedPlant_V2.fbx", $"MallPlant_E_{pz:F0}", new Vector3( 7.1f, 0f, pz - 1.4f), pz * 23f, 1.15f, null, false);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PlanterBox_V2.fbx", $"MallPlanter_W_{pz:F0}", new Vector3(-6.9f, 0f, pz), 90f, 1.0f, null, true);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PlanterBox_V2.fbx", $"MallPlanter_E_{pz:F0}", new Vector3( 6.9f, 0f, pz), -90f, 1.0f, null, true);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_PottedPlant_V2.fbx", $"MallPlant_W_{pz:F0}", new Vector3(-7.4f, 0f, pz + 1.4f), pz * 17f, 1.15f, null, false);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_PottedPlant_V2.fbx", $"MallPlant_E_{pz:F0}", new Vector3( 7.4f, 0f, pz - 1.4f), pz * 23f, 1.15f, null, false);
             }
-            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_WetFloorSign_V2.fbx", "MallWetSign_1", new Vector3(-2.4f, 0f, 52.5f), 32f, 1.1f, null, false);
-            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_WetFloorSign_V2.fbx", "MallWetSign_2", new Vector3( 3.1f, 0f, 91.5f), -44f, 1.1f, null, false);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_WetFloorSign_V2.fbx", "MallWetSign_1", new Vector3(-2.6f, 0f, 52.5f), 32f, 1.1f, null, false);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_WetFloorSign_V2.fbx", "MallWetSign_2", new Vector3( 3.1f, 0f, 92.5f), -44f, 1.1f, null, false);
 
-            // --- DRY FOUNTAIN OVERFLOWING WITH STACKED OFFICE CHAIRS (Z=60, Upgraded Multi-Tier Basin!) ---
-            U.CreateCylinder("DryFountain_OuterRim", props, new Vector3(0f, 0.44f, 60f), 3.65f, 0.88f, matTealTrim, true, true);
-            U.CreateCylinder("DryFountain_CurbCap",  props, new Vector3(0f, 0.90f, 60f), 3.74f, 0.08f, matTerrazzoTrim, false, false);
-            U.CreateCylinder("DryFountain_InnerBasin", props, new Vector3(0f, 0.48f, 60f), 3.12f, 0.82f, matTerrazzo, false, false);
-            U.CreateCylinder("DryFountain_CenterSpire", props, new Vector3(0f, 1.05f, 60f), 0.55f, 1.25f, matTealTrim, false, true);
-            for (int ch = 0; ch < 9; ch++)
+            // --- MULTI-TIER DRY PLAZA FOUNTAIN (Z=60, stepped curb + brass lip + stacked chairs!) ---
+            U.CreateCylinder("DryFountain_StepBase", props, new Vector3(0f, 0.14f, 60f), 4.05f, 0.28f, matTerrazzoTrim, true, true);
+            U.CreateCylinder("DryFountain_OuterRim", props, new Vector3(0f, 0.50f, 60f), 3.60f, 0.68f, matTealTrim, true, true);
+            U.CreateCylinder("DryFountain_CurbCap",  props, new Vector3(0f, 0.88f, 60f), 3.70f, 0.08f, matTerrazzo, false, false);
+            U.CreateCylinder("DryFountain_SpirePed", props, new Vector3(0f, 1.15f, 60f), 0.68f, 0.62f, matTealTrim, false, true);
+            U.CreateCylinder("DryFountain_SpireBowl", props, new Vector3(0f, 1.50f, 60f), 1.48f, 0.14f, matBrassTrim, false, true);
+            U.CreateCylinder("DryFountain_SpireTop", props, new Vector3(0f, 1.98f, 60f), 0.36f, 0.84f, matBrassTrim, false, true);
+            // 5 upright chairs resting cleanly ON top of CurbCap (Y=0.92m — zero sinking!)
+            for (int ch = 0; ch < 5; ch++)
             {
-                float a = ch * 1.15f;
-                float r = (ch < 5) ? 1.65f : 0.75f;
-                float y = (ch < 5) ? 0.90f : 1.72f + (ch - 5) * 0.24f;
-                U.SpawnProp(props, "Prop_OfficeChair", $"FountainChair_{ch}",
-                    new Vector3(Mathf.Cos(a) * r, y, 60f + Mathf.Sin(a) * r), a * 57f, new Vector3(ch * 21f, a * 57f, ch * 33f));
+                float a = (ch / 5f) * Mathf.PI * 2f + 0.3f;
+                U.SpawnProp(props, "Prop_OfficeChair", $"FountainChair_Base_{ch}",
+                    new Vector3(Mathf.Cos(a) * 2.35f, 0.92f, 60f + Mathf.Sin(a) * 2.35f), a * Mathf.Rad2Deg + 180f);
+            }
+            // 3 chairs resting cleanly ON the brass SpireBowl (Y=1.57m), leaning inward against SpireTop (zero floating!)
+            for (int ch = 0; ch < 3; ch++)
+            {
+                float a = (ch / 3f) * Mathf.PI * 2f + 0.8f;
+                float deg = -a * Mathf.Rad2Deg + 90f;
+                U.SpawnProp(props, "Prop_OfficeChair", $"FountainChair_Top_{ch}",
+                    new Vector3(Mathf.Cos(a) * 0.92f, 1.57f, 60f + Mathf.Sin(a) * 0.92f), 0f, new Vector3(8f, deg, 0f));
             }
 
-            // --- 2 ABANDONED PROMENADE KIOSKS HOLDING THE 2 BREAKER SWITCHES (EXACT Patch #6 UNCHANGED!) ---
+            // --- 2 REAL ARCHITECTURAL 90s ISLAND KIOSKS HOLDING THE 2 BREAKER SWITCHES (EXACT Patch #6!) ---
             int hi = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh;
             int md = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium;
             var allSwitches = new List<LightSwitch>();
 
-            // Kiosk #1 (West, Z=32): solid switch wall at X=-5.40 (East face = -5.26 -> switch facing +X East!)
-            U.CreateTiledBox("Wall_Kiosk1_Pillar", walls, new Vector3(-5.40f, 1.6f, 32f), new Vector3(0.28f, 3.2f, 2.2f), matTealTrim, 0.6f, true, true);
-            U.CreateTiledBox("Kiosk1_CounterBack", props, new Vector3(-6.35f, 0.52f, 32f), new Vector3(1.65f, 1.04f, 2.6f), matWhiteBeam, 0.6f, true, true);
-            U.CreateBox("Kiosk1_GlassCase_Glass", props, new Vector3(-6.35f, 1.24f, 32f), new Vector3(1.55f, 0.42f, 2.5f), matGlass, false, false);
-            U.CreateBox("Kiosk1_Canopy", props, new Vector3(-6.10f, 3.22f, 32f), new Vector3(2.20f, 0.16f, 2.8f), matTealTrim, false, true);
-            U.CreateBox("Kiosk1_NeonRing", props, new Vector3(-5.40f, 3.32f, 32f), new Vector3(0.36f, 0.10f, 2.4f), matNeonPink, false, false);
-            allSwitches.Add(U.BuildWallSwitchZone(zonesRoot, switchesRoot, "West Kiosk Breaker",
-                new Vector3(-5.26f, 1.25f, 32f), Vector3.right, null, null,
-                new Vector3(-3.8f, 4.2f, 32f), new Color(1.0f, 0.86f, 0.90f), 22f, 20f, md, 146f, 80f));
-
-            // Kiosk #2 (East, Z=74): solid switch wall at X=+5.40 (West face = +5.26 -> switch facing -X West!)
-            U.CreateTiledBox("Wall_Kiosk2_Pillar", walls, new Vector3(5.40f, 1.6f, 74f), new Vector3(0.28f, 3.2f, 2.2f), matTealTrim, 0.6f, true, true);
-            U.CreateTiledBox("Kiosk2_CounterBack", props, new Vector3(6.35f, 0.52f, 74f), new Vector3(1.65f, 1.04f, 2.6f), matWhiteBeam, 0.6f, true, true);
-            U.CreateBox("Kiosk2_GlassCase_Glass", props, new Vector3(6.35f, 1.24f, 74f), new Vector3(1.55f, 0.42f, 2.5f), matGlass, false, false);
-            U.CreateBox("Kiosk2_Canopy", props, new Vector3(6.10f, 3.22f, 74f), new Vector3(2.20f, 0.16f, 2.8f), matTealTrim, false, true);
-            U.CreateBox("Kiosk2_NeonRing", props, new Vector3(5.40f, 3.32f, 74f), new Vector3(0.36f, 0.10f, 2.4f), matNeonCyan, false, false);
-            allSwitches.Add(U.BuildWallSwitchZone(zonesRoot, switchesRoot, "Plaza Breaker",
-                new Vector3(5.26f, 1.25f, 74f), Vector3.left, null, null,
-                new Vector3(3.8f, 4.2f, 74f), new Color(0.84f, 0.96f, 0.98f), 22f, 20f, md, 146f, 80f));
-
-            // =================================================================
-            // FOOD COURT AREA (Z = 78..96, flanking West & East sides, clear central walk!)
-            // =================================================================
-            // Closed food court stalls along outer walls (X = ±13.6) with counters & half-lit menu boards
-            BuildStorefrontBay("FC_Burger", -1f, 85f, 9.0f, true, 0.25f, matSignBurger, false);
-            BuildStorefrontBay("FC_Noodle",  1f, 85f, 9.0f, true, 0.00f, matSignNoodle, false);
-            BuildStorefrontBay("FC_Slush",  -1f, 94f, 8.0f, true, 0.00f, matSignSlush,  false);
-            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PantryCounter_V2.fbx", "FoodCounter_W", new Vector3(-9.8f, 0f, 85f),  90f, 1.0f, null, true);
-            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PantryCounter_V2.fbx", "FoodCounter_E", new Vector3( 9.8f, 0f, 85f), -90f, 1.0f, null, true);
-
-            // Food court dining tables & chairs (organic groupings on West X=-6.4 & East X=+6.4!)
-            foreach (var tp in new[] { new Vector2(-6.4f, 83f), new Vector2(-6.2f, 89f), new Vector2(6.4f, 83f), new Vector2(6.2f, 89f), new Vector2(6.8f, 94.5f) })
+            void BuildRealIslandKiosk(string kName, float centerX, float centerZ, float faceSign, Material signMat, Material neonMat, string swName, Color swLightCol)
             {
-                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_CoffeeTable_V2.fbx", $"FoodTable_{tp.x:F0}_{tp.y:F0}", new Vector3(tp.x, 0f, tp.y), tp.y * 7f, 1.45f, null, true);
-                U.SpawnProp(props, "Prop_OfficeChair", $"FoodChairA_{tp.x:F0}_{tp.y:F0}", new Vector3(tp.x - 1.15f, 0f, tp.y + 0.1f),  82f);
-                U.SpawnProp(props, "Prop_OfficeChair", $"FoodChairB_{tp.x:F0}_{tp.y:F0}", new Vector3(tp.x + 1.15f, 0f, tp.y - 0.1f), -94f);
+                // faceSign: +1 means breaker utility column faces East (+X); -1 faces West (-X)
+                var kr = new GameObject(kName).transform;
+                kr.SetParent(props, false);
+                kr.localPosition = new Vector3(centerX, 0f, centerZ);
+
+                const float kW = 2.2f, kL = 4.0f, hCan = 3.05f;
+                // Wrap-around dark marble plinth + warm wood counter + glass vitrine cases on North/South/Outer sides
+                U.CreateTiledBox("BasePlinth", kr, new Vector3(0f, 0.08f, 0f), new Vector3(kW + 0.08f, 0.16f, kL + 0.08f), matLobbyMarble, 0.7f, true, true);
+                U.CreateTiledBox("Counter_N", kr, new Vector3(0f, 0.54f, kL * 0.5f - 0.32f), new Vector3(kW, 0.90f, 0.64f), matBenchWood, 0.65f, true, true);
+                U.CreateTiledBox("Counter_S", kr, new Vector3(0f, 0.54f, -kL * 0.5f + 0.32f), new Vector3(kW, 0.90f, 0.64f), matBenchWood, 0.65f, true, true);
+                U.CreateTiledBox("Counter_Back", kr, new Vector3(-faceSign * (kW * 0.5f - 0.32f), 0.54f, 0f), new Vector3(0.64f, 0.90f, kL - 1.28f), matBenchWood, 0.65f, true, true);
+                // Countertop terrazzo slabs
+                U.CreateTiledBox("Top_N", kr, new Vector3(0f, 1.01f, kL * 0.5f - 0.32f), new Vector3(kW + 0.06f, 0.06f, 0.68f), matTerrazzo, 0.7f, false, true);
+                U.CreateTiledBox("Top_S", kr, new Vector3(0f, 1.01f, -kL * 0.5f + 0.32f), new Vector3(kW + 0.06f, 0.06f, 0.68f), matTerrazzo, 0.7f, false, true);
+                U.CreateTiledBox("Top_Back", kr, new Vector3(-faceSign * (kW * 0.5f - 0.32f), 1.01f, 0f), new Vector3(0.68f, 0.06f, kL - 1.24f), matTerrazzo, 0.7f, false, true);
+                // Display glass vitrines sitting neatly on counters (castShadows = false!)
+                U.CreateBox("Vitrine_N_Glass", kr, new Vector3(0f, 1.32f, kL * 0.5f - 0.32f), new Vector3(kW - 0.24f, 0.56f, 0.56f), matGlass, false, false);
+                U.CreateBox("Vitrine_S_Glass", kr, new Vector3(0f, 1.32f, -kL * 0.5f + 0.32f), new Vector3(kW - 0.24f, 0.56f, 0.56f), matGlass, false, false);
+                U.CreateBox("VitrineCap_N", kr, new Vector3(0f, 1.61f, kL * 0.5f - 0.32f), new Vector3(kW - 0.20f, 0.04f, 0.60f), matBrassTrim, false, false);
+                U.CreateBox("VitrineCap_S", kr, new Vector3(0f, 1.61f, -kL * 0.5f + 0.32f), new Vector3(kW - 0.20f, 0.04f, 0.60f), matBrassTrim, false, false);
+                // Props inside kiosk: desk lamp, register monitor, paper stack, small key/jewelry boxes
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PC_Monitor_V2.fbx",
+                    $"{kName}_PosMonitor", new Vector3(centerX - faceSign * 0.78f, 1.04f, centerZ + 0.5f), faceSign > 0 ? 90f : -90f, 0.85f, null, false);
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_DeskLamp_V2.fbx", $"{kName}_Lamp", new Vector3(centerX - faceSign * 0.76f, 1.04f, centerZ - 0.6f), 0f, 0.95f, null, false);
+                U.CreateBox("DisplayTray_N", kr, new Vector3(0f, 1.09f, kL * 0.5f - 0.32f), new Vector3(0.8f, 0.08f, 0.34f), matLobbyMarble, false, false);
+                U.CreateBox("DisplayTray_S", kr, new Vector3(0f, 1.09f, -kL * 0.5f + 0.32f), new Vector3(0.8f, 0.08f, 0.34f), matStockC, false, false);
+
+                // 4 sturdy corner brass-collared canopy columns supporting a cohesive layered canopy roof!
+                foreach (float sx in new[] { -1f, 1f })
+                    foreach (float sz in new[] { -1f, 1f })
+                    {
+                        float px = sx * (kW * 0.5f - 0.14f);
+                        float pz = sz * (kL * 0.5f - 0.14f);
+                        U.CreateBox($"CanopyCol_{sx}_{sz}", kr, new Vector3(px, hCan * 0.5f, pz), new Vector3(0.14f, hCan, 0.14f), matSteel, true, true);
+                        U.CreateBox($"ColRing_{sx}_{sz}", kr, new Vector3(px, hCan - 0.14f, pz), new Vector3(0.20f, 0.08f, 0.20f), matBrassTrim, false, false);
+                    }
+                U.CreateTiledBox("CanopyDeck", kr, new Vector3(0f, hCan + 0.12f, 0f), new Vector3(kW + 0.44f, 0.24f, kL + 0.44f), matTealTrim, 0.55f, true, true);
+                U.CreateBox("CanopyBrassBand", kr, new Vector3(0f, hCan + 0.02f, 0f), new Vector3(kW + 0.50f, 0.06f, kL + 0.50f), matBrassTrim, false, false);
+                U.CreateBox("CanopyNeonBand", kr, new Vector3(0f, hCan + 0.25f, 0f), new Vector3(kW + 0.48f, 0.06f, kL + 0.48f), neonMat, false, false);
+                U.CreateBox("CanopySoffitLight", kr, new Vector3(0f, hCan - 0.01f, 0f), new Vector3(kW - 0.5f, 0.04f, kL - 0.8f), matFluorOn, false, false);
+
+                // Backlit kiosk sign facing promenade center
+                float signX = faceSign * (kW * 0.5f + 0.25f);
+                U.CreateBox("KioskSignBox", kr, new Vector3(signX, hCan + 0.52f, 0f), new Vector3(0.16f, 0.56f, 2.55f), matDarkRecess, false, false);
+                U.CreateDecalQuad("KioskSignFace", kr, new Vector3(signX + faceSign * 0.09f, hCan + 0.52f, 0f),
+                    Quaternion.Euler(0f, faceSign > 0f ? -90f : 90f, 0f), new Vector2(2.42f, 0.48f), signMat);
+
+                // Solid structural utility breaker column (clean wide face facing promenade!) — exact Patch #6 mounting!
+                float colCenterX = centerX + faceSign * (kW * 0.5f - 0.20f);
+                U.CreateTiledBox($"Wall_{kName}_BreakerPillar", walls, new Vector3(colCenterX, 1.50f, centerZ),
+                    new Vector3(0.32f, 3.00f, 0.68f), matWhiteBeam, 0.65f, true, true);
+                U.CreateBox($"{kName}_PillarTrim", props, new Vector3(colCenterX, 0.14f, centerZ),
+                    new Vector3(0.38f, 0.28f, 0.76f), matBrassTrim, false, false);
+                float surfX = colCenterX + faceSign * 0.16f;
+                Vector3 norm = faceSign > 0f ? Vector3.right : Vector3.left;
+                allSwitches.Add(U.BuildWallSwitchZone(zonesRoot, switchesRoot, swName,
+                    new Vector3(surfX, 1.25f, centerZ), norm, null, null,
+                    new Vector3(centerX + faceSign * 1.6f, 4.4f, centerZ), swLightCol, 28f, 22f, md, 148f, 82f));
             }
-            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", "FoodCourtBin_W", new Vector3(-4.6f, 0f, 86f), 15f, 1.1f, matSteel, true);
-            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", "FoodCourtBin_E", new Vector3( 4.6f, 0f, 86f), -25f, 1.1f, matSteel, true);
+
+            // West Island Kiosk at (-4.3, 32) facing East; East Island Kiosk at (+4.3, 74) facing West!
+            BuildRealIslandKiosk("Kiosk_West", -4.3f, 32f,  1f, matSignKioskW, matNeonPink, "West Kiosk Breaker", new Color(1.0f, 0.88f, 0.90f));
+            BuildRealIslandKiosk("Kiosk_East",  4.3f, 74f, -1f, matSignKioskE, matNeonCyan, "Plaza Breaker",      new Color(0.86f, 0.96f, 0.98f));
 
             // =================================================================
-            // ELEVATOR TRAP PLAZA (Z = 98..116) — PSYCHOLOGICAL MIRRORED BAY LOOP!
-            // Visual & audio ONLY (zero logic changes to Act5FakeElevator or persistent Elevator!)
+            // FOOD COURT AREA (Z = 78..96) — dressed stalls, counters & dining!
             // =================================================================
-            // Confusing overhead suspended directional signs
+            BuildStorefrontBay("FC_Burger", -1f, 84f, 8.6f, 1, matSignBurger, matShopCream, foodCourt: true);
+            BuildStorefrontBay("FC_Noodle",  1f, 84f, 8.6f, 1, matSignNoodle, matShopRose,  foodCourt: true);
+            BuildStorefrontBay("FC_Slush",  -1f, 93f, 8.2f, 1, matSignSlush,  matShopMint,  foodCourt: true);
+            BuildStorefrontBay("FC_Cafe",    1f, 93f, 8.2f, 0, matSignCafe,   matShopCream, foodCourt: true);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PantryCounter_V2.fbx", "FoodCounter_W1", new Vector3(-9.7f, 0f, 84f),  90f, 1.0f, null, true);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PantryCounter_V2.fbx", "FoodCounter_E1", new Vector3( 9.7f, 0f, 84f), -90f, 1.0f, null, true);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PantryCounter_V2.fbx", "FoodCounter_W2", new Vector3(-9.7f, 0f, 93f),  90f, 1.0f, null, true);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Furniture_V2/Furn_PantryCounter_V2.fbx", "FoodCounter_E2", new Vector3( 9.7f, 0f, 93f), -90f, 1.0f, null, true);
+
+            // Dining tables & chairs on both sides (clear 7m central promenade!)
+            foreach (var tp in new[] { new Vector2(-6.2f, 82f), new Vector2(-6.0f, 89f), new Vector2(6.2f, 82f), new Vector2(6.0f, 89f), new Vector2(6.6f, 94.5f) })
+            {
+                U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_CoffeeTable_V2.fbx", $"FoodTable_{tp.x:F0}_{tp.y:F0}", new Vector3(tp.x, 0f, tp.y), tp.y * 7f, 1.38f, null, true);
+                U.SpawnProp(props, "Prop_OfficeChair", $"FoodChairA_{tp.x:F0}_{tp.y:F0}", new Vector3(tp.x - 1.12f, 0f, tp.y + 0.1f),  82f);
+                U.SpawnProp(props, "Prop_OfficeChair", $"FoodChairB_{tp.x:F0}_{tp.y:F0}", new Vector3(tp.x + 1.12f, 0f, tp.y - 0.1f), -94f);
+            }
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", "FoodCourtBin_W", new Vector3(-4.5f, 0f, 86f), 15f, 1.1f, matSteel, true);
+            U.SpawnFbxProp(props, "Assets/_Project/Models/Props_Tier3/Prop_TrashBin_V2.fbx", "FoodCourtBin_E", new Vector3( 4.5f, 0f, 86f), -25f, 1.1f, matSteel, true);
+
+            // =================================================================
+            // LUXURY 5-ELEVATOR MARBLE & BRASS LOBBY (Z = 104..116, REAL = Bay #4 X=+4.8)
+            // =================================================================
+            U.CreateTiledBox("LobbyFloorInlay", props, new Vector3(0f, 0.008f, 111.5f), new Vector3(26f, 0.016f, 9.0f), matLobbyMarble, 0.45f, false, false);
+            U.CreateBox("LobbyBrassThreshold", props, new Vector3(0f, 0.014f, 107.0f), new Vector3(26f, 0.012f, 0.14f), matBrassTrim, false, false);
+
             void HangDirectionalSign(string n, float zPos, Material m)
             {
-                U.CreateCylinder($"{n}_RodL", ceilings, new Vector3(-2.6f, 7.6f, zPos), 0.03f, 5.2f, matSteel, false, false);
-                U.CreateCylinder($"{n}_RodR", ceilings, new Vector3( 2.6f, 7.6f, zPos), 0.03f, 5.2f, matSteel, false, false);
-                U.CreateBox($"{n}_Box", props, new Vector3(0f, 4.95f, zPos), new Vector3(5.8f, 0.88f, 0.18f), matDarkRecess, false, true);
-                U.CreateDecalQuad($"{n}_Front", props, new Vector3(0f, 4.95f, zPos - 0.10f), Quaternion.identity, new Vector2(5.6f, 0.78f), m);
-                U.CreateDecalQuad($"{n}_Back",  props, new Vector3(0f, 4.95f, zPos + 0.10f), Quaternion.Euler(0f, 180f, 0f), new Vector2(5.6f, 0.78f), m);
+                U.CreateCylinder($"{n}_RodL", ceilings, new Vector3(-2.6f, 7.6f, zPos), 0.03f, 5.2f, matBrassTrim, false, false);
+                U.CreateCylinder($"{n}_RodR", ceilings, new Vector3( 2.6f, 7.6f, zPos), 0.03f, 5.2f, matBrassTrim, false, false);
+                U.CreateBox($"{n}_Trim", props, new Vector3(0f, 4.95f, zPos), new Vector3(5.96f, 0.96f, 0.16f), matBrassTrim, false, false);
+                U.CreateBox($"{n}_Box", props, new Vector3(0f, 4.95f, zPos), new Vector3(5.80f, 0.86f, 0.19f), matDarkRecess, false, true);
+                U.CreateDecalQuad($"{n}_Front", props, new Vector3(0f, 4.95f, zPos - 0.10f), Quaternion.identity, new Vector2(5.6f, 0.76f), m);
+                U.CreateDecalQuad($"{n}_Back",  props, new Vector3(0f, 4.95f, zPos + 0.10f), Quaternion.Euler(0f, 180f, 0f), new Vector2(5.6f, 0.76f), m);
             }
-            HangDirectionalSign("HangingSign_Confuse1", 98.0f,  matDirSign1);
-            HangDirectionalSign("HangingSign_Confuse2", 107.0f, matDirSign2);
+            HangDirectionalSign("HangingSign_Confuse1", 98.5f,  matDirSign1);
+            HangDirectionalSign("HangingSign_Confuse2", 107.5f, matDirSign2);
 
             float[] bayX = { -9.6f, -4.8f, 0.0f, 4.8f, 9.6f };
             string[] fakeCodes = { "7777", "EEE", "---", "777", "0000" };
             string[] bayPlaques = { "LIFT A  FL 7777", "LIFT A  FL B-2", "LIFT C  FL 14", "LIFT B  FL 777", "LIFT A  FL ---" };
 
-            // Real persistent ExitLift pocket at Bay #4 (X = +4.8, Z = 116.0 — UNCHANGED!)
-            U.AddTiledElevatorPocketAlongZ(walls, "ExitN", -15.2f, 15.2f, 4.8f, 116.0f, 0f, AtriumH, matPeachWall, matSteel, props, createEntryPlug: false, 0.35f);
-            U.CreateBox("GuardChalk_RealLiftCue", props, new Vector3(4.8f, 0.008f, 111.2f), new Vector3(0.18f, 0.012f, 3.2f), matChalkArrow, false, false);
+            U.AddTiledElevatorPocketAlongZ(walls, "ExitN", -15.2f, 15.2f, 4.8f, 116.0f, 0f, AtriumH, matLobbyMarble, matBrassTrim, props, createEntryPlug: false, 0.35f);
+            U.CreateBox("GuardChalk_RealLiftCue", props, new Vector3(4.8f, 0.018f, 111.5f), new Vector3(0.14f, 0.010f, 3.0f), matChalkArrow, false, false);
 
-            // Continuous elevator lobby canopy soffit + identical mirrored alcove divider fins between all 5 bays!
-            U.CreateTiledBox("LiftLobby_CanopySoffit", ceilings, new Vector3(0f, 3.65f, 114.6f), new Vector3(24.6f, 0.32f, 2.9f), matTealTrim, 0.5f, true, true);
+            // Luxury marble & brass elevator canopy soffit + mirrored divider piers
+            U.CreateTiledBox("LiftLobby_CanopySoffit", ceilings, new Vector3(0f, 3.72f, 114.6f), new Vector3(25.2f, 0.36f, 2.95f), matLobbyMarble, 0.45f, true, true);
+            U.CreateBox("LiftLobby_BrassCornice", props, new Vector3(0f, 3.56f, 113.12f), new Vector3(25.3f, 0.12f, 0.10f), matBrassTrim, false, false);
             float[] finXs = { -12.0f, -7.2f, -2.4f, 2.4f, 7.2f, 12.0f };
             for (int f = 0; f < finXs.Length; f++)
             {
                 float fx = finXs[f];
-                U.CreateTiledBox($"LiftAlcoveFin_{f}", walls, new Vector3(fx, 1.82f, 114.6f), new Vector3(0.42f, 3.64f, 2.75f), matTerrazzoTrim, 0.5f, true, true);
-                // Tall full-height mirrors mounted on the inner cheeks of EVERY alcove!
+                U.CreateTiledBox($"LiftAlcoveFin_{f}", walls, new Vector3(fx, 1.86f, 114.6f), new Vector3(0.46f, 3.72f, 2.75f), matLobbyMarble, 0.45f, true, true);
+                U.CreateBox($"LiftFinBrass_{f}", props, new Vector3(fx, 1.86f, 113.20f), new Vector3(0.50f, 3.72f, 0.08f), matBrassTrim, false, false);
                 if (f < finXs.Length - 1)
-                    U.CreateBox($"AlcoveMirror_R_{f}", props, new Vector3(fx + 0.22f, 1.65f, 114.55f), new Vector3(0.03f, 2.65f, 2.15f), matMirror, false, false);
+                    U.CreateBox($"AlcoveMirror_R_{f}", props, new Vector3(fx + 0.24f, 1.65f, 114.55f), new Vector3(0.03f, 2.65f, 2.10f), matMirror, false, false);
                 if (f > 0)
-                    U.CreateBox($"AlcoveMirror_L_{f}", props, new Vector3(fx - 0.22f, 1.65f, 114.55f), new Vector3(0.03f, 2.65f, 2.15f), matMirror, false, false);
+                    U.CreateBox($"AlcoveMirror_L_{f}", props, new Vector3(fx - 0.24f, 1.65f, 114.55f), new Vector3(0.03f, 2.65f, 2.10f), matMirror, false, false);
             }
 
-            // Contradictory backlit floor-indicator plaques above ALL 5 bays (including the real bay!)
             for (int b = 0; b < 5; b++)
             {
                 float bx = bayX[b];
                 var matPlaque = MakeMallSignMat($"LiftBay_{b}", bayPlaques[b], new Color(0.08f, 0.10f, 0.12f),
-                    (b == 3) ? new Color(0.86f, 0.98f, 0.90f) : new Color(1.00f, 0.72f, 0.62f), 0.95f);
-                U.CreateBox($"LiftPlaqueBox_{b}", props, new Vector3(bx, 3.16f, 115.72f), new Vector3(2.35f, 0.44f, 0.14f), matDarkRecess, false, false);
-                U.CreateDecalQuad($"LiftPlaqueFace_{b}", props, new Vector3(bx, 3.16f, 115.63f), Quaternion.identity, new Vector2(2.22f, 0.36f), matPlaque);
-                // Subtle recessed alcove soffit light strip (emissive only, 0 lights!)
-                U.CreateBox($"LiftAlcoveStrip_{b}", ceilings, new Vector3(bx, 3.48f, 114.6f), new Vector3(1.8f, 0.04f, 0.32f), matFluorOn, false, false);
+                    (b == 3) ? new Color(0.86f, 0.98f, 0.90f) : new Color(1.00f, 0.72f, 0.62f), 0.90f);
+                U.CreateBox($"LiftPlaqueTrim_{b}", props, new Vector3(bx, 3.16f, 115.72f), new Vector3(2.48f, 0.50f, 0.12f), matBrassTrim, false, false);
+                U.CreateBox($"LiftPlaqueBox_{b}", props, new Vector3(bx, 3.16f, 115.70f), new Vector3(2.38f, 0.42f, 0.14f), matDarkRecess, false, false);
+                U.CreateDecalQuad($"LiftPlaqueFace_{b}", props, new Vector3(bx, 3.16f, 115.61f), Quaternion.identity, new Vector2(2.22f, 0.36f), matPlaque);
+                U.CreateBox($"LiftAlcoveStrip_{b}", ceilings, new Vector3(bx, 3.52f, 114.6f), new Vector3(1.9f, 0.04f, 0.34f), matFluorOn, false, false);
 
                 if (b == 3) continue; // Bay #4 (X=+4.8) is the REAL persistent Elevator!
                 var fake = new GameObject($"FakeElevator_{b + 1}_{fakeCodes[b]}");
@@ -475,6 +654,7 @@ namespace AllOfTheLights.Editor
                 U.CreateBox("FakeDoor_L", fake.transform, new Vector3(-0.49f, 1.18f, 0.06f), new Vector3(0.96f, 2.36f, 0.08f), matSteel, true, true);
                 U.CreateBox("FakeDoor_R", fake.transform, new Vector3( 0.49f, 1.18f, 0.06f), new Vector3(0.96f, 2.36f, 0.08f), matSteel, true, true);
                 U.CreateBox("DeadLantern", fake.transform, new Vector3(0f, 2.75f, -0.06f), new Vector3(0.32f, 0.14f, 0.10f), matDarkRecess, false, false);
+                U.CreateBox("CallPanel", fake.transform, new Vector3(1.38f, 1.18f, -0.04f), new Vector3(0.14f, 0.34f, 0.04f), matBrassTrim, false, false);
                 var trig = fake.AddComponent<BoxCollider>();
                 trig.isTrigger = true;
                 trig.center = new Vector3(0f, 1.25f, -0.55f);
@@ -484,17 +664,18 @@ namespace AllOfTheLights.Editor
             }
 
             // Box-Projected ReflectionProbes (OnAwake -> 0.00ms/frame!) for glossy terrazzo & lift mirrors!
-            U.AddBoxReflectionProbe(root.transform, "ReflProbe_MallAtrium", new Vector3(0f, 3.6f, 44f),  new Vector3(31f, 11f, 92f), new Color(0.76f, 0.72f, 0.72f), 256, 0.90f);
-            U.AddBoxReflectionProbe(root.transform, "ReflProbe_MallLifts",  new Vector3(0f, 2.2f, 108f), new Vector3(31f, 10f, 24f), new Color(0.72f, 0.70f, 0.72f), 256, 1.00f);
+            U.AddBoxReflectionProbe(root.transform, "ReflProbe_MallAtrium", new Vector3(0f, 3.6f, 44f),  new Vector3(31f, 11f, 92f), new Color(0.84f, 0.82f, 0.82f), 256, 0.85f);
+            U.AddBoxReflectionProbe(root.transform, "ReflProbe_MallLifts",  new Vector3(0f, 2.2f, 108f), new Vector3(31f, 10f, 24f), new Color(0.80f, 0.78f, 0.80f), 256, 0.95f);
 
-            // SAME 7 shadowed lights as BEFORE (1 Dir + 4 Spots + 2 Switch LEDs = 7, ZERO new real-time lights!)
-            U.AddAct5DirectionalSun(lights, "Mall_SkylightSun", Quaternion.Euler(52f, -24f, 0f), new Color(1.0f, 0.96f, 0.90f), 2.35f, 0.86f);
-            U.AddSpot(lights, "Mall_PlazaSpot_W", new Vector3(-6f, 9.2f, 104f), Quaternion.Euler(90f, 0f, 0f), new Color(1.0f, 0.94f, 0.96f), 26f, 34f, 154f, 90f, hi);
-            U.AddSpot(lights, "Mall_PlazaSpot_E", new Vector3( 6f, 9.2f, 104f), Quaternion.Euler(90f, 0f, 0f), new Color(0.92f, 0.98f, 1.00f), 26f, 34f, 154f, 90f, hi);
+            // Soft 90s Sun-Bleached Liminal Lighting (7 shadowed lights total: 1 soft overhead Dir + 4 wide Spots + 2 Switch Zone Spots!)
+            U.AddAct5DirectionalSun(lights, "Mall_SkylightSun", Quaternion.Euler(72f, -16f, 0f), new Color(0.96f, 0.95f, 0.92f), 1.65f, 0.52f);
+            U.AddSpot(lights, "Mall_AtriumSpot_Mid", new Vector3(0f, 9.4f, 44f), Quaternion.Euler(90f, 0f, 0f), new Color(0.98f, 0.96f, 0.94f), 32f, 36f, 156f, 94f, md);
+            U.AddSpot(lights, "Mall_FoodCourtSpot",  new Vector3(0f, 9.2f, 86f), Quaternion.Euler(90f, 0f, 0f), new Color(1.00f, 0.95f, 0.90f), 28f, 34f, 154f, 92f, md);
+            U.AddSpot(lights, "Mall_PlazaSpot_W", new Vector3(-6f, 9.2f, 106f), Quaternion.Euler(90f, 0f, 0f), new Color(1.0f, 0.94f, 0.96f), 28f, 34f, 154f, 90f, hi);
+            U.AddSpot(lights, "Mall_PlazaSpot_E", new Vector3( 6f, 9.2f, 106f), Quaternion.Euler(90f, 0f, 0f), new Color(0.92f, 0.98f, 1.00f), 28f, 34f, 154f, 90f, hi);
 
             U.AddFloorAmbienceAudio(root.transform, "F25_MallHumAudio", "Assets/_Project/Audio/SFX/SFX_Act5_WarehouseVent_671456.mp3", 0.22f);
 
-            // Distant phantom elevator ding echoing randomly from the 4 fake lift bays (pure spatial audio!)
             var dingGo = new GameObject("F25_PhantomElevatorDingAudio");
             dingGo.transform.SetParent(root.transform, false);
             var dingComp = dingGo.AddComponent<Act5DistantLiftDingAudio>();
@@ -516,8 +697,8 @@ namespace AllOfTheLights.Editor
             cfg.description = "Sun-bleached 1990s pastel dead mall wing with 5 identical elevators — 4 hallucination loops & 1 real exit.";
             cfg.walkSpeed = 3.5f; cfg.sprintSpeed = 6.0f; cfg.crouchSpeed = 1.9f;
             cfg.standHeight = 1.8f; cfg.standCameraY = 1.62f;
-            cfg.ambientLitSky = new Color(0.44f, 0.42f, 0.43f); cfg.ambientLitEquator = new Color(0.34f, 0.32f, 0.33f); cfg.ambientLitGround = new Color(0.22f, 0.21f, 0.22f);
-            cfg.ambientDarkSky = new Color(0.34f, 0.32f, 0.34f); cfg.ambientDarkEquator = new Color(0.26f, 0.24f, 0.26f); cfg.ambientDarkGround = new Color(0.16f, 0.15f, 0.16f);
+            cfg.ambientLitSky = new Color(0.56f, 0.55f, 0.58f); cfg.ambientLitEquator = new Color(0.45f, 0.44f, 0.46f); cfg.ambientLitGround = new Color(0.30f, 0.29f, 0.31f);
+            cfg.ambientDarkSky = new Color(0.42f, 0.40f, 0.44f); cfg.ambientDarkEquator = new Color(0.33f, 0.31f, 0.34f); cfg.ambientDarkGround = new Color(0.22f, 0.20f, 0.22f);
             cfg.moonlightIntensity = 0f; cfg.flashlightIntensity = 36f; cfg.flashlightRange = 22f; cfg.flashlightSpotAngle = 60f;
             if (!AssetDatabase.Contains(cfg)) AssetDatabase.CreateAsset(cfg, cfgPath);
             EditorUtility.SetDirty(cfg);
@@ -654,7 +835,7 @@ namespace AllOfTheLights.Editor
             const float HalfW = 5.2f;
 
             // Uniform-texel dark veined marble floor + plush burgundy carpet runner + coffered mahogany ceiling!
-            U.CreateTiledBox("FloorSlab_Crimson", floors, new Vector3(0f, -0.25f, 56f), new Vector3(17.5f, 0.50f, 114f), matObsidianFloor, 0.40f, true, true);
+            U.CreateTiledBox("FloorSlab_Crimson", floors, new Vector3(0f, -0.25f, 56f), new Vector3(17.5f, 0.50f, 112.24f), matObsidianFloor, 0.40f, true, true);
             U.CreateTiledBox("CarpetRunner_S", props, new Vector3(0f, 0.008f, 22f), new Vector3(2.4f, 0.016f, 41f), matRunnerCarpet, 1.0f, false, false);
             U.CreateTiledBox("CarpetRunner_N", props, new Vector3(0f, 0.008f, 90f), new Vector3(2.4f, 0.016f, 41f), matRunnerCarpet, 1.0f, false, false);
             U.CreateBox("CarpetBorder_SL", props, new Vector3(-1.24f, 0.010f, 22f), new Vector3(0.08f, 0.016f, 41f), matBrass, false, false);
@@ -979,7 +1160,7 @@ namespace AllOfTheLights.Editor
             const float HalfW = 11.0f;
 
             // Continuous pure-white marble floor (Z=0..96) & solid cathedral ceiling
-            U.CreateBox("FloorSlab_WhiteHall", floors, new Vector3(0f, -0.25f, 48f), new Vector3(HalfW * 2f + 1.0f, 0.50f, 98f), matWhiteMarble, true, true);
+            U.CreateBox("FloorSlab_WhiteHall", floors, new Vector3(0f, -0.25f, 48f), new Vector3(HalfW * 2f + 1.0f, 0.50f, 96.24f), matWhiteMarble, true, true);
             U.CreateBox("CeilingSlab_WhiteHall", ceilings, new Vector3(0f, HallH + 0.25f, 48f), new Vector3(HalfW * 2f + 1.0f, 0.50f, 98f), matPureWhite, true, true);
 
             // West wall SOLID pure white; East wall has 5 tall minimalist vertical light slits (for 1 Directional Sun!)
@@ -1142,16 +1323,33 @@ namespace AllOfTheLights.Editor
                 $"{DefDir}/FloorDef_28_Floor27.asset", // 000 Infinite Keycard Hall (NEW)
             };
 
+            var act5Ids = new HashSet<string>
+            {
+                "floor_20", "floor_21", "floor_22", "floor_23",
+                "floor_24", "floor_25", "floor_26", "floor_27"
+            };
+            // Ensure Acts 1-4 never drop FloorDef_02_Floor2 ("floor_2")!
+            bool hasFloor2 = false;
             var so = new SerializedObject(glm);
             var seq = so.FindProperty("floorSequence");
-            // Keep Acts 1-4 (all entries before floor_20) intact, then append exact Act 5 order!
+            // Keep Acts 1-4 (including floor_2!) intact, then append exact Act 5 order!
             var kept = new List<Object>();
             for (int i = 0; i < seq.arraySize; i++)
             {
                 var obj = seq.GetArrayElementAtIndex(i).objectReferenceValue as FloorDefinitionSO;
                 if (obj == null) continue;
-                if (obj.floorId.StartsWith("floor_2")) continue; // replace all Act 5 entries in clean exact order
+                if (act5Ids.Contains(obj.floorId)) continue; // replace only Act 5 entries (never strip floor_2!)
+                if (obj.floorId == "floor_2") hasFloor2 = true;
                 kept.Add(obj);
+            }
+            if (!hasFloor2)
+            {
+                var f2 = AssetDatabase.LoadAssetAtPath<FloorDefinitionSO>($"{DefDir}/FloorDef_02_Floor2.asset");
+                if (f2 != null)
+                {
+                    int insertAt = kept.FindIndex(o => ((FloorDefinitionSO)o).floorId == "floor_3");
+                    if (insertAt >= 0) kept.Insert(insertAt, f2);
+                }
             }
             foreach (var p in act5Paths)
             {

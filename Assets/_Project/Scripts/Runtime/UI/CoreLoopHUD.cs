@@ -168,6 +168,7 @@ namespace AllOfTheLights
             glm.OnPlayerDrainChanged += HandleDrainChanged;
             glm.OnPhaseChanged += HandlePhaseChanged;
             DoorController.OnAnyDoorInteracted += HandleDoorInteracted;
+            SwitchWallGallerySystem.OnAnyCounterChanged += HandleGalleryCounterChanged;
 
             if (glm.Interactor != null)
                 glm.Interactor.OnPromptChanged += HandlePromptChanged;
@@ -183,6 +184,7 @@ namespace AllOfTheLights
         {
             var glm = GameLoopManager.Instance;
             DoorController.OnAnyDoorInteracted -= HandleDoorInteracted;
+            SwitchWallGallerySystem.OnAnyCounterChanged -= HandleGalleryCounterChanged;
             if (glm == null) return;
 
             glm.OnMainMenuStateChanged -= SetMainMenuVisible;
@@ -482,6 +484,14 @@ namespace AllOfTheLights
 
         private void HandleSwitchFlipped(int switchedOff, int total)
         {
+            // When Floor 22's GPU-instanced wall gallery is active, SwitchWallGallerySystem drives
+            // the live X / Total counter and the completion glitch to Total / Total.
+            if (SwitchWallGallerySystem.ActiveInstance != null)
+            {
+                if (_tutorialActive && switchedOff >= 1) CompleteTutorialStep(1);
+                return;
+            }
+
             if (_switchCounterText != null)
             {
                 var floor = GameLoopManager.Instance?.CurrentFloor;
@@ -489,6 +499,7 @@ namespace AllOfTheLights
                 int shownTotal = (fakeTotal > 0 && switchedOff < total) ? fakeTotal : total;
                 _switchCounterText.text = $"{switchedOff} / {shownTotal}";
                 _switchCounterText.color = switchedOff >= total ? new Color(0.84f, 0.48f, 0.42f, 1f) : WarmPlaster;
+                ResizeSwitchCounterPill();
             }
 
             if (_switchFadeRoutine != null) StopCoroutine(_switchFadeRoutine);
@@ -496,6 +507,63 @@ namespace AllOfTheLights
             _switchFadeRoutine = StartCoroutine(RevealSwitchCounterRoutine(hold));
 
             if (_tutorialActive && switchedOff >= 1) CompleteTutorialStep(1);
+        }
+
+        private void HandleGalleryCounterChanged(int flipped, int total, bool isGlitchComplete)
+        {
+            if (_switchCounterText == null || _switchCounterGroup == null) return;
+            if (_switchFadeRoutine != null) StopCoroutine(_switchFadeRoutine);
+
+            if (isGlitchComplete)
+            {
+                _switchFadeRoutine = StartCoroutine(GlitchGalleryCounterCompleteRoutine(total));
+            }
+            else
+            {
+                _switchCounterText.text = $"{flipped} / {total}";
+                _switchCounterText.color = WarmPlaster;
+                ResizeSwitchCounterPill();
+                float hold = GameLoopManager.Instance?.Config != null ? GameLoopManager.Instance.Config.switchHudRevealSeconds : 2.4f;
+                _switchFadeRoutine = StartCoroutine(RevealSwitchCounterRoutine(hold));
+            }
+        }
+
+        private void ResizeSwitchCounterPill()
+        {
+            if (_switchCounterGroup == null || _switchCounterText == null) return;
+            var rt = _switchCounterGroup.GetComponent<RectTransform>();
+            if (rt == null) return;
+            // "Lights" label + gap + dynamic number width + generous right/left padding
+            float valW = Mathf.Ceil(_switchCounterText.preferredWidth);
+            float targetW = Mathf.Max(166f, 18f + 48f + 18f + valW + 22f);
+            rt.sizeDelta = new Vector2(targetW, rt.sizeDelta.y);
+        }
+
+        private IEnumerator GlitchGalleryCounterCompleteRoutine(int total)
+        {
+            Color crimson = new Color(0.86f, 0.44f, 0.38f, 1f);
+            yield return FadeCanvasGroup(_switchCounterGroup, _switchCounterGroup.alpha, 1f, 0.14f);
+
+            // Rapidly race/glitch the counter up to Total / Total over exact ~0.95s when the 3rd real master flips!
+            float dur = 0.95f;
+            float startTime = Time.time;
+            while (Time.time - startTime < dur)
+            {
+                float u = Mathf.Clamp01((Time.time - startTime) / dur);
+                float eased = u * u;
+                int val = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(3f, total, eased)) + UnityEngine.Random.Range(-190, 290), 1, total);
+                int denomJitter = u < 0.72f ? total : (UnityEngine.Random.value < 0.25f ? total + UnityEngine.Random.Range(-99, 99) : total);
+                _switchCounterText.text = $"{val} / {denomJitter}";
+                _switchCounterText.color = (UnityEngine.Random.value < 0.45f) ? crimson : WarmPlaster;
+                ResizeSwitchCounterPill();
+                yield return new WaitForSeconds(0.042f);
+            }
+
+            _switchCounterText.text = $"{total} / {total}";
+            _switchCounterText.color = crimson;
+            ResizeSwitchCounterPill();
+            yield return new WaitForSeconds(3.6f);
+            yield return FadeCanvasGroup(_switchCounterGroup, 1f, 0f, 0.75f);
         }
 
         private void HandleDoorInteracted()
@@ -936,7 +1004,7 @@ namespace AllOfTheLights
             cLbl.rectTransform.offsetMax = new Vector2(-72f, 0f);
             _switchCounterText = CreateTxt("CounterVal", cImg.transform, "0 / 0", _fontSemiBold, 21, WarmPlaster, TextAnchor.MiddleRight);
             StretchFull(_switchCounterText.rectTransform);
-            _switchCounterText.rectTransform.offsetMin = new Vector2(68f, 0f);
+            _switchCounterText.rectTransform.offsetMin = new Vector2(76f, 0f);
             _switchCounterText.rectTransform.offsetMax = new Vector2(-18f, 0f);
 
             // Quiet Floor Arrival Pill (top-center subtle)

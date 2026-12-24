@@ -179,6 +179,20 @@ namespace AllOfTheLights
             if (!_initialized || _completedSaved || _sequenceActive || _stage != IntroStage.Idle) return;
             if (centerStandingSwitch != null && centerStandingSwitch.IsSwitchedOff)
             {
+                // If triggered remotely (e.g. [Tab] Trigger All Switches while standing outside EastAnnex),
+                // do NOT lock the player's flashlight OFF out in the Floor 10 fog!
+                if (roomInteriorBounds != null && _player != null)
+                {
+                    Bounds inside = roomInteriorBounds.bounds;
+                    inside.Expand(0.6f);
+                    if (!inside.Contains(_player.transform.position))
+                    {
+                        _completedSaved = true;
+                        _stage = IntroStage.Completed;
+                        if (_flashlight != null) _flashlight.SetInputEnabled(true);
+                        return;
+                    }
+                }
                 StartSequence();
             }
         }
@@ -194,6 +208,9 @@ namespace AllOfTheLights
             // Lock & close the single doorway with heavy door sound
             if (introDoor != null)
                 introDoor.ForceCloseAndLock(playAudio: true, prompt: "Locked");
+
+            // Pause fog drain if Switch_Head happened to be the last switch on Floor 10!
+            GameLoopManager.Instance?.FogSystem?.SetCutscenePaused(true);
 
             // Kill room lights + force flashlight OFF & disabled until eyes slam shut!
             SetRoomLightsVisual(false);
@@ -234,6 +251,7 @@ namespace AllOfTheLights
             RestoreAmbient();
             if (introDoor != null) introDoor.SetLocked(false);
             if (_flashlight != null) _flashlight.SetInputEnabled(true);
+            GameLoopManager.Instance?.FogSystem?.SetCutscenePaused(false);
             GameLoopManager.Instance?.SetRoomToneVolumeMultiplier(1.0f);
             _stage = _completedSaved ? IntroStage.Completed : IntroStage.Idle;
             _stageTimer = 0f;
@@ -652,7 +670,14 @@ namespace AllOfTheLights
                 if (!introDoor.IsOpen)
                     introDoor.Interact(null);
             }
-            if (_flashlight != null) _flashlight.SetInputEnabled(true);
+            if (_flashlight != null)
+            {
+                _flashlight.SetInputEnabled(true);
+                // If Switch_Head was the final switch and fog phase already started, turn flashlight back ON automatically!
+                if (GameLoopManager.Instance != null && GameLoopManager.Instance.CurrentPhase == FloorPhase.Escape && !_flashlight.IsOn)
+                    _flashlight.SetState(true, silent: false);
+            }
+            GameLoopManager.Instance?.FogSystem?.SetCutscenePaused(false);
             GameLoopManager.Instance?.SetRoomToneVolumeMultiplier(1.0f);
         }
 

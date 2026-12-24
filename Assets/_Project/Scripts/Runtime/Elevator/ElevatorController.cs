@@ -125,8 +125,8 @@ namespace AllOfTheLights
 
         private void Awake()
         {
-            _defaultWorldPos = transform.position;
-            _defaultWorldRot = transform.rotation;
+            _defaultWorldPos = new Vector3(-15.5f, 0f, -6.0f);
+            _defaultWorldRot = Quaternion.identity;
             _lanternMpb = new MaterialPropertyBlock();
             _rideAudioSource = gameObject.AddComponent<AudioSource>();
             _rideAudioSource.clip = ProceduralAudioBank.ElevatorRideLoopClip;
@@ -801,6 +801,10 @@ namespace AllOfTheLights
                 _rideAudioSource.Play();
             }
 
+            // Smoothly crossfade the per-floor post-processing filter across the ride + door-opening!
+            if (targetDef != null)
+                glm.BeginFilterCrossfade(targetDef.postFilterPreset, Mathf.Max(1.0f, rideTravelDuration + 0.9f));
+
             var player = glm.Player;
             float elapsed = 0f;
             bool swapped = false;
@@ -815,6 +819,8 @@ namespace AllOfTheLights
                 if (!swapped && u >= 0.45f)
                 {
                     swapped = true;
+                    // Keep the in-progress filter crossfade running smoothly instead of snapping on swap!
+                    glm.SkipNextPostFilterUpdate();
                     glm.LoadFloorByIndexMidRide(targetFloorIndex);
                 }
 

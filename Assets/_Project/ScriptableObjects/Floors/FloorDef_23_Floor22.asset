@@ -58,4 +58,4 @@ MonoBehaviour:
   spawnWorldPosition: {x: 0, y: 0.05, z: 2.5}
   spawnYaw: 0
   watcherMode: 0
-  fakeSwitchTotalOverride: 1000
+  fakeSwitchTotalOverride: 0

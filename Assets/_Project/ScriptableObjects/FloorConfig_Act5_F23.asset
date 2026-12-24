@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e006f10d41ff90e45a508b40491e7f47, type: 3}
   m_Name: FloorConfig_Act5_F23
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorConfigSO
-  presetName: "Act5_F23 (Poolrooms V4 Curved \u2014 Serpentine Journey)"
-  description: 10-chapter (~695m) arc-filleted serpentine poolrooms with continuous
-    bullnose coping, curved coves & true vaulted arches.
+  presetName: "Act5_F23 (Poolrooms Rework V4 \u2014 Tight Blender Match)"
+  description: Tight 10-chapter Poolrooms reworked from Poolrooms_Rework_v4.blend
+    with author tile/plaster/water textures.
   walkSpeed: 3.5
   sprintSpeed: 6
   crouchSpeed: 1.9
@@ -23,12 +23,12 @@ MonoBehaviour:
   crouchHeight: 1.05
   standCameraY: 1.62
   crouchCameraY: 0.9
-  ambientLitSky: {r: 0.34, g: 0.32, b: 0.28, a: 1}
-  ambientLitEquator: {r: 0.26, g: 0.25, b: 0.22, a: 1}
-  ambientLitGround: {r: 0.18, g: 0.17, b: 0.15, a: 1}
-  ambientDarkSky: {r: 0.08, g: 0.08, b: 0.07, a: 1}
-  ambientDarkEquator: {r: 0.06, g: 0.06, b: 0.055, a: 1}
-  ambientDarkGround: {r: 0.045, g: 0.045, b: 0.04, a: 1}
+  ambientLitSky: {r: 0.84, g: 0.87, b: 0.85, a: 1}
+  ambientLitEquator: {r: 0.74, g: 0.76, b: 0.74, a: 1}
+  ambientLitGround: {r: 0.62, g: 0.64, b: 0.62, a: 1}
+  ambientDarkSky: {r: 0.18, g: 0.2, b: 0.19, a: 1}
+  ambientDarkEquator: {r: 0.14, g: 0.15, b: 0.15, a: 1}
+  ambientDarkGround: {r: 0.1, g: 0.11, b: 0.11, a: 1}
   moonlightIntensity: 0
   flashlightIntensity: 36
   flashlightRange: 22

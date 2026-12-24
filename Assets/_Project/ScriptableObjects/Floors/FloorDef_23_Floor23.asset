@@ -15,8 +15,8 @@ MonoBehaviour:
   floorId: floor_23
   floorDisplayCode: "B-\u221E"
   floorTitle: "Floor 23 \xB7 Poolrooms"
-  description: Monumental 10-chapter serpentine poolrooms journey with curved arc
-    geometry, bullnose coping & hidden ExitLift.
+  description: Tight 10-chapter Poolrooms (Blender v4 rework) with Rotunda well,
+    vaulted arches, underwater glass & blind exit.
   isSafeLobby: 0
   enableFog: 0
   preserveDaylightOnEscape: 1
@@ -26,16 +26,16 @@ MonoBehaviour:
   outdoorFogStartDistance: 28
   outdoorFogEndDistance: 108
   useIndoorDistanceFog: 1
-  indoorFogColor: {r: 0.9254902, g: 0.91764706, b: 0.8784314, a: 1}
-  indoorFogDensity: 0.0018
+  indoorFogColor: {r: 0.89, g: 0.91, b: 0.89, a: 1}
+  indoorFogDensity: 0.0022
   postFilterPreset: 3
   hidePersistentElevator: 0
   useRelocatingElevator: 1
   elevatorHasEntryAnchor: 1
-  elevatorEntryWorldPos: {x: -76, y: 0, z: -14.5}
+  elevatorEntryWorldPos: {x: 0, y: 0, z: -1.7}
   elevatorEntryWorldYaw: -90
-  elevatorExitWorldPos: {x: -43.5, y: 0, z: 108}
-  elevatorExitWorldYaw: 180
+  elevatorExitWorldPos: {x: -1.7, y: 0, z: 82.04}
+  elevatorExitWorldYaw: 0
   floorConfig: {fileID: 11400000, guid: ee8941d4335a9a5408d1b2aaec1ee6c1, type: 2}
   layoutPrefab: {fileID: 1220212303099022388, guid: fc8a364ee4bd5984e9a35f4e27330c7a, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}
@@ -55,6 +55,7 @@ MonoBehaviour:
   unlockExitStairsOnEscape: 0
   freeFallClimaxOnCloses: 0
   overrideSpawnPoint: 1
-  spawnWorldPosition: {x: -76, y: 0.05, z: -10.5}
+  spawnWorldPosition: {x: 0, y: 0.05, z: 2}
   spawnYaw: 0
   watcherMode: 0
+  fakeSwitchTotalOverride: 0

@@ -45,20 +45,16 @@ namespace AllOfTheLights.Editor
             var matNote = U.MakeMat($"{U.MatDir}/Mat_F22_Note.mat", lit, new Color(0.92f, 0.89f, 0.78f), 0.10f, 0f);
             var matDeadFlash = U.MakeMat($"{U.MatDir}/Mat_F22_DeadFlash.mat", lit, new Color(0.22f, 0.24f, 0.26f), 0.35f, 0.35f);
 
-            // Procedural Chalk Note Mural near Switch #17 ("#0017 / ONLY 3 ARE REAL / FOLLOW THE WARM HUM")
+            // Minimal creepy chalk mural ("Hear the Hum") — transparent background floating right on the concrete wall!
             var texChalk = U.EnsureProceduralSignTexture("Tex_F22_ChalkNote.png", 512, 256, t =>
             {
-                U.FillRect(t, 0, 0, 512, 256, new Color(0.14f, 0.15f, 0.16f, 1f));
-                Color ch = new Color(0.94f, 0.92f, 0.84f, 1f);
-                Color am = new Color(1.00f, 0.74f, 0.25f, 1f);
-                U.DrawPixelText(t, "#0017 - STOP COUNTING", 26, 198, 3, am);
-                U.DrawPixelText(t, "ONLY 3 ARE REAL", 54, 134, 4, ch);
-                U.DrawPixelText(t, "FOLLOW THE WARM HUM", 34, 72, 3, ch);
-                U.DrawLine(t, 360, 36, 465, 36, 5, am);
-                U.DrawLine(t, 445, 50, 465, 36, 5, am);
-                U.DrawLine(t, 445, 22, 465, 36, 5, am);
-            });
-            var matChalkMural = U.MakeEmissiveMat($"{U.MatDir}/Mat_F22_ChalkMural.mat", lit, Color.white, new Color(0.22f, 0.21f, 0.19f), texChalk);
+                U.FillRect(t, 0, 0, 512, 256, new Color(0f, 0f, 0f, 0f));
+                Color ch = new Color(0.90f, 0.89f, 0.84f, 0.90f);
+                // Slightly taller, uneasy chalk spacing: "HEAR THE HUM"
+                U.DrawPixelText(t, "HEAR", 174, 152, 6, ch);
+                U.DrawPixelText(t, "THE HUM", 122, 68, 6, ch);
+            }, alphaTransparent: true);
+            var matChalkMural = U.MakeTransparentDecalMat($"{U.MatDir}/Mat_F22_ChalkMural.mat", lit, Color.white, texChalk, 0.0f, 0.0f);
 
             var root = new GameObject("Floor_22_SwitchCanyon");
             var fir = root.AddComponent<FloorInstanceRoot>();
@@ -80,8 +76,8 @@ namespace AllOfTheLights.Editor
             const float CanyonH = 8.8f;
             const float HalfW = 5.4f; // 10.8m wide oppressive tall canyon!
 
-            // Continuous watertight floor slab (Z=-0.5..108.5) & high ceiling slab (Y=8.8)
-            U.CreateBox("FloorSlab_Canyon", floors, new Vector3(0f, -0.25f, 54f), new Vector3(HalfW * 2f + 1.0f, 0.50f, 110f), matFloor, true, true);
+            // Continuous watertight floor slab (Z=-0.12..108.12 -> 0.02m clear of CabinFloor at -0.14/108.14!) & high ceiling slab (Y=8.8)
+            U.CreateBox("FloorSlab_Canyon", floors, new Vector3(0f, -0.25f, 54f), new Vector3(HalfW * 2f + 1.0f, 0.50f, 108.24f), matFloor, true, true);
             U.CreateBox("CeilingSlab_Canyon", ceilings, new Vector3(0f, CanyonH + 0.25f, 54f), new Vector3(HalfW * 2f + 1.0f, 0.50f, 110f), matConcrete, true, true);
 
             // Outer East & West canyon walls (X = ±5.4, Z = 0..108)
@@ -92,44 +88,12 @@ namespace AllOfTheLights.Editor
             U.AddElevatorPocketAlongZ(walls, "EntryS", -HalfW, HalfW, 0f, 0.0f, 0f, CanyonH, matConcrete, matSteel, props, createEntryPlug: true);
             U.AddElevatorPocketAlongZ(walls, "ExitN",  -HalfW, HalfW, 0f, 108.0f, 0f, CanyonH, matConcrete, matSteel, props, createEntryPlug: false);
 
-            // Brutalist concrete overhead girder ribs every 9m + dark cable conduit trays along high walls
+            // Brutalist concrete overhead girder ribs every 9m + dark cable conduit trays tucked high into ceiling beams
             for (int z = 9; z <= 99; z += 9)
             {
                 U.CreateBox($"Beam_Ceil_{z}", ceilings, new Vector3(0f, CanyonH - 0.55f, z), new Vector3(HalfW * 2f, 1.10f, 0.65f), matConcrete, true, true);
-                U.CreateBox($"Conduit_W_{z}", props, new Vector3(-HalfW + 0.28f, 6.2f, z), new Vector3(0.24f, 0.24f, 9.0f), matSteel, false, true);
-                U.CreateBox($"Conduit_E_{z}", props, new Vector3( HalfW - 0.28f, 6.2f, z), new Vector3(0.24f, 0.24f, 9.0f), matSteel, false, true);
-            }
-
-            // 1,008 PHYSICAL 3D WALL SWITCHES lining BOTH walls floor-to-ceiling (21 bays x 48 switches = 1,008!)
-            // Placed cleanly away from the 3 real Master Switch alcoves so ZERO overlap!
-            Mesh bankMesh = U.GetOrCreateSwitchBankPanelMesh();
-            int bankIdx = 0;
-            void AddBank(Vector3 pos, float yaw, bool litGreen)
-            {
-                var go = new GameObject($"SwitchBank48_{bankIdx++:00}");
-                go.transform.SetParent(props, false);
-                go.transform.localPosition = pos;
-                go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-                go.AddComponent<MeshFilter>().sharedMesh = bankMesh;
-                var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = matSwBank;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-                // Subtle horizontal LED indicator bar strip across the bank (emissive only, 0 lights!)
-                for (int row = 0; row < 3; row++)
-                    U.CreateBox($"LedBar_{row}", go.transform, new Vector3(0f, 1.2f + row * 1.44f, 0.055f),
-                        new Vector3(3.8f, 0.025f, 0.015f), litGreen ? matGreenGlow : matDeadLed, false, false);
-            }
-            for (int bz = 10; bz <= 98; bz += 8)
-            {
-                // Skip exact master switch wall spots (West at Z=22, East at Z=56, West at Z=90)
-                if (Mathf.Abs(bz - 22) > 4) AddBank(new Vector3(-HalfW + 0.145f, 0f, bz),  90f, (bz % 16) == 2);
-                if (Mathf.Abs(bz - 56) > 4) AddBank(new Vector3( HalfW - 0.145f, 0f, bz), -90f, (bz % 16) == 10);
-                // Upper unreachable tier (Y=4.4m — switches climbing impossibly to the ceiling!)
-                if (bz % 16 == 10)
-                {
-                    AddBank(new Vector3(-HalfW + 0.145f, 4.1f, bz),  90f, false);
-                    AddBank(new Vector3( HalfW - 0.145f, 4.1f, bz), -90f, true);
-                }
+                U.CreateBox($"Conduit_W_{z}", props, new Vector3(-HalfW + 0.34f, 8.18f, z), new Vector3(0.24f, 0.24f, 9.0f), matSteel, false, true);
+                U.CreateBox($"Conduit_E_{z}", props, new Vector3( HalfW - 0.34f, 8.18f, z), new Vector3(0.24f, 0.24f, 9.0f), matSteel, false, true);
             }
 
             // UNCANNY SETPIECE #1 (Z=36): THE SWITCH PILLAR MONOLITH + CEILING-BOLTED UPSIDE-DOWN CHAIRS!
@@ -165,29 +129,42 @@ namespace AllOfTheLights.Editor
             chalkBoard.GetComponent<Renderer>().sharedMaterial = matChalkMural;
             chalkBoard.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             Object.DestroyImmediate(chalkBoard.GetComponent<Collider>());
-            // Subtle amber chalk arrows on floor leading toward the 3 real warm-hum master alcoves
-            U.CreateBox("FloorArrow_1", props, new Vector3(-2.6f, 0.008f, 22f), new Vector3(2.8f, 0.012f, 0.12f), matAmberWarn, false, false);
-            U.CreateBox("FloorArrow_2", props, new Vector3( 2.6f, 0.008f, 56f), new Vector3(2.8f, 0.012f, 0.12f), matAmberWarn, false, false);
-            U.CreateBox("FloorArrow_3", props, new Vector3(-2.6f, 0.008f, 90f), new Vector3(2.8f, 0.012f, 0.12f), matAmberWarn, false, false);
 
-            // 3 REAL MASTER SWITCHES (Patch #6 EXACT: wallSurface = ±(HalfW - 0.138m) = ±5.262m!)
+            // 3 REAL MASTER SWITCHES (visually 100% IDENTICAL to wall gallery switches, snapped to exact 0.45m grid slots!)
+            // Patch #6 EXACT: wallSurface = ±(HalfW - 0.138m) = ±5.262m; switch root = ±5.202m
             int hi = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh;
             int md = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium;
             var allSwitches = new List<LightSwitch>();
             var swSpec = new (string name, Vector3 wallSurf, Vector3 norm, Vector3 lightPos)[] {
-                ("Master Bank #0017", new Vector3(-HalfW + 0.138f, 1.25f, 22f), Vector3.right, new Vector3(-3.2f, 5.8f, 22f)),
-                ("Master Bank #0412", new Vector3( HalfW - 0.138f, 1.25f, 56f), Vector3.left,  new Vector3( 3.2f, 5.8f, 56f)),
-                ("Master Bank #0889", new Vector3(-HalfW + 0.138f, 1.25f, 90f), Vector3.right, new Vector3(-3.2f, 5.8f, 90f)),
+                ("Master Bank #0017", new Vector3(-HalfW + 0.138f, 1.30f, 22.20f), Vector3.right, new Vector3(0f, 7.2f, 22.20f)),
+                ("Master Bank #0412", new Vector3( HalfW - 0.138f, 1.30f, 55.95f), Vector3.left,  new Vector3(0f, 7.2f, 55.95f)),
+                ("Master Bank #0889", new Vector3(-HalfW + 0.138f, 1.30f, 90.15f), Vector3.right, new Vector3(0f, 7.2f, 90.15f)),
             };
             foreach (var s in swSpec)
             {
-                // Distinct warm amber-framed concrete relay panel behind each true master switch!
-                var frame = U.CreateBox($"RelayFrame_{s.name}", props, s.wallSurf + s.norm * 0.005f + new Vector3(0f, 0.25f, 0f),
-                    new Vector3(0.02f, 1.45f, 1.15f), matAmberWarn, false, false);
-                var fxList = new List<Renderer> { frame.GetComponent<Renderer>() };
-                allSwitches.Add(U.BuildWallSwitchZone(zonesRoot, switchesRoot, s.name, s.wallSurf, s.norm, null, fxList,
-                    s.lightPos, ArtPalette.Act4SunbeamWarm, 180f, 26f, hi, 128f, 64f));
+                var sw = U.BuildWallSwitchZone(zonesRoot, switchesRoot, s.name, s.wallSurf, s.norm, null, new List<Renderer>(),
+                    s.lightPos, ArtPalette.Act4SunbeamWarm, 175f, 28f, hi, 146f, 80f);
+                // Disable per-switch IndicatorSpot on Floor 22 so master switches stay 100% visually identical to dummies!
+                foreach (var l in sw.GetComponentsInChildren<Light>(true))
+                    l.gameObject.SetActive(false);
+                allSwitches.Add(sw);
             }
+
+            // Full-wall GPU-instanced Switch Gallery (exact Industrial Toggle Switch model, 0.45m x 0.45m grid, subtle master hum/pulse)
+            var gallery = root.AddComponent<SwitchWallGallerySystem>();
+            gallery.Configure(
+                AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Models/LightSwitch/Switch_Faceplate.asset"),
+                AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Models/LightSwitch/Switch_RecessPocket.asset"),
+                AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Models/LightSwitch/Switch_ScrewHead.asset"),
+                AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Models/LightSwitch/Switch_ScrewSlot.asset"),
+                AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Models/LightSwitch/Switch_Lever.asset"),
+                AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Models/LightSwitch/Switch_IndicatorLens.asset"),
+                AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Mat_SwitchPolymer.mat"),
+                AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Mat_SwitchScrewMetal.mat"),
+                AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Mat_SwitchRecessDark.mat"),
+                AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Mat_SwitchIndicatorLens.mat"),
+                allSwitches.ToArray(),
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_SwitchClick_A.wav"));
 
             // Atmospheric canyon key Spots (URP 1/d² calibrated for 8m ceiling -> rich concrete readability + deep shadows!)
             U.AddSpot(lights, "Canyon_EntrySpot",    new Vector3(0f, 7.6f,  10f), Quaternion.Euler(90f, 0f, 0f), ArtPalette.Act4LightColdSky, 175f, 30f, 150f, 84f, md);
@@ -228,7 +205,7 @@ namespace AllOfTheLights.Editor
             def.panelButtonLabel = "1000"; def.hiddenUntilUnlocked = true;
             def.overrideSpawnPoint = true; def.spawnWorldPosition = new Vector3(0f, 0.05f, 2.5f); def.spawnYaw = 0f;
             def.watcherMode = WatcherMode.None;
-            def.fakeSwitchTotalOverride = 1000;
+            def.fakeSwitchTotalOverride = 0;
             if (!AssetDatabase.Contains(def)) AssetDatabase.CreateAsset(def, defPath);
             EditorUtility.SetDirty(def);
             return def;
@@ -415,7 +392,7 @@ namespace AllOfTheLights.Editor
             spawn.rotation = Quaternion.identity;
 
             // Uniform-texel tiled cave floor slab + airtight outer shell
-            U.CreateTiledBox("FloorSlab_CaveBase", floors, new Vector3(0f, -0.25f, 52f), new Vector3(28f, 0.50f, 106f), matCaveFloor, 0.30f, true, true);
+            U.CreateTiledBox("FloorSlab_CaveBase", floors, new Vector3(0f, -0.25f, 52f), new Vector3(28f, 0.50f, 104.24f), matCaveFloor, 0.30f, true, true);
             U.CreateTiledBox("CeilingSlab_CaveSeal", ceilings, new Vector3(0f, 10.6f, 52f), new Vector3(28f, 0.50f, 106f), matBasalt, 0.25f, true, true);
             U.AddTiledWallZ(walls, "Wall_CaveOuter_W", -13.8f, 0f, 104f, 0f, 10.6f, matBasalt, 0.25f);
             U.AddTiledWallZ(walls, "Wall_CaveOuter_E",  13.8f, 0f, 104f, 0f, 10.6f, matBasalt, 0.25f);
@@ -424,17 +401,13 @@ namespace AllOfTheLights.Editor
             U.AddTiledElevatorPocketAlongZ(walls, "EntryS", -13.8f, 13.8f, 0f, 0.0f, 0f, 10.6f, matBasalt, matSteelChain, props, createEntryPlug: true, 0.28f);
             U.AddTiledElevatorPocketAlongZ(walls, "ExitN",  -13.8f, 13.8f, 0f, 104.0f, 0f, 10.6f, matBasalt, matSteelChain, props, createEntryPlug: false, 0.28f);
 
-            // ZONE 1 (Z=0..22): Tight Entry Cavern — UNCHANGED layout, upgraded damp basalt + moss + puddles!
+            // ZONE 1 (Z=0..22): Tight Entry Cavern — watertight circular rock bulkhead matching RedMemoryTube!
             U.CreateSculptedCavernTunnel("Cave_EntryHall", walls, new Vector3(0f, 0f, 0f), 0f, 22f, 5.2f, 5.8f, 8, matBasalt, seed: 11);
-            U.AddTiledWallX(walls, "Wall_Bulkhead1_L", -13.8f, -1.25f, 22f, 0f, 10.6f, matBasalt, 0.28f);
-            U.AddTiledWallX(walls, "Wall_Bulkhead1_R",  1.25f, 13.8f, 22f, 0f, 10.6f, matBasalt, 0.28f);
-            U.CreateTiledBox("Header_Bulkhead1", walls, new Vector3(0f, 2.35f + 4.15f, 22f), new Vector3(2.8f, 8.3f, 0.45f), matBasalt, 0.28f, true, true);
+            U.CreateCircularTunnelBulkhead("Bulkhead1_RedEntry", walls, 22.0f, 1.22f, 13.8f, 10.6f, 0.44f, matBasalt, matPlasticRing);
 
-            // ZONE 2 (Z=22..40): Tight Giant Red Ribbed Plastic Crawl Tube — UNCHANGED!
+            // ZONE 2 (Z=22..40): Tight Giant Red Ribbed Plastic Crawl Tube
             U.CreateRibbedPlaygroundTube("RedMemoryTube", floors, new Vector3(0f, 0f, 21.8f), 0f, 18.4f, 1.22f, 7, matPlasticRed, matPlasticRing);
-            U.AddTiledWallX(walls, "Wall_Bulkhead2_L", -13.8f, -1.25f, 40f, 0f, 10.6f, matBasalt, 0.28f);
-            U.AddTiledWallX(walls, "Wall_Bulkhead2_R",  1.25f, 13.8f, 40f, 0f, 10.6f, matBasalt, 0.28f);
-            U.CreateTiledBox("Header_Bulkhead2", walls, new Vector3(0f, 2.35f + 4.15f, 40f), new Vector3(2.8f, 8.3f, 0.45f), matBasalt, 0.28f, true, true);
+            U.CreateCircularTunnelBulkhead("Bulkhead2_RedExit", walls, 40.0f, 1.22f, 13.8f, 10.6f, 0.44f, matBasalt, matPlasticRing);
 
             // ZONE 3 (Z=40..76): BURIED CAVERN PLAYGROUND — RICHLY DRESSED & LIVED-IN!
             U.CreateSculptedCavernTunnel("Cave_PlaygroundGrotto", walls, new Vector3(0f, 0f, 40f), 0f, 36f, 12.2f, 9.8f, 12, matBasalt, seed: 42);
@@ -812,14 +785,10 @@ namespace AllOfTheLights.Editor
             U.SpawnGuardTraceDesk(props, "Trace4_MemoryDesk", new Vector3(5.4f, 0.03f, 68.0f), -110f, matNote, matDeadFlash);
             U.CreateDecalQuad("CrayonMural_ElevatorEyes", props, new Vector3(2.0f, 1.75f, 75.55f), Quaternion.identity, new Vector2(1.85f, 1.85f), matCrayon);
 
-            // ZONE 4 (Z=76..88): Tight Blue Plastic Crouch Tunnel — UNCHANGED!
-            U.AddTiledWallX(walls, "Wall_Bulkhead3_L", -13.8f, -0.82f, 76f, 0f, 10.6f, matBasalt, 0.28f);
-            U.AddTiledWallX(walls, "Wall_Bulkhead3_R",  0.82f, 13.8f, 76f, 0f, 10.6f, matBasalt, 0.28f);
-            U.CreateTiledBox("Header_Bulkhead3", walls, new Vector3(0f, 1.62f + 4.49f, 76f), new Vector3(1.9f, 8.98f, 0.45f), matBasalt, 0.28f, true, true);
+            // ZONE 4 (Z=76..88): Tight Blue Plastic Crouch Tunnel — watertight circular rock bulkheads!
+            U.CreateCircularTunnelBulkhead("Bulkhead3_BlueEntry", walls, 76.0f, 0.84f, 13.8f, 10.6f, 0.44f, matBasalt, matPlasticYellow);
             U.CreateRibbedPlaygroundTube("BlueCrouchTube", floors, new Vector3(0f, 0f, 75.8f), 0f, 12.4f, 0.84f, 5, matPlasticBlue, matPlasticYellow);
-            U.AddTiledWallX(walls, "Wall_Bulkhead4_L", -13.8f, -0.82f, 88f, 0f, 10.6f, matBasalt, 0.28f);
-            U.AddTiledWallX(walls, "Wall_Bulkhead4_R",  0.82f, 13.8f, 88f, 0f, 10.6f, matBasalt, 0.28f);
-            U.CreateTiledBox("Header_Bulkhead4", walls, new Vector3(0f, 1.62f + 4.49f, 88f), new Vector3(1.9f, 8.98f, 0.45f), matBasalt, 0.28f, true, true);
+            U.CreateCircularTunnelBulkhead("Bulkhead4_BlueExit", walls, 88.0f, 0.84f, 13.8f, 10.6f, 0.44f, matBasalt, matPlasticYellow);
 
             // ZONE 5 (Z=88..104): Exit Sanctum + 1 Switch on Solid Pillar — UNCHANGED gameplay!
             U.CreateSculptedCavernTunnel("Cave_ExitChamber", walls, new Vector3(0f, 0f, 88f), 0f, 16f, 6.4f, 6.2f, 6, matBasalt, seed: 88);

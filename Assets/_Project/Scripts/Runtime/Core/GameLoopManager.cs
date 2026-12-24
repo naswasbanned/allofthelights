@@ -96,6 +96,7 @@ namespace AllOfTheLights
         private float _totalRunTime;
         private float _floorElapsedTime;
         private float _escapeStartTime;
+        private bool _skipNextPostFilterUpdate;
         private Color _targetSkyAmbient;
         private Color _targetEquatorAmbient;
         private Color _targetGroundAmbient;
@@ -554,6 +555,18 @@ namespace AllOfTheLights
             OnPhaseChanged?.Invoke(_phase);
         }
 
+        public void BeginFilterCrossfade(FloorPostFilterPreset targetPreset, float duration)
+        {
+            var postFilter = GetComponent<FloorPostFilterVolume>();
+            if (postFilter == null) postFilter = gameObject.AddComponent<FloorPostFilterVolume>();
+            postFilter.TransitionToPreset(targetPreset, duration);
+        }
+
+        public void SkipNextPostFilterUpdate()
+        {
+            _skipNextPostFilterUpdate = true;
+        }
+
         public void LoadNextFloorMidRide()
         {
             if (!HasNextFloor) return;
@@ -575,9 +588,12 @@ namespace AllOfTheLights
             {
                 elevator.SetDoorsClosedInstant();
                 float deltaYaw = Mathf.DeltaAngle(oldElevYaw, elevator.transform.eulerAngles.y);
+                // Keep player safely seated at CabinFloor height (never sunken under slab after relocation)
+                localPos.y = Mathf.Max(0.05f, localPos.y);
                 Vector3 newWorldPos = elevator.transform.TransformPoint(localPos);
                 float newYaw = player.transform.eulerAngles.y + deltaYaw;
-                player.Teleport(newWorldPos, newYaw, player.PlayerCamera != null ? player.PlayerCamera.transform.localEulerAngles.x : 0f);
+                // FIX: Use signed player.CurrentPitch (-82..+82), NEVER localEulerAngles.x (which wraps -5° to 355° -> clamps to +82° straight down!)
+                player.Teleport(newWorldPos, newYaw, player.CurrentPitch);
             }
             _phase = FloorPhase.Riding;
         }
@@ -676,9 +692,16 @@ namespace AllOfTheLights
             RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
             RenderSettings.ambientGroundColor = _targetGroundAmbient;
 
-            var postFilter = GetComponent<FloorPostFilterVolume>();
-            if (postFilter == null) postFilter = gameObject.AddComponent<FloorPostFilterVolume>();
-            postFilter.ApplyPreset(_currentFloorDef != null ? _currentFloorDef.postFilterPreset : FloorPostFilterPreset.None);
+            if (_skipNextPostFilterUpdate)
+            {
+                _skipNextPostFilterUpdate = false;
+            }
+            else
+            {
+                var postFilter = GetComponent<FloorPostFilterVolume>();
+                if (postFilter == null) postFilter = gameObject.AddComponent<FloorPostFilterVolume>();
+                postFilter.ApplyPreset(_currentFloorDef != null ? _currentFloorDef.postFilterPreset : FloorPostFilterPreset.None);
+            }
 
             for (int i = 0; i < _moonlightLights.Count; i++)
             {
