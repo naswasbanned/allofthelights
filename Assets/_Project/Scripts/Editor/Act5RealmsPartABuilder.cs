@@ -822,7 +822,8 @@ namespace AllOfTheLights.Editor
             // Box-Projected ReflectionProbe (renders ONCE on floor Awake -> 0.00ms/frame!) so puddles & wet stone reflect the cave!
             U.AddBoxReflectionProbe(root.transform, "ReflProbe_CavePlayground", new Vector3(0f, 3.2f, 58f), new Vector3(26f, 11f, 42f), new Color(0.05f, 0.06f, 0.08f), 256, 0.90f);
 
-            U.AddFloorAmbienceAudio(root.transform, "F24_CaveDripAudio", "Assets/_Project/Audio/SFX/SFX_Act5_PoolWaterLap_817173.mp3", 0.26f);
+            U.AddFloorAmbienceAudio(root.transform, "F24_CaveDripAudio", "Assets/_Project/Audio/SFX/SFX_Act5_PoolWaterLap_817173.mp3", 0.14f);
+            U.AddFloorAmbienceAudio(root.transform, "F24_CaveVoicesAudio", "Assets/_Project/Audio/SFX/SFX_Act5_CaveVoices_244593.mp3", 0.24f);
 
             fir.SetReferences(allSwitches, new List<DoorController>(), new List<FogVent>(), new List<ExitSignController>(), new List<Light>(), spawn);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabDir}/Floor_24_CavePlayground.prefab");

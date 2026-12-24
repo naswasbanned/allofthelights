@@ -621,6 +621,8 @@ namespace AllOfTheLights
             {
                 // Only play wet wading footsteps when genuinely standing in submerged basin water (below Y = -0.08m),
                 // NEVER on raised dry walkways, decks, islands, or upper staircases!
+                if (_moveSpeedMultiplier < 0.90f && hit.point.y < -0.28f)
+                    return FootstepSurface.DeepWater;
                 if (_moveSpeedMultiplier < 0.90f && hit.point.y < -0.08f)
                     return FootstepSurface.Water;
 
@@ -634,6 +636,10 @@ namespace AllOfTheLights
                 if (k.Contains("wood") || k.Contains("oak") || k.Contains("plank") || k.Contains("stair_interior")) return FootstepSurface.Wood;
                 if (k.Contains("grate") || k.Contains("catwalk") || k.Contains("metal") || k.Contains("steel") || k.Contains("truss") || k.Contains("walkway")) return FootstepSurface.Metal;
                 if (k.Contains("concrete") || k.Contains("asphalt") || k.Contains("road") || k.Contains("sidewalk") || k.Contains("walk") || k.Contains("paver") || k.Contains("helipad") || k.Contains("roof") || k.Contains("plaza")) return FootstepSurface.Concrete;
+            }
+            else if (_moveSpeedMultiplier < 0.90f && transform.position.y < -0.28f)
+            {
+                return FootstepSurface.DeepWater;
             }
             else if (_moveSpeedMultiplier < 0.90f && transform.position.y < -0.08f)
             {

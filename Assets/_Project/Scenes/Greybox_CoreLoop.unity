@@ -5532,7 +5532,9 @@ MonoBehaviour:
   stepGrassClip: {fileID: 8300000, guid: b5ac15ea9c292264789093043bca0de7, type: 3}
   stepWoodClip: {fileID: 8300000, guid: 2b7d0c84a51ae1045b42d7921c796063, type: 3}
   stepWaterClip: {fileID: 8300000, guid: 68349233a03571541b3e73d217af03df, type: 3}
+  stepDeepWaterClip: {fileID: 8300000, guid: 7dd0687f899f5e0409fe02691e34d36c, type: 3}
   stepMetalClip: {fileID: 8300000, guid: 33f021822e94ca647a9a7a8106e6b07b, type: 3}
+  disturbingVoicesClip: {fileID: 8300000, guid: 0807f904b4bce8e46b2e2c832f04e0e1, type: 3}
   showMainMenuOnStart: 1
 --- !u!114 &531575790
 MonoBehaviour:
@@ -5721,7 +5723,7 @@ MonoBehaviour:
   rumbleStartDuration: 2
   accelerateScrollDuration: 6
   freefallDuration: 2
-  rollerCoasterPlungeDuration: 0.26
+  rollerCoasterPlungeDuration: 0.55
   impactBlackHoldDuration: 0.25
   minLoadBlackHold: 1.35
   wakeUpDuration: 4.6

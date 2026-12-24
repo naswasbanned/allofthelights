@@ -10,6 +10,7 @@ namespace AllOfTheLights
         Grass,
         Wood,
         Water,
+        DeepWater,
         Metal
     }
 
@@ -74,6 +75,7 @@ namespace AllOfTheLights
         private static AudioClip _customFallWhooshClip;
         private static AudioClip _customElevRailLoopClip;
         private static AudioClip _customRailScrapeClip;
+        private static AudioClip _customDisturbingVoicesClip;
 
         private static readonly System.Collections.Generic.Dictionary<FootstepSurface, AudioClip[]> _surfaceStepSlices =
             new System.Collections.Generic.Dictionary<FootstepSurface, AudioClip[]>();
@@ -123,6 +125,20 @@ namespace AllOfTheLights
             _customFallWhooshClip = fallWhooshClip;
             _customElevRailLoopClip = elevRailLoopClip;
             _customRailScrapeClip = railScrapeClip;
+        }
+
+        public static void RegisterExtraAudio(AudioClip deepWaterStepClip, AudioClip disturbingVoicesClip)
+        {
+            if (deepWaterStepClip != null)
+                TrySliceAndStore(FootstepSurface.DeepWater, deepWaterStepClip, 0.48f, 0.020f, maxSlices: 4);
+            if (disturbingVoicesClip != null)
+                _customDisturbingVoicesClip = disturbingVoicesClip;
+        }
+
+        public static void PlayDisturbingVoices(Vector3 pos, float volume = 0.85f)
+        {
+            if (_customDisturbingVoicesClip != null)
+                Play3D(_customDisturbingVoicesClip, pos, Mathf.Clamp01(volume), Random.Range(0.95f, 1.05f), 22f);
         }
 
         public static void RegisterSurfaceFootsteps(
@@ -321,8 +337,8 @@ namespace AllOfTheLights
                 int idx = Random.Range(0, slices.Length);
                 if (slices.Length > 1 && idx == prev) idx = (idx + 1) % slices.Length;
                 _lastSurfaceStepIdx[surface] = idx;
-                float gain = surface == FootstepSurface.Water ? 1.45f : (surface == FootstepSurface.Carpet ? 0.90f : 1.18f);
-                Play3D(slices[idx], pos, Mathf.Clamp01(volume * gain), pitch * Random.Range(0.93f, 1.07f), surface == FootstepSurface.Water ? 14f : 11f);
+                float gain = (surface == FootstepSurface.Water || surface == FootstepSurface.DeepWater) ? 1.45f : (surface == FootstepSurface.Carpet ? 0.90f : 1.18f);
+                Play3D(slices[idx], pos, Mathf.Clamp01(volume * gain), pitch * Random.Range(0.93f, 1.07f), (surface == FootstepSurface.Water || surface == FootstepSurface.DeepWater) ? 14f : 11f);
                 return;
             }
             if (_customFootsteps != null && _customFootsteps.Length > 0)

@@ -28,6 +28,10 @@ namespace AllOfTheLights
 
         [Header("Audio")]
         [SerializeField] private AudioClip casinoAmbienceClip;
+        [SerializeField] private AudioClip slotSpinClip;
+        [SerializeField] private AudioClip jackpotWinClip;
+        [SerializeField] private AudioClip coinPayoutClip;
+        [SerializeField] private AudioClip zonkBuzzerClip;
         [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.34f;
 
         [Header("Drum Spin Angles (Local X Degrees)")]
@@ -42,6 +46,7 @@ namespace AllOfTheLights
         private bool _solved;
         private AudioSource _ambienceSource;
         private AudioSource _sfxSource;
+        private AudioSource _spinSource;
         private AudioClip _tickClip;
         private AudioClip _jackpotClip;
         private AudioClip _zonkClip;
@@ -256,12 +261,21 @@ namespace AllOfTheLights
             float elapsed = 0f;
             float nextTick = 0f;
 
+            // Play real CC0 slot machine wheel-spin recording loudly & cleanly right from t=0!
+            if (_spinSource != null && slotSpinClip != null)
+            {
+                _spinSource.clip = slotSpinClip;
+                _spinSource.time = 0f;
+                _spinSource.volume = 0.88f;
+                _spinSource.Play();
+            }
+
             while (elapsed < stopTimes[2] + 0.12f)
             {
                 float dt = Time.deltaTime;
                 elapsed += dt;
 
-                if (elapsed >= nextTick && elapsed < stopTimes[2])
+                if (slotSpinClip == null && elapsed >= nextTick && elapsed < stopTimes[2])
                 {
                     nextTick = elapsed + 0.085f;
                     if (_sfxSource != null && _tickClip != null)
@@ -288,12 +302,23 @@ namespace AllOfTheLights
                 yield return null;
             }
 
+            // Stop spin loop cleanly right as the 3rd drum locks onto 7-7-7 or ZONK!
+            if (_spinSource != null && _spinSource.isPlaying)
+                _spinSource.Stop();
+
+            // Brief dramatic beat after drum #3 locks before revealing Jackpot / ZONK audio
+            yield return new WaitForSeconds(0.18f);
+
             if (isWin)
             {
                 _solved = true;
                 SetPaylineColor(new Color(1.0f, 0.85f, 0.25f, 1f), 8.5f);
-                if (_sfxSource != null && _jackpotClip != null)
-                    _sfxSource.PlayOneShot(_jackpotClip, 0.85f);
+                if (_sfxSource != null)
+                {
+                    var winClip = jackpotWinClip != null ? jackpotWinClip : _jackpotClip;
+                    if (winClip != null) _sfxSource.PlayOneShot(winClip, 0.92f);
+                    if (coinPayoutClip != null) StartCoroutine(PlayDelayedOneShot(coinPayoutClip, 0.35f, 0.72f));
+                }
 
                 // Notify GameLoopManager for all 4 switches so Floor 777 completes & Exit Elevator unlocks!
                 if (GameLoopManager.Instance != null)
@@ -310,8 +335,11 @@ namespace AllOfTheLights
 
             // WRONG COMBINATION -> ZONK!
             SetPaylineColor(new Color(1.0f, 0.12f, 0.10f, 1f), 7.5f);
-            if (_sfxSource != null && _zonkClip != null)
-                _sfxSource.PlayOneShot(_zonkClip, 0.85f);
+            if (_sfxSource != null)
+            {
+                var buzz = zonkBuzzerClip != null ? zonkBuzzerClip : _zonkClip;
+                if (buzz != null) _sfxSource.PlayOneShot(buzz, 0.88f);
+            }
 
             yield return new WaitForSeconds(1.35f);
 
@@ -325,6 +353,13 @@ namespace AllOfTheLights
             }
             SetSwitchesLocked(false);
             _isSpinning = false;
+        }
+
+        private IEnumerator PlayDelayedOneShot(AudioClip clip, float delay, float volume)
+        {
+            yield return new WaitForSeconds(delay);
+            if (_sfxSource != null && clip != null)
+                _sfxSource.PlayOneShot(clip, volume);
         }
 
         private void SetSwitchesLocked(bool locked)
@@ -376,6 +411,12 @@ namespace AllOfTheLights
             _sfxSource.playOnAwake = false;
             _sfxSource.spatialBlend = 0f;
             _sfxSource.volume = 0.85f;
+
+            _spinSource = gameObject.AddComponent<AudioSource>();
+            _spinSource.playOnAwake = false;
+            _spinSource.loop = true;
+            _spinSource.spatialBlend = 0f;
+            _spinSource.volume = 0.68f;
         }
 
         private void BuildProceduralSlotAudio()

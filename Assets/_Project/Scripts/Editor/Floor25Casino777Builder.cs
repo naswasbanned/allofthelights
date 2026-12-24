@@ -22,6 +22,10 @@ namespace AllOfTheLights.Editor
         private const string StandPrefab  = "Assets/_Project/Prefabs/Props/Prop_StandingSwitch.prefab";
         private const string FloorDefPath = "Assets/_Project/ScriptableObjects/Floors/FloorDef_26_Floor25.asset";
         private const string AmbiencePath = "Assets/_Project/Audio/SFX/SFX_CasinoAmbience_118855.mp3";
+        private const string SlotSpinPath = "Assets/_Project/Audio/SFX/SFX_Casino_SlotSpin_482663.mp3";
+        private const string JackpotPath  = "Assets/_Project/Audio/SFX/SFX_Casino_JackpotWin_878618.mp3";
+        private const string PayoutPath   = "Assets/_Project/Audio/SFX/SFX_Casino_CoinPayout_361346.mp3";
+        private const string BuzzerPath   = "Assets/_Project/Audio/SFX/SFX_Casino_ZonkBuzzer_493163.mp3";
 
         [MenuItem("All of the Lights/Rebuild Floor 777 Casino (from Blender v3)")]
         public static void BuildFloor777Casino()
@@ -103,12 +107,13 @@ namespace AllOfTheLights.Editor
                 bool isTinyDeco = n.StartsWith("Deco_") || n.Contains("Bulb") || n.Contains("LED") ||
                                   n.Contains("Neon") || n.Contains("Sconce") || n.Contains("Card") ||
                                   n.Contains("_Ch") || n.Contains("_Cd");
+                bool isWalkGlass = n == "Z3_RouletteGlassFloor";
 
-                // Patch #1: TwoSided shadows on structural geometry; Off on tiny bulbs/cards/ropes
-                mr.shadowCastingMode = isTinyDeco ? ShadowCastingMode.Off : ShadowCastingMode.TwoSided;
-                mr.receiveShadows = true;
+                // Patch #1: TwoSided shadows on structural geometry; Off on glass & tiny bulbs/cards/ropes
+                mr.shadowCastingMode = (isTinyDeco || isWalkGlass) ? ShadowCastingMode.Off : ShadowCastingMode.TwoSided;
+                mr.receiveShadows = !isWalkGlass;
 
-                // Add MeshCollider on walkable floors, stairs, walls, plinth, furniture (skip tiny deco & dome ceiling)
+                // Add MeshCollider on walkable floors (INCLUDING glass roulette floor!), stairs, walls, plinth, furniture
                 bool skipCollider = isTinyDeco || n.Contains("Ceil") || n.Contains("Dome") ||
                                     n.Contains("Skirt") || n.Contains("Payline") || n.Contains("Chandelier");
                 if (!skipCollider && mf.sharedMesh != null && mf.sharedMesh.vertexCount >= 3)
@@ -181,6 +186,14 @@ namespace AllOfTheLights.Editor
             var ambClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AmbiencePath);
             if (ambClip != null) soPuzzle.FindProperty("casinoAmbienceClip").objectReferenceValue = ambClip;
             else Debug.LogWarning($"[Floor25Casino777] Ambience clip not found yet at {AmbiencePath}");
+            var spinClip = AssetDatabase.LoadAssetAtPath<AudioClip>(SlotSpinPath);
+            if (spinClip != null) soPuzzle.FindProperty("slotSpinClip").objectReferenceValue = spinClip;
+            var jpClip = AssetDatabase.LoadAssetAtPath<AudioClip>(JackpotPath);
+            if (jpClip != null) soPuzzle.FindProperty("jackpotWinClip").objectReferenceValue = jpClip;
+            var payClip = AssetDatabase.LoadAssetAtPath<AudioClip>(PayoutPath);
+            if (payClip != null) soPuzzle.FindProperty("coinPayoutClip").objectReferenceValue = payClip;
+            var buzzClip = AssetDatabase.LoadAssetAtPath<AudioClip>(BuzzerPath);
+            if (buzzClip != null) soPuzzle.FindProperty("zonkBuzzerClip").objectReferenceValue = buzzClip;
             soPuzzle.FindProperty("ambienceVolume").floatValue = 0.34f;
             soPuzzle.ApplyModifiedPropertiesWithoutUndo();
 
@@ -375,11 +388,41 @@ namespace AllOfTheLights.Editor
             SolidMat("Mat_C777_NeonCyan",    new Color(0.22f, 0.76f, 1.00f), 0.00f, 0.50f, new Color(0.18f, 0.72f, 1.00f), 2.9f);
             SolidMat("Mat_C777_PalmGreen",   new Color(0.08f, 0.34f, 0.14f), 0.00f, 0.44f);
             SolidMat("Mat_C777_PalmLight",   new Color(0.14f, 0.44f, 0.18f), 0.00f, 0.50f);
+            SolidMat("Mat_C777_Soil",        new Color(0.13f, 0.09f, 0.06f), 0.00f, 0.06f);
+            SolidMat("Mat_C777_Bark",        new Color(0.26f, 0.17f, 0.10f), 0.00f, 0.12f);
             SolidMat("Mat_C777_WhiteMarble", new Color(0.90f, 0.86f, 0.80f), 0.00f, 0.78f);
             SolidMat("Mat_C777_ChipRed",     new Color(0.82f, 0.08f, 0.12f), 0.00f, 0.62f);
             SolidMat("Mat_C777_ChipBlue",    new Color(0.10f, 0.34f, 0.84f), 0.00f, 0.62f);
             SolidMat("Mat_C777_Ivory",       new Color(0.95f, 0.92f, 0.84f), 0.00f, 0.68f);
             SolidMat("Mat_C777_CardGold",    new Color(0.96f, 0.84f, 0.52f), 0.35f, 0.72f, new Color(0.95f, 0.78f, 0.42f), 0.25f);
+
+            // Walkable tempered glass over the Roulette spinner (URP Transparent, ShadowCastingMode.Off, _EMISSION off)
+            {
+                string p = $"{MatDir}/Mat_C777_WalkGlass.mat";
+                var mg = AssetDatabase.LoadAssetAtPath<Material>(p);
+                if (mg == null) { mg = new Material(lit); AssetDatabase.CreateAsset(mg, p); }
+                else { mg.shader = lit; }
+                mg.SetTexture("_BaseMap", null);
+                mg.SetColor("_BaseColor", new Color(0.28f, 0.36f, 0.44f, 0.14f));
+                mg.SetFloat("_Metallic", 0.06f);
+                mg.SetFloat("_Smoothness", 0.90f);
+                mg.SetFloat("_Surface", 1f);
+                mg.SetFloat("_Blend", 0f);
+                mg.SetFloat("_ZWrite", 0f);
+                mg.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+                mg.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                mg.SetInt("_SrcBlendAlpha", (int)BlendMode.One);
+                mg.SetInt("_DstBlendAlpha", (int)BlendMode.OneMinusSrcAlpha);
+                mg.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mg.SetShaderPassEnabled("ShadowCaster", false);
+                mg.SetShaderPassEnabled("DepthOnly", false);
+                mg.renderQueue = (int)RenderQueue.Transparent;
+                mg.DisableKeyword("_EMISSION");
+                mg.SetColor("_EmissionColor", Color.black);
+                mg.SetFloat("_EnvironmentReflections", 0f);
+                EditorUtility.SetDirty(mg);
+                dict["Mat_C777_WalkGlass"] = mg;
+            }
 
             return dict;
         }

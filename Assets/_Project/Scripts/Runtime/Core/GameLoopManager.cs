@@ -68,7 +68,9 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip stepGrassClip;
         [SerializeField] private AudioClip stepWoodClip;
         [SerializeField] private AudioClip stepWaterClip;
+        [SerializeField] private AudioClip stepDeepWaterClip;
         [SerializeField] private AudioClip stepMetalClip;
+        [SerializeField] private AudioClip disturbingVoicesClip;
 
         [Header("Flow")]
         [SerializeField] private bool showMainMenuOnStart = true;
@@ -206,6 +208,7 @@ namespace AllOfTheLights
             ProceduralAudioBank.RegisterSurfaceFootsteps(
                 stepCarpetClip, stepConcreteClip, stepGrassClip,
                 stepWoodClip, stepWaterClip, stepMetalClip);
+            ProceduralAudioBank.RegisterExtraAudio(stepDeepWaterClip, disturbingVoicesClip);
 
             if (ProceduralAudioBank.QuietOfficeLoopClip != null)
             {

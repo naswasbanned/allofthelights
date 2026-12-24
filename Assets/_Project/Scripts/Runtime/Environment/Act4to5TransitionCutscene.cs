@@ -60,7 +60,7 @@ namespace AllOfTheLights
         [SerializeField] private float rumbleStartDuration = 2.2f;
         [SerializeField] private float accelerateScrollDuration = 5.4f;
         [SerializeField] private float freefallDuration = 1.45f;
-        [SerializeField] private float rollerCoasterPlungeDuration = 0.26f;
+        [SerializeField] private float rollerCoasterPlungeDuration = 0.55f;
         [SerializeField] private float impactBlackHoldDuration = 0.18f;
         [SerializeField] private float minLoadBlackHold = 1.25f;
         [SerializeField] private float wakeUpDuration = 4.6f;
@@ -330,15 +330,29 @@ namespace AllOfTheLights
             float baseFov = (player != null && player.DefaultFov > 1f) ? player.DefaultFov : 72f;
             float standY = glm != null && glm.Config != null ? glm.Config.standCameraY : 1.62f;
 
-            // Place player squarely in the center of the cabin with WASD locked & FREE mouse-look!
-            if (startStage <= Act4to5Stage.Freefall && player != null)
+            // Keep FULL WASD movement + mouse-look freedom during CrackAndJolt, RumbleStart & AccelerateScroll
+            // (guarded inside the cabin). Movement locks ONLY once Freefall begins (floating/falling)!
+            if (startStage <= Act4to5Stage.AccelerateScroll && player != null)
+            {
+                float startYaw = elevTr != null ? (elevTr.eulerAngles.y + 90f) : player.transform.eulerAngles.y;
+                float startPitch = player.CurrentPitch;
+                player.SetLookOnlyMode(false);
+                player.SetInputEnabled(true);
+                if (startStage == Act4to5Stage.AccelerateScroll)
+                {
+                    Vector3 centerWorld = elevTr != null
+                        ? elevTr.TransformPoint(new Vector3(-0.22f, 0.05f, 0.0f))
+                        : (elevPos + new Vector3(-0.22f, 0.05f, 0.0f));
+                    player.ReleaseCutsceneCamera(centerWorld, startYaw, startPitch, baseFov);
+                }
+            }
+            else if (startStage == Act4to5Stage.Freefall && player != null)
             {
                 Vector3 centerWorld = elevTr != null
                     ? elevTr.TransformPoint(new Vector3(-0.22f, 0.05f, 0.0f))
                     : (elevPos + new Vector3(-0.22f, 0.05f, 0.0f));
                 float startYaw = elevTr != null ? (elevTr.eulerAngles.y + 90f) : player.transform.eulerAngles.y;
-                float startPitch = player.CurrentPitch;
-                player.ReleaseCutsceneCamera(centerWorld, startYaw, startPitch, baseFov);
+                player.ReleaseCutsceneCamera(centerWorld, startYaw, player.CurrentPitch, baseFov);
                 player.SetLookOnlyMode(true);
             }
             else
@@ -614,10 +628,11 @@ namespace AllOfTheLights
                 }
             }
 
-            // --- STAGE 4: Freefall (Weightless Apex, ~1.45s) — STILL CONSCIOUS! Sound hushes, body floats up like a roller-coaster crest! ---
+            // --- STAGE 4: Freefall (Weightless Apex, ~1.45s) — NOW lock WASD movement while floating (keep free mouse-look!) ---
             if (startStage <= Act4to5Stage.Freefall)
             {
                 _stage = Act4to5Stage.Freefall;
+                player?.SetLookOnlyMode(true);
                 SetShaftVisualActive(true);
                 float t = 0f;
                 float dur = freefallDuration;
@@ -659,8 +674,7 @@ namespace AllOfTheLights
                 _stage = Act4to5Stage.ImpactBlack;
                 float dir = reverseOrderNewestFirst ? -1f : 1f;
                 float t = 0f;
-                float dur = rollerCoasterPlungeDuration;
-                float startLift = 0.115f;
+                float dur = Mathf.Max(0.50f, rollerCoasterPlungeDuration);
 
                 // Brief violent drop surge right into the floor — still fully conscious until the exact frame of impact!
                 if (_lowPass != null) _lowPass.cutoffFrequency = 2600f;
