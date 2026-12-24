@@ -391,15 +391,15 @@ namespace AllOfTheLights.Editor
             spawn.position = new Vector3(0f, 0.05f, 2.5f);
             spawn.rotation = Quaternion.identity;
 
-            // Uniform-texel tiled cave floor slab + airtight outer shell
-            U.CreateTiledBox("FloorSlab_CaveBase", floors, new Vector3(0f, -0.25f, 52f), new Vector3(28f, 0.50f, 104.24f), matCaveFloor, 0.30f, true, true);
-            U.CreateTiledBox("CeilingSlab_CaveSeal", ceilings, new Vector3(0f, 10.6f, 52f), new Vector3(28f, 0.50f, 106f), matBasalt, 0.25f, true, true);
-            U.AddTiledWallZ(walls, "Wall_CaveOuter_W", -13.8f, 0f, 104f, 0f, 10.6f, matBasalt, 0.25f);
-            U.AddTiledWallZ(walls, "Wall_CaveOuter_E",  13.8f, 0f, 104f, 0f, 10.6f, matBasalt, 0.25f);
+            // Uniform-texel tiled cave floor slab + airtight outer shell (walls sunk 0.05m into floor -> ZERO gap!)
+            U.CreateTiledBox("FloorSlab_CaveBase", floors, new Vector3(0f, -0.25f, 52f), new Vector3(28.4f, 0.50f, 104.6f), matCaveFloor, 0.30f, true, true);
+            U.CreateTiledBox("CeilingSlab_CaveSeal", ceilings, new Vector3(0f, 10.6f, 52f), new Vector3(28.4f, 0.50f, 106.4f), matBasalt, 0.25f, true, true);
+            U.AddTiledWallZ(walls, "Wall_CaveOuter_W", -13.8f, -0.1f, 104.1f, -0.05f, 10.65f, matBasalt, 0.25f);
+            U.AddTiledWallZ(walls, "Wall_CaveOuter_E",  13.8f, -0.1f, 104.1f, -0.05f, 10.65f, matBasalt, 0.25f);
 
             // Entry & Exit Elevator pockets (Patch #2!)
-            U.AddTiledElevatorPocketAlongZ(walls, "EntryS", -13.8f, 13.8f, 0f, 0.0f, 0f, 10.6f, matBasalt, matSteelChain, props, createEntryPlug: true, 0.28f);
-            U.AddTiledElevatorPocketAlongZ(walls, "ExitN",  -13.8f, 13.8f, 0f, 104.0f, 0f, 10.6f, matBasalt, matSteelChain, props, createEntryPlug: false, 0.28f);
+            U.AddTiledElevatorPocketAlongZ(walls, "EntryS", -13.8f, 13.8f, 0f, 0.0f, -0.05f, 10.65f, matBasalt, matSteelChain, props, createEntryPlug: true, 0.28f);
+            U.AddTiledElevatorPocketAlongZ(walls, "ExitN",  -13.8f, 13.8f, 0f, 104.0f, -0.05f, 10.65f, matBasalt, matSteelChain, props, createEntryPlug: false, 0.28f);
 
             // ZONE 1 (Z=0..22): Tight Entry Cavern — watertight circular rock bulkhead matching RedMemoryTube!
             U.CreateSculptedCavernTunnel("Cave_EntryHall", walls, new Vector3(0f, 0f, 0f), 0f, 22f, 5.2f, 5.8f, 8, matBasalt, seed: 11);
@@ -411,13 +411,13 @@ namespace AllOfTheLights.Editor
 
             // ZONE 3 (Z=40..76): BURIED CAVERN PLAYGROUND — RICHLY DRESSED & LIVED-IN!
             U.CreateSculptedCavernTunnel("Cave_PlaygroundGrotto", walls, new Vector3(0f, 0f, 40f), 0f, 36f, 12.2f, 9.8f, 12, matBasalt, seed: 42);
-            // Textured rubber mulch play pad (uniform texel density via CreateTiledBox!)
-            U.CreateTiledBox("Pad_RubberMulch", props, new Vector3(0f, 0.015f, 58f), new Vector3(17.2f, 0.03f, 26.5f), matRubberMulch, 0.55f, false, false);
-            // Worn timber curbing edging the rubber pad (slightly crooked/broken gaps for realism!)
-            U.CreateTiledBox("PadCurb_S_L", props, new Vector3(-5.4f, 0.07f, 44.75f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
-            U.CreateTiledBox("PadCurb_S_R", props, new Vector3( 5.4f, 0.07f, 44.75f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
-            U.CreateTiledBox("PadCurb_N_L", props, new Vector3(-5.4f, 0.07f, 71.25f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
-            U.CreateTiledBox("PadCurb_N_R", props, new Vector3( 5.4f, 0.07f, 71.25f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
+            // Textured rubber mulch play pad (top = Y 0.030m, sunk -0.02m below floor -> ZERO gap/Z-fight!)
+            U.CreateTiledBox("Pad_RubberMulch", props, new Vector3(0f, 0.005f, 58f), new Vector3(17.2f, 0.05f, 26.5f), matRubberMulch, 0.55f, false, false);
+            // Worn timber curbing edging the rubber pad (sits cleanly ON TOP of Pad_RubberMulch Y=0.035m!)
+            U.CreateTiledBox("PadCurb_S_L", props, new Vector3(-5.4f, 0.105f, 44.75f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
+            U.CreateTiledBox("PadCurb_S_R", props, new Vector3( 5.4f, 0.105f, 44.75f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
+            U.CreateTiledBox("PadCurb_N_L", props, new Vector3(-5.4f, 0.105f, 71.25f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
+            U.CreateTiledBox("PadCurb_N_R", props, new Vector3( 5.4f, 0.105f, 71.25f), new Vector3(6.2f, 0.14f, 0.22f), matAgedTimber, 0.7f, false, true);
 
             // --- CAVE GEOLOGY: 26 CRAGGY STALACTITES, 14 STALAGMITES, 18 MOSS PATCHES, 9 PUDDLES & SEEPAGE ---
             Mesh stalactiteMesh = U.GetOrCreateTaperedConeMesh("Mesh_F24_Stalactite", 0.05f, 0.42f, 2.8f, 10, true, 13);
@@ -566,20 +566,20 @@ namespace AllOfTheLights.Editor
             slideRoot.SetParent(props, false);
             slideRoot.localPosition = new Vector3(-6.8f, 3.55f, 52.0f);
             slideRoot.localRotation = Quaternion.Euler(36f, 32f, 0f);
-            U.CreateTiledBox("SlideBed", slideRoot, Vector3.zero, new Vector3(1.52f, 0.16f, 9.2f), matPlasticYellow, 0.6f, true, true);
+            U.CreateTiledBox("SlideBed", slideRoot, Vector3.zero, new Vector3(1.38f, 0.16f, 9.2f), matPlasticYellow, 0.6f, true, true);
             U.CreateTiledBox("SlideWall_L", slideRoot, new Vector3(-0.74f, 0.24f, 0f), new Vector3(0.10f, 0.44f, 9.2f), matPlasticYellow, 0.6f, false, true);
             U.CreateTiledBox("SlideWall_R", slideRoot, new Vector3( 0.74f, 0.24f, 0f), new Vector3(0.10f, 0.44f, 9.2f), matPlasticYellow, 0.6f, false, true);
-            U.CreateBox("SlideRail_L", slideRoot, new Vector3(-0.76f, 0.50f, 0f), new Vector3(0.06f, 0.06f, 9.2f), matRustedMetal, false, true);
-            U.CreateBox("SlideRail_R", slideRoot, new Vector3( 0.76f, 0.50f, 0f), new Vector3(0.06f, 0.06f, 9.2f), matRustedMetal, false, true);
+            U.CreateBox("SlideRail_L", slideRoot, new Vector3(-0.74f, 0.49f, 0f), new Vector3(0.14f, 0.06f, 9.2f), matRustedMetal, false, true);
+            U.CreateBox("SlideRail_R", slideRoot, new Vector3( 0.74f, 0.49f, 0f), new Vector3(0.14f, 0.06f, 9.2f), matRustedMetal, false, true);
             // Rusted steel support legs anchoring the slide solidly to the ground (zero floating!)
             U.CreateCylinder("SlideLeg_1", props, new Vector3(-7.4f, 1.55f, 52.8f), 0.06f, 3.1f, matRustedMetal, false, true);
             U.CreateCylinder("SlideLeg_2", props, new Vector3(-6.0f, 1.55f, 51.9f), 0.06f, 3.1f, matRustedMetal, false, true);
 
-            // Bleached Ball Pit with worn blue foam walls + 48 muted/bleached balls + 9 spilled balls outside
-            U.CreateTiledBox("BallPitRim_N", props, new Vector3(-5.2f, 0.38f, 59.0f), new Vector3(4.4f, 0.76f, 0.28f), matPlasticBlue, 0.8f, true, true);
-            U.CreateTiledBox("BallPitRim_S", props, new Vector3(-5.2f, 0.38f, 54.6f), new Vector3(4.4f, 0.76f, 0.28f), matPlasticBlue, 0.8f, true, true);
-            U.CreateTiledBox("BallPitRim_W", props, new Vector3(-7.3f, 0.38f, 56.8f), new Vector3(0.28f, 0.76f, 4.4f), matPlasticBlue, 0.8f, true, true);
-            U.CreateTiledBox("BallPitRim_E", props, new Vector3(-3.1f, 0.38f, 56.8f), new Vector3(0.28f, 0.76f, 4.4f), matPlasticBlue, 0.8f, true, true);
+            // Bleached Ball Pit with worn blue foam walls (sunk -0.02m, clean corners -> ZERO Z-fight!)
+            U.CreateTiledBox("BallPitRim_N", props, new Vector3(-5.2f, 0.37f, 59.0f), new Vector3(4.48f, 0.78f, 0.28f), matPlasticBlue, 0.8f, true, true);
+            U.CreateTiledBox("BallPitRim_S", props, new Vector3(-5.2f, 0.37f, 54.6f), new Vector3(4.48f, 0.78f, 0.28f), matPlasticBlue, 0.8f, true, true);
+            U.CreateTiledBox("BallPitRim_W", props, new Vector3(-7.3f, 0.37f, 56.8f), new Vector3(0.28f, 0.78f, 4.10f), matPlasticBlue, 0.8f, true, true);
+            U.CreateTiledBox("BallPitRim_E", props, new Vector3(-3.1f, 0.37f, 56.8f), new Vector3(0.28f, 0.78f, 4.10f), matPlasticBlue, 0.8f, true, true);
             Material[] ballMats = { matBleachedBall, matBleachedBall, matBleachedBall, matPlasticYellow, matPlasticRed, matPlasticBlue };
             for (int bx = 0; bx < 6; bx++)
                 for (int bz = 0; bz < 6; bz++)
@@ -629,21 +629,22 @@ namespace AllOfTheLights.Editor
             plank.localPosition = new Vector3(0f, 0.64f, 0f);
             plank.localRotation = Quaternion.Euler(0f, 0f, -15f);
             U.CreateTiledBox("TimberBoard", plank, Vector3.zero, new Vector3(3.80f, 0.10f, 0.34f), matAgedTimber, 0.8f, true, true);
-            U.CreateBox("SeatPad_L", plank, new Vector3(-1.55f, 0.07f, 0f), new Vector3(0.44f, 0.06f, 0.36f), matPlasticRed, false, true);
-            U.CreateBox("SeatPad_R", plank, new Vector3( 1.55f, 0.07f, 0f), new Vector3(0.44f, 0.06f, 0.36f), matPlasticBlue, false, true);
+            U.CreateBox("SeatPad_L", plank, new Vector3(-1.55f, 0.082f, 0f), new Vector3(0.44f, 0.06f, 0.38f), matPlasticRed, false, true);
+            U.CreateBox("SeatPad_R", plank, new Vector3( 1.55f, 0.082f, 0f), new Vector3(0.44f, 0.06f, 0.38f), matPlasticBlue, false, true);
             U.CreateCylinder("Handle_L", plank, new Vector3(-1.12f, 0.22f, 0f), 0.025f, 0.36f, matRustedMetal, false, true);
             U.CreateCylinder("Handle_R", plank, new Vector3( 1.12f, 0.22f, 0f), 0.025f, 0.36f, matRustedMetal, false, true);
 
             // --- SETPIECE D (East-South Z=46.5): TIMBER SANDBOX WITH HALF-BURIED TIRE, BUCKET & BLOCKS ---
             var sandbox = new GameObject("AbandonedSandbox").transform;
             sandbox.SetParent(props, false);
-            sandbox.localPosition = new Vector3(4.9f, 0.03f, 46.6f);
+            sandbox.localPosition = new Vector3(4.9f, 0.03f, 48.0f);
             sandbox.localRotation = Quaternion.Euler(0f, -11f, 0f);
-            U.CreateTiledBox("SandBed", sandbox, new Vector3(0f, 0.10f, 0f), new Vector3(3.5f, 0.20f, 3.1f), matSandboxSand, 0.9f, true, false);
-            U.CreateTiledBox("Log_N", sandbox, new Vector3(0f, 0.18f,  1.60f), new Vector3(3.8f, 0.36f, 0.24f), matAgedTimber, 0.8f, true, true);
-            U.CreateTiledBox("Log_S", sandbox, new Vector3(0f, 0.18f, -1.60f), new Vector3(3.8f, 0.36f, 0.24f), matAgedTimber, 0.8f, true, true);
-            U.CreateTiledBox("Log_W", sandbox, new Vector3(-1.78f, 0.18f, 0f), new Vector3(0.24f, 0.36f, 3.1f), matAgedTimber, 0.8f, true, true);
-            U.CreateTiledBox("Log_E", sandbox, new Vector3( 1.78f, 0.18f, 0f), new Vector3(0.24f, 0.36f, 3.1f), matAgedTimber, 0.8f, true, true);
+            // Bottoms sit strictly above Pad_RubberMulch top (0.030m -> local 0.005m, ZERO Z-fight!)
+            U.CreateTiledBox("SandBed", sandbox, new Vector3(0f, 0.105f, 0f), new Vector3(3.32f, 0.19f, 2.94f), matSandboxSand, 0.9f, true, false);
+            U.CreateTiledBox("Log_N", sandbox, new Vector3(0f, 0.19f,  1.60f), new Vector3(3.80f, 0.36f, 0.24f), matAgedTimber, 0.8f, true, true);
+            U.CreateTiledBox("Log_S", sandbox, new Vector3(0f, 0.19f, -1.60f), new Vector3(3.80f, 0.36f, 0.24f), matAgedTimber, 0.8f, true, true);
+            U.CreateTiledBox("Log_W", sandbox, new Vector3(-1.78f, 0.19f, 0f), new Vector3(0.24f, 0.36f, 2.94f), matAgedTimber, 0.8f, true, true);
+            U.CreateTiledBox("Log_E", sandbox, new Vector3( 1.78f, 0.19f, 0f), new Vector3(0.24f, 0.36f, 2.94f), matAgedTimber, 0.8f, true, true);
             // Half-buried rubber tire tilted out of the sand
             var burTire = new GameObject("HalfBuriedTire");
             burTire.transform.SetParent(sandbox, false);

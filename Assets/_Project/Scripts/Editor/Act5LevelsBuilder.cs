@@ -1117,7 +1117,7 @@ namespace AllOfTheLights.Editor
                 Vector3 wp = Vector3.Lerp(startBottomOrTop, end, t);
                 float topY = startBottomOrTop.y + rise * ((i + 1) / (float)steps);
                 float stepH = Mathf.Max(0.14f, topY - yLow);
-                var s = CreateBox($"StairStep_{i:00}", g, new Vector3(wp.x, yLow + stepH * 0.5f, wp.z), new Vector3(width, stepH, stepRun + 0.04f), treadMat, false);
+                var s = CreateBox($"StairStep_{i:00}", g, new Vector3(wp.x, yLow + stepH * 0.5f, wp.z), new Vector3(width, stepH, stepRun + 0.04f), treadMat, true);
                 s.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 s.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.TwoSided;
             }

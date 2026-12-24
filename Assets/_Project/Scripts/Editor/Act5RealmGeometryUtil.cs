@@ -231,16 +231,18 @@ namespace AllOfTheLights.Editor
                 AddTiledWallX(walls, $"{name}_L", xMin, elevCenterX - doorHalfW, z, botY, fullH, wallMat, tilesPerMeter);
             if (xMax > elevCenterX + doorHalfW + 0.05f)
                 AddTiledWallX(walls, $"{name}_R", elevCenterX + doorHalfW, xMax, z, botY, fullH, wallMat, tilesPerMeter);
-            float headH = Mathf.Max(0.20f, topY - (botY + doorH));
-            CreateTiledBox($"Header_Elevator_{name}", walls, new Vector3(elevCenterX, botY + doorH + headH * 0.5f, z),
-                new Vector3(doorHalfW * 2f + 0.04f, headH, 0.276f), wallMat, tilesPerMeter, true, true);
+            float doorFloorY = Mathf.Max(0f, botY);
+            float headBot = doorFloorY + doorH;
+            float headH = Mathf.Max(0.20f, topY - headBot);
+            CreateTiledBox($"Header_Elevator_{name}", walls, new Vector3(elevCenterX, headBot + headH * 0.5f, z),
+                new Vector3(doorHalfW * 2f + 0.04f, headH, 0.256f), wallMat, tilesPerMeter, true, true);
             if (createEntryPlug)
             {
-                CreateTiledBox("Wall_EntryPlug", walls, new Vector3(elevCenterX, botY + doorH * 0.5f, z),
-                    new Vector3(doorHalfW * 2f + 0.04f, doorH + 0.02f, 0.276f), wallMat, tilesPerMeter, true, true);
+                CreateTiledBox("Wall_EntryPlug", walls, new Vector3(elevCenterX, doorFloorY + doorH * 0.5f, z),
+                    new Vector3(doorHalfW * 2f + 0.04f, doorH + 0.04f, 0.256f), wallMat, tilesPerMeter, true, true);
             }
             if (sillMat != null && propsParent != null)
-                CreateBox($"Sill_{name}", propsParent, new Vector3(elevCenterX, botY + 0.008f, z), new Vector3(2.24f, 0.016f, 0.24f), sillMat, false, false);
+                CreateBox($"Sill_{name}", propsParent, new Vector3(elevCenterX, doorFloorY + 0.012f, z), new Vector3(2.16f, 0.014f, 0.22f), sillMat, false, false);
         }
 
         /// <summary>

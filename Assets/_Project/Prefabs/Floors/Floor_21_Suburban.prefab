@@ -4865,6 +4865,7 @@ GameObject:
   - component: {fileID: 393875278201413103}
   - component: {fileID: 2213763745526172630}
   - component: {fileID: 8929156713811605903}
+  - component: {fileID: 7212723295854091789}
   m_Layer: 0
   m_Name: StairStep_03
   m_TagString: Untagged
@@ -4944,6 +4945,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7212723295854091789
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 690062110863295913}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &691139754571301779
 GameObject:
   m_ObjectHideFlags: 0
@@ -5067,6 +5089,7 @@ GameObject:
   - component: {fileID: 6896543739005054527}
   - component: {fileID: 6162491369240121567}
   - component: {fileID: 8554996396474469851}
+  - component: {fileID: 653513187425722533}
   m_Layer: 0
   m_Name: StairStep_17
   m_TagString: Untagged
@@ -5146,6 +5169,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &653513187425722533
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 714993476308268753}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &733679000666185106
 GameObject:
   m_ObjectHideFlags: 0
@@ -5157,6 +5201,7 @@ GameObject:
   - component: {fileID: 5494045105036309738}
   - component: {fileID: 8002953935280052174}
   - component: {fileID: 6344735101592532986}
+  - component: {fileID: 2279190131820277444}
   m_Layer: 0
   m_Name: StairStep_10
   m_TagString: Untagged
@@ -5236,6 +5281,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2279190131820277444
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 733679000666185106}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1.0000001, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &740661649753418995
 GameObject:
   m_ObjectHideFlags: 0
@@ -6290,6 +6356,7 @@ GameObject:
   - component: {fileID: 5124751477763955705}
   - component: {fileID: 6940923142946283212}
   - component: {fileID: 6702659442850439562}
+  - component: {fileID: 4142303057327047674}
   m_Layer: 0
   m_Name: StairStep_08
   m_TagString: Untagged
@@ -6369,6 +6436,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4142303057327047674
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862762543167731724}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &863264540415347279
 GameObject:
   m_ObjectHideFlags: 0
@@ -6492,6 +6580,7 @@ GameObject:
   - component: {fileID: 721782521202198012}
   - component: {fileID: 2997927385429100435}
   - component: {fileID: 7966262355207559535}
+  - component: {fileID: 3201344611560958392}
   m_Layer: 0
   m_Name: StairStep_05
   m_TagString: Untagged
@@ -6571,6 +6660,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3201344611560958392
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 881302827577563688}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &881391559003134421
 GameObject:
   m_ObjectHideFlags: 0
@@ -8645,6 +8755,7 @@ GameObject:
   - component: {fileID: 8105786673441597052}
   - component: {fileID: 3039440298187572263}
   - component: {fileID: 7299135197880254745}
+  - component: {fileID: 9099866652166134959}
   m_Layer: 0
   m_Name: StairStep_00
   m_TagString: Untagged
@@ -8724,6 +8835,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &9099866652166134959
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1138096317959136430}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1146730508961302004
 GameObject:
   m_ObjectHideFlags: 0
@@ -12136,6 +12268,7 @@ GameObject:
   - component: {fileID: 3592763842574755359}
   - component: {fileID: 5743260351417907836}
   - component: {fileID: 1993324340215529817}
+  - component: {fileID: 8316079681237969359}
   m_Layer: 0
   m_Name: StairStep_12
   m_TagString: Untagged
@@ -12215,6 +12348,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &8316079681237969359
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739554965295664117}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 0.9999999, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1740141462658002030
 GameObject:
   m_ObjectHideFlags: 0
@@ -16094,6 +16248,7 @@ GameObject:
   - component: {fileID: 273300777051746535}
   - component: {fileID: 8088349095977409311}
   - component: {fileID: 5307372361668609040}
+  - component: {fileID: 3349025339365707941}
   m_Layer: 0
   m_Name: StairStep_02
   m_TagString: Untagged
@@ -16173,6 +16328,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3349025339365707941
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2280887973013013546}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2282847199691843857
 GameObject:
   m_ObjectHideFlags: 0
@@ -19797,6 +19973,7 @@ GameObject:
   - component: {fileID: 543134895411706299}
   - component: {fileID: 8599675759460630685}
   - component: {fileID: 81329184409189896}
+  - component: {fileID: 5400987094021244199}
   m_Layer: 0
   m_Name: StairStep_17
   m_TagString: Untagged
@@ -19876,6 +20053,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &5400987094021244199
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2901075367172727896}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1.0000001, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2908501902516324229
 GameObject:
   m_ObjectHideFlags: 0
@@ -19977,6 +20175,7 @@ GameObject:
   - component: {fileID: 9104460698197128750}
   - component: {fileID: 8598257088556185439}
   - component: {fileID: 638831018224625758}
+  - component: {fileID: 7289549426800941925}
   m_Layer: 0
   m_Name: StairStep_08
   m_TagString: Untagged
@@ -20056,6 +20255,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7289549426800941925
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2942134870512134787}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2954976653990547398
 GameObject:
   m_ObjectHideFlags: 0
@@ -22538,6 +22758,7 @@ GameObject:
   - component: {fileID: 781292045051523245}
   - component: {fileID: 5700317114777379245}
   - component: {fileID: 7684749020495479909}
+  - component: {fileID: 441582198809378664}
   m_Layer: 0
   m_Name: StairStep_04
   m_TagString: Untagged
@@ -22617,6 +22838,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &441582198809378664
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3322348987250820003}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &3323009666983981371
 GameObject:
   m_ObjectHideFlags: 0
@@ -22920,6 +23162,7 @@ GameObject:
   - component: {fileID: 3381224960328239017}
   - component: {fileID: 3201506945165667265}
   - component: {fileID: 9087312426098196260}
+  - component: {fileID: 6241991257951992910}
   m_Layer: 0
   m_Name: StairStep_09
   m_TagString: Untagged
@@ -22999,6 +23242,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &6241991257951992910
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3376320878549248668}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3387196826529097075
 GameObject:
   m_ObjectHideFlags: 0
@@ -26418,6 +26682,7 @@ GameObject:
   - component: {fileID: 1113594856668889443}
   - component: {fileID: 2991539540104590185}
   - component: {fileID: 1037419084481713951}
+  - component: {fileID: 5242955499667072758}
   m_Layer: 0
   m_Name: StairStep_07
   m_TagString: Untagged
@@ -26497,6 +26762,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &5242955499667072758
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3869835229956724048}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 0.9999999, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3871925815893389759
 GameObject:
   m_ObjectHideFlags: 0
@@ -28080,6 +28366,7 @@ GameObject:
   - component: {fileID: 78164561900207649}
   - component: {fileID: 5322859488350139261}
   - component: {fileID: 7838047356515736004}
+  - component: {fileID: 1008700948270028418}
   m_Layer: 0
   m_Name: StairStep_10
   m_TagString: Untagged
@@ -28159,6 +28446,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1008700948270028418
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4140574757865011342}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4141795887748030133
 GameObject:
   m_ObjectHideFlags: 0
@@ -28910,6 +29218,7 @@ GameObject:
   - component: {fileID: 1304711279461423848}
   - component: {fileID: 4670229747366835922}
   - component: {fileID: 6849838106845051748}
+  - component: {fileID: 6590020656672700872}
   m_Layer: 0
   m_Name: StairStep_13
   m_TagString: Untagged
@@ -28989,6 +29298,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &6590020656672700872
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4273955053642457205}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4301429588670204351
 GameObject:
   m_ObjectHideFlags: 0
@@ -29742,6 +30072,7 @@ GameObject:
   - component: {fileID: 5267487449032142451}
   - component: {fileID: 5201213544924519923}
   - component: {fileID: 8452204185712294400}
+  - component: {fileID: 3996499988874409993}
   m_Layer: 0
   m_Name: StairStep_11
   m_TagString: Untagged
@@ -29821,6 +30152,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3996499988874409993
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4388999616011809182}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &4393370471652976009
 GameObject:
   m_ObjectHideFlags: 0
@@ -30677,6 +31029,7 @@ GameObject:
   - component: {fileID: 284400472304027691}
   - component: {fileID: 8808386953478915861}
   - component: {fileID: 9082812435038903795}
+  - component: {fileID: 4776126217267029151}
   m_Layer: 0
   m_Name: StairStep_03
   m_TagString: Untagged
@@ -30756,6 +31109,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4776126217267029151
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4577923423948126102}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1.0000001, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4590895992306762948
 GameObject:
   m_ObjectHideFlags: 0
@@ -31149,6 +31523,7 @@ GameObject:
   - component: {fileID: 5207231386489706574}
   - component: {fileID: 3712815394085069351}
   - component: {fileID: 3419852007841482048}
+  - component: {fileID: 8781457135991047419}
   m_Layer: 0
   m_Name: StairStep_16
   m_TagString: Untagged
@@ -31228,6 +31603,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &8781457135991047419
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4649301061652081433}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4654444727953943397
 GameObject:
   m_ObjectHideFlags: 0
@@ -32736,6 +33132,7 @@ GameObject:
   - component: {fileID: 390768286776696928}
   - component: {fileID: 3982400674698772849}
   - component: {fileID: 573186377619648071}
+  - component: {fileID: 2466622981316226859}
   m_Layer: 0
   m_Name: StairStep_15
   m_TagString: Untagged
@@ -32815,6 +33212,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2466622981316226859
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4812652626752727675}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4814153454251415313
 GameObject:
   m_ObjectHideFlags: 0
@@ -33680,6 +34098,7 @@ GameObject:
   - component: {fileID: 1325608064998606317}
   - component: {fileID: 2043206033348499005}
   - component: {fileID: 7096544580809757181}
+  - component: {fileID: 3000130512133901991}
   m_Layer: 0
   m_Name: StairStep_04
   m_TagString: Untagged
@@ -33759,6 +34178,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3000130512133901991
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4885233358654760679}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1.0000001, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4887475814991227771
 GameObject:
   m_ObjectHideFlags: 0
@@ -35574,6 +36014,7 @@ GameObject:
   - component: {fileID: 1811511839380670025}
   - component: {fileID: 5488663303403034845}
   - component: {fileID: 4388968149215442909}
+  - component: {fileID: 5957694265995486992}
   m_Layer: 0
   m_Name: StairStep_09
   m_TagString: Untagged
@@ -35653,6 +36094,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &5957694265995486992
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5102808207914519629}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5104921399248318373
 GameObject:
   m_ObjectHideFlags: 0
@@ -35866,6 +36328,7 @@ GameObject:
   - component: {fileID: 476513297693219813}
   - component: {fileID: 5717667330451799373}
   - component: {fileID: 6791646575314198669}
+  - component: {fileID: 7726276879050284239}
   m_Layer: 0
   m_Name: StairStep_01
   m_TagString: Untagged
@@ -35945,6 +36408,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7726276879050284239
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5109578003180350988}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5116994036965054948
 GameObject:
   m_ObjectHideFlags: 0
@@ -37970,6 +38454,7 @@ GameObject:
   - component: {fileID: 2119124216368794562}
   - component: {fileID: 1337553522657119832}
   - component: {fileID: 4764184408165647072}
+  - component: {fileID: 7970051833066369341}
   m_Layer: 0
   m_Name: StairStep_13
   m_TagString: Untagged
@@ -38049,6 +38534,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7970051833066369341
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5346898489214789240}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5350738902932479901
 GameObject:
   m_ObjectHideFlags: 0
@@ -41866,6 +42372,7 @@ GameObject:
   - component: {fileID: 15591622044441243}
   - component: {fileID: 1093647350470118791}
   - component: {fileID: 3602338940387011080}
+  - component: {fileID: 662745307782307232}
   m_Layer: 0
   m_Name: StairStep_14
   m_TagString: Untagged
@@ -41945,6 +42452,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &662745307782307232
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5820706647135561621}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5841438864159834803
 GameObject:
   m_ObjectHideFlags: 0
@@ -42084,6 +42612,7 @@ GameObject:
   - component: {fileID: 4258554428694911712}
   - component: {fileID: 425615410179181167}
   - component: {fileID: 1595689230223871768}
+  - component: {fileID: 3476880311779255922}
   m_Layer: 0
   m_Name: StairStep_11
   m_TagString: Untagged
@@ -42163,6 +42692,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3476880311779255922
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5877190832696784409}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5882605565901426543
 GameObject:
   m_ObjectHideFlags: 0
@@ -42510,6 +43060,7 @@ GameObject:
   - component: {fileID: 6778716012327561415}
   - component: {fileID: 204190264552179752}
   - component: {fileID: 8201558454659827800}
+  - component: {fileID: 3674546794293747123}
   m_Layer: 0
   m_Name: StairStep_05
   m_TagString: Untagged
@@ -42589,6 +43140,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3674546794293747123
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5900821820692775542}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5908665419262747464
 GameObject:
   m_ObjectHideFlags: 0
@@ -44032,6 +44604,7 @@ GameObject:
   - component: {fileID: 2983871721378316940}
   - component: {fileID: 8516921779330893066}
   - component: {fileID: 4320487965755937785}
+  - component: {fileID: 5402693830670008036}
   m_Layer: 0
   m_Name: StairStep_06
   m_TagString: Untagged
@@ -44111,6 +44684,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &5402693830670008036
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137104736102929101}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &6145667298347860551
 GameObject:
   m_ObjectHideFlags: 0
@@ -48462,6 +49056,7 @@ GameObject:
   - component: {fileID: 1027658127642198272}
   - component: {fileID: 5189769504137697655}
   - component: {fileID: 711521325112325338}
+  - component: {fileID: 2990689231374226627}
   m_Layer: 0
   m_Name: StairStep_15
   m_TagString: Untagged
@@ -48541,6 +49136,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2990689231374226627
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6834438618248183343}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &6845032827630619625
 GameObject:
   m_ObjectHideFlags: 0
@@ -49180,6 +49796,7 @@ GameObject:
   - component: {fileID: 6297352197399603657}
   - component: {fileID: 7316891615591321258}
   - component: {fileID: 1571542055259395965}
+  - component: {fileID: 4668254369292115859}
   m_Layer: 0
   m_Name: StairStep_06
   m_TagString: Untagged
@@ -49259,6 +49876,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4668254369292115859
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6884510281821932273}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &6917621491595761045
 GameObject:
   m_ObjectHideFlags: 0
@@ -49630,6 +50268,7 @@ GameObject:
   - component: {fileID: 7787629341758841688}
   - component: {fileID: 8394043091952800212}
   - component: {fileID: 31691114699906707}
+  - component: {fileID: 3870886128778915423}
   m_Layer: 0
   m_Name: StairStep_12
   m_TagString: Untagged
@@ -49709,6 +50348,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3870886128778915423
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6991568233620787477}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7013040085183343873
 GameObject:
   m_ObjectHideFlags: 0
@@ -51114,6 +51774,7 @@ GameObject:
   - component: {fileID: 3273837825184609239}
   - component: {fileID: 190204018814413151}
   - component: {fileID: 8458834583281145676}
+  - component: {fileID: 4195277850474299766}
   m_Layer: 0
   m_Name: StairStep_02
   m_TagString: Untagged
@@ -51193,6 +51854,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4195277850474299766
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7267989483589819786}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7274485124287988794
 GameObject:
   m_ObjectHideFlags: 0
@@ -51731,6 +52413,7 @@ GameObject:
   - component: {fileID: 8552863418951935216}
   - component: {fileID: 3126517265211961388}
   - component: {fileID: 4153332158741487095}
+  - component: {fileID: 2494916895115981563}
   m_Layer: 0
   m_Name: StairStep_01
   m_TagString: Untagged
@@ -51810,6 +52493,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2494916895115981563
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7337697388093802244}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &7338641503137195007
 GameObject:
   m_ObjectHideFlags: 0
@@ -53641,6 +54345,7 @@ GameObject:
   - component: {fileID: 4988835093476708621}
   - component: {fileID: 3592367546939084279}
   - component: {fileID: 3164701862970301722}
+  - component: {fileID: 6559969000857228388}
   m_Layer: 0
   m_Name: StairStep_14
   m_TagString: Untagged
@@ -53720,6 +54425,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &6559969000857228388
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7563684467224401048}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &7567070157376974358
 GameObject:
   m_ObjectHideFlags: 0
@@ -54708,6 +55434,7 @@ GameObject:
   - component: {fileID: 2281186763788893682}
   - component: {fileID: 612855067717725580}
   - component: {fileID: 4526738706012574939}
+  - component: {fileID: 5977999259590602074}
   m_Layer: 0
   m_Name: StairStep_00
   m_TagString: Untagged
@@ -54787,6 +55514,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &5977999259590602074
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7664110888660166580}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1.0000001, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7703292983429138878
 GameObject:
   m_ObjectHideFlags: 0
@@ -57904,6 +58652,7 @@ GameObject:
   - component: {fileID: 3435835966077552940}
   - component: {fileID: 6412481474975588157}
   - component: {fileID: 7462728886748650645}
+  - component: {fileID: 5515909240849608285}
   m_Layer: 0
   m_Name: StairStep_07
   m_TagString: Untagged
@@ -57983,6 +58732,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &5515909240849608285
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8249001246676281750}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &8252923258274156390
 GameObject:
   m_ObjectHideFlags: 0
@@ -64347,6 +65117,7 @@ GameObject:
   - component: {fileID: 6506746959710645717}
   - component: {fileID: 6188121107128944588}
   - component: {fileID: 6893202974314022128}
+  - component: {fileID: 2572349967590075084}
   m_Layer: 0
   m_Name: StairStep_16
   m_TagString: Untagged
@@ -64426,6 +65197,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2572349967590075084
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156485558439195246}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &9169242116033478464
 GameObject:
   m_ObjectHideFlags: 0
