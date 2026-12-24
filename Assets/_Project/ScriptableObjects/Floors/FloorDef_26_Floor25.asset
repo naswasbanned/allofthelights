@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
   floorId: floor_25
   floorDisplayCode: 777
-  floorTitle: "Floor 777 \xB7 Dead Mall"
-  description: Empty sunlit mall wing ending at 5 identical elevators; only one is
-    real.
+  floorTitle: "Floor 777 \xB7 Grand Casino"
+  description: Opulent crimson-and-gold casino with a 4-switch slot sequence puzzle
+    unlocking the hidden VIP exit elevator.
   isSafeLobby: 0
   enableFog: 0
   preserveDaylightOnEscape: 1
@@ -25,7 +25,7 @@ MonoBehaviour:
   clearPlayerAreaOutdoorFog: 0
   outdoorFogStartDistance: 28
   outdoorFogEndDistance: 108
-  useIndoorDistanceFog: 1
+  useIndoorDistanceFog: 0
   indoorFogColor: {r: 0.86, g: 0.83, b: 0.85, a: 1}
   indoorFogDensity: 0.0042
   postFilterPreset: 6
@@ -34,10 +34,10 @@ MonoBehaviour:
   elevatorHasEntryAnchor: 1
   elevatorEntryWorldPos: {x: 0, y: 0, z: -1.5}
   elevatorEntryWorldYaw: -90
-  elevatorExitWorldPos: {x: 4.8, y: 0, z: 117.5}
+  elevatorExitWorldPos: {x: 0, y: 0, z: 83.5}
   elevatorExitWorldYaw: 90
   floorConfig: {fileID: 11400000, guid: 08ddcf255bf9c7446926cc4f965fd729, type: 2}
-  layoutPrefab: {fileID: 7265060271275456156, guid: 6e143e6131695334090a8cb2da2d09f4, type: 3}
+  layoutPrefab: {fileID: 2138433521312906778, guid: b86a6435035e7004693f20271d2953eb, type: 3}
   fogGridOrigin: {x: -18, y: 0, z: -11}
   fogGridWidth: 33
   fogGridDepth: 24

@@ -25,7 +25,16 @@ namespace AllOfTheLights
         [SerializeField] private float flipSpeed = 38f;
 
         private bool _isSwitchedOff;
+        private bool _interactLocked;
+        private string _customPromptText;
         private float _currentAngleX;
+
+        /// <summary>
+        /// Optional puzzle override (e.g. Floor 777 Casino 4-switch sequence puzzle).
+        /// When subscribed, Interact() flips visuals/SFX and notifies this event instead of
+        /// immediately incrementing GameLoopManager's global switch counter.
+        /// </summary>
+        public event System.Action<LightSwitch> OnInteractedOverride;
         private Transform _visualRoot;
         private Vector3 _visualBaseLocalPos;
         private MaterialPropertyBlock _mpb;
@@ -96,20 +105,36 @@ namespace AllOfTheLights
 
         public string GetPromptText()
         {
-            if (_isSwitchedOff) return string.Empty;
+            if (_isSwitchedOff || _interactLocked) return string.Empty;
+            if (!string.IsNullOrEmpty(_customPromptText)) return _customPromptText;
             string label = targetZone != null ? targetZone.ZoneName : "Lights";
             return $"[E] Switch Off — {label}";
         }
 
-        public bool CanInteract() => !_isSwitchedOff;
+        public bool CanInteract() => !_isSwitchedOff && !_interactLocked;
+
+        public void SetCustomPrompt(string prompt) => _customPromptText = prompt;
+        public void SetInteractLocked(bool locked) => _interactLocked = locked;
+
+        public void ResetToOn()
+        {
+            _isSwitchedOff = false;
+            UpdateSwitchVisuals();
+        }
 
         public void Interact(GameObject interactor)
         {
-            if (_isSwitchedOff) return;
+            if (_isSwitchedOff || _interactLocked) return;
             _isSwitchedOff = true;
 
             ProceduralAudioBank.PlaySwitchOff(transform.position, switchToggleClip);
             UpdateSwitchVisuals();
+
+            if (OnInteractedOverride != null)
+            {
+                OnInteractedOverride.Invoke(this);
+                return;
+            }
 
             if (targetZone != null)
                 targetZone.TurnOffWithFlicker();
