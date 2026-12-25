@@ -233,6 +233,7 @@ namespace AllOfTheLights
                 return;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (allowDebugTrigger && kb[debugTriggerKey].wasPressedThisFrame)
             {
                 var glm = GameLoopManager.Instance;
@@ -241,6 +242,7 @@ namespace AllOfTheLights
                     TriggerDebugFromCurrentFloor();
                 }
             }
+#endif
         }
 
         public bool TryBeginFromExitDoor(Act3AbyssTrigger doorTrigger)

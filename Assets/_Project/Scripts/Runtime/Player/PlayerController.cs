@@ -59,6 +59,10 @@ namespace AllOfTheLights
         private float _defaultFov = 72f;
         private Coroutine _kickCoroutine;
         private float _rideShakeIntensity;
+        private float _fogShakeIntensity;
+        private float _impactShakeAmp;
+        private float _impactShakeTimer;
+        private float _impactShakeDur;
         private Vector3 _cutsceneAdditivePos;
         private float _cutsceneAdditiveRoll;
         private float _cutsceneAdditiveFov;
@@ -174,6 +178,50 @@ namespace AllOfTheLights
         public void SetRideShake(float intensity)
         {
             _rideShakeIntensity = Mathf.Max(0f, intensity);
+        }
+
+        public void SetFogDrainShake(float intensity)
+        {
+            _fogShakeIntensity = Mathf.Clamp(intensity, 0f, 0.03f);
+        }
+
+        public void TriggerCameraImpactShake(float intensity, float duration = 0.28f)
+        {
+            if (!HeadBobEnabled) return;
+            _impactShakeAmp = Mathf.Max(_impactShakeAmp, Mathf.Clamp(intensity, 0f, 0.06f));
+            _impactShakeDur = Mathf.Max(0.05f, duration);
+            _impactShakeTimer = _impactShakeDur;
+        }
+
+        private Vector3 ComputeCombinedCameraShake(float dt)
+        {
+            Vector3 total = Vector3.zero;
+            if (_rideShakeIntensity > 0.0001f)
+            {
+                total += new Vector3(
+                    Mathf.Sin(Time.time * 43f) * _rideShakeIntensity,
+                    Mathf.Cos(Time.time * 57f) * _rideShakeIntensity * 0.72f,
+                    0f);
+            }
+            if (HeadBobEnabled && _fogShakeIntensity > 0.0001f)
+            {
+                total += new Vector3(
+                    Mathf.Sin(Time.time * 29f) * _fogShakeIntensity,
+                    Mathf.Cos(Time.time * 37f) * _fogShakeIntensity * 0.8f,
+                    0f);
+            }
+            if (_impactShakeTimer > 0f)
+            {
+                _impactShakeTimer = Mathf.Max(0f, _impactShakeTimer - dt);
+                float u = _impactShakeDur > 0.001f ? (_impactShakeTimer / _impactShakeDur) : 0f;
+                float a = _impactShakeAmp * (u * u);
+                total += new Vector3(
+                    Mathf.Sin(Time.unscaledTime * 61f) * a,
+                    Mathf.Cos(Time.unscaledTime * 73f) * a * 0.85f,
+                    0f);
+                if (_impactShakeTimer <= 0f) _impactShakeAmp = 0f;
+            }
+            return total;
         }
 
         /// <summary>
@@ -498,13 +546,10 @@ namespace AllOfTheLights
                 }
             }
 
-            if (_rideShakeIntensity > 0.0001f && cameraPivot != null)
+            Vector3 activeShake = ComputeCombinedCameraShake(Time.unscaledDeltaTime);
+            if (activeShake.sqrMagnitude > 1e-8f && cameraPivot != null)
             {
-                Vector3 shake = new Vector3(
-                    Mathf.Sin(Time.time * 43f) * _rideShakeIntensity,
-                    Mathf.Cos(Time.time * 57f) * _rideShakeIntensity * 0.7f,
-                    0f);
-                cameraPivot.localPosition = _baseCamLocalPos + shake + _kickPosOffset;
+                cameraPivot.localPosition = _baseCamLocalPos + activeShake + _kickPosOffset;
             }
             else if (_isKickAnimating && cameraPivot != null)
             {
@@ -540,14 +585,10 @@ namespace AllOfTheLights
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f) * _kickRotOffset;
             }
 
-            // Apply elevator travel shake AFTER HandleMovement/UpdateHeadBobAndSteps so head-bob never overwrites it!
-            if (_rideShakeIntensity > 0.0001f && cameraPivot != null)
+            // Apply elevator/fog/impact shake AFTER HandleMovement/UpdateHeadBobAndSteps so head-bob never overwrites it!
+            if (activeShake.sqrMagnitude > 1e-8f && cameraPivot != null)
             {
-                Vector3 rideShake = new Vector3(
-                    Mathf.Sin(Time.time * 43f) * _rideShakeIntensity,
-                    Mathf.Cos(Time.time * 57f) * _rideShakeIntensity * 0.72f,
-                    0f);
-                cameraPivot.localPosition = _baseCamLocalPos + (_isKickAnimating ? _kickPosOffset : Vector3.zero) + rideShake;
+                cameraPivot.localPosition = _baseCamLocalPos + (_isKickAnimating ? _kickPosOffset : Vector3.zero) + activeShake;
             }
 
             // Non-blocking additive cutscene FX applied on top of _baseCamLocalPos (NEVER accumulates across frames!)

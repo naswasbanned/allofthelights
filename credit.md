@@ -13,6 +13,14 @@ See [ASSET_LICENSES.md](ASSET_LICENSES.md) as the **single source of truth** for
 - **Modifications:** Removed stray cross-arm vertex weights and unused groups, baked new satin-matte skin textures onto the existing UV layout, authored replacement PBR flashlight materials (original textures were not bundled), baked FK animations for `FPS_Idle`, `FPS_FlashClick`, `FPS_Interact`, `FPS_DoorBash_Fail`, `FPS_DoorBash_Break`, and `FPS_DoorSlam`, and integrated into Unity URP (`Assets/_Project/Models/Player/FPS_GuardArms_Flashlight.fbx`, `BlenderSource/FPS_GuardArms_Flashlight.blend`).
 - **ShareAlike note:** Any redistributed copies or derivative versions of this asset must credit the original author and remain under **CC BY-SA 3.0**.
 
+## Typography
+
+### UI Font (`IBM Plex Sans`)
+- **Author:** IBM Corp.
+- **Source:** https://github.com/IBM/plex
+- **License:** SIL Open Font License 1.1 (OFL) — commercial-safe
+- **Files:** `Assets/Resources/Fonts/IBMPlexSans-Light.ttf`, `IBMPlexSans-Regular.ttf`, `IBMPlexSans-Medium.ttf`, `IBMPlexSans-SemiBold.ttf`
+
 ## Audio / Sound Effects
 
 All entries mirrored from [Assets/_Project/Audio/CREDITS.txt](Assets/_Project/Audio/CREDITS.txt).
@@ -22,7 +30,13 @@ All entries mirrored from [Assets/_Project/Audio/CREDITS.txt](Assets/_Project/Au
 | `SFX_SwitchToggle_371372.mp3` (`SFX_SwitchClick_A/B.wav`) | `E4_switch on.mp3` | Iamgiorgio | https://freesound.org/people/Iamgiorgio/sounds/371372/ | CC0 |
 | `SFX_Flashlight_863876.mp3` (`SFX_FlashlightClick.wav`) | `Flashlight Switch` | DavidJohnson2019 | https://freesound.org/people/DavidJohnson2019/sounds/863876/ | CC0 |
 | `SFX_Footsteps_830501_raw.mp3` (`SFX_Footstep_01..04.wav`) | `Footsteps On Hard Laminate Floor` | shaunhillyard | https://freesound.org/people/shaunhillyard/sounds/830501/ | CC0 |
-| `SFX_Door_684537_raw.mp3` (`SFX_Door.wav`) | `Doors - Wood Door With Latch` | PNMCarrieRailfan | https://freesound.org/people/PNMCarrieRailfan/sounds/684537/ | **CC BY-NC 4.0** (non-commercial) |
+| `SFX_Door_125958.mp3` | `Wooden door open-close` | Ryding | https://freesound.org/people/Ryding/sounds/125958/ | CC0 |
+| `SFX_WatcherBreath_368615.mp3` | `breath_01.wav` | Nightflame | https://freesound.org/people/Nightflame/sounds/368615/ | CC0 |
+| `SFX_Pool_Droplets_177031.mp3` | `Droplets in a cave` | iampagan | https://freesound.org/people/iampagan/sounds/177031/ | CC0 |
+| `SFX_Cave_WaterDrip_177958.mp3` | `Water Dripping in Cave.wav` | Sclolex | https://freesound.org/people/Sclolex/sounds/177958/ | CC0 |
+| `SFX_Act4_WindMetalCreak_460505.mp3` | `wind, strong, metal squeaks and creaks, old building, winter.wav` | be_a_hero_not_a_patriot | https://freesound.org/people/be_a_hero_not_a_patriot/sounds/460505/ | CC0 |
+| `SFX_DistantKnock_800534.mp3` | `6. Dave Knock on Door` | AlixTwix6 | https://freesound.org/people/AlixTwix6/sounds/800534/ | CC0 |
+| `SFX_Tinnitus_210533.mp3` | `tinnitus.wav` | Sclolex | https://freesound.org/people/Sclolex/sounds/210533/ | CC0 |
 | `SFX_GasRelease_555745_raw.mp3` (`SFX_GasRelease.wav`) | `Gas Pressure Release.wav` | MGA95 | https://freesound.org/people/MGA95/sounds/555745/ | CC BY 4.0 |
 | `SFX_PowerDown.wav` | `PowerDown2.wav` | duckduckpony | https://freesound.org/people/duckduckpony/sounds/187326/ | CC BY 4.0 |
 | `SFX_ElevatorDing.wav` | `Elevator_DingDong.wav` | uniuniversal | https://freesound.org/people/uniuniversal/sounds/634327/ | CC0 |
@@ -31,4 +45,4 @@ All entries mirrored from [Assets/_Project/Audio/CREDITS.txt](Assets/_Project/Au
 | `SFX_QuietOffice_Loop.wav` | `Quiet office` | richwise | https://freesound.org/people/richwise/sounds/474861/ | CC0 |
 | `SFX_Heartbeat_Loop.wav` | `heartbeat-80bpm.wav` | loudernoises | https://freesound.org/people/loudernoises/sounds/332820/ | CC0 |
 
-> **Commercial release reminder:** `SFX_Door` (`PNMCarrieRailfan`, Freesound #684537) is licensed **CC BY-NC 4.0** (non-commercial only) — replace it with a CC0/CC-BY sound before any commercial release.
+> **Commercial audio status:** All core door, watcher, cutscene, and atmospheric SFX are now **CC0 1.0** or **CC BY 4.0** (previous `CC BY-NC 4.0` door sound replaced with Ryding CC0 #125958).

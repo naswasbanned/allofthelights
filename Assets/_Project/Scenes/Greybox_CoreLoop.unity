@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.42, g: 0.44, b: 0.5, a: 1}
-  m_AmbientEquatorColor: {r: 0.32, g: 0.3, b: 0.3, a: 1}
-  m_AmbientGroundColor: {r: 0.13725491, g: 0.15686275, b: 0.1882353, a: 1}
+  m_AmbientSkyColor: {r: 0.64, g: 0.54, b: 0.43, a: 1}
+  m_AmbientEquatorColor: {r: 0.5, g: 0.42, b: 0.34, a: 1}
+  m_AmbientGroundColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -5595,7 +5595,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 7ab5afd2479c9f049af3d9a315434d97, type: 3}
   - {fileID: 8300000, guid: 704c6a5debb602d4e8cda3b2ffe82976, type: 3}
   - {fileID: 8300000, guid: 3c414e96c22d35542855aee8b9d6f1e4, type: 3}
-  doorClip: {fileID: 8300000, guid: ae05ec7aaa3f16a479deda81cb4b243f, type: 3}
+  doorClip: {fileID: 8300000, guid: 2365eff47eb006f45a39d10a0bad7e15, type: 3}
   gasReleaseClip: {fileID: 8300000, guid: faf008e4e6b36554d9b34f1823272326, type: 3}
   powerDownClip: {fileID: 8300000, guid: 65c44aa4fbb5b1c4587711ad23dc7aa1, type: 3}
   elevatorDingClip: {fileID: 8300000, guid: a920da3e863e2874995ad647b3ba7170, type: 3}
@@ -5609,7 +5609,7 @@ MonoBehaviour:
   shaftWindRoarLoopClip: {fileID: 8300000, guid: 9594ba1365f859145a1de07bdc4a4913, type: 3}
   fallImpactThudClip: {fileID: 8300000, guid: f3ea0190f107bf348a4c594858816bae, type: 3}
   wakeUpBreathClip: {fileID: 8300000, guid: ea76e8e81bcdc6a479315fd6b47d5e43, type: 3}
-  earRingLoopClip: {fileID: 8300000, guid: 12501dc1e3b81ac4ba0ea3ef3680627e, type: 3}
+  earRingLoopClip: {fileID: 8300000, guid: 473c6739e3e648b47bf96d0ac9a70df2, type: 3}
   fluorescentHumLoopClip: {fileID: 8300000, guid: 52d86892eaaeb4f4f98fce26a5b151d4, type: 3}
   fallWhooshClip: {fileID: 8300000, guid: cb747f006965efb43b188966525ce003, type: 3}
   elevRailLoopClip: {fileID: 8300000, guid: 99c20c8c2afad4549a2ee1b06d050b9a, type: 3}
@@ -5622,6 +5622,11 @@ MonoBehaviour:
   stepDeepWaterClip: {fileID: 8300000, guid: 7dd0687f899f5e0409fe02691e34d36c, type: 3}
   stepMetalClip: {fileID: 8300000, guid: 33f021822e94ca647a9a7a8106e6b07b, type: 3}
   disturbingVoicesClip: {fileID: 8300000, guid: 0807f904b4bce8e46b2e2c832f04e0e1, type: 3}
+  watcherBreathClip: {fileID: 8300000, guid: 6e03da68782bd0140b20f12bda997d75, type: 3}
+  distantKnockClip: {fileID: 8300000, guid: a12f30c8d180f5f45a456494342ff03d, type: 3}
+  act4WindMetalClip: {fileID: 8300000, guid: ef3890be93dd12b479ef74e85afed572, type: 3}
+  poolDropletsClip: {fileID: 8300000, guid: 53cc3b22be000d343b53eb84c3c10262, type: 3}
+  caveWaterDripClip: {fileID: 8300000, guid: 35f70335ebc873540b499a66f0ba121f, type: 3}
   showMainMenuOnStart: 1
 --- !u!114 &531575790
 MonoBehaviour:
@@ -6172,7 +6177,7 @@ MonoBehaviour:
   doorCreakClip: {fileID: 8300000, guid: 241e60ef1810e2b41a7bf7140c61aed7, type: 3}
   risingWindClip: {fileID: 8300000, guid: 0786521581754d744adeea3ac08c8c40, type: 3}
   distantOutsideClip: {fileID: 8300000, guid: b805d7912cd631446a190873a4d0e8db, type: 3}
-  earRingClip: {fileID: 8300000, guid: 12501dc1e3b81ac4ba0ea3ef3680627e, type: 3}
+  earRingClip: {fileID: 8300000, guid: 473c6739e3e648b47bf96d0ac9a70df2, type: 3}
   muffledCutoffHz: 480
   earRingVolume: 0.085
   windMaxVolume: 0.58

@@ -97,6 +97,7 @@ namespace AllOfTheLights
         public static Sprite OrbRust  => GetOrCreate("orb_rust",  () => BuildAeroOrb(Hex("#BD6F62"), Hex("#8F4337"), Hex("#682B22"), Hex("#471B15")));
 
         public static Sprite SoftCircle => GetOrCreate("soft_circle", () => BuildCircle(48));
+        public static Sprite SoftRing => GetOrCreate("soft_ring", () => BuildRing(64, 3.0f));
 
         public static Sprite FogVignette => GetOrCreate("fog_vignette", () => BuildVignette(128));
 
@@ -297,6 +298,24 @@ namespace AllOfTheLights
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                     tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(rad - (new Vector2(x, y) - c).magnitude + 0.7f)));
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite BuildRing(int size, float thickness)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            Vector2 c = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
+            float outerR = size * 0.46f;
+            float innerR = Mathf.Max(2f, outerR - thickness);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = (new Vector2(x, y) - c).magnitude;
+                    float aOuter = Mathf.Clamp01(outerR - d + 0.75f);
+                    float aInner = Mathf.Clamp01(d - innerR + 0.75f);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, aOuter * aInner));
+                }
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }

@@ -73,17 +73,32 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip stepMetalClip;
         [SerializeField] private AudioClip disturbingVoicesClip;
 
+        [Header("Atmospheric & Micro-Scare CC0 Audio")]
+        [SerializeField] private AudioClip watcherBreathClip;
+        [SerializeField] private AudioClip distantKnockClip;
+        [SerializeField] private AudioClip act4WindMetalClip;
+        [SerializeField] private AudioClip poolDropletsClip;
+        [SerializeField] private AudioClip caveWaterDripClip;
+
         [Header("Flow")]
         [SerializeField] private bool showMainMenuOnStart = true;
 
         private const string SaveKeyFloor = "AOTL_SavedFloor";
+        private const string SaveKeyRunTime = "AOTL_SavedRunTime";
         private const float BaseRoomToneVolume = 0.14f;
 
         private AudioSource _roomToneSource;
+        private AudioSource _floorAmbienceSource;
+        private float _floorAmbienceBaseVolume;
         private float _roomToneVolumeMultiplier = 1f;
+        private int _knocksPlayedOnFloor;
+        private Coroutine _distantKnockRoutine;
         private bool _isInMainMenu;
         private bool _isMenuTransitioning;
+        private bool _isRetryingFloor;
         private Coroutine _menuTransitionRoutine;
+        private Coroutine _retryRoutine;
+        private float _menuCamTime;
 
         private FloorInstanceRoot _activeFloorRoot;
         private int _currentFloorIndex;
@@ -140,6 +155,33 @@ namespace AllOfTheLights
         public bool IsInMainMenu => _isInMainMenu;
         public int SavedFloorIndex => Mathf.Clamp(PlayerPrefs.GetInt(SaveKeyFloor, 0), 0, Mathf.Max(0, (floorSequence != null ? floorSequence.Count : 1) - 1));
         public bool HasSavedProgress => SavedFloorIndex > 0;
+
+        /// <summary>
+        /// Returns a spoiler-free badge for the Main Menu Continue button (never leaks "?" floor names or total act counts).
+        /// </summary>
+        public string GetContinueBadgeText()
+        {
+            int idx = SavedFloorIndex;
+            if (idx <= 0 || floorSequence == null || idx >= floorSequence.Count) return string.Empty;
+            var def = floorSequence[idx];
+            if (def == null) return string.Empty;
+
+            bool isWildcard = def.useWildcardQuestionPanel || def.floorId == "lobby_return";
+            if (idx <= 9 && !isWildcard)
+                return $"Floor {def.floorDisplayCode}";
+            if (idx == 10) return "?";
+            if (idx <= 14) return "Act III";
+            if (idx <= 20) return "Act IV";
+            return "Act V";
+        }
+
+        public void ClearSaveProgress()
+        {
+            PlayerPrefs.DeleteKey(SaveKeyFloor);
+            PlayerPrefs.DeleteKey(SaveKeyRunTime);
+            PlayerPrefs.Save();
+            WatcherIntroRoom.ResetIntroSaveFlag();
+        }
 
         public event Action<FloorDefinitionSO> OnFloorArrived;
         public event Action<int, int> OnSwitchFlipped;
@@ -209,7 +251,12 @@ namespace AllOfTheLights
             ProceduralAudioBank.RegisterSurfaceFootsteps(
                 stepCarpetClip, stepConcreteClip, stepGrassClip,
                 stepWoodClip, stepWaterClip, stepMetalClip);
-            ProceduralAudioBank.RegisterExtraAudio(stepDeepWaterClip, disturbingVoicesClip);
+            ProceduralAudioBank.RegisterExtraAudio(stepDeepWaterClip, disturbingVoicesClip, watcherBreathClip, distantKnockClip);
+
+            _floorAmbienceSource = gameObject.AddComponent<AudioSource>();
+            _floorAmbienceSource.loop = true;
+            _floorAmbienceSource.spatialBlend = 0f;
+            _floorAmbienceSource.playOnAwake = false;
 
             if (ProceduralAudioBank.QuietOfficeLoopClip != null)
             {
@@ -268,6 +315,59 @@ namespace AllOfTheLights
         {
             if (_roomToneSource != null)
                 _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier * GameSettingsManager.AmbienceVolumeScale;
+            if (_floorAmbienceSource != null && _floorAmbienceSource.isPlaying)
+                _floorAmbienceSource.volume = _floorAmbienceBaseVolume * GameSettingsManager.AmbienceVolumeScale;
+        }
+
+        private void UpdateFloorMicroAmbience()
+        {
+            if (_floorAmbienceSource == null) return;
+            AudioClip targetClip = null;
+            float targetVol = 0f;
+
+            if (!_isInMainMenu && _currentFloorDef != null && _currentFloorDef.layoutPrefab != null)
+            {
+                string pn = _currentFloorDef.layoutPrefab.name;
+                switch (pn)
+                {
+                    case "Floor_23_Poolrooms":
+                        targetClip = poolDropletsClip;
+                        targetVol = 0.16f;
+                        break;
+                    case "Floor_24_CavePlayground":
+                        // Keep subtle under the dominant children/cave playground ambience!
+                        targetClip = caveWaterDripClip;
+                        targetVol = 0.11f;
+                        break;
+                    case "Floor_14":
+                    case "Floor_15":
+                        targetClip = act4WindMetalClip;
+                        targetVol = 0.14f;
+                        break;
+                    case "Floor_16":
+                    case "Floor_19":
+                        targetClip = act4WindMetalClip;
+                        targetVol = 0.22f;
+                        break;
+                }
+            }
+
+            _floorAmbienceBaseVolume = targetVol;
+            if (targetClip == null || targetVol <= 0.001f)
+            {
+                if (_floorAmbienceSource.isPlaying) _floorAmbienceSource.Stop();
+                _floorAmbienceSource.clip = null;
+                return;
+            }
+
+            if (_floorAmbienceSource.clip != targetClip)
+            {
+                _floorAmbienceSource.Stop();
+                _floorAmbienceSource.clip = targetClip;
+            }
+            _floorAmbienceSource.volume = _floorAmbienceBaseVolume * GameSettingsManager.AmbienceVolumeScale;
+            if (!_floorAmbienceSource.isPlaying)
+                _floorAmbienceSource.Play();
         }
 
         private void HandleGraphicsTierChanged(GraphicsQualityTier newTier)
@@ -316,8 +416,11 @@ namespace AllOfTheLights
             Act4EntranceCutscene.Instance?.CancelAndRestore();
             Act4to5TransitionCutscene.Instance?.CancelAndRestore();
             if (_menuTransitionRoutine != null) { StopCoroutine(_menuTransitionRoutine); _menuTransitionRoutine = null; }
+            if (_retryRoutine != null) { StopCoroutine(_retryRoutine); _retryRoutine = null; }
             _isMenuTransitioning = false;
+            _isRetryingFloor = false;
             _isInMainMenu = true;
+            _menuCamTime = 0f;
             watcherDirector?.ClearAndStop();
             LoadFloor(0, spawnInsideElevator: false);
             elevator?.SetDoorsOpenInstant();
@@ -325,37 +428,45 @@ namespace AllOfTheLights
             flashlight?.SetInputEnabled(false);
             interactor?.SetInteractionEnabled(false);
             player?.SetInputEnabled(false);
+            player?.SetFogDrainShake(0f);
 
             // Dead-center straight-on hero Elevator mascot framing (matches Figma UI Design — Aero Satin v2!)
             Vector3 menuCamPos = new Vector3(-8.80f, 1.44f, -6.00f);
             Vector3 lookTarget = new Vector3(-14.20f, 1.38f, -6.00f);
             player?.SetCutsceneCameraOverride(menuCamPos, Quaternion.LookRotation(lookTarget - menuCamPos), 48f);
             PlayerController.LockCursor(false);
+            CoreLoopHUD.Instance?.SetScreenFadeAlpha(0f);
             OnMainMenuStateChanged?.Invoke(true);
         }
 
         public void StartFromMenu()
         {
             if (!_isInMainMenu || _isMenuTransitioning) return;
-            _menuTransitionRoutine = StartCoroutine(MenuDoorCloseTransitionRoutine(targetIndex: 0));
+            ClearSaveProgress();
+            _menuTransitionRoutine = StartCoroutine(MenuDoorCloseTransitionRoutine(targetIndex: 0, isContinue: false));
         }
 
         public void ContinueFromMenu()
         {
             if (!_isInMainMenu || _isMenuTransitioning) return;
             int target = SavedFloorIndex;
-            _menuTransitionRoutine = StartCoroutine(MenuDoorCloseTransitionRoutine(targetIndex: Mathf.Max(0, target)));
+            _menuTransitionRoutine = StartCoroutine(MenuDoorCloseTransitionRoutine(targetIndex: Mathf.Max(0, target), isContinue: true));
         }
 
-        private System.Collections.IEnumerator MenuDoorCloseTransitionRoutine(int targetIndex)
+        private System.Collections.IEnumerator MenuDoorCloseTransitionRoutine(int targetIndex, bool isContinue)
         {
             _isMenuTransitioning = true;
             OnMainMenuStateChanged?.Invoke(false);
 
-            Vector3 startCam = new Vector3(-8.80f, 1.44f, -6.00f);
+            Vector3 startCam = player != null && player.CameraPivot != null
+                ? player.CameraPivot.position
+                : new Vector3(-8.80f, 1.44f, -6.00f);
             Vector3 endCam = new Vector3(-9.35f, 1.44f, -6.00f);
             Vector3 lookTarget = new Vector3(-14.20f, 1.38f, -6.00f);
-            Quaternion lookRot = Quaternion.LookRotation(lookTarget - startCam);
+            Quaternion startRot = player != null && player.CameraPivot != null
+                ? player.CameraPivot.rotation
+                : Quaternion.LookRotation(lookTarget - startCam);
+            Quaternion endRot = Quaternion.LookRotation(lookTarget - endCam);
 
             // Physically close the live 3D Elevator double doors with subtle forward push-in!
             const float closeDur = 0.85f;
@@ -368,14 +479,24 @@ namespace AllOfTheLights
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / closeDur);
                 float e = u * u * (3f - 2f * u);
-                player?.SetCutsceneCameraOverride(Vector3.Lerp(startCam, endCam, e), lookRot, Mathf.Lerp(48f, 45f, e));
+                player?.SetCutsceneCameraOverride(Vector3.Lerp(startCam, endCam, e), Quaternion.Slerp(startRot, endRot, e), Mathf.Lerp(48f, 45f, e));
+                if (targetIndex > 0 && u > 0.45f)
+                    CoreLoopHUD.Instance?.SetScreenFadeAlpha(Mathf.InverseLerp(0.45f, 1.0f, u));
                 yield return null;
             }
 
-            yield return new WaitForSeconds(0.22f);
+            if (targetIndex > 0)
+            {
+                CoreLoopHUD.Instance?.SetScreenFadeAlpha(1f);
+                yield return new WaitForSeconds(0.18f);
+            }
+            else
+            {
+                yield return new WaitForSeconds(0.22f);
+            }
 
             _isInMainMenu = false;
-            _totalRunTime = 0f;
+            _totalRunTime = isContinue ? Mathf.Max(0f, PlayerPrefs.GetFloat(SaveKeyRunTime, 0f)) : 0f;
 
             if (targetIndex <= 0)
             {
@@ -394,15 +515,32 @@ namespace AllOfTheLights
                 elevator?.SetDoorsOpenInstant();
                 flashlight?.SetInputEnabled(true);
                 interactor?.SetInteractionEnabled(true);
+                CoreLoopHUD.Instance?.SetScreenFadeAlpha(0f);
                 NotifyFloorDoorsOpened();
             }
             else
             {
+                var targetDef = (floorSequence != null && targetIndex < floorSequence.Count) ? floorSequence[targetIndex] : null;
+                bool spawnInElev = targetDef != null && !targetDef.overrideSpawnPoint && !targetDef.isSafeLobby
+                    && (!targetDef.hidePersistentElevator || targetDef.useRelocatingElevator);
+
+                // Release cutscene override before LoadFloor so LoadFloor's Teleport places player at exact floor/relocated-lift spawn!
                 player?.ReleaseCutsceneCamera(new Vector3(-15.2f, 0.05f, -6.0f), 90f, 0f, player.DefaultFov);
-                LoadFloor(targetIndex, spawnInsideElevator: true);
-                elevator?.SetDoorsClosedInstant();
-                if (elevator != null)
+                LoadFloor(targetIndex, spawnInsideElevator: spawnInElev);
+
+                if (spawnInElev && elevator != null && elevator.gameObject.activeSelf)
+                {
+                    elevator.SetDoorsClosedInstant();
+                    if (CoreLoopHUD.Instance != null)
+                        yield return CoreLoopHUD.Instance.FadeScreenRoutine(0f, 0.35f);
                     yield return elevator.PlayMenuDoorOpen(0.85f);
+                }
+                else
+                {
+                    if (CoreLoopHUD.Instance != null)
+                        yield return CoreLoopHUD.Instance.FadeScreenRoutine(0f, 0.45f);
+                }
+
                 NotifyFloorDoorsOpened();
             }
 
@@ -444,6 +582,19 @@ namespace AllOfTheLights
 
         private void Update()
         {
+            if (_isInMainMenu && !_isMenuTransitioning && player != null)
+            {
+                _menuCamTime += Time.unscaledDeltaTime;
+                Vector3 basePos = new Vector3(-8.80f, 1.44f, -6.00f);
+                Vector3 drift = new Vector3(
+                    Mathf.Sin(_menuCamTime * 0.36f) * 0.024f,
+                    Mathf.Sin(_menuCamTime * 0.58f + 0.7f) * 0.022f,
+                    Mathf.Cos(_menuCamTime * 0.28f) * 0.032f);
+                Vector3 camPos = basePos + drift;
+                Vector3 lookTarget = new Vector3(-14.20f, 1.38f + Mathf.Sin(_menuCamTime * 0.42f) * 0.015f, -6.00f + Mathf.Cos(_menuCamTime * 0.31f) * 0.025f);
+                player.SetCutsceneCameraOverride(camPos, Quaternion.LookRotation(lookTarget - camPos), 48f);
+            }
+
             if (_phase == FloorPhase.SafeLobby || _phase == FloorPhase.Patrol || _phase == FloorPhase.Escape)
             {
                 _totalRunTime += Time.deltaTime;
@@ -460,14 +611,16 @@ namespace AllOfTheLights
         private void HandleRestartInput()
         {
             var kb = Keyboard.current;
-            if (kb == null) return;
+            if (kb == null || _isInMainMenu || _isMenuTransitioning || _isRetryingFloor) return;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (kb.rKey.wasPressedThisFrame && kb.leftShiftKey.isPressed)
             {
-                // Shift+R always reloads full prototype from Hotel Lobby
+                // Dev shortcut: Shift+R reloads full prototype from Hotel Lobby
                 RestartFullRun();
                 return;
             }
+#endif
 
             if (!kb.rKey.wasPressedThisFrame) return;
 
@@ -502,6 +655,8 @@ namespace AllOfTheLights
             _switchedOffCount = 0;
             _floorElapsedTime = 0f;
             _escapeStartTime = 0f;
+            _knocksPlayedOnFloor = 0;
+            if (_distantKnockRoutine != null) { StopCoroutine(_distantKnockRoutine); _distantKnockRoutine = null; }
 
             var curTier = GameSettingsManager.EnsureInstance().QualityTier;
             if (_currentFloorDef.layoutPrefab != null)
@@ -519,6 +674,7 @@ namespace AllOfTheLights
             _moonlightLights = _activeFloorRoot != null ? _activeFloorRoot.MoonlightLights : new List<Light>();
 
             ApplyFloorConfig();
+            UpdateFloorMicroAmbience();
 
             // Apply FloorGraphicsTierProfile AFTER ApplyFloorConfig so tier ambient & PBR overrides take precedence!
             if (_activeFloorRoot != null)
@@ -680,12 +836,13 @@ namespace AllOfTheLights
 
         public void SaveCheckpointForCurrentFloor()
         {
-            if (_currentFloorDef == null) return;
+            if (_currentFloorDef == null || _isInMainMenu) return;
             // Never save checkpoint mid-sequence during Floor 10 Watcher Intro Room!
             if (watcherDirector?.ActiveIntroRoom != null && watcherDirector.ActiveIntroRoom.IsSequenceActive) return;
-            if (_currentFloorIndex > PlayerPrefs.GetInt(SaveKeyFloor, 0))
+            if (_currentFloorIndex > 0)
             {
                 PlayerPrefs.SetInt(SaveKeyFloor, _currentFloorIndex);
+                PlayerPrefs.SetFloat(SaveKeyRunTime, _totalRunTime);
                 PlayerPrefs.Save();
             }
         }
@@ -774,6 +931,40 @@ namespace AllOfTheLights
             {
                 TriggerLastSwitchTurn();
             }
+            else
+            {
+                TryScheduleAct23DistantKnock();
+            }
+        }
+
+        private void TryScheduleAct23DistantKnock()
+        {
+            // Subtle rare distant knock micro-scare on Act 2-3 indoor floors (F05-F09, F10-F13) as darkness grows
+            if (distantKnockClip == null || _knocksPlayedOnFloor >= 2 || _distantKnockRoutine != null) return;
+            if (_currentFloorIndex < 5 || _currentFloorIndex > 14 || _currentFloorIndex == 10) return;
+            if (_switchedOffCount < 2) return;
+            if (UnityEngine.Random.value > 0.34f) return;
+
+            _knocksPlayedOnFloor++;
+            _distantKnockRoutine = StartCoroutine(PlayDelayedDistantKnockRoutine());
+        }
+
+        private IEnumerator PlayDelayedDistantKnockRoutine()
+        {
+            yield return new WaitForSeconds(UnityEngine.Random.Range(0.9f, 2.1f));
+            if (!_isInMainMenu && _phase == FloorPhase.Patrol && player != null)
+            {
+                Vector3 fwd = player.transform.forward;
+                fwd.y = 0f;
+                if (fwd.sqrMagnitude < 0.001f) fwd = Vector3.forward;
+                fwd.Normalize();
+                // Place 11-15m behind/sideways in the darkening office for subtle unease
+                float sideAngle = UnityEngine.Random.Range(125f, 235f);
+                Vector3 dir = Quaternion.Euler(0f, sideAngle, 0f) * fwd;
+                Vector3 knockPos = player.transform.position + dir * UnityEngine.Random.Range(11f, 15f) + Vector3.up * 1.4f;
+                ProceduralAudioBank.PlayDistantKnock(knockPos, UnityEngine.Random.Range(0.42f, 0.56f));
+            }
+            _distantKnockRoutine = null;
         }
 
         private void UpdateTargetAmbient()
@@ -928,6 +1119,8 @@ namespace AllOfTheLights
         {
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
             _phase = FloorPhase.Dead;
+            player?.SetFogDrainShake(0f);
+            player?.TriggerCameraImpactShake(0.032f, 0.30f);
             watcherDirector?.NotifyPlayerDiedOrReloading();
             narrator?.Trigger(NarratorTrigger.PlayerDeath);
             LockPlayerForEndScreen();
@@ -944,8 +1137,28 @@ namespace AllOfTheLights
 
         public void RetryCurrentFloor()
         {
-            LoadFloor(_currentFloorIndex, spawnInsideElevator: true);
+            if (_isRetryingFloor) return;
+            _retryRoutine = StartCoroutine(RetryCurrentFloorRoutine());
+        }
+
+        private System.Collections.IEnumerator RetryCurrentFloorRoutine()
+        {
+            _isRetryingFloor = true;
+            player?.SetFogDrainShake(0f);
+
+            if (CoreLoopHUD.Instance != null)
+                yield return CoreLoopHUD.Instance.FadeScreenRoutine(1f, 0.24f);
+
+            bool spawnInElev = _currentFloorDef != null && !_currentFloorDef.overrideSpawnPoint && !_currentFloorDef.isSafeLobby
+                && (!_currentFloorDef.hidePersistentElevator || _currentFloorDef.useRelocatingElevator);
+            LoadFloor(_currentFloorIndex, spawnInsideElevator: spawnInElev);
+
+            if (CoreLoopHUD.Instance != null)
+                yield return CoreLoopHUD.Instance.FadeScreenRoutine(0f, 0.34f);
+
             NotifyFloorDoorsOpened();
+            _isRetryingFloor = false;
+            _retryRoutine = null;
         }
 
         public void JumpToFloorPreview(int index, bool keepCursorUnlocked = false)

@@ -7,6 +7,14 @@ Single source of truth for **commercial-release licensing** of third-party asset
 
 ---
 
+## UI Typography (Added 2026-12-25 — Commercial-Safe)
+
+| Asset Name | Author | Source URL | License | Date Added | Local Folder | Usage |
+| --- | --- | --- | --- | --- | --- | --- |
+| `IBM Plex Sans` (`Light`, `Regular`, `Medium`, `SemiBold` TTF) | IBM Corp. | https://github.com/IBM/plex | **SIL Open Font License 1.1 (OFL)** | 2026-12-25 | `Assets/Resources/Fonts/IBMPlexSans-*.ttf` | Primary Aero Satin HUD, Main Menu, Pause Menu, Options, Overlays & System Notice typography (`CoreLoopHUD.LoadFonts()`). |
+
+---
+
 ## Tier 1 — Skyline & Building Facades (Applied to `Floor_14`, `Floor_15`, `Floor_16`, `Floor_19`)
 
 | Asset Name | Author | Source URL | License | Date Added | Verified Specs (Measured) | Local Folder | Changes Made |
@@ -59,7 +67,7 @@ Single source of truth for **commercial-release licensing** of third-party asset
 | --- | --- | --- | --- | --- |
 | `FPS_GuardArms_Flashlight` (*Unity 5 - Flashlight with Hand*, BlendSwap #88445) | Giovanni Cartella (aka. John's Art) | http://www.blendswap.com/blends/view/88445 | **CC BY-SA 3.0** | ShareAlike: derivatives/redistributed copies of this asset remain CC BY-SA 3.0. |
 | `Guard_FullBody`, `Guard_PlayerBody`, `FPS_GuardSleeves` (`Assets/_Project/Models/Player/GuardFullBody/`) | Derived from `FPS_GuardArms_Flashlight` (Giovanni Cartella); rest of the body built for this project | http://www.blendswap.com/blends/view/88445 | **CC BY-SA 3.0** | Hands, forearms and flashlight reuse the asset above, so the combined model stays CC BY-SA 3.0. |
-| `SFX_Door` (`SFX_Door_684537_raw.mp3`) | PNMCarrieRailfan | https://freesound.org/people/PNMCarrieRailfan/sounds/684537/ | **CC BY-NC 4.0** | **BLOCKER for commercial release** — must be replaced with CC0/CC-BY before commercial ship. |
+| `SFX_Door` (`SFX_Door_125958.mp3`, replaced old CC BY-NC `684537`) | Ryding | https://freesound.org/people/Ryding/sounds/125958/ | **CC0 1.0 Universal (Public Domain)** | **BLOCKER RESOLVED (2026-12-25)** — commercial-safe wooden door open/close auto-split cleanly into open & close one-shots (`ProceduralAudioBank`). |
 | `SFX_GasRelease` (`SFX_GasRelease_555745_raw.mp3`) | MGA95 | https://freesound.org/people/MGA95/sounds/555745/ | CC BY 4.0 | Keep attribution in final credits. |
 | `SFX_PowerDown.wav` | duckduckpony | https://freesound.org/people/duckduckpony/sounds/187326/ | CC BY 4.0 | Keep attribution in final credits. |
 | `SFX_SwitchToggle_371372`, `SFX_Flashlight_863876`, `SFX_Footsteps_830501`, `SFX_ElevatorDing`, `SFX_ElevatorRide_Loop`, `SFX_FogHiss_Loop`, `SFX_QuietOffice_Loop`, `SFX_Heartbeat_Loop` | See [credit.md](credit.md) | See [credit.md](credit.md) | CC0 | Commercial safe. |
@@ -108,6 +116,13 @@ Single source of truth for **commercial-release licensing** of third-party asset
 | `SFX_Step_Water_619849.mp3` | `AUD-28` | EminYILDIRIM | https://freesound.org/people/EminYILDIRIM/sounds/619849/ | **CC BY 4.0** (attribution required) | `9.00s` / `171 KB` | Poolrooms `FootstepSurface.Water` (strictly first 3 steps auto-sliced; supersedes `861369`) |
 | `SFX_Act5_WarehouseVent_671456.mp3` | `AUD-26` | jamesdrake89 | https://freesound.org/people/jamesdrake89/sounds/671456/ | CC0 1.0 Universal (Public Domain) | `34.32s` / `786 KB` | Act 5 Floor 21 (Suburban Warehouse) ambient ventilation hum loop |
 | `SFX_Act5_PoolWaterLap_817173.mp3` | `AUD-27` | craigsmith | https://freesound.org/people/craigsmith/sounds/817173/ | CC0 1.0 Universal (Public Domain) | `62.10s` / `1361 KB` | Act 5 Floor 23 (Poolrooms) ambient echoing water lapping loop |
+| `SFX_Door_125958.mp3` | `AUD-04` | Ryding | https://freesound.org/people/Ryding/sounds/125958/ | CC0 1.0 Universal (Public Domain) | `2.87s` / `72 KB` | Replaces commercial-blocker `SFX_Door` (auto-split into open/close one-shots) |
+| `SFX_WatcherBreath_368615.mp3` | `AUD-16` | Nightflame | https://freesound.org/people/Nightflame/sounds/368615/ | CC0 1.0 Universal (Public Domain) | `1.50s` / `37 KB` | Replaces procedural `WatcherBreathClip` |
+| `SFX_Pool_Droplets_177031.mp3` | `AUD-35` | iampagan | https://freesound.org/people/iampagan/sounds/177031/ | CC0 1.0 Universal (Public Domain) | `53.75s` | Subtle echoing water droplets layer on Act 5 Floor 23 (Poolrooms) |
+| `SFX_Cave_WaterDrip_177958.mp3` | `AUD-36` | Sclolex | https://freesound.org/people/Sclolex/sounds/177958/ | CC0 1.0 Universal (Public Domain) | `89.82s` | Subtle background cave water drip layer on Act 5 Floor 24 (under dominant children/cave ambience) |
+| `SFX_Act4_WindMetalCreak_460505.mp3` | `AUD-37` | be_a_hero_not_a_patriot | https://freesound.org/people/be_a_hero_not_a_patriot/sounds/460505/ | CC0 1.0 Universal (Public Domain) | `174.64s` | Act 4 outdoor wind & structural metal squeaks/creaks ambience (F14, F15, F16, F19) |
+| `SFX_DistantKnock_800534.mp3` | `AUD-38` | AlixTwix6 | https://freesound.org/people/AlixTwix6/sounds/800534/ | CC0 1.0 Universal (Public Domain) | `1.09s` | Rare subtle distant knock micro-scare on Act 2–3 darkening corridors |
+| `SFX_Tinnitus_210533.mp3` | `AUD-15` | Sclolex | https://freesound.org/people/Sclolex/sounds/210533/ | CC0 1.0 Universal (Public Domain) | `30.00s` | Upgraded `earRingLoopClip` / Act 3→4 & Act 4→5 tinnitus loop |
 
 ---
 

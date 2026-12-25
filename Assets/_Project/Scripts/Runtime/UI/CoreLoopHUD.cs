@@ -19,6 +19,8 @@ namespace AllOfTheLights
     /// </summary>
     public class CoreLoopHUD : MonoBehaviour
     {
+        public static CoreLoopHUD Instance { get; private set; }
+
         private static readonly Color WarmPlaster = Hex("#ECE8DF");
         private static readonly Color MutedPlaster = Hex("#C6C2B8");
         private static readonly Color DimPlaster = Hex("#8D9294");
@@ -36,9 +38,12 @@ namespace AllOfTheLights
 
         // Main Menu & Escape Pause Menu + Shared 4-Tab Options Window
         private GameObject _mainMenuRoot;
+        private GameObject _newShiftConfirmDialog;
         private GameObject _pauseMenuRoot;
         private GameObject _optionsWindow;
+        private Text _playButtonLabel;
         private Button _continueButton;
+        private Text _continueBadgeText;
         private bool _isPaused;
         private int _activeOptionsTab;
         private GameObject[] _optionsTabPages;
@@ -80,8 +85,14 @@ namespace AllOfTheLights
         private GameObject _gameplayHudRoot;
         private Image _fogVignetteImage;
         private Image _reticle;
+        private Image _reticleRing;
+        private bool _reticleActive;
+        private float _reticleHoverLerp;
         private float _currentDrainNormalized = 1f;
         private bool _currentlyInFog;
+
+        // Smooth full-screen transition fade (Menu -> Continue, Death -> Retry)
+        private CanvasGroup _screenFadeGroup;
 
         // Capsule Interaction Prompt
         private GameObject _promptCapsule;
@@ -148,6 +159,7 @@ namespace AllOfTheLights
 
         private void Awake()
         {
+            Instance = this;
             EnsureEventSystem();
             LoadFonts();
             GameSettingsManager.EnsureInstance();
@@ -168,6 +180,7 @@ namespace AllOfTheLights
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (_isPaused)
             {
                 _isPaused = false;
@@ -250,9 +263,62 @@ namespace AllOfTheLights
             HandleEscapePauseInput();
             if (_isPaused) return;
 
+            UpdateReticleAnimation();
             UpdateFogVignette();
             UpdateFlashlightHint();
             UpdateInteractiveTutorial();
+        }
+
+        public void SetScreenFadeAlpha(float alpha)
+        {
+            if (_screenFadeGroup == null) return;
+            _screenFadeGroup.alpha = Mathf.Clamp01(alpha);
+            _screenFadeGroup.blocksRaycasts = _screenFadeGroup.alpha > 0.02f;
+        }
+
+        public IEnumerator FadeScreenRoutine(float targetAlpha, float duration)
+        {
+            if (_screenFadeGroup == null) yield break;
+            float start = _screenFadeGroup.alpha;
+            targetAlpha = Mathf.Clamp01(targetAlpha);
+            if (duration <= 0.001f)
+            {
+                SetScreenFadeAlpha(targetAlpha);
+                yield break;
+            }
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / duration);
+                float eased = u * u * (3f - 2f * u);
+                SetScreenFadeAlpha(Mathf.Lerp(start, targetAlpha, eased));
+                yield return null;
+            }
+            SetScreenFadeAlpha(targetAlpha);
+        }
+
+        private void UpdateReticleAnimation()
+        {
+            if (_reticle == null) return;
+            float target = _reticleActive ? 1f : 0f;
+            _reticleHoverLerp = Mathf.MoveTowards(_reticleHoverLerp, target, Time.unscaledDeltaTime * 9.5f);
+            float e = _reticleHoverLerp * _reticleHoverLerp * (3f - 2f * _reticleHoverLerp);
+
+            float dotSize = Mathf.Lerp(5.5f, 8.5f, e);
+            _reticle.rectTransform.sizeDelta = new Vector2(dotSize, dotSize);
+            _reticle.color = Color.Lerp(
+                new Color(WarmPlaster.r, WarmPlaster.g, WarmPlaster.b, 0.76f),
+                new Color(AquaLight.r, AquaLight.g, AquaLight.b, 0.96f),
+                e);
+
+            if (_reticleRing != null)
+            {
+                _reticleRing.enabled = _reticle.enabled && e > 0.01f;
+                float ringSize = Mathf.Lerp(14f, 24f, e);
+                _reticleRing.rectTransform.sizeDelta = new Vector2(ringSize, ringSize);
+                _reticleRing.color = new Color(AquaLight.r, AquaLight.g, AquaLight.b, e * 0.72f);
+            }
         }
 
         private void HandleEscapePauseInput()
@@ -260,9 +326,14 @@ namespace AllOfTheLights
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
                 return;
 
-            // In Main Menu: Esc simply closes Options window if open
+            // In Main Menu: Esc closes New Shift confirmation or Options window if open
             if (_mainMenuRoot != null && _mainMenuRoot.activeSelf)
             {
+                if (_newShiftConfirmDialog != null && _newShiftConfirmDialog.activeSelf)
+                {
+                    _newShiftConfirmDialog.SetActive(false);
+                    return;
+                }
                 if (_optionsWindow != null && _optionsWindow.activeSelf)
                     _optionsWindow.SetActive(false);
                 return;
@@ -293,6 +364,7 @@ namespace AllOfTheLights
             if (!paused && _optionsWindow != null) _optionsWindow.SetActive(false);
 
             if (_reticle != null) _reticle.enabled = !paused;
+            if (_reticleRing != null && paused) _reticleRing.enabled = false;
             if (_promptCapsule != null && paused) _promptCapsule.SetActive(false);
 
             if (paused)
@@ -322,15 +394,28 @@ namespace AllOfTheLights
             if (show)
             {
                 _lastShownAct = -1;
+                _reticleActive = false;
+                if (_newShiftConfirmDialog != null) _newShiftConfirmDialog.SetActive(false);
                 if (_actOverlayGroup != null) _actOverlayGroup.alpha = 0f;
                 if (_tutorialGroup != null) _tutorialGroup.alpha = 0f;
                 _tutorialActive = false;
+
+                var glm = GameLoopManager.Instance;
+                bool hasSave = glm != null && glm.HasSavedProgress;
+                if (_playButtonLabel != null)
+                    _playButtonLabel.text = hasSave ? "New Shift" : "Play";
+
                 if (_continueButton != null)
                 {
-                    bool hasSave = GameLoopManager.Instance != null && GameLoopManager.Instance.HasSavedProgress;
                     _continueButton.interactable = hasSave;
                     var cg = _continueButton.GetComponent<CanvasGroup>();
-                    if (cg != null) cg.alpha = hasSave ? 1f : 0.48f;
+                    if (cg != null) cg.alpha = hasSave ? 1f : 0.44f;
+                }
+                if (_continueBadgeText != null)
+                {
+                    string badge = hasSave ? glm.GetContinueBadgeText() : string.Empty;
+                    _continueBadgeText.text = badge;
+                    _continueBadgeText.gameObject.SetActive(!string.IsNullOrEmpty(badge));
                 }
             }
         }
@@ -399,6 +484,12 @@ namespace AllOfTheLights
             {
                 _lastShownAct = 4;
                 ShowActOverlay("ACT IV", "—", "IV", AeroUiSprites.OrbSage);
+                return;
+            }
+            if (idx == 21 && _lastShownAct < 5)
+            {
+                _lastShownAct = 5;
+                ShowActOverlay("ACT V", "—", "V", AeroUiSprites.OrbRust);
                 return;
             }
 
@@ -494,12 +585,7 @@ namespace AllOfTheLights
                 _promptCapsule.GetComponent<RectTransform>().sizeDelta = new Vector2(Mathf.Max(120f, leftPad + textW + 24f), 44f);
             }
 
-            if (_reticle != null)
-            {
-                bool active = show && canInteract;
-                _reticle.rectTransform.sizeDelta = active ? new Vector2(10f, 10f) : new Vector2(6f, 6f);
-                _reticle.color = active ? new Color(AquaLight.r, AquaLight.g, AquaLight.b, 0.95f) : new Color(WarmPlaster.r, WarmPlaster.g, WarmPlaster.b, 0.78f);
-            }
+            _reticleActive = show && canInteract;
         }
 
         private static void FormatCapsulePrompt(string raw, out string keyBadge, out string label, out Sprite bg, out bool isLocked)
@@ -783,6 +869,13 @@ namespace AllOfTheLights
             Color c = Color.Lerp(ArtPalette.UiVignetteFogLight, ArtPalette.UiVignetteFogDeep, damage * 0.75f);
             c.a = targetAlpha;
             _fogVignetteImage.color = Color.Lerp(_fogVignetteImage.color, c, Time.deltaTime * 8f);
+
+            var pc = GameLoopManager.Instance?.Player;
+            if (pc != null)
+            {
+                float shake = _currentlyInFog ? Mathf.Lerp(0.004f, 0.018f, damage) : 0f;
+                pc.SetFogDrainShake(shake);
+            }
         }
 
         private void UpdateFlashlightHint()
@@ -886,9 +979,23 @@ namespace AllOfTheLights
             BuildGameplayHud(_gameplayHudRoot.transform);
             BuildActOverlay(canvasGo.transform);
             BuildEndScreen(canvasGo.transform);
+            BuildScreenFade(canvasGo.transform);
             BuildMainMenu(canvasGo.transform);
             BuildPauseMenu(canvasGo.transform);
             BuildOptionsWindow(canvasGo.transform);
+        }
+
+        private void BuildScreenFade(Transform parent)
+        {
+            var fadeGo = new GameObject("ScreenFade", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            fadeGo.transform.SetParent(parent, false);
+            var img = fadeGo.GetComponent<Image>();
+            img.color = new Color(0.03f, 0.04f, 0.05f, 1f);
+            img.raycastTarget = true;
+            StretchFull(img.rectTransform);
+            _screenFadeGroup = fadeGo.GetComponent<CanvasGroup>();
+            _screenFadeGroup.alpha = 0f;
+            _screenFadeGroup.blocksRaycasts = false;
         }
 
         private void BuildMainMenu(Transform parent)
@@ -942,11 +1049,26 @@ namespace AllOfTheLights
 
             // Stacked vertical Aero Satin buttons
             var playBtn = CreateAeroButton("PlayButton", card.transform, "Play", isPrimary: true, withOrb: true, yTop: -56f, width: 308f, height: 52f);
-            playBtn.onClick.AddListener(() => GameLoopManager.Instance?.StartFromMenu());
+            _playButtonLabel = playBtn.transform.Find("Label")?.GetComponent<Text>();
+            playBtn.onClick.AddListener(HandlePlayOrNewShiftClicked);
 
             _continueButton = CreateAeroButton("ContinueButton", card.transform, "Continue", isPrimary: false, withOrb: false, yTop: -120f, width: 308f, height: 46f);
             _continueButton.gameObject.AddComponent<CanvasGroup>();
             _continueButton.onClick.AddListener(() => GameLoopManager.Instance?.ContinueFromMenu());
+
+            // Spoiler-free right-aligned checkpoint badge inside Continue pill ("Floor 03", "Act IV", etc.)
+            var contLbl = _continueButton.transform.Find("Label")?.GetComponent<Text>();
+            if (contLbl != null)
+            {
+                contLbl.alignment = TextAnchor.MiddleLeft;
+                contLbl.rectTransform.offsetMin = new Vector2(22f, 0f);
+                contLbl.rectTransform.offsetMax = new Vector2(-112f, 0f);
+            }
+            _continueBadgeText = CreateTxt("ContinueBadge", _continueButton.transform, "", _fontMedium, 12, AquaLight, TextAnchor.MiddleRight);
+            StretchFull(_continueBadgeText.rectTransform);
+            _continueBadgeText.rectTransform.offsetMin = new Vector2(130f, 0f);
+            _continueBadgeText.rectTransform.offsetMax = new Vector2(-18f, 0f);
+            _continueBadgeText.gameObject.SetActive(false);
 
             var optBtn = CreateAeroButton("OptionsButton", card.transform, "Options", isPrimary: false, withOrb: false, yTop: -177f, width: 308f, height: 46f);
             optBtn.onClick.AddListener(ToggleOptionsWindow);
@@ -960,12 +1082,81 @@ namespace AllOfTheLights
             fL.rectTransform.pivot = new Vector2(0f, 0f); fL.rectTransform.anchoredPosition = new Vector2(80f, 36f);
             fL.rectTransform.sizeDelta = new Vector2(320f, 24f);
 
-            var fR = CreateTxt("FootR", _mainMenuRoot.transform, "v0.8.1", _fontRegular, 14, DimPlaster, TextAnchor.LowerRight);
+            var fR = CreateTxt("FootR", _mainMenuRoot.transform, "v0.9.9", _fontRegular, 14, DimPlaster, TextAnchor.LowerRight);
             fR.rectTransform.anchorMin = new Vector2(1f, 0f); fR.rectTransform.anchorMax = new Vector2(1f, 0f);
             fR.rectTransform.pivot = new Vector2(1f, 0f); fR.rectTransform.anchoredPosition = new Vector2(-80f, 36f);
             fR.rectTransform.sizeDelta = new Vector2(160f, 24f);
 
+            BuildNewShiftConfirmDialog(_mainMenuRoot.transform);
             _mainMenuRoot.SetActive(false);
+        }
+
+        private void HandlePlayOrNewShiftClicked()
+        {
+            var glm = GameLoopManager.Instance;
+            if (glm == null) return;
+            if (glm.HasSavedProgress && _newShiftConfirmDialog != null)
+            {
+                if (_optionsWindow != null) _optionsWindow.SetActive(false);
+                _newShiftConfirmDialog.SetActive(true);
+            }
+            else
+            {
+                glm.StartFromMenu();
+            }
+        }
+
+        private void BuildNewShiftConfirmDialog(Transform parent)
+        {
+            _newShiftConfirmDialog = new GameObject("NewShiftConfirmDialog", typeof(RectTransform));
+            _newShiftConfirmDialog.transform.SetParent(parent, false);
+            StretchFull(_newShiftConfirmDialog.GetComponent<RectTransform>());
+
+            var dim = CreateImg("ConfirmDim", _newShiftConfirmDialog.transform, AeroUiSprites.ScrimLose, false);
+            StretchFull(dim.rectTransform);
+            dim.color = new Color(0.04f, 0.05f, 0.06f, 0.58f);
+            dim.raycastTarget = true;
+
+            var win = CreateImg("ConfirmWin", _newShiftConfirmDialog.transform, AeroUiSprites.GlassPanel, true);
+            win.rectTransform.anchorMin = new Vector2(0.5f, 0.5f); win.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            win.rectTransform.sizeDelta = new Vector2(490f, 236f);
+            win.raycastTarget = true;
+
+            var tb = CreateImg("TitleBar", win.transform, AeroUiSprites.GlassHeaderBar, true);
+            tb.rectTransform.anchorMin = new Vector2(0f, 1f); tb.rectTransform.anchorMax = new Vector2(1f, 1f);
+            tb.rectTransform.pivot = new Vector2(0.5f, 1f); tb.rectTransform.anchoredPosition = Vector2.zero;
+            tb.rectTransform.sizeDelta = new Vector2(0f, 38f);
+            var dot = CreateImg("Dot", tb.transform, AeroUiSprites.SoftCircle, false);
+            dot.color = PatinaBrass;
+            dot.rectTransform.anchorMin = new Vector2(0f, 0.5f); dot.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            dot.rectTransform.anchoredPosition = new Vector2(18f, 0f); dot.rectTransform.sizeDelta = new Vector2(8f, 8f);
+            var tl = CreateTxt("Title", tb.transform, "New Shift", _fontMedium, 13, WarmPlaster, TextAnchor.MiddleLeft);
+            StretchFull(tl.rectTransform); tl.rectTransform.offsetMin = new Vector2(34f, 0f); tl.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            var body = CreateTxt("Body", win.transform, "Start a new shift from Hotel Lobby?", _fontMedium, 20, WarmPlaster, TextAnchor.MiddleLeft);
+            body.rectTransform.anchorMin = new Vector2(0f, 0.5f); body.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            body.rectTransform.offsetMin = new Vector2(28f, 12f); body.rectTransform.offsetMax = new Vector2(-28f, 48f);
+
+            var note = CreateTxt("Note", win.transform, "Your current checkpoint will be overwritten.", _fontRegular, 14, MutedPlaster, TextAnchor.UpperLeft);
+            note.rectTransform.anchorMin = new Vector2(0f, 0.5f); note.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            note.rectTransform.offsetMin = new Vector2(28f, -20f); note.rectTransform.offsetMax = new Vector2(-28f, 8f);
+
+            var foot = CreateImg("Footer", win.transform, AeroUiSprites.GlassFooterBar, true);
+            foot.rectTransform.anchorMin = new Vector2(0f, 0f); foot.rectTransform.anchorMax = new Vector2(1f, 0f);
+            foot.rectTransform.pivot = new Vector2(0.5f, 0f); foot.rectTransform.anchoredPosition = Vector2.zero;
+            foot.rectTransform.sizeDelta = new Vector2(0f, 68f);
+
+            var cancelBtn = CreateFooterButton("CancelBtn", foot.transform, "Cancel", false, -186f, 124f, out _);
+            cancelBtn.onClick.AddListener(() => _newShiftConfirmDialog.SetActive(false));
+
+            var confirmBtn = CreateFooterButton("ConfirmBtn", foot.transform, "Start Fresh", true, -24f, 148f, out _);
+            confirmBtn.onClick.AddListener(() =>
+            {
+                _newShiftConfirmDialog.SetActive(false);
+                GameLoopManager.Instance?.StartFromMenu();
+            });
+
+            _newShiftConfirmDialog.SetActive(false);
         }
 
         private void ToggleOptionsWindow()
@@ -1545,12 +1736,20 @@ namespace AllOfTheLights
             _fogVignetteImage.color = new Color(ArtPalette.UiVignetteFogLight.r, ArtPalette.UiVignetteFogLight.g, ArtPalette.UiVignetteFogLight.b, 0f);
             _fogVignetteImage.raycastTarget = false;
 
-            // Soft frosted dot reticle (no neon!)
+            // Soft frosted dot reticle + subtle expanding aqua hover ring (zero harsh neon!)
+            _reticleRing = CreateImg("ReticleRing", parent, AeroUiSprites.SoftRing, false);
+            _reticleRing.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            _reticleRing.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            _reticleRing.rectTransform.sizeDelta = new Vector2(14f, 14f);
+            _reticleRing.color = new Color(AquaLight.r, AquaLight.g, AquaLight.b, 0f);
+            _reticleRing.raycastTarget = false;
+            _reticleRing.enabled = false;
+
             _reticle = CreateImg("Reticle", parent, AeroUiSprites.SoftCircle, false);
             _reticle.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
             _reticle.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            _reticle.rectTransform.sizeDelta = new Vector2(6f, 6f);
-            _reticle.color = new Color(WarmPlaster.r, WarmPlaster.g, WarmPlaster.b, 0.78f);
+            _reticle.rectTransform.sizeDelta = new Vector2(5.5f, 5.5f);
+            _reticle.color = new Color(WarmPlaster.r, WarmPlaster.g, WarmPlaster.b, 0.76f);
             _reticle.raycastTarget = false;
 
             // Capsule Interaction Prompt (bottom-center matching Figma!)

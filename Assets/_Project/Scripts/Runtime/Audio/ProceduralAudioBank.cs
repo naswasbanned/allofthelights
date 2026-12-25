@@ -76,6 +76,10 @@ namespace AllOfTheLights
         private static AudioClip _customElevRailLoopClip;
         private static AudioClip _customRailScrapeClip;
         private static AudioClip _customDisturbingVoicesClip;
+        private static AudioClip _customWatcherBreathClip;
+        private static AudioClip _customDistantKnockClip;
+        private static AudioClip _doorOpenSlice;
+        private static AudioClip _doorCloseSlice;
 
         private static readonly System.Collections.Generic.Dictionary<FootstepSurface, AudioClip[]> _surfaceStepSlices =
             new System.Collections.Generic.Dictionary<FootstepSurface, AudioClip[]>();
@@ -107,6 +111,9 @@ namespace AllOfTheLights
             _customFootsteps = footsteps;
             _lastFootstepIndex = -1;
             _customDoorClip = doorClip;
+            _doorOpenSlice = null;
+            _doorCloseSlice = null;
+            TrySplitDoorClip(doorClip);
             _customGasReleaseClip = gasReleaseClip;
             _customPowerDownClip = powerDownClip;
             _customElevatorDingClip = elevatorDingClip;
@@ -127,18 +134,94 @@ namespace AllOfTheLights
             _customRailScrapeClip = railScrapeClip;
         }
 
-        public static void RegisterExtraAudio(AudioClip deepWaterStepClip, AudioClip disturbingVoicesClip)
+        public static void RegisterExtraAudio(
+            AudioClip deepWaterStepClip,
+            AudioClip disturbingVoicesClip,
+            AudioClip watcherBreathClip = null,
+            AudioClip distantKnockClip = null)
         {
             if (deepWaterStepClip != null)
                 TrySliceAndStore(FootstepSurface.DeepWater, deepWaterStepClip, 0.48f, 0.020f, maxSlices: 4);
             if (disturbingVoicesClip != null)
                 _customDisturbingVoicesClip = disturbingVoicesClip;
+            if (watcherBreathClip != null)
+                _customWatcherBreathClip = watcherBreathClip;
+            if (distantKnockClip != null)
+                _customDistantKnockClip = distantKnockClip;
         }
 
         public static void PlayDisturbingVoices(Vector3 pos, float volume = 0.85f)
         {
             if (_customDisturbingVoicesClip != null)
                 Play3D(_customDisturbingVoicesClip, pos, Mathf.Clamp01(volume), Random.Range(0.95f, 1.05f), 22f);
+        }
+
+        public static void PlayDistantKnock(Vector3 pos, float volume = 0.55f)
+        {
+            if (_customDistantKnockClip != null)
+                Play3D(_customDistantKnockClip, pos, Mathf.Clamp01(volume), Random.Range(0.86f, 0.98f), 26f);
+        }
+
+        private static void TrySplitDoorClip(AudioClip src)
+        {
+            // Ryding #125958 is ~2.87s (open action in first half, close action in second half).
+            // Split cleanly into crisp open/close one-shots when clip >= 2.0s!
+            if (src == null || src.loadState == AudioDataLoadState.Failed || src.length < 2.0f) return;
+            try
+            {
+                int ch = Mathf.Max(1, src.channels);
+                int sr = src.frequency;
+                int total = src.samples;
+                float[] raw = new float[total * ch];
+                if (!src.GetData(raw, 0)) return;
+
+                int mid = Mathf.Clamp(Mathf.RoundToInt(total * 0.48f), sr / 3, total - sr / 3);
+                _doorOpenSlice = ExtractMonoTrimmed(raw, ch, sr, 0, mid, "DoorOpenSlice");
+                _doorCloseSlice = ExtractMonoTrimmed(raw, ch, sr, mid, total, "DoorCloseSlice");
+            }
+            catch (System.Exception)
+            {
+                _doorOpenSlice = null;
+                _doorCloseSlice = null;
+            }
+        }
+
+        private static AudioClip ExtractMonoTrimmed(float[] raw, int ch, int sr, int startFrame, int endFrame, string clipName)
+        {
+            int len = endFrame - startFrame;
+            if (len < 1024) return null;
+            float[] mono = new float[len];
+            float peak = 0.0001f;
+            for (int i = 0; i < len; i++)
+            {
+                float sum = 0f;
+                int b = (startFrame + i) * ch;
+                for (int c = 0; c < ch; c++) sum += raw[b + c];
+                mono[i] = sum / ch;
+                float a = Mathf.Abs(mono[i]);
+                if (a > peak) peak = a;
+            }
+            float thresh = peak * 0.04f;
+            int s = 0;
+            while (s < len - 1 && Mathf.Abs(mono[s]) < thresh) s++;
+            s = Mathf.Max(0, s - sr / 80); // 12ms clean pre-roll
+            int e = len - 1;
+            while (e > s + 1024 && Mathf.Abs(mono[e]) < thresh * 0.5f) e--;
+            e = Mathf.Min(len - 1, e + sr / 25); // 40ms tail
+            int outLen = e - s + 1;
+            if (outLen < 1024) return null;
+            float[] dst = new float[outLen];
+            System.Array.Copy(mono, s, dst, 0, outLen);
+            int fade = Mathf.Min(sr / 40, outLen / 6);
+            for (int i = 0; i < fade; i++)
+            {
+                float u = i / (float)fade;
+                dst[i] *= u;
+                dst[outLen - 1 - i] *= u;
+            }
+            var clip = AudioClip.Create(clipName, outLen, 1, sr, false);
+            clip.SetData(dst, 0);
+            return clip;
         }
 
         public static void RegisterSurfaceFootsteps(
@@ -248,7 +331,7 @@ namespace AllOfTheLights
         public static AudioClip ElevatorRideLoopClip { get { EnsureInit(); return _customElevatorRideLoopClip != null ? _customElevatorRideLoopClip : _elevatorRideLoopClip; } }
         public static AudioClip ElevatorDingClip { get { EnsureInit(); return _customElevatorDingClip != null ? _customElevatorDingClip : _elevatorDingClip; } }
         public static AudioClip QuietOfficeLoopClip { get { EnsureInit(); return _customQuietOfficeLoopClip; } }
-        public static AudioClip WatcherBreathClip { get { EnsureInit(); return _watcherBreathClip; } }
+        public static AudioClip WatcherBreathClip { get { EnsureInit(); return _customWatcherBreathClip != null ? _customWatcherBreathClip : _watcherBreathClip; } }
         public static AudioClip WatcherSpiralCueClip { get { EnsureInit(); return _watcherSpiralCueClip; } }
         public static AudioClip WatcherIntroSwarmClip { get { EnsureInit(); return _watcherIntroSwarmClip; } }
         public static AudioClip WatcherBoltUnlockClip { get { EnsureInit(); return _watcherBoltUnlockClip; } }
@@ -315,7 +398,13 @@ namespace AllOfTheLights
         }
         public static void PlayDoor(Vector3 pos, bool opening)
         {
-            if (_customDoorClip != null)
+            AudioClip chosen = opening ? _doorOpenSlice : _doorCloseSlice;
+            if (chosen != null)
+            {
+                float pitch = opening ? Random.Range(0.97f, 1.05f) : Random.Range(0.93f, 1.01f);
+                Play3D(chosen, pos, opening ? 0.82f : 0.86f, pitch, 18f);
+            }
+            else if (_customDoorClip != null)
             {
                 float pitch = opening ? Random.Range(1.00f, 1.07f) : Random.Range(0.88f, 0.94f);
                 Play3D(_customDoorClip, pos, opening ? 0.78f : 0.85f, pitch, 18f);
