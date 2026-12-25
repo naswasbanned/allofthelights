@@ -19,6 +19,15 @@ namespace AllOfTheLights
         [SerializeField] private float gravity = -18f;
         [SerializeField] private float crouchTransitionSpeed = 10f;
 
+        [Header("Weight (set the times to 0 and the factors to 1 for the old instant movement)")]
+        [Tooltip("Seconds from standing to full speed. A short tap becomes one small step.")]
+        [SerializeField] private float startTime = 0.35f;
+        [Tooltip("Seconds from walking speed to a stop.")]
+        [SerializeField] private float stopTime = 0.14f;
+        [Tooltip("Speed sideways / backwards compared with forwards. Slow enough to be done with steps instead of a run.")]
+        [Range(0.4f, 1f)] [SerializeField] private float sideSpeed = 0.6f;
+        [Range(0.4f, 1f)] [SerializeField] private float backSpeed = 0.6f;
+
         [Header("Head Bob")]
         [SerializeField] private float walkBobAmplitude = 0.032f;
         [SerializeField] private float sprintBobAmplitude = 0.058f;
@@ -56,6 +65,10 @@ namespace AllOfTheLights
         private Vector3 _baseCamLocalPos;
         private bool _hasBaseCamLocalPos;
         private float _moveSpeedMultiplier = 1.0f;
+        private Vector3 _planarVelocity;
+        private Vector3 _wishVelocity;
+        private int _moveFrame = -10;
+        private int _bodyStepsFrame = -10;
 
         public void SetMoveSpeedMultiplier(float multiplier)
         {
@@ -72,6 +85,50 @@ namespace AllOfTheLights
         public Camera PlayerCamera => _playerCam;
         public float DefaultFov => _defaultFov;
         public float CurrentPitch => _pitch;
+
+        /// <summary>Horizontal velocity the keys ask for (the real one follows it within a moment).</summary>
+        public Vector3 WishVelocity => Time.frameCount - _moveFrame <= 1 ? _wishVelocity : Vector3.zero;
+
+        /// <summary>Where the player will be in a moment if the keys stay as they are. The feet use it to land in the right place.</summary>
+        public Vector3 PredictTravel(float seconds, out Vector3 endVelocity)
+        {
+            Vector3 v = _planarVelocity, wish = WishVelocity, moved = Vector3.zero;
+            for (float t = 0f; t < seconds; t += 0.02f)
+            {
+                float dt = Mathf.Min(0.02f, seconds - t);
+                v = NextVelocity(v, wish, dt);
+                moved += v * dt;
+            }
+            endVelocity = v;
+            return moved;
+        }
+
+        private Vector3 NextVelocity(Vector3 v, Vector3 wish, float dt)
+        {
+            float brake = stopTime > 0f ? Mathf.Max(3.5f, v.magnitude) / stopTime : 1000f;
+            if (wish.sqrMagnitude < 0.01f) return Vector3.MoveTowards(v, Vector3.zero, brake * dt);
+            if (startTime <= 0f) return wish;
+            // movement against or across the wanted direction is braked quickly, speed in it is gathered gradually
+            Vector3 dir = wish.normalized;
+            float along = Vector3.Dot(v, dir), full = wish.magnitude;
+            Vector3 across = Vector3.MoveTowards(v - dir * along, Vector3.zero, brake * 0.8f * dt);
+            along = Mathf.MoveTowards(along, full, (along < 0f || along > full ? brake : Mathf.Max(4f, full / startTime)) * dt);
+            return dir * along + across;
+        }
+
+        /// <summary>Called every frame by the visible body: footsteps then sound when a foot really lands, both feet.</summary>
+        public void UseBodyFootsteps() => _bodyStepsFrame = Time.frameCount;
+
+        public void BodyFootstep(float weight)
+        {
+            if (_cc != null && _cc.isGrounded) PlayFootstep(weight);
+        }
+
+        private void PlayFootstep(float weight)
+        {
+            float vol = _isCrouching ? 0.14f : (IsSprinting ? 0.36f : 0.24f);
+            ProceduralAudioBank.PlayFootstepOnSurface(transform.position, vol * weight, IsSprinting ? 1.12f : (_isCrouching ? 0.82f : 1.0f), DetectFootstepSurface());
+        }
 
         public void SetConfig(FloorConfigSO floorConfig)
         {
@@ -574,7 +631,19 @@ namespace AllOfTheLights
 
             _verticalVelocity += gravity * Time.deltaTime;
 
-            Vector3 velocity = moveDir * speed + Vector3.up * _verticalVelocity;
+            if (IsMoving)
+            {
+                // full speed forwards, less sideways and backwards, smoothly in between
+                Vector2 to = moveInput.normalized;
+                float side = to.x / Mathf.Max(0.1f, sideSpeed), ahead = to.y / (to.y < 0f ? Mathf.Max(0.1f, backSpeed) : 1f);
+                speed /= Mathf.Sqrt(side * side + ahead * ahead);
+            }
+            _wishVelocity = moveDir * speed;
+            if (Time.frameCount - _moveFrame > 1) _planarVelocity = Vector3.zero;      // movement was switched off meanwhile
+            _moveFrame = Time.frameCount;
+            _planarVelocity = NextVelocity(_planarVelocity, _wishVelocity, Time.deltaTime);
+
+            Vector3 velocity = _planarVelocity + Vector3.up * _verticalVelocity;
             _cc.Move(velocity * Time.deltaTime);
 
             UpdateHeadBobAndSteps(moveDir.magnitude);
@@ -593,11 +662,8 @@ namespace AllOfTheLights
                 _bobTimer += Time.deltaTime * freq;
                 float sinVal = Mathf.Sin(_bobTimer);
 
-                if (_lastSin >= 0f && sinVal < 0f)
-                {
-                    float vol = _isCrouching ? 0.14f : (IsSprinting ? 0.36f : 0.24f);
-                    ProceduralAudioBank.PlayFootstepOnSurface(transform.position, vol, IsSprinting ? 1.12f : (_isCrouching ? 0.82f : 1.0f), DetectFootstepSurface());
-                }
+                if (_lastSin >= 0f && sinVal < 0f && Time.frameCount - _bodyStepsFrame > 2)
+                    PlayFootstep(1f);
                 _lastSin = sinVal;
 
                 localPos.y = _currentCameraY + sinVal * amp;

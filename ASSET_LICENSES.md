@@ -58,6 +58,7 @@ Single source of truth for **commercial-release licensing** of third-party asset
 | Asset Name | Author | Source URL | License | Notes / Commercial Risk |
 | --- | --- | --- | --- | --- |
 | `FPS_GuardArms_Flashlight` (*Unity 5 - Flashlight with Hand*, BlendSwap #88445) | Giovanni Cartella (aka. John's Art) | http://www.blendswap.com/blends/view/88445 | **CC BY-SA 3.0** | ShareAlike: derivatives/redistributed copies of this asset remain CC BY-SA 3.0. |
+| `Guard_FullBody`, `Guard_PlayerBody`, `FPS_GuardSleeves` (`Assets/_Project/Models/Player/GuardFullBody/`) | Derived from `FPS_GuardArms_Flashlight` (Giovanni Cartella); rest of the body built for this project | http://www.blendswap.com/blends/view/88445 | **CC BY-SA 3.0** | Hands, forearms and flashlight reuse the asset above, so the combined model stays CC BY-SA 3.0. |
 | `SFX_Door` (`SFX_Door_684537_raw.mp3`) | PNMCarrieRailfan | https://freesound.org/people/PNMCarrieRailfan/sounds/684537/ | **CC BY-NC 4.0** | **BLOCKER for commercial release** — must be replaced with CC0/CC-BY before commercial ship. |
 | `SFX_GasRelease` (`SFX_GasRelease_555745_raw.mp3`) | MGA95 | https://freesound.org/people/MGA95/sounds/555745/ | CC BY 4.0 | Keep attribution in final credits. |
 | `SFX_PowerDown.wav` | duckduckpony | https://freesound.org/people/duckduckpony/sounds/187326/ | CC BY 4.0 | Keep attribution in final credits. |

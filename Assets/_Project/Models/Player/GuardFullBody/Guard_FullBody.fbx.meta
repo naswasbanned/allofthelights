@@ -1,0 +1,1172 @@
+fileFormatVersion: 2
+guid: 0b47f915c0314124a9084096a9472cdb
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashBody
+    second: {fileID: 2100000, guid: f6afd0130086c1c478161c52046cbbce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashBody.001
+    second: {fileID: 2100000, guid: f6afd0130086c1c478161c52046cbbce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashCollar
+    second: {fileID: 2100000, guid: d0d2e2e7ddca54d4fbde820ec28cfcfc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashCollar.001
+    second: {fileID: 2100000, guid: d0d2e2e7ddca54d4fbde820ec28cfcfc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashLens
+    second: {fileID: 2100000, guid: f496b5d5db6167349ba718c9212ef6ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashLens.001
+    second: {fileID: 2100000, guid: f496b5d5db6167349ba718c9212ef6ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashReflector
+    second: {fileID: 2100000, guid: c48e566596b8b11459f823ff0b2eacdc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashReflector.001
+    second: {fileID: 2100000, guid: c48e566596b8b11459f823ff0b2eacdc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashSocket
+    second: {fileID: 2100000, guid: 18c9285d001b7b34580dcb56cf6c8a44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashSocket.001
+    second: {fileID: 2100000, guid: 18c9285d001b7b34580dcb56cf6c8a44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashTailDark
+    second: {fileID: 2100000, guid: 0824bdbb1fe6291409680c7ff63bbdea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashTailDark.001
+    second: {fileID: 2100000, guid: 0824bdbb1fe6291409680c7ff63bbdea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashTailPlate
+    second: {fileID: 2100000, guid: 83506270e9e113c4bb7b8f12d538cd97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashTailPlate.001
+    second: {fileID: 2100000, guid: 83506270e9e113c4bb7b8f12d538cd97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashTrim
+    second: {fileID: 2100000, guid: 9bfce5fa5ffe47e44ba8df0934ef21ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FPS_M_FlashTrim.001
+    second: {fileID: 2100000, guid: 9bfce5fa5ffe47e44ba8df0934ef21ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_AccessCard
+    second: {fileID: 2100000, guid: ef7b3f6283c51d543907f5a20c5a138d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_AccessCard.001
+    second: {fileID: 2100000, guid: ef7b3f6283c51d543907f5a20c5a138d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Atlas
+    second: {fileID: 2100000, guid: 8cddb7d06ee6637439a1ba110408a53e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Atlas.001
+    second: {fileID: 2100000, guid: 8cddb7d06ee6637439a1ba110408a53e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Brows
+    second: {fileID: 2100000, guid: 5a9762f1cc2ee884d8c2d4403ec4b6e9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Brows.001
+    second: {fileID: 2100000, guid: 5a9762f1cc2ee884d8c2d4403ec4b6e9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Button
+    second: {fileID: 2100000, guid: 5a52225ab7858e04a99d53dd1c4c8a5e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Button.001
+    second: {fileID: 2100000, guid: 5a52225ab7858e04a99d53dd1c4c8a5e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Clear
+    second: {fileID: 2100000, guid: 4794067bbd37d3944a56cb22e91db35b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Clear.001
+    second: {fileID: 2100000, guid: 4794067bbd37d3944a56cb22e91db35b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Cornea
+    second: {fileID: 2100000, guid: 24602f4a1cc2122429a3aaa51dde4312, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Cornea.001
+    second: {fileID: 2100000, guid: 24602f4a1cc2122429a3aaa51dde4312, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Hair
+    second: {fileID: 2100000, guid: fb8ddd1e35d05fd41aa6c8450c53782e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Hair.001
+    second: {fileID: 2100000, guid: fb8ddd1e35d05fd41aa6c8450c53782e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_IDCard
+    second: {fileID: 2100000, guid: a06ca784838b2574c868572305100ee3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_IDCard.001
+    second: {fileID: 2100000, guid: a06ca784838b2574c868572305100ee3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Iris
+    second: {fileID: 2100000, guid: f5c73b15d1168c94fbb577050b363807, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Iris.001
+    second: {fileID: 2100000, guid: f5c73b15d1168c94fbb577050b363807, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Lanyard
+    second: {fileID: 2100000, guid: 558b41fc1947f7e4787b3464f2e6e36b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Lanyard.001
+    second: {fileID: 2100000, guid: 558b41fc1947f7e4787b3464f2e6e36b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Leather
+    second: {fileID: 2100000, guid: eaf4a4a0ecedc244d8133cec3e57ac69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Leather.001
+    second: {fileID: 2100000, guid: eaf4a4a0ecedc244d8133cec3e57ac69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_RadioLED
+    second: {fileID: 2100000, guid: a4ec48806922fc14b917a683fd67be14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_RadioLED.001
+    second: {fileID: 2100000, guid: a4ec48806922fc14b917a683fd67be14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Rubber
+    second: {fileID: 2100000, guid: ce7e70a8c4332ba459843f0f1951fa4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Rubber.001
+    second: {fileID: 2100000, guid: ce7e70a8c4332ba459843f0f1951fa4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Sclera
+    second: {fileID: 2100000, guid: e50723126f1885543b648211e765c60f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Sclera.001
+    second: {fileID: 2100000, guid: e50723126f1885543b648211e765c60f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Shirt
+    second: {fileID: 2100000, guid: ba00f78ea7c010f4cb45a35c384a0b91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Shirt.001
+    second: {fileID: 2100000, guid: ba00f78ea7c010f4cb45a35c384a0b91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Skin_Arms
+    second: {fileID: 2100000, guid: 3e68545049887dc49b26755fc2f198f1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Skin_Arms.001
+    second: {fileID: 2100000, guid: 3e68545049887dc49b26755fc2f198f1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Skin_Body
+    second: {fileID: 2100000, guid: 57ba6fc3802a5af44ad6e3963cb58794, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Skin_Body.001
+    second: {fileID: 2100000, guid: 57ba6fc3802a5af44ad6e3963cb58794, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Skin_Head
+    second: {fileID: 2100000, guid: ed492016b90d1824aa9c701bbb66b5be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Skin_Head.001
+    second: {fileID: 2100000, guid: ed492016b90d1824aa9c701bbb66b5be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_TearLine
+    second: {fileID: 2100000, guid: 5a84fb8695770af49a07c380253a8427, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_TearLine.001
+    second: {fileID: 2100000, guid: 5a84fb8695770af49a07c380253a8427, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Teeth
+    second: {fileID: 2100000, guid: fed7dca66f640cd438d6ad182ffd507e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Teeth.001
+    second: {fileID: 2100000, guid: fed7dca66f640cd438d6ad182ffd507e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_TieStriped
+    second: {fileID: 2100000, guid: b21ce71e21783ce4e826f5662bc2d47c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_TieStriped.001
+    second: {fileID: 2100000, guid: b21ce71e21783ce4e826f5662bc2d47c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Tongue
+    second: {fileID: 2100000, guid: 26d3a09097cd41c499a36bd05b7787c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Tongue.001
+    second: {fileID: 2100000, guid: 26d3a09097cd41c499a36bd05b7787c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Trousers
+    second: {fileID: 2100000, guid: 8b799cb05f0a268409068ab22adbfdfb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Trousers.001
+    second: {fileID: 2100000, guid: 8b799cb05f0a268409068ab22adbfdfb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Vest
+    second: {fileID: 2100000, guid: 0a84ea9eec8114a4192288e36fa2e474, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_Vest.001
+    second: {fileID: 2100000, guid: 0a84ea9eec8114a4192288e36fa2e474, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_VestPiping
+    second: {fileID: 2100000, guid: 8f529771490e05146aaf61af1f0b9e9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_VestPiping.001
+    second: {fileID: 2100000, guid: 8f529771490e05146aaf61af1f0b9e9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_WatchCase
+    second: {fileID: 2100000, guid: f4a51f4984851944d82afbabb7a7d1b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_WatchCase.001
+    second: {fileID: 2100000, guid: f4a51f4984851944d82afbabb7a7d1b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_WatchDial
+    second: {fileID: 2100000, guid: 8d41018677feb0440865e36f256679b2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_WatchDial.001
+    second: {fileID: 2100000, guid: 8d41018677feb0440865e36f256679b2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_WatchStrap
+    second: {fileID: 2100000, guid: 272d51070a66ef14d8e3838f2517bd97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guard_M_WatchStrap.001
+    second: {fileID: 2100000, guid: 272d51070a66ef14d8e3838f2517bd97, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 82
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 0
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human:
+    - boneName: Hips
+      humanName: Hips
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Spine
+      humanName: Spine
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Chest
+      humanName: Chest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: UpperChest
+      humanName: UpperChest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Neck
+      humanName: Neck
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Head
+      humanName: Head
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Shoulder.L
+      humanName: LeftShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: UpperArm.L
+      humanName: LeftUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LowerArm.L
+      humanName: LeftLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hand.L
+      humanName: LeftHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: UpperLeg.L
+      humanName: LeftUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LowerLeg.L
+      humanName: LeftLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Foot.L
+      humanName: LeftFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Toes.L
+      humanName: LeftToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb1.L
+      humanName: Left Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb2.L
+      humanName: Left Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb3.L
+      humanName: Left Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index1.L
+      humanName: Left Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index2.L
+      humanName: Left Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index3.L
+      humanName: Left Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle1.L
+      humanName: Left Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle2.L
+      humanName: Left Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle3.L
+      humanName: Left Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring1.L
+      humanName: Left Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring2.L
+      humanName: Left Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring3.L
+      humanName: Left Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Little1.L
+      humanName: Left Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Little2.L
+      humanName: Left Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Little3.L
+      humanName: Left Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Shoulder.R
+      humanName: RightShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: UpperArm.R
+      humanName: RightUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LowerArm.R
+      humanName: RightLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Hand.R
+      humanName: RightHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: UpperLeg.R
+      humanName: RightUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: LowerLeg.R
+      humanName: RightLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Foot.R
+      humanName: RightFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Toes.R
+      humanName: RightToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb1.R
+      humanName: Right Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb2.R
+      humanName: Right Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Thumb3.R
+      humanName: Right Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index1.R
+      humanName: Right Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index2.R
+      humanName: Right Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Index3.R
+      humanName: Right Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle1.R
+      humanName: Right Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle2.R
+      humanName: Right Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Middle3.R
+      humanName: Right Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring1.R
+      humanName: Right Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring2.R
+      humanName: Right Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Ring3.R
+      humanName: Right Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Little1.R
+      humanName: Right Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Little2.R
+      humanName: Right Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: Little3.R
+      humanName: Right Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    skeleton:
+    - name: Guard_FullBody
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Guard_Rig
+      parentName: 
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071068}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Root
+      parentName: 
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Hips
+      parentName: 
+      position: {x: -0, y: 0.012000002, z: 0.985}
+      rotation: {x: 0.7071068, y: 0, z: -0, w: 0.7071068}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine
+      parentName: 
+      position: {x: -0, y: 0.100000024, z: 0}
+      rotation: {x: -0.026060369, y: 0, z: -0, w: 0.9996604}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Chest
+      parentName: 
+      position: {x: -0, y: 0.11515633, z: 0.0000000018626451}
+      rotation: {x: 0.010683353, y: 0, z: -0, w: 0.99994296}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: UpperChest
+      parentName: 
+      position: {x: -0, y: 0.13006148, z: 0}
+      rotation: {x: 0.05671811, y: 0, z: -0, w: 0.99839026}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Neck
+      parentName: 
+      position: {x: -0, y: 0.2057037, z: 0.000000006519258}
+      rotation: {x: 0.07732124, y: 0, z: -0, w: 0.99700624}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Head
+      parentName: 
+      position: {x: -0, y: 0.09774437, z: 0.000000018626451}
+      rotation: {x: -0.09076414, y: 0, z: -0, w: 0.99587244}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Eye.L
+      parentName: 
+      position: {x: -0.02963119, y: 0.1076752, z: 0.11291872}
+      rotation: {x: -0.00000006174387, y: 0.7265422, z: 0.68712187, w: 0.0000000017697891}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: Eye.R
+      parentName: 
+      position: {x: 0.02963119, y: 0.10677684, z: 0.11296886}
+      rotation: {x: -0.00000006174387, y: 0.7265422, z: 0.68712187, w: 0.0000000017697891}
+      scale: {x: 1, y: 1.0000001, z: 0.99999994}
+    - name: Shoulder.L
+      parentName: 
+      position: {x: -0.028, y: 0.1635946, z: 0.012522871}
+      rotation: {x: 0.58824545, y: -0.517729, z: -0.47657236, w: -0.39850068}
+      scale: {x: 0.99999994, y: 0.99999994, z: 0.9999999}
+    - name: UpperArm.L
+      parentName: 
+      position: {x: -0.000000017229468, y: 0.17180248, z: -0.00000012398232}
+      rotation: {x: 0.09588646, y: -0.094080456, z: -0.012967985, w: 0.9908514}
+      scale: {x: 1.0000001, y: 1, z: 1}
+    - name: LowerArm.L
+      parentName: 
+      position: {x: -0.0000000031432137, y: 0.3263845, z: 0.00000011386874}
+      rotation: {x: -0.0502369, y: 0.055729467, z: 0.16378464, w: 0.9836387}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Hand.L
+      parentName: 
+      position: {x: 0.000000033527613, y: 0.25377312, z: -0.000000008381903}
+      rotation: {x: -0.060125403, y: 0.07890164, z: 0.03920104, w: 0.9942951}
+      scale: {x: 1, y: 0.9999999, z: 0.99999994}
+    - name: Index1.L
+      parentName: 
+      position: {x: -0.03055434, y: 0.11910505, z: 0.00895267}
+      rotation: {x: -0.18308435, y: 0.26130375, z: 0.038965132, w: 0.9469331}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: Index2.L
+      parentName: 
+      position: {x: -0.00000011920929, y: 0.04757885, z: -0.000000007450581}
+      rotation: {x: 0.025475891, y: -0.003709765, z: -0.038981717, w: 0.9989082}
+      scale: {x: 0.99999994, y: 0.9999999, z: 0.99999994}
+    - name: Index3.L
+      parentName: 
+      position: {x: 0.000000059604645, y: 0.026757106, z: -0.000000052154064}
+      rotation: {x: -0.021090198, y: -0.009431178, z: 0.046729237, w: 0.9986404}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Little1.L
+      parentName: 
+      position: {x: 0.0398912, y: 0.103377976, z: -0.0018329555}
+      rotation: {x: -0.16505884, y: 0.3066484, z: -0.23640463, w: 0.90710264}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Little2.L
+      parentName: 
+      position: {x: 0.000000007450581, y: 0.037162557, z: -0.000000022351742}
+      rotation: {x: -0.08329002, y: 0.08811202, z: -0.024900477, w: 0.99231}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Little3.L
+      parentName: 
+      position: {x: -0.000000048428774, y: 0.019981137, z: -0.000000029802322}
+      rotation: {x: 0.025716422, y: 0.011498031, z: -0.035356883, w: 0.99897766}
+      scale: {x: 0.9999999, y: 0.9999998, z: 0.9999999}
+    - name: Middle1.L
+      parentName: 
+      position: {x: -0.0034003854, y: 0.118979454, z: 0.014861338}
+      rotation: {x: -0.18611825, y: 0.29396528, z: -0.06863218, w: 0.9350049}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Middle2.L
+      parentName: 
+      position: {x: 0.000000078231096, y: 0.058584858, z: -0.000000067055225}
+      rotation: {x: -0.09098985, y: 0.2710896, z: -0.17875224, w: 0.9414239}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Middle3.L
+      parentName: 
+      position: {x: 0.000000059604645, y: 0.032119304, z: 0.000000029802322}
+      rotation: {x: 0.04596864, y: -0.11090865, z: 0.06780629, w: 0.99044865}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: Ring1.L
+      parentName: 
+      position: {x: 0.022973627, y: 0.11854043, z: 0.005504569}
+      rotation: {x: -0.14770824, y: 0.24917987, z: -0.11514472, w: 0.95017546}
+      scale: {x: 1, y: 0.9999999, z: 0.99999994}
+    - name: Ring2.L
+      parentName: 
+      position: {x: 0.000000074505806, y: 0.04290774, z: -0.000000048428774}
+      rotation: {x: -0.12352521, y: 0.23072357, z: -0.12785959, w: 0.95664}
+      scale: {x: 1, y: 0.9999999, z: 1}
+    - name: Ring3.L
+      parentName: 
+      position: {x: 0.000000029802322, y: 0.025651831, z: 0.00000008940697}
+      rotation: {x: -0.035977565, y: 0.10433508, z: -0.07269405, w: 0.99122924}
+      scale: {x: 0.9999999, y: 1, z: 1}
+    - name: Thumb1.L
+      parentName: 
+      position: {x: -0.0143055245, y: 0.027453084, z: 0.0003389921}
+      rotation: {x: -0.38680902, y: 0.5382684, z: 0.13503817, w: 0.7364854}
+      scale: {x: 0.9999998, y: 0.99999994, z: 1}
+    - name: Thumb2.L
+      parentName: 
+      position: {x: 0.00000011920929, y: 0.05662, z: 0.000000007450581}
+      rotation: {x: 0.18804677, y: 0.15091771, z: -0.19591123, w: 0.9505162}
+      scale: {x: 0.99999994, y: 1, z: 0.99999976}
+    - name: Thumb3.L
+      parentName: 
+      position: {x: -0.00000008195639, y: 0.05701366, z: 0.000000044703484}
+      rotation: {x: 0.11289115, y: -0.057655275, z: -0.023298306, w: 0.9916596}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Shoulder.R
+      parentName: 
+      position: {x: 0.028, y: 0.1635946, z: 0.012522871}
+      rotation: {x: 0.5883125, y: 0.51772064, z: 0.47656474, w: -0.39842153}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: UpperArm.R
+      parentName: 
+      position: {x: 0.000000007799827, y: 0.17163444, z: -0.00000018632272}
+      rotation: {x: 0.095960476, y: 0.09415248, z: 0.012962864, w: 0.9908375}
+      scale: {x: 1, y: 1, z: 1}
+    - name: LowerArm.R
+      parentName: 
+      position: {x: -0.0000000033760443, y: 0.3263844, z: 0.00000006191112}
+      rotation: {x: -0.050236907, y: -0.055729456, z: -0.1637847, w: 0.9836387}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
+    - name: Hand.R
+      parentName: 
+      position: {x: -0.000000018626451, y: 0.25377315, z: 0.000000033993274}
+      rotation: {x: -0.060125325, y: -0.07890155, z: -0.03920095, w: 0.9942951}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Index1.R
+      parentName: 
+      position: {x: 0.03055434, y: 0.11910507, z: 0.008952782}
+      rotation: {x: -0.18308485, y: -0.26130438, z: -0.038965307, w: 0.9469328}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Index2.R
+      parentName: 
+      position: {x: 0.00000012665987, y: 0.047578715, z: 0.00000013411045}
+      rotation: {x: 0.0254764, y: 0.0037103202, z: 0.0389818, w: 0.9989082}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Index3.R
+      parentName: 
+      position: {x: -0.000000037252903, y: 0.026757061, z: -0.00000015646219}
+      rotation: {x: -0.021089438, y: 0.009432251, z: -0.046729043, w: 0.9986404}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Little1.R
+      parentName: 
+      position: {x: -0.03989117, y: 0.10337788, z: -0.0018329863}
+      rotation: {x: -0.16505896, y: -0.3066484, z: 0.2364045, w: 0.90710264}
+      scale: {x: 0.99999994, y: 1, z: 1}
+    - name: Little2.R
+      parentName: 
+      position: {x: 0.000000067055225, y: 0.037162535, z: 0.000000115484}
+      rotation: {x: -0.08329002, y: -0.08811211, z: 0.02490046, w: 0.99231}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Little3.R
+      parentName: 
+      position: {x: -0.0000001527369, y: 0.019981086, z: 0}
+      rotation: {x: 0.025717251, y: -0.011496768, z: 0.035356067, w: 0.99897766}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Middle1.R
+      parentName: 
+      position: {x: 0.0034004003, y: 0.118979365, z: 0.014861314}
+      rotation: {x: -0.1861184, y: -0.29396543, z: 0.068632, w: 0.93500483}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Middle2.R
+      parentName: 
+      position: {x: 0.000000044703484, y: 0.058584824, z: -0.000000022351742}
+      rotation: {x: -0.0909897, y: -0.27108976, z: 0.17875226, w: 0.9414239}
+      scale: {x: 1, y: 0.99999994, z: 1}
+    - name: Middle3.R
+      parentName: 
+      position: {x: -0.000000029802322, y: 0.032119047, z: 0.000000014901161}
+      rotation: {x: 0.045969196, y: 0.11090955, z: -0.06780672, w: 0.9904485}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+    - name: Ring1.R
+      parentName: 
+      position: {x: -0.022973627, y: 0.11854045, z: 0.005504556}
+      rotation: {x: -0.14770839, y: -0.24918003, z: 0.11514469, w: 0.9501754}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
+    - name: Ring2.R
+      parentName: 
+      position: {x: -0.000000074505806, y: 0.04290779, z: 0.000000018626451}
+      rotation: {x: -0.123525105, y: -0.23072357, z: 0.12785985, w: 0.95664}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Ring3.R
+      parentName: 
+      position: {x: -0.000000059604645, y: 0.025651703, z: 0.000000007450581}
+      rotation: {x: -0.03597804, y: -0.10433511, z: 0.07269363, w: 0.99122924}
+      scale: {x: 0.9999999, y: 1.0000001, z: 1.0000001}
+    - name: Thumb1.R
+      parentName: 
+      position: {x: 0.0143055245, y: 0.027453061, z: 0.0003390964}
+      rotation: {x: -0.38680905, y: -0.5382683, z: -0.1350382, w: 0.73648536}
+      scale: {x: 0.9999999, y: 0.99999994, z: 0.99999994}
+    - name: Thumb2.R
+      parentName: 
+      position: {x: -0.000000059604645, y: 0.056620106, z: -0.000000078231096}
+      rotation: {x: 0.18804699, y: -0.15091698, z: 0.19591111, w: 0.95051634}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
+    - name: Thumb3.R
+      parentName: 
+      position: {x: -0.00000023841858, y: 0.057013787, z: 0.000000044703484}
+      rotation: {x: 0.11289073, y: 0.057654675, z: 0.023298694, w: 0.99165964}
+      scale: {x: 1, y: 0.9999999, z: 1}
+    - name: UpperLeg.L
+      parentName: 
+      position: {x: -0.11555468, y: 0.0031301975, z: 0.0042732907}
+      rotation: {x: 0.9987436, y: -0.02089891, z: -0.020895654, w: 0.040471707}
+      scale: {x: 1.0000032, y: 0.99999994, z: 1.0000136}
+    - name: LowerLeg.L
+      parentName: 
+      position: {x: -8.1490725e-10, y: 0.45110613, z: 0.000000003259629}
+      rotation: {x: 0.05345528, y: 0.016189711, z: -0.017078692, w: 0.9982929}
+      scale: {x: 0.9999998, y: 0.99999994, z: 0.9999998}
+    - name: Foot.L
+      parentName: 
+      position: {x: -0.000000004991307, y: 0.4632107, z: 0.0000000011641532}
+      rotation: {x: -0.6077508, y: 0.06089583, z: -0.057243645, w: 0.7897176}
+      scale: {x: 0.99999994, y: 1, z: 1}
+    - name: Toes.L
+      parentName: 
+      position: {x: 0.0000000088475645, y: 0.1586544, z: -0.000000009313226}
+      rotation: {x: 0.007801836, y: -0.22719984, z: 0.033283837, w: 0.97324795}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: UpperLeg.R
+      parentName: 
+      position: {x: 0.11555468, y: 0.0031301975, z: 0.0042732907}
+      rotation: {x: 0.9987436, y: 0.02089891, z: 0.020895654, w: 0.040471707}
+      scale: {x: 1.0000032, y: 0.99999994, z: 1.0000136}
+    - name: LowerLeg.R
+      parentName: 
+      position: {x: 8.1490725e-10, y: 0.45110613, z: 0.000000003259629}
+      rotation: {x: 0.05345528, y: -0.016189711, z: 0.017078692, w: 0.9982929}
+      scale: {x: 0.9999998, y: 0.99999994, z: 0.9999998}
+    - name: Foot.R
+      parentName: 
+      position: {x: 0.000000004991307, y: 0.4632107, z: 0.0000000011641532}
+      rotation: {x: -0.6077508, y: -0.06089583, z: 0.057243645, w: 0.7897176}
+      scale: {x: 0.99999994, y: 1, z: 1}
+    - name: Toes.R
+      parentName: 
+      position: {x: -0.0000000088475645, y: 0.1586544, z: -0.000000009313226}
+      rotation: {x: 0.007801836, y: 0.22719984, z: -0.033283837, w: 0.97324795}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 0
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 0
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 3
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
