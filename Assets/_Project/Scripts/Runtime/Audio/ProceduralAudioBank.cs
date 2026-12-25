@@ -164,8 +164,10 @@ namespace AllOfTheLights
 
         private static void TrySplitDoorClip(AudioClip src)
         {
-            // Ryding #125958 is ~2.87s (open action in first half, close action in second half).
-            // Split cleanly into crisp open/close one-shots when clip >= 2.0s!
+            // Ryding #125958 is ~2.90s:
+            //   0.00-0.37s = quiet sleeve rustle (MUST trim so open feels 0ms responsive!)
+            //   0.38-0.85s = crisp wooden door handle latch + open
+            //   1.88-2.70s = crisp wooden door close
             if (src == null || src.loadState == AudioDataLoadState.Failed || src.length < 2.0f) return;
             try
             {
@@ -175,9 +177,12 @@ namespace AllOfTheLights
                 float[] raw = new float[total * ch];
                 if (!src.GetData(raw, 0)) return;
 
-                int mid = Mathf.Clamp(Mathf.RoundToInt(total * 0.48f), sr / 3, total - sr / 3);
-                _doorOpenSlice = ExtractMonoTrimmed(raw, ch, sr, 0, mid, "DoorOpenSlice");
-                _doorCloseSlice = ExtractMonoTrimmed(raw, ch, sr, mid, total, "DoorCloseSlice");
+                int openStart  = Mathf.Clamp(Mathf.RoundToInt(sr * 0.35f), 0, total / 2);
+                int openEnd    = Mathf.Clamp(Mathf.RoundToInt(sr * 0.92f), openStart + sr / 4, total / 2);
+                int closeStart = Mathf.Clamp(Mathf.RoundToInt(sr * 1.45f), total / 2, total - sr / 3);
+
+                _doorOpenSlice  = ExtractMonoTrimmed(raw, ch, sr, openStart, openEnd, "DoorOpenSlice", onsetFrac: 0.24f, targetPeak: 0.72f);
+                _doorCloseSlice = ExtractMonoTrimmed(raw, ch, sr, closeStart, total, "DoorCloseSlice", onsetFrac: 0.06f, targetPeak: 0.85f);
             }
             catch (System.Exception)
             {
@@ -186,7 +191,7 @@ namespace AllOfTheLights
             }
         }
 
-        private static AudioClip ExtractMonoTrimmed(float[] raw, int ch, int sr, int startFrame, int endFrame, string clipName)
+        private static AudioClip ExtractMonoTrimmed(float[] raw, int ch, int sr, int startFrame, int endFrame, string clipName, float onsetFrac = 0.08f, float targetPeak = 0.80f)
         {
             int len = endFrame - startFrame;
             if (len < 1024) return null;
@@ -201,24 +206,23 @@ namespace AllOfTheLights
                 float a = Mathf.Abs(mono[i]);
                 if (a > peak) peak = a;
             }
-            float thresh = peak * 0.04f;
+            float thresh = peak * onsetFrac;
             int s = 0;
             while (s < len - 1 && Mathf.Abs(mono[s]) < thresh) s++;
-            s = Mathf.Max(0, s - sr / 80); // 12ms clean pre-roll
+            s = Mathf.Max(0, s - sr / 140); // ~7ms snappy pre-roll (instant response!)
             int e = len - 1;
-            while (e > s + 1024 && Mathf.Abs(mono[e]) < thresh * 0.5f) e--;
-            e = Mathf.Min(len - 1, e + sr / 25); // 40ms tail
+            while (e > s + 1024 && Mathf.Abs(mono[e]) < peak * 0.02f) e--;
+            e = Mathf.Min(len - 1, e + sr / 25); // 40ms natural tail
             int outLen = e - s + 1;
             if (outLen < 1024) return null;
             float[] dst = new float[outLen];
-            System.Array.Copy(mono, s, dst, 0, outLen);
-            int fade = Mathf.Min(sr / 40, outLen / 6);
-            for (int i = 0; i < fade; i++)
-            {
-                float u = i / (float)fade;
-                dst[i] *= u;
-                dst[outLen - 1 - i] *= u;
-            }
+            float normGain = Mathf.Clamp(targetPeak / peak, 0.5f, 2.6f);
+            for (int i = 0; i < outLen; i++)
+                dst[i] = Mathf.Clamp(mono[s + i] * normGain, -0.98f, 0.98f);
+            int fadeIn = Mathf.Min(sr / 200, outLen / 10);  // 5ms click-free attack
+            int fadeOut = Mathf.Min(sr / 30, outLen / 6);   // 33ms smooth release
+            for (int i = 0; i < fadeIn; i++) dst[i] *= i / (float)fadeIn;
+            for (int i = 0; i < fadeOut; i++) dst[outLen - 1 - i] *= i / (float)fadeOut;
             var clip = AudioClip.Create(clipName, outLen, 1, sr, false);
             clip.SetData(dst, 0);
             return clip;
