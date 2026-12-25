@@ -472,6 +472,39 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &390159308969955757
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1602698520180537032}
+  m_Layer: 0
+  m_Name: GraphicsTierExtras
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1602698520180537032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 390159308969955757}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1676693387574639126}
+  - {fileID: 6494080504279816512}
+  m_Father: {fileID: 1692275995363815776}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &448657692268820778
 GameObject:
   m_ObjectHideFlags: 0
@@ -8237,6 +8270,71 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6640175778286730400
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1676693387574639126}
+  - component: {fileID: 5353594641857460195}
+  m_Layer: 0
+  m_Name: TierRP_Floor_09B_FakeLobby_Full
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1676693387574639126
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6640175778286730400}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6, y: 1.8, z: -6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1602698520180537032}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!215 &5353594641857460195
+ReflectionProbe:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6640175778286730400}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Type: 0
+  m_Mode: 1
+  m_RefreshMode: 0
+  m_TimeSlicingMode: 0
+  m_Resolution: 512
+  m_UpdateFrequency: 0
+  m_BoxSize: {x: 21.6, y: 4, z: 15.6}
+  m_BoxOffset: {x: 2, y: -0.19999993, z: 0}
+  m_NearClip: 0.3
+  m_FarClip: 1000
+  m_ShadowDistance: 100
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.24, g: 0.24, b: 0.26, a: 1}
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IntensityMultiplier: 0.56
+  m_BlendDistance: 1
+  m_HDR: 1
+  m_BoxProjection: 1
+  m_RenderDynamicObjects: 0
+  m_UseOcclusionCulling: 1
+  m_Importance: 2
+  m_CustomBakedTexture: {fileID: 0}
 --- !u!1 &6641058604909320327
 GameObject:
   m_ObjectHideFlags: 0
@@ -9645,6 +9743,55 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7120974444281982849
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6494080504279816512}
+  - component: {fileID: 3783348298568672717}
+  m_Layer: 0
+  m_Name: TierPostVolume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6494080504279816512
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7120974444281982849}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1602698520180537032}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3783348298568672717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7120974444281982849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 28
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: c4d219f5011cdf540ae28744c11e8a1e, type: 2}
 --- !u!1 &7195602375850370242
 GameObject:
   m_ObjectHideFlags: 0
@@ -10060,6 +10207,7 @@ GameObject:
   - component: {fileID: 1692275995363815776}
   - component: {fileID: 4764037411317689989}
   - component: {fileID: 2929992899484370624}
+  - component: {fileID: 9159258457401132227}
   m_Layer: 0
   m_Name: Floor_09B_FakeLobby
   m_TagString: Untagged
@@ -10085,6 +10233,7 @@ Transform:
   - {fileID: 4324540057523353642}
   - {fileID: 8946262411749299661}
   - {fileID: 850289527303538584}
+  - {fileID: 1602698520180537032}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4764037411317689989
@@ -10157,6 +10306,32 @@ MonoBehaviour:
   - {fileID: 6423983039390874835}
   - {fileID: 5604818188580198575}
   customSpawnPoint: {fileID: 0}
+--- !u!114 &9159258457401132227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7881935520668055096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5ce32c89e6035a43aa1db7596dac46a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorGraphicsTierProfile
+  overrideAmbientOnHighTiers: 1
+  lowAmbientSky: {r: 0.45, g: 0.47, b: 0.52, a: 1}
+  lowAmbientEquator: {r: 0.34, g: 0.32, b: 0.32, a: 1}
+  lowAmbientGround: {r: 0.16, g: 0.18, b: 0.21, a: 1}
+  recAmbientSky: {r: 0.44, g: 0.46, b: 0.51, a: 1}
+  recAmbientEquator: {r: 0.33, g: 0.31, b: 0.31, a: 1}
+  recAmbientGround: {r: 0.16, g: 0.18, b: 0.2, a: 1}
+  bestAmbientSky: {r: 0.16, g: 0.18, b: 0.18, a: 1}
+  bestAmbientEquator: {r: 0.12, g: 0.14, b: 0.14, a: 1}
+  bestAmbientGround: {r: 0.08, g: 0.11, b: 0.11, a: 1}
+  highTierSmoothnessBoost: 1.18
+  minReflectiveSmoothness: 0.4
+  lowTierMaxSmoothness: 0.12
+  dampenFakePlasterEmissionOnHighTiers: 0
 --- !u!1 &7948226465633910481
 GameObject:
   m_ObjectHideFlags: 0

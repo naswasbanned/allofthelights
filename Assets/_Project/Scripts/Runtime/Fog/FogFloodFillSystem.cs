@@ -1071,7 +1071,7 @@ namespace AllOfTheLights
         {
             if (_fogLoopSource != null)
             {
-                float targetVol = (Mathf.Lerp(0.06f, 0.52f, proximity) + (inFog ? 0.25f : 0f)) * _audioVolumeMultiplier;
+                float targetVol = (Mathf.Lerp(0.06f, 0.52f, proximity) + (inFog ? 0.25f : 0f)) * _audioVolumeMultiplier * GameSettingsManager.AmbienceVolumeScale;
                 _fogLoopSource.volume = Mathf.Lerp(_fogLoopSource.volume, targetVol, Time.deltaTime * 4f);
             }
 
@@ -1082,7 +1082,7 @@ namespace AllOfTheLights
                 if (playBeat && !_heartbeatSource.isPlaying)
                     _heartbeatSource.Play();
 
-                float targetBeatVol = playBeat ? Mathf.Lerp(0.12f, 0.85f, Mathf.Max(missingHealth, inFog ? 0.4f : 0f)) * _audioVolumeMultiplier : 0f;
+                float targetBeatVol = playBeat ? Mathf.Lerp(0.12f, 0.85f, Mathf.Max(missingHealth, inFog ? 0.4f : 0f)) * _audioVolumeMultiplier * GameSettingsManager.SfxVolumeScale : 0f;
                 _heartbeatSource.volume = Mathf.Lerp(_heartbeatSource.volume, targetBeatVol, Time.deltaTime * 5f);
                 _heartbeatSource.pitch = Mathf.Lerp(0.9f, 1.55f, missingHealth);
             }

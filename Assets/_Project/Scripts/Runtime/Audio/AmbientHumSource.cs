@@ -32,9 +32,26 @@ namespace AllOfTheLights
             _src.minDistance = 1.5f;
             _src.maxDistance = maxDistance;
             _src.rolloffMode = AudioRolloffMode.Linear;
-            _src.volume = volume;
             _src.clip = BuildHumClip(baseFrequency);
+            RefreshVolume();
             _src.Play();
+        }
+
+        private void OnEnable()
+        {
+            GameSettingsManager.OnSettingsApplied += RefreshVolume;
+            RefreshVolume();
+        }
+
+        private void OnDisable()
+        {
+            GameSettingsManager.OnSettingsApplied -= RefreshVolume;
+        }
+
+        public void RefreshVolume()
+        {
+            if (_src != null)
+                _src.volume = volume * GameSettingsManager.AmbienceVolumeScale;
         }
 
         private static AudioClip BuildHumClip(float freq)

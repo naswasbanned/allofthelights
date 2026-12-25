@@ -38,6 +38,7 @@ MonoBehaviour:
   elevatorExitWorldYaw: 90
   floorConfig: {fileID: 11400000, guid: 44b696b6bedb31e498c17b6c56dca93c, type: 2}
   layoutPrefab: {fileID: 6276041105482051226, guid: 9ed40ca5e9b3ba84d98d38eaeb7d8ef5, type: 3}
+  bakedGiSceneName: Floor_26_BakedGI
   fogGridOrigin: {x: -18, y: 0, z: -11}
   fogGridWidth: 33
   fogGridDepth: 24

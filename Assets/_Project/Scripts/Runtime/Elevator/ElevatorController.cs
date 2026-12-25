@@ -797,7 +797,7 @@ namespace AllOfTheLights
 
             if (_rideAudioSource != null)
             {
-                _rideAudioSource.volume = 0.52f;
+                _rideAudioSource.volume = 0.52f * GameSettingsManager.SfxVolumeScale;
                 _rideAudioSource.Play();
             }
 
@@ -936,7 +936,7 @@ namespace AllOfTheLights
             if (_rideAudioSource != null)
             {
                 _rideAudioSource.pitch = 0.55f;
-                _rideAudioSource.volume = 0.85f;
+                _rideAudioSource.volume = 0.85f * GameSettingsManager.SfxVolumeScale;
                 _rideAudioSource.Play();
             }
 

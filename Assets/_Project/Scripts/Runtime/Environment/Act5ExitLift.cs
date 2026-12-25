@@ -97,7 +97,7 @@ namespace AllOfTheLights
             _rideAudioSource.loop = true;
             _rideAudioSource.playOnAwake = false;
             _rideAudioSource.spatialBlend = 0f;
-            _rideAudioSource.volume = 0.55f;
+            _rideAudioSource.volume = 0.55f * GameSettingsManager.SfxVolumeScale;
         }
 
         private void Start()
@@ -366,7 +366,7 @@ namespace AllOfTheLights
             {
                 _rideAudioSource.clip = ProceduralAudioBank.ElevatorRideLoopClip;
                 _rideAudioSource.time = 0f;
-                _rideAudioSource.volume = 0.58f;
+                _rideAudioSource.volume = 0.58f * GameSettingsManager.SfxVolumeScale;
                 _rideAudioSource.Play();
             }
 
@@ -413,7 +413,7 @@ namespace AllOfTheLights
                 f += Time.deltaTime;
                 float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(f / 0.35f));
                 img.color = new Color(0f, 0f, 0f, u);
-                if (_rideAudioSource != null) _rideAudioSource.volume = Mathf.Lerp(0.58f, 0.15f, u);
+                if (_rideAudioSource != null) _rideAudioSource.volume = Mathf.Lerp(0.58f, 0.15f, u) * GameSettingsManager.SfxVolumeScale;
                 yield return null;
             }
 

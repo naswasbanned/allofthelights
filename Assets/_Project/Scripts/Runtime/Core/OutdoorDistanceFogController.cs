@@ -241,7 +241,8 @@ namespace AllOfTheLights
                 RenderSettings.ambientSkyColor = preset.ambientSky;
                 RenderSettings.ambientEquatorColor = preset.ambientEquator;
                 RenderSettings.ambientGroundColor = preset.ambientGround;
-                RenderSettings.reflectionIntensity = preset.reflectionIntensity;
+                bool isLowTier = GameSettingsManager.Instance != null && GameSettingsManager.Instance.QualityTier == GraphicsQualityTier.Low;
+                RenderSettings.reflectionIntensity = isLowTier ? 0f : preset.reflectionIntensity;
 
                 if (cam != null)
                 {

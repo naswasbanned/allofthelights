@@ -297,6 +297,8 @@ namespace AllOfTheLights
 
         private void BeginCutsceneInternal(Act3AbyssTrigger doorTrigger, bool isDebugJump)
         {
+            if (GameSettingsManager.Instance != null)
+                reduceFlashIntensity = GameSettingsManager.Instance.ReduceFlash;
             _isPlaying = true;
             _isPaused = false;
             _elapsed = 0f;

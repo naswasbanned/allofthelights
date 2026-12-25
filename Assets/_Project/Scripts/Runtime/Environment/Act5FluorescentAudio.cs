@@ -21,20 +21,29 @@ namespace AllOfTheLights
             _src.spatialBlend = 0f;
             _src.loop = true;
             _src.playOnAwake = false;
-            _src.volume = volume;
             _src.clip = customHumClip != null ? customHumClip : ProceduralAudioBank.FluorescentHumLoopClip;
+            RefreshVolume();
         }
 
         private void OnEnable()
         {
+            GameSettingsManager.OnSettingsApplied += RefreshVolume;
+            RefreshVolume();
             if (_src != null && _src.clip != null && !_src.isPlaying)
                 _src.Play();
         }
 
         private void OnDisable()
         {
+            GameSettingsManager.OnSettingsApplied -= RefreshVolume;
             if (_src != null && _src.isPlaying)
                 _src.Stop();
+        }
+
+        public void RefreshVolume()
+        {
+            if (_src != null)
+                _src.volume = volume * GameSettingsManager.AmbienceVolumeScale;
         }
     }
 }

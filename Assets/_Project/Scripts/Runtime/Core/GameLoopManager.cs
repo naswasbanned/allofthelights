@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -133,7 +134,7 @@ namespace AllOfTheLights
         {
             _roomToneVolumeMultiplier = Mathf.Clamp01(multiplier);
             if (_roomToneSource != null)
-                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier;
+                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier * GameSettingsManager.AmbienceVolumeScale;
         }
 
         public bool IsInMainMenu => _isInMainMenu;
@@ -216,7 +217,7 @@ namespace AllOfTheLights
                 _roomToneSource.clip = ProceduralAudioBank.QuietOfficeLoopClip;
                 _roomToneSource.loop = true;
                 _roomToneSource.spatialBlend = 0f;
-                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier;
+                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier * GameSettingsManager.AmbienceVolumeScale;
                 _roomToneSource.playOnAwake = false;
                 _roomToneSource.Play();
             }
@@ -255,6 +256,38 @@ namespace AllOfTheLights
                 gameObject.AddComponent<Act4to5TransitionCutscene>();
             if (watcherDirector == null)
                 watcherDirector = GetComponent<WatcherDirector>();
+
+            GameSettingsManager.EnsureInstance();
+            GameSettingsManager.OnGraphicsTierChanged -= HandleGraphicsTierChanged;
+            GameSettingsManager.OnGraphicsTierChanged += HandleGraphicsTierChanged;
+            GameSettingsManager.OnSettingsApplied -= HandleSettingsApplied;
+            GameSettingsManager.OnSettingsApplied += HandleSettingsApplied;
+        }
+
+        private void HandleSettingsApplied()
+        {
+            if (_roomToneSource != null)
+                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier * GameSettingsManager.AmbienceVolumeScale;
+        }
+
+        private void HandleGraphicsTierChanged(GraphicsQualityTier newTier)
+        {
+            if (_isInMainMenu || _currentFloorDef == null) return;
+            SyncAmbientFromTierProfile(newTier);
+        }
+
+        private void SyncAmbientFromTierProfile(GraphicsQualityTier tier)
+        {
+            if (_activeFloorRoot == null) return;
+            var tierProf = _activeFloorRoot.GetComponent<FloorGraphicsTierProfile>();
+            if (tierProf != null && tierProf.overrideAmbientOnHighTiers)
+            {
+                UpdateTargetAmbient();
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = _targetSkyAmbient;
+                RenderSettings.ambientEquatorColor = _targetEquatorAmbient;
+                RenderSettings.ambientGroundColor = _targetGroundAmbient;
+            }
         }
 
         private void Start()
@@ -384,6 +417,8 @@ namespace AllOfTheLights
 
         private void OnDestroy()
         {
+            GameSettingsManager.OnGraphicsTierChanged -= HandleGraphicsTierChanged;
+            GameSettingsManager.OnSettingsApplied -= HandleSettingsApplied;
             if (outdoorFog != null)
                 outdoorFog.OnMoodApplied -= HandleOutdoorFogMoodApplied;
             if (Instance == this)
@@ -453,7 +488,7 @@ namespace AllOfTheLights
             if (floorSequence == null || index < 0 || index >= floorSequence.Count)
                 return;
 
-            // Destroy previous floor layout cleanly (deactivate immediately so old lights/colliders never leak into same-frame baking!)
+            // Destroy previous floor layout cleanly
             if (_activeFloorRoot != null)
             {
                 _activeFloorRoot.gameObject.SetActive(false);
@@ -468,7 +503,7 @@ namespace AllOfTheLights
             _floorElapsedTime = 0f;
             _escapeStartTime = 0f;
 
-            // Instantiate new floor prefab
+            var curTier = GameSettingsManager.EnsureInstance().QualityTier;
             if (_currentFloorDef.layoutPrefab != null)
             {
                 var inst = Instantiate(_currentFloorDef.layoutPrefab, floorContainer);
@@ -484,6 +519,19 @@ namespace AllOfTheLights
             _moonlightLights = _activeFloorRoot != null ? _activeFloorRoot.MoonlightLights : new List<Light>();
 
             ApplyFloorConfig();
+
+            // Apply FloorGraphicsTierProfile AFTER ApplyFloorConfig so tier ambient & PBR overrides take precedence!
+            if (_activeFloorRoot != null)
+            {
+                var tierProf = _activeFloorRoot.GetComponent<FloorGraphicsTierProfile>();
+                if (tierProf != null)
+                {
+                    tierProf.SetFloorDark(false);
+                    tierProf.ApplyTier(curTier);
+                }
+                SyncAmbientFromTierProfile(curTier);
+            }
+            GameSettingsManager.Instance?.RefreshFloorBindings();
 
             bool isSafe = _currentFloorDef.isSafeLobby || _switches.Count == 0;
             _phase = isSafe ? FloorPhase.SafeLobby : FloorPhase.Patrol;
@@ -745,6 +793,16 @@ namespace AllOfTheLights
             Color litEq = hasOutdoorFog ? fogEq : _activeConfig.ambientLitEquator;
             Color litGnd = hasOutdoorFog ? fogGnd : _activeConfig.ambientLitGround;
 
+            if (!hasOutdoorFog && _activeFloorRoot != null)
+            {
+                var tierProf = _activeFloorRoot.GetComponent<FloorGraphicsTierProfile>();
+                var gm = GameSettingsManager.Instance;
+                if (tierProf != null && tierProf.TryGetTierAmbient(gm != null ? gm.QualityTier : GraphicsQualityTier.Recommended, out Color tSky, out Color tEq, out Color tGnd))
+                {
+                    litSky = tSky; litEq = tEq; litGnd = tGnd;
+                }
+            }
+
             if (TotalSwitches <= 0 || (_currentFloorDef != null && _currentFloorDef.preserveDaylightOnEscape))
             {
                 _targetSkyAmbient = litSky;
@@ -797,6 +855,14 @@ namespace AllOfTheLights
             if (_currentFloorDef != null && _currentFloorDef.enableFog)
             {
                 fogSystem?.ActivateFog();
+            }
+
+            if (!keepDaylight && _activeFloorRoot != null)
+            {
+                foreach (var afl in _activeFloorRoot.GetComponentsInChildren<AccentFillLight>(true))
+                    if (afl != null) afl.SetFloorDark(true);
+                var tierProf = _activeFloorRoot.GetComponent<FloorGraphicsTierProfile>();
+                if (tierProf != null) tierProf.SetFloorDark(true);
             }
 
             narrator?.Trigger(NarratorTrigger.LastSwitch);

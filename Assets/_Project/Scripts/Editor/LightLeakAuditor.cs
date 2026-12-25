@@ -54,8 +54,8 @@ namespace AllOfTheLights.Editor
             {
                 if (l.transform.root != null && l.transform.root.name == FloorPreviewWindow.PreviewRootName)
                     continue;
-                bool inAct5Root = l.transform.root != null && IsAct5Name(l.transform.root.name);
-                AuditLight(l, $"Scene/{l.transform.name}", issues, ref lightsChecked, inAct5Root, ref sceneDirCount);
+                bool allowDir = l.transform.root != null && AllowsDirectionalSun(l.transform.root.name);
+                AuditLight(l, $"Scene/{l.transform.name}", issues, ref lightsChecked, allowDir, ref sceneDirCount);
             }
 
             // 3. Audit every floor prefab in PrefabDir
@@ -66,10 +66,10 @@ namespace AllOfTheLights.Editor
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab == null) continue;
 
-                bool isAct5 = IsAct5Name(prefab.name);
+                bool allowDir = AllowsDirectionalSun(prefab.name);
                 int prefabDirCount = 0;
                 foreach (var l in prefab.GetComponentsInChildren<Light>(true))
-                    AuditLight(l, $"{prefab.name}/{GetPath(l.transform, prefab.transform)}", issues, ref lightsChecked, isAct5, ref prefabDirCount);
+                    AuditLight(l, $"{prefab.name}/{GetPath(l.transform, prefab.transform)}", issues, ref lightsChecked, allowDir, ref prefabDirCount);
 
                 foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
                 {
@@ -113,22 +113,40 @@ namespace AllOfTheLights.Editor
                    name.StartsWith("Floor_26") || name.StartsWith("Floor_27") || name.Contains("Act5");
         }
 
-        private static void AuditLight(Light l, string label, List<string> issues, ref int count, bool allowAct5Directional, ref int directionalCount)
+        private static bool AllowsDirectionalSun(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            return IsAct5Name(name) ||
+                   name.StartsWith("Floor_14") || name.StartsWith("Floor_15") ||
+                   name.StartsWith("Floor_16") || name.StartsWith("Floor_19");
+        }
+
+        private static void AuditLight(Light l, string label, List<string> issues, ref int count, bool allowDirectionalSun, ref int directionalCount)
         {
             count++;
+
+            // Patch #1 v2: Approved short-range AccentFillLight / BounceFill (disabled on Low, replaced by Baked GI on Best)
+            var accent = l.GetComponent<AccentFillLight>();
+            if (accent != null)
+            {
+                if (l.range > 18f)
+                    issues.Add($"{label}: AccentFillLight range={l.range:F1}m exceeds 18m short-range containment limit!");
+                return;
+            }
+
             if (l.shadows == LightShadows.None)
-                issues.Add($"{label}: shadows == None (causes light bleed through walls!)");
+                issues.Add($"{label}: shadows == None (causes light bleed through walls! Add AccentFillLight for approved short-range bounce fill)");
 
             if (l.type == LightType.Point)
-                issues.Add($"{label}: LightType.Point detected (use directional Spot via LightingStandards.ApplyZeroLeakSpot to avoid 6-face shadow atlas overflow!)");
+                issues.Add($"{label}: LightType.Point detected without AccentFillLight (use directional Spot via LightingStandards.ApplyZeroLeakSpot or AccentFillLight for short-range bounce!)");
 
             if (l.type == LightType.Directional)
             {
                 directionalCount++;
-                if (!allowAct5Directional)
-                    issues.Add($"{label}: LightType.Directional forbidden outside Act 5 floors (see AGENTS.md Patch #1 & ACT5_RULES.md)!");
+                if (!allowDirectionalSun)
+                    issues.Add($"{label}: LightType.Directional only allowed on outdoor Act 4 & Act 5 floors (see AGENTS.md Patch #1 v2)!");
                 else if (directionalCount > 1)
-                    issues.Add($"{label}: more than 1 Directional light in Act 5 floor (count={directionalCount}, max=1)!");
+                    issues.Add($"{label}: more than 1 Directional light in floor (count={directionalCount}, max=1)!");
             }
 
             if (l.transform.parent != null && l.transform.parent.lossyScale != Vector3.one)
@@ -140,9 +158,17 @@ namespace AllOfTheLights.Editor
 
             var urp = l.GetComponent<UniversalAdditionalLightData>();
             if (urp == null || urp.usePipelineSettings)
+            {
                 issues.Add($"{label}: UniversalAdditionalLightData missing or usePipelineSettings=true (tight thin-wall bias ignored!)");
-            else if (l.shadowNormalBias > 0.02f || l.shadowBias > 0.01f)
-                issues.Add($"{label}: shadowBias={l.shadowBias:F3} / shadowNormalBias={l.shadowNormalBias:F3} exceeds thin-door limit (0.01 / 0.02)!");
+            }
+            else
+            {
+                bool allowAdaptiveBias = l.type == LightType.Directional || (allowDirectionalSun && l.range >= 20f);
+                float maxBias = allowAdaptiveBias ? 0.055f : 0.01f;
+                float maxNorm = allowAdaptiveBias ? 0.055f : 0.02f;
+                if (l.shadowNormalBias > maxNorm || l.shadowBias > maxBias)
+                    issues.Add($"{label}: shadowBias={l.shadowBias:F3} / shadowNormalBias={l.shadowNormalBias:F3} exceeds limit ({maxBias:F3} / {maxNorm:F3})!");
+            }
         }
 
         private static void AuditSwitchesInPrefab(GameObject prefabAsset, List<string> issues, ref int count)

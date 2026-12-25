@@ -1,11 +1,11 @@
 # Art Bible — *All of the Lights*
 
-Locked: Dec 19, 2026 · Phase 2 Approved (`A1=A, A2=Approved, A3=1, A4=1, A5=Liminal Frutiger Aero × Portal × Backrooms × Mirror's Edge`)
+Locked: Dec 19, 2026 · Revised Dec 25, 2026 (v2.1 — 2-Tier Graphics: Low Matte / Recommended Real-Time)
 
 ## 1. Core Art Identity (3-Line Bible)
 
 1. **Style Statement:**
-   *"Clean liminal low-poly architecture infused with sterile corporate Frutiger Aero & Mirror's Edge clarity, rendered with soft **matte architectural finishes** on floors, walls, and ceilings so realistic URP light falloff, shadows, and darkness read naturally — where calm matte-white spaces invert into moody Backrooms darkness the moment the player switches off the lights."*
+   *"Clean liminal architecture infused with sterile corporate Frutiger Aero & Mirror's Edge clarity on Act 1–3, evolving into rich, physically grounded PBR liminal realms on Act 4–5 — scaling from crisp matte finishes on `Low` graphics to wet specular reflections, real-time bounce lighting, and crisp contact shadows on `Recommended`."*
 2. **Master Palette:**
    Sterile matte white plaster `#D8DEE2`, matte charcoal trim `#2A3038`, matte slate floor tiles `#323942`, matte acoustic ceiling `#8E969C`, satin brushed steel `#7A8692`, frosted translucent Frutiger Aero aqua glass `#6EC4DE`, deep indigo-slate gradient shadow (`#080D1A` → `#030509`), warm fluorescent `#F5F1E2`, silver moonlight `#7FB5F0`, tungsten flashlight `#FFF3D9`, sanctuary elevator amber `#F5CA88`, dark light-absorbing volumetric smoke (`#060A0D` core / `#162126` rim), emerald wayfinding `#34F29E`, hazard yellow `#E0A928`, strobe danger crimson `#F0382B`.
 3. **Light Story & Mood:**
@@ -13,7 +13,7 @@ Locked: Dec 19, 2026 · Phase 2 Approved (`A1=A, A2=Approved, A3=1, A4=1, A5=Lim
 
 ## 2. Single Source of Truth
 
-All materials, lights, particles, shaders, and UI elements read from `AllOfTheLights.ArtPalette` (`Assets/_Project/Scripts/Runtime/Core/ArtPalette.cs`). Default Unity Lit materials, `Color.gray`, and untinted default UI sprites are forbidden.
+All UI elements, gameplay signals (emerald switch/EXIT, hazard yellow, danger crimson, elevator amber), and Act 1–3 corporate floors read from `AllOfTheLights.ArtPalette` (`Assets/_Project/Scripts/Runtime/Core/ArtPalette.cs`). Thematic Act 4–5 realms may define bespoke PBR material palettes and lighting moods so long as gameplay signal colors remain unmistakably legible. Default Unity Lit materials and untinted default UI sprites remain forbidden.
 
 ## 3. Gameplay Color Language (Strictly Reserved)
 
@@ -27,10 +27,10 @@ All materials, lights, particles, shaders, and UI elements read from `AllOfTheLi
 
 ## 4. Environment, Material & Camera Rules
 
-- **No Bare Planes & Matte Liminal Finish:** Every wall gets matte charcoal baseboards (`0.12m`) & ceiling crown trim (`0.08m`); floors (`smoothness 0.09, metallic 0, _EnvironmentReflections Off`), walls (`smoothness 0.05`), ceilings (`smoothness 0.04`), trims (`smoothness 0.10`), and painted aero stripes (`smoothness 0.16`) use true **matte PBR finishes** so overhead `Spot` falloff, flashlight beams, moonlight, and `EXIT` glows diffuse cleanly without shiny plastic hotspots. Restrained satin sheen is reserved only for brushed steel (`0.46`) and frosted glass (`0.68`).
+- **Tiered PBR Surface Finishes (Matte on `Low`, Full Real-Time PBR on `Recommended`):** Every wall gets baseboards (`0.12m`) & ceiling crown trim (`0.08m`). Dry plaster walls, carpets, and acoustic ceilings keep restrained roughness (`0.05–0.18`), while wet pool ceramics, polished marble, terrazzo, brushed metals, puddles, and glass use full physically based smoothness (`0.45–0.95`), `_EnvironmentReflections On`, per-room Box-Projected Reflection Probes, and URP Decals on `Recommended`. On `Low`, surfaces scale down to lightweight matte finishes.
 - **Liminal Frutiger Aero / Mirror's Edge Touches:** Crisp sterile plaster walls, sleek horizontal aqua-cerulean architectural accent stripes in lobbies/corridors, frosted aqua glass interior partitions and exterior moonlight windows.
 - **Diegetic Signage:** Real crisp text textures on overhead `EXIT` signs, `STAIRS — LOCKED` door plates, and diagonal yellow-black hazard stripes on `FogVent` collars.
-- **Camera & Post-Processing (URP 17.3 Forward+, HDR ON):** ACES Tonemapping, Bloom (`0.38 @ 1.05`), Vignette (`0.24`), Color Adjustments (`Contrast +10, Saturation -5`), subtle Film Grain (`Thin1, 0.14`), clean physical inner/outer cone Flashlight (`24°/58°`). Zero heavy VHS distortion.
+- **Camera & Per-Floor Post-Processing (URP 17.3 Forward+, HDR ON):** ACES Tonemapping, Bloom (`0.38 @ 1.05` baseline), Vignette (`0.20–0.24`), Color Adjustments, subtle Film Grain, clean physical inner/outer cone Flashlight (`24°/58°`). Every floor may apply its own Post-Processing Volume override (color grading, exposure, bloom), and all effects obey the player's Graphics & Comfort settings (`Low / Recommended`, Brightness, FOV, Reduce Flash).
 - **Scale Metrics:** Ceiling `3.2m`, Standing Eye `1.62m`, Crouch Eye `0.90m`, Doors `1.335m × 2.27m` (airtight inside `1.32m × 2.25m` jamb opening), Switches `1.45m`, Corridors `3.6–4.0m`.
 
 ## 5. Geometry & Anti-Z-Fighting Regulations (Mandatory for All Future Floors)
@@ -42,11 +42,6 @@ All materials, lights, particles, shaders, and UI elements read from `AllOfTheLi
 5. **Airtight Closed Doors & Locked Stairs:** Door leaves (`1.335m × 2.295m`, `y: -0.025..2.27m`) must overlap frame jambs (`±0.66m`), top lintel (`2.25m`), and tuck `2.5cm` into `FloorSlab` so neither visual cracks nor shadow-bias leaks ever appear underneath, and snap to exact `0.0°` when closed. Locked stair doors use full steel frames (`0.31m`) and oversized slabs (`1.44m × 2.305m`, `y: -0.025..2.28m`).
 6. **Vent & Prop Clearance:** Wall-mounted `FogVent` shafts must sit strictly on door-free walls (`>= 2.0m` away from any doorway).
 
-## 6. Zero-Light-Leak Lighting Regulations (IMPORTANT PATCH — Mandatory for All Future Floors)
+## 6. Zero-Light-Leak & Tiered Lighting Regulations
 
-1. **Zero Unshadowed Lights:** `LightShadows.None` is **forbidden** on every real-time light (`LightZone`, `LobbyLight`, `CabinLight`, `MoonSpot`, `ExitGlow`, `WarningLight`, `IndicatorGlow`, `Flashlight`, monster lights). Always route creation through `AllOfTheLights.LightingStandards.ApplyZeroLeakSpot(...)`.
-2. **Single-Face Directional `Spot` Over `Point`:** Use wide downward `Spot` lights (`150°–158°`, `1` shadow face) for recessed ceiling fixtures, lobby lights, elevator cabin, and `EXIT` signs; outward-facing `Spot` lights for `FogVent` beacons and switch LEDs; never spawn 6-face `Point` cubemaps on rooms (prevents shadow atlas overflow and FPS drop).
-3. **Unscaled Parents Only:** Never parent a `Light` under a non-uniformly scaled mesh (such as a `0.06m`-tall ceiling fixture cube). Use `(1,1,1)` parents so shadow frustums and cones stay accurate.
-4. **Thin-Wall & Thin-Door Shadow Bias & `4096` Atlas:** Set `UniversalAdditionalLightData.usePipelineSettings = false` with `shadowBias <= 0.005`, `shadowNormalBias <= 0.015`, `shadowNearPlane >= 0.10` (seals `0.08m` closed doors with zero under-door smear!). Keep `PC_RPAsset.asset` at `m_AdditionalLightsShadowmapResolution >= 4096` and `m_ShadowNormalBias <= 0.20`.
-5. **`TwoSided` Structural Shadow Casters & Seamless Headers:** Walls, floors, ceilings, headers, window sills, door leaves, door frames, and locked stair doors MUST use `ShadowCastingMode.TwoSided`; translucent `_Glass` panes MUST use `ShadowCastingMode.Off` so moonlight and atrium glow pass through panes. Collinear headers/crowns/sills overlap flanking walls by `+0.02m` per end (`+0.04m` width) while recessed `-0.004m` in depth to seal every vertical hairline crack without Z-fighting.
-6. **Mandatory Audit Gate:** Run `All of the Lights -> Audit Scene & Prefabs (Zero Light Leaks)` (`LightLeakAuditor.RunFullAudit()`) after every floor build and require **`PASS`** before committing (also documented in root [AGENTS.md](../AGENTS.md)).
+Follow [AGENTS.md](../AGENTS.md) **Patch #1** (Zero Light Leaks, `AccentFillLight` bounce fill exception, adaptive bias on large/sun lights), **Patch #7** (Reflection Probes / Custom Shaders / Visual Fidelity Gate), and **Patch #8** (`Low` Matte / `Recommended` Real-Time). Always pass `All of the Lights -> Audit Scene & Prefabs (Zero Light Leaks)` (`LightLeakAuditor.RunFullAudit()`) before committing.

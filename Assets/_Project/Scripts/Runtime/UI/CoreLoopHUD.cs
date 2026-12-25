@@ -2,6 +2,7 @@ using System.Collections;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -33,14 +34,47 @@ namespace AllOfTheLights
         private Font _fontMedium;
         private Font _fontSemiBold;
 
-        // Main Menu
+        // Main Menu & Escape Pause Menu + Shared 4-Tab Options Window
         private GameObject _mainMenuRoot;
+        private GameObject _pauseMenuRoot;
         private GameObject _optionsWindow;
         private Button _continueButton;
+        private bool _isPaused;
+        private int _activeOptionsTab;
+        private GameObject[] _optionsTabPages;
+        private Image[] _optionsTabImages;
+        private Text[] _optionsTabLabels;
+
+        // Options Controls (synced live with GameSettingsManager)
+        private Image[] _qualityTierImages;
+        private Text[] _qualityTierLabels;
+        private Text _qualityDescText;
+        private Text _displayModeValText;
+        private Text _resolutionValText;
+        private Text _vsyncValText;
+        private Image _vsyncBtnImage;
+        private Text _fpsLimitValText;
+        private Slider _brightnessSlider;
+        private Text _brightnessValText;
+
         private Slider _volumeSlider;
-        private Slider _sensSlider;
         private Text _volValueText;
+        private Slider _sfxSlider;
+        private Text _sfxValueText;
+        private Slider _ambSlider;
+        private Text _ambValueText;
+
+        private Slider _sensSlider;
         private Text _sensValueText;
+        private Text _invertYValText;
+        private Image _invertYBtnImage;
+
+        private Text _reduceFlashValText;
+        private Image _reduceFlashBtnImage;
+        private Slider _fovSlider;
+        private Text _fovValText;
+        private Text _headBobValText;
+        private Image _headBobBtnImage;
 
         // HUD Gameplay
         private GameObject _gameplayHudRoot;
@@ -116,6 +150,7 @@ namespace AllOfTheLights
         {
             EnsureEventSystem();
             LoadFonts();
+            GameSettingsManager.EnsureInstance();
         }
 
         private void Start()
@@ -133,6 +168,13 @@ namespace AllOfTheLights
 
         private void OnDestroy()
         {
+            if (_isPaused)
+            {
+                _isPaused = false;
+                GameSettingsManager.IsGamePaused = false;
+                Time.timeScale = 1f;
+                AudioListener.pause = false;
+            }
             UnbindEvents();
         }
 
@@ -205,14 +247,74 @@ namespace AllOfTheLights
 
         private void Update()
         {
+            HandleEscapePauseInput();
+            if (_isPaused) return;
+
             UpdateFogVignette();
             UpdateFlashlightHint();
             UpdateInteractiveTutorial();
         }
 
+        private void HandleEscapePauseInput()
+        {
+            if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
+                return;
+
+            // In Main Menu: Esc simply closes Options window if open
+            if (_mainMenuRoot != null && _mainMenuRoot.activeSelf)
+            {
+                if (_optionsWindow != null && _optionsWindow.activeSelf)
+                    _optionsWindow.SetActive(false);
+                return;
+            }
+
+            // Don't pause over Signal Lost / Shift Complete dialog
+            if (_endScreenRoot != null && _endScreenRoot.activeSelf)
+                return;
+
+            // Let Act4EntranceCutscene manage its own cutscene pause
+            var act4Cut = FindFirstObjectByType<Act4EntranceCutscene>();
+            if (act4Cut != null && act4Cut.IsPlaying)
+                return;
+
+            SetPaused(!_isPaused);
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (paused && _mainMenuRoot != null && _mainMenuRoot.activeSelf) return;
+            if (_isPaused == paused) return;
+            _isPaused = paused;
+            GameSettingsManager.IsGamePaused = paused;
+            Time.timeScale = paused ? 0f : 1f;
+            AudioListener.pause = paused;
+
+            if (_pauseMenuRoot != null) _pauseMenuRoot.SetActive(paused);
+            if (!paused && _optionsWindow != null) _optionsWindow.SetActive(false);
+
+            if (_reticle != null) _reticle.enabled = !paused;
+            if (_promptCapsule != null && paused) _promptCapsule.SetActive(false);
+
+            if (paused)
+            {
+                RefreshOptionsUI();
+                PlayerController.LockCursor(false);
+            }
+            else
+            {
+                GameSettingsManager.Instance?.SaveToPrefs();
+                bool inMenu = _mainMenuRoot != null && _mainMenuRoot.activeSelf;
+                bool inEnd = _endScreenRoot != null && _endScreenRoot.activeSelf;
+                if (!inMenu && !inEnd)
+                    PlayerController.LockCursor(true);
+            }
+        }
+
         public void SetMainMenuVisible(bool show)
         {
+            if (show && _isPaused) SetPaused(false);
             if (_mainMenuRoot != null) _mainMenuRoot.SetActive(show);
+            if (_pauseMenuRoot != null && show) _pauseMenuRoot.SetActive(false);
             if (_optionsWindow != null && !show) _optionsWindow.SetActive(false);
             if (_gameplayHudRoot != null) _gameplayHudRoot.SetActive(!show);
             if (_endScreenRoot != null && show) _endScreenRoot.SetActive(false);
@@ -755,6 +857,14 @@ namespace AllOfTheLights
         // =====================================================================
         private void BuildUI()
         {
+            // Defensive cleanup in case an older canvas was left attached in the scene
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var ch = transform.GetChild(i);
+                if (ch.name == "CoreLoopHUD_Canvas")
+                    Destroy(ch.gameObject);
+            }
+
             var canvasGo = new GameObject("CoreLoopHUD_Canvas");
             canvasGo.transform.SetParent(transform, false);
 
@@ -777,6 +887,8 @@ namespace AllOfTheLights
             BuildActOverlay(canvasGo.transform);
             BuildEndScreen(canvasGo.transform);
             BuildMainMenu(canvasGo.transform);
+            BuildPauseMenu(canvasGo.transform);
+            BuildOptionsWindow(canvasGo.transform);
         }
 
         private void BuildMainMenu(Transform parent)
@@ -837,7 +949,7 @@ namespace AllOfTheLights
             _continueButton.onClick.AddListener(() => GameLoopManager.Instance?.ContinueFromMenu());
 
             var optBtn = CreateAeroButton("OptionsButton", card.transform, "Options", isPrimary: false, withOrb: false, yTop: -177f, width: 308f, height: 46f);
-            optBtn.onClick.AddListener(() => { if (_optionsWindow != null) _optionsWindow.SetActive(!_optionsWindow.activeSelf); });
+            optBtn.onClick.AddListener(ToggleOptionsWindow);
 
             var quitBtn = CreateAeroButton("QuitButton", card.transform, "Quit", isPrimary: false, withOrb: false, yTop: -234f, width: 308f, height: 46f);
             quitBtn.onClick.AddListener(QuitGame);
@@ -853,8 +965,90 @@ namespace AllOfTheLights
             fR.rectTransform.pivot = new Vector2(1f, 0f); fR.rectTransform.anchoredPosition = new Vector2(-80f, 36f);
             fR.rectTransform.sizeDelta = new Vector2(160f, 24f);
 
-            BuildOptionsWindow(_mainMenuRoot.transform);
             _mainMenuRoot.SetActive(false);
+        }
+
+        private void ToggleOptionsWindow()
+        {
+            if (_optionsWindow == null) return;
+            bool next = !_optionsWindow.activeSelf;
+            _optionsWindow.SetActive(next);
+            if (next) RefreshOptionsUI();
+        }
+
+        private void BuildPauseMenu(Transform parent)
+        {
+            _pauseMenuRoot = new GameObject("PauseMenu", typeof(RectTransform));
+            _pauseMenuRoot.transform.SetParent(parent, false);
+            StretchFull(_pauseMenuRoot.GetComponent<RectTransform>());
+
+            // Dark translucent scrim keeping 3D scene softly visible behind frosted Aero glass
+            var dim = CreateImg("PauseDim", _pauseMenuRoot.transform, AeroUiSprites.ScrimVertical, false);
+            StretchFull(dim.rectTransform);
+            dim.color = new Color(0.05f, 0.07f, 0.09f, 0.62f);
+            dim.raycastTarget = true;
+
+            // Left frosted Aero Satin Pause Window (exact match to Main Menu card!)
+            var card = CreateImg("LeftPauseMenu", _pauseMenuRoot.transform, AeroUiSprites.GlassPanel, true);
+            card.rectTransform.anchorMin = new Vector2(0f, 1f);
+            card.rectTransform.anchorMax = new Vector2(0f, 1f);
+            card.rectTransform.pivot = new Vector2(0f, 1f);
+            card.rectTransform.anchoredPosition = new Vector2(169f, -340f);
+            card.rectTransform.sizeDelta = new Vector2(344f, 356f);
+            card.raycastTarget = true;
+
+            // Win7 frosted header strip ("Paused" — zero floor numbers or spoilers!)
+            var hBar = CreateImg("PauseHeader", card.transform, AeroUiSprites.GlassHeaderBar, true);
+            hBar.rectTransform.anchorMin = new Vector2(0f, 1f);
+            hBar.rectTransform.anchorMax = new Vector2(1f, 1f);
+            hBar.rectTransform.pivot = new Vector2(0.5f, 1f);
+            hBar.rectTransform.anchoredPosition = Vector2.zero;
+            hBar.rectTransform.sizeDelta = new Vector2(0f, 38f);
+            hBar.raycastTarget = false;
+
+            var hDot = CreateImg("Dot", hBar.transform, AeroUiSprites.SoftCircle, false);
+            hDot.color = AquaLight;
+            hDot.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            hDot.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            hDot.rectTransform.anchoredPosition = new Vector2(20f, 0f);
+            hDot.rectTransform.sizeDelta = new Vector2(8f, 8f);
+            hDot.raycastTarget = false;
+
+            var hLbl = CreateTxt("HeaderLabel", hBar.transform, "Paused", _fontMedium, 13, WarmPlaster, TextAnchor.MiddleLeft);
+            hLbl.rectTransform.anchorMin = new Vector2(0f, 0f);
+            hLbl.rectTransform.anchorMax = new Vector2(1f, 1f);
+            hLbl.rectTransform.offsetMin = new Vector2(34f, 0f);
+            hLbl.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            var resumeBtn = CreateAeroButton("ResumeButton", card.transform, "Resume", isPrimary: true, withOrb: true, yTop: -56f, width: 308f, height: 52f);
+            resumeBtn.onClick.AddListener(() => SetPaused(false));
+
+            var optBtn = CreateAeroButton("PauseOptionsButton", card.transform, "Options", isPrimary: false, withOrb: false, yTop: -120f, width: 308f, height: 46f);
+            optBtn.onClick.AddListener(ToggleOptionsWindow);
+
+            var restartBtn = CreateAeroButton("RestartFloorButton", card.transform, "Restart Floor", isPrimary: false, withOrb: false, yTop: -177f, width: 308f, height: 46f);
+            restartBtn.onClick.AddListener(() =>
+            {
+                SetPaused(false);
+                GameLoopManager.Instance?.RetryCurrentFloor();
+            });
+
+            var menuBtn = CreateAeroButton("ReturnMenuButton", card.transform, "Main Menu", isPrimary: false, withOrb: false, yTop: -234f, width: 308f, height: 46f);
+            menuBtn.onClick.AddListener(() =>
+            {
+                SetPaused(false);
+                GameLoopManager.Instance?.ReturnToMainMenu();
+            });
+
+            var quitBtn = CreateAeroButton("PauseQuitButton", card.transform, "Quit", isPrimary: false, withOrb: false, yTop: -291f, width: 308f, height: 46f);
+            quitBtn.onClick.AddListener(QuitGame);
+
+            var escHint = CreateTxt("EscHint", _pauseMenuRoot.transform, "Press Esc to resume", _fontRegular, 14, MutedPlaster, TextAnchor.LowerLeft);
+            escHint.rectTransform.anchorMin = new Vector2(0f, 0f); escHint.rectTransform.anchorMax = new Vector2(0f, 0f);
+            escHint.rectTransform.pivot = new Vector2(0f, 0f); escHint.rectTransform.anchoredPosition = new Vector2(80f, 36f);
+            escHint.rectTransform.sizeDelta = new Vector2(320f, 24f);
+
+            _pauseMenuRoot.SetActive(false);
         }
 
         private void BuildOptionsWindow(Transform parent)
@@ -864,34 +1058,416 @@ namespace AllOfTheLights
             win.rectTransform.anchorMin = new Vector2(0f, 1f);
             win.rectTransform.anchorMax = new Vector2(0f, 1f);
             win.rectTransform.pivot = new Vector2(0f, 1f);
-            win.rectTransform.anchoredPosition = new Vector2(540f, -392f);
-            win.rectTransform.sizeDelta = new Vector2(380f, 250f);
+            win.rectTransform.anchoredPosition = new Vector2(540f, -260f);
+            win.rectTransform.sizeDelta = new Vector2(536f, 520f);
+            win.raycastTarget = true;
 
+            // Header bar
             var hb = CreateImg("OptHeader", win.transform, AeroUiSprites.GlassHeaderBar, true);
             hb.rectTransform.anchorMin = new Vector2(0f, 1f); hb.rectTransform.anchorMax = new Vector2(1f, 1f);
             hb.rectTransform.pivot = new Vector2(0.5f, 1f);
             hb.rectTransform.anchoredPosition = Vector2.zero;
             hb.rectTransform.sizeDelta = new Vector2(0f, 38f);
-            var hl = CreateTxt("OptTitle", hb.transform, "Options", _fontMedium, 13, WarmPlaster, TextAnchor.MiddleLeft);
-            StretchFull(hl.rectTransform); hl.rectTransform.offsetMin = new Vector2(18f, 0f); hl.rectTransform.offsetMax = new Vector2(-18f, 0f);
 
-            _volValueText = CreateSliderRow(win.transform, "Master Volume", -62f, 0f, 1f, AudioListener.volume, val =>
+            var hDot = CreateImg("OptDot", hb.transform, AeroUiSprites.SoftCircle, false);
+            hDot.color = AquaLight;
+            hDot.rectTransform.anchorMin = new Vector2(0f, 0.5f); hDot.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            hDot.rectTransform.anchoredPosition = new Vector2(20f, 0f); hDot.rectTransform.sizeDelta = new Vector2(8f, 8f);
+
+            var hl = CreateTxt("OptTitle", hb.transform, "Options", _fontMedium, 13, WarmPlaster, TextAnchor.MiddleLeft);
+            StretchFull(hl.rectTransform); hl.rectTransform.offsetMin = new Vector2(34f, 0f); hl.rectTransform.offsetMax = new Vector2(-18f, 0f);
+
+            // 4 Aero Tab Pills (Graphics | Audio | Controls | Comfort)
+            string[] tabNames = { "Graphics", "Audio", "Controls", "Comfort" };
+            _optionsTabPages = new GameObject[4];
+            _optionsTabImages = new Image[4];
+            _optionsTabLabels = new Text[4];
+
+            float tabW = 118f;
+            float tabGap = 8f;
+            float tabStartX = 20f;
+            for (int i = 0; i < 4; i++)
             {
-                AudioListener.volume = val;
+                int tabIdx = i;
+                var tImg = CreateImg($"Tab_{tabNames[i]}", win.transform, i == 0 ? AeroUiSprites.PlayPillActive : AeroUiSprites.PillIdle, true);
+                tImg.rectTransform.anchorMin = new Vector2(0f, 1f); tImg.rectTransform.anchorMax = new Vector2(0f, 1f);
+                tImg.rectTransform.pivot = new Vector2(0f, 1f);
+                tImg.rectTransform.anchoredPosition = new Vector2(tabStartX + i * (tabW + tabGap), -50f);
+                tImg.rectTransform.sizeDelta = new Vector2(tabW, 34f);
+                tImg.raycastTarget = true;
+
+                var tBtn = tImg.gameObject.AddComponent<Button>();
+                tBtn.targetGraphic = tImg;
+                tBtn.onClick.AddListener(() => SelectOptionsTab(tabIdx));
+
+                var tLbl = CreateTxt("Label", tImg.transform, tabNames[i], _fontMedium, 13, i == 0 ? WarmPlaster : MutedPlaster, TextAnchor.MiddleCenter);
+                StretchFull(tLbl.rectTransform);
+
+                _optionsTabImages[i] = tImg;
+                _optionsTabLabels[i] = tLbl;
+
+                var page = new GameObject($"Page_{tabNames[i]}", typeof(RectTransform));
+                page.transform.SetParent(win.transform, false);
+                var prt = page.GetComponent<RectTransform>();
+                prt.anchorMin = new Vector2(0f, 0f); prt.anchorMax = new Vector2(1f, 1f);
+                prt.offsetMin = new Vector2(0f, 68f); prt.offsetMax = new Vector2(0f, -94f);
+                page.SetActive(i == 0);
+                _optionsTabPages[i] = page;
+            }
+
+            BuildGraphicsTab(_optionsTabPages[0].transform);
+            BuildAudioTab(_optionsTabPages[1].transform);
+            BuildControlsTab(_optionsTabPages[2].transform);
+            BuildComfortTab(_optionsTabPages[3].transform);
+
+            // Footer bar (Reset | Close)
+            var foot = CreateImg("OptFooter", win.transform, AeroUiSprites.GlassFooterBar, true);
+            foot.rectTransform.anchorMin = new Vector2(0f, 0f); foot.rectTransform.anchorMax = new Vector2(1f, 0f);
+            foot.rectTransform.pivot = new Vector2(0.5f, 0f);
+            foot.rectTransform.anchoredPosition = Vector2.zero;
+            foot.rectTransform.sizeDelta = new Vector2(0f, 64f);
+
+            var resetBtn = CreateFooterButton("ResetDefaultsBtn", foot.transform, "Reset", false, -178f, 118f, out _);
+            resetBtn.onClick.AddListener(() =>
+            {
+                GameSettingsManager.EnsureInstance().ResetToDefaults();
+                RefreshOptionsUI();
+            });
+
+            var closeBtn = CreateFooterButton("CloseOptionsBtn", foot.transform, "Close", true, -20f, 142f, out _);
+            closeBtn.onClick.AddListener(() => _optionsWindow.SetActive(false));
+
+            RefreshOptionsUI();
+            _optionsWindow.SetActive(false);
+        }
+
+        private void SelectOptionsTab(int idx)
+        {
+            _activeOptionsTab = Mathf.Clamp(idx, 0, 3);
+            for (int i = 0; i < 4; i++)
+            {
+                bool active = i == _activeOptionsTab;
+                if (_optionsTabPages[i] != null) _optionsTabPages[i].SetActive(active);
+                if (_optionsTabImages[i] != null) _optionsTabImages[i].sprite = active ? AeroUiSprites.PlayPillActive : AeroUiSprites.PillIdle;
+                if (_optionsTabLabels[i] != null) _optionsTabLabels[i].color = active ? WarmPlaster : MutedPlaster;
+            }
+            RefreshOptionsUI();
+        }
+
+        private void BuildGraphicsTab(Transform page)
+        {
+            var s = GameSettingsManager.EnsureInstance();
+
+            // Quality segmented selector: Low | Recommended
+            var qLbl = CreateTxt("QualityLbl", page, "Quality", _fontRegular, 14, WarmPlaster, TextAnchor.UpperLeft);
+            qLbl.rectTransform.anchorMin = new Vector2(0f, 1f); qLbl.rectTransform.anchorMax = new Vector2(1f, 1f);
+            qLbl.rectTransform.pivot = new Vector2(0.5f, 1f); qLbl.rectTransform.anchoredPosition = new Vector2(0f, -8f);
+            qLbl.rectTransform.offsetMin = new Vector2(22f, qLbl.rectTransform.offsetMin.y);
+            qLbl.rectTransform.offsetMax = new Vector2(-22f, qLbl.rectTransform.offsetMax.y);
+            qLbl.rectTransform.sizeDelta = new Vector2(qLbl.rectTransform.sizeDelta.x, 22f);
+
+            string[] tierNames = { "Low", "Recommended" };
+            _qualityTierImages = new Image[2];
+            _qualityTierLabels = new Text[2];
+            float qW = 241f;
+            float qGap = 10f;
+            for (int i = 0; i < 2; i++)
+            {
+                int tierIdx = i;
+                var img = CreateImg($"Tier_{tierNames[i]}", page, AeroUiSprites.PillIdle, true);
+                img.rectTransform.anchorMin = new Vector2(0f, 1f); img.rectTransform.anchorMax = new Vector2(0f, 1f);
+                img.rectTransform.pivot = new Vector2(0f, 1f);
+                img.rectTransform.anchoredPosition = new Vector2(22f + i * (qW + qGap), -34f);
+                img.rectTransform.sizeDelta = new Vector2(qW, 34f);
+                img.raycastTarget = true;
+
+                var btn = img.gameObject.AddComponent<Button>();
+                btn.targetGraphic = img;
+                btn.onClick.AddListener(() =>
+                {
+                    GameSettingsManager.EnsureInstance().SetQualityTier((GraphicsQualityTier)tierIdx);
+                    RefreshOptionsUI();
+                });
+
+                var tl = CreateTxt("Lbl", img.transform, tierNames[i], _fontMedium, 13, WarmPlaster, TextAnchor.MiddleCenter);
+                StretchFull(tl.rectTransform);
+                _qualityTierImages[i] = img;
+                _qualityTierLabels[i] = tl;
+            }
+
+            _qualityDescText = CreateTxt("QualityDesc", page, GameSettingsManager.GetTierDescription(s.QualityTier), _fontRegular, 12, AquaLight, TextAnchor.UpperLeft);
+            _qualityDescText.rectTransform.anchorMin = new Vector2(0f, 1f); _qualityDescText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _qualityDescText.rectTransform.pivot = new Vector2(0.5f, 1f); _qualityDescText.rectTransform.anchoredPosition = new Vector2(0f, -74f);
+            _qualityDescText.rectTransform.offsetMin = new Vector2(22f, _qualityDescText.rectTransform.offsetMin.y);
+            _qualityDescText.rectTransform.offsetMax = new Vector2(-22f, _qualityDescText.rectTransform.offsetMax.y);
+            _qualityDescText.rectTransform.sizeDelta = new Vector2(_qualityDescText.rectTransform.sizeDelta.x, 18f);
+
+            // Display Mode stepper
+            _displayModeValText = CreateStepperRow(page, "Display Mode", -106f,
+                () => { var gm = GameSettingsManager.EnsureInstance(); gm.SetDisplayMode((gm.DisplayModeIndex + 2) % 3); RefreshOptionsUI(); },
+                () => { var gm = GameSettingsManager.EnsureInstance(); gm.SetDisplayMode((gm.DisplayModeIndex + 1) % 3); RefreshOptionsUI(); });
+
+            // Resolution stepper
+            _resolutionValText = CreateStepperRow(page, "Resolution", -152f,
+                () => { var gm = GameSettingsManager.EnsureInstance(); gm.SetResolution(gm.ResolutionIndex - 1); RefreshOptionsUI(); },
+                () => { var gm = GameSettingsManager.EnsureInstance(); gm.SetResolution(gm.ResolutionIndex + 1); RefreshOptionsUI(); });
+
+            // VSync toggle
+            _vsyncValText = CreateToggleRow(page, "VSync", -198f, () =>
+            {
+                var gm = GameSettingsManager.EnsureInstance();
+                gm.SetVSync(!gm.VSyncEnabled);
+                RefreshOptionsUI();
+            }, out _vsyncBtnImage);
+
+            // FPS Limit stepper
+            _fpsLimitValText = CreateStepperRow(page, "FPS Limit", -244f,
+                () => { var gm = GameSettingsManager.EnsureInstance(); gm.SetFpsLimit(gm.FpsLimitIndex - 1); RefreshOptionsUI(); },
+                () => { var gm = GameSettingsManager.EnsureInstance(); gm.SetFpsLimit(gm.FpsLimitIndex + 1); RefreshOptionsUI(); });
+
+            // Brightness slider
+            _brightnessValText = CreateSliderRow(page, "Brightness", -294f, -0.5f, 0.5f, s.Brightness, val =>
+            {
+                GameSettingsManager.EnsureInstance().SetBrightness(val);
+                if (_brightnessValText != null) _brightnessValText.text = $"{Mathf.RoundToInt(val * 100f):+0;-0;0}%";
+            }, out _brightnessSlider);
+        }
+
+        private void BuildAudioTab(Transform page)
+        {
+            var s = GameSettingsManager.EnsureInstance();
+
+            _volValueText = CreateSliderRow(page, "Master Volume", -16f, 0f, 1f, s.MasterVolume, val =>
+            {
+                GameSettingsManager.EnsureInstance().SetMasterVolume(val);
                 if (_volValueText != null) _volValueText.text = $"{Mathf.RoundToInt(val * 100f)}%";
             }, out _volumeSlider);
 
-            _sensValueText = CreateSliderRow(win.transform, "Look Sensitivity", -126f, 0.4f, 2.0f, PlayerController.MouseSensitivityScale, val =>
+            _sfxValueText = CreateSliderRow(page, "SFX Volume", -88f, 0f, 1f, s.SfxVolume, val =>
             {
-                PlayerController.MouseSensitivityScale = val;
+                GameSettingsManager.EnsureInstance().SetSfxVolume(val);
+                if (_sfxValueText != null) _sfxValueText.text = $"{Mathf.RoundToInt(val * 100f)}%";
+            }, out _sfxSlider);
+
+            _ambValueText = CreateSliderRow(page, "Ambience Volume", -160f, 0f, 1f, s.AmbienceVolume, val =>
+            {
+                GameSettingsManager.EnsureInstance().SetAmbienceVolume(val);
+                if (_ambValueText != null) _ambValueText.text = $"{Mathf.RoundToInt(val * 100f)}%";
+            }, out _ambSlider);
+        }
+
+        private void BuildControlsTab(Transform page)
+        {
+            var s = GameSettingsManager.EnsureInstance();
+
+            _sensValueText = CreateSliderRow(page, "Look Sensitivity", -16f, 0.4f, 2.0f, s.MouseSensitivity, val =>
+            {
+                GameSettingsManager.EnsureInstance().SetMouseSensitivity(val);
                 if (_sensValueText != null) _sensValueText.text = $"{val:F1}x";
             }, out _sensSlider);
 
-            var closeBtn = CreateAeroButton("CloseOptions", win.transform, "Close", isPrimary: true, withOrb: false, yTop: -188f, width: 140f, height: 40f);
-            closeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -188f);
-            closeBtn.onClick.AddListener(() => _optionsWindow.SetActive(false));
+            _invertYValText = CreateToggleRow(page, "Invert Y-Axis", -88f, () =>
+            {
+                var gm = GameSettingsManager.EnsureInstance();
+                gm.SetInvertY(!gm.InvertYAxis);
+                RefreshOptionsUI();
+            }, out _invertYBtnImage);
 
-            _optionsWindow.SetActive(false);
+            // Compact keybinds overview card
+            var kbCard = CreateImg("KeybindsCard", page, AeroUiSprites.CapsuleFrost, true);
+            kbCard.rectTransform.anchorMin = new Vector2(0f, 1f); kbCard.rectTransform.anchorMax = new Vector2(1f, 1f);
+            kbCard.rectTransform.pivot = new Vector2(0.5f, 1f);
+            kbCard.rectTransform.anchoredPosition = new Vector2(0f, -148f);
+            kbCard.rectTransform.offsetMin = new Vector2(22f, kbCard.rectTransform.offsetMin.y);
+            kbCard.rectTransform.offsetMax = new Vector2(-22f, kbCard.rectTransform.offsetMax.y);
+            kbCard.rectTransform.sizeDelta = new Vector2(kbCard.rectTransform.sizeDelta.x, 166f);
+
+            var kbTitle = CreateTxt("KbTitle", kbCard.transform, "Controls", _fontMedium, 12, AquaLight, TextAnchor.UpperLeft);
+            kbTitle.rectTransform.anchorMin = new Vector2(0f, 1f); kbTitle.rectTransform.anchorMax = new Vector2(1f, 1f);
+            kbTitle.rectTransform.pivot = new Vector2(0.5f, 1f); kbTitle.rectTransform.anchoredPosition = new Vector2(0f, -12f);
+            kbTitle.rectTransform.offsetMin = new Vector2(16f, kbTitle.rectTransform.offsetMin.y);
+            kbTitle.rectTransform.offsetMax = new Vector2(-16f, kbTitle.rectTransform.offsetMax.y);
+            kbTitle.rectTransform.sizeDelta = new Vector2(kbTitle.rectTransform.sizeDelta.x, 18f);
+
+            (string key, string action)[] binds =
+            {
+                ("WASD", "Move"), ("E", "Interact"),
+                ("Shift", "Sprint"), ("F", "Flashlight"),
+                ("Ctrl", "Crouch"), ("Esc", "Pause")
+            };
+            for (int i = 0; i < binds.Length; i++)
+            {
+                int col = i % 2;
+                int row = i / 2;
+                float x = 16f + col * 238f;
+                float y = -42f - row * 38f;
+
+                var cap = CreateImg($"KbCap_{i}", kbCard.transform, AeroUiSprites.Keycap, true);
+                cap.rectTransform.anchorMin = new Vector2(0f, 1f); cap.rectTransform.anchorMax = new Vector2(0f, 1f);
+                cap.rectTransform.pivot = new Vector2(0f, 1f);
+                cap.rectTransform.anchoredPosition = new Vector2(x, y);
+                cap.rectTransform.sizeDelta = new Vector2(58f, 26f);
+                var kt = CreateTxt("K", cap.transform, binds[i].key, _fontSemiBold, 11, InkDark, TextAnchor.MiddleCenter);
+                StretchFull(kt.rectTransform);
+                var kSh = kt.GetComponent<Shadow>();
+                if (kSh != null) Destroy(kSh);
+
+                var act = CreateTxt($"KbAct_{i}", kbCard.transform, binds[i].action, _fontRegular, 13, WarmPlaster, TextAnchor.MiddleLeft);
+                act.rectTransform.anchorMin = new Vector2(0f, 1f); act.rectTransform.anchorMax = new Vector2(0f, 1f);
+                act.rectTransform.pivot = new Vector2(0f, 1f);
+                act.rectTransform.anchoredPosition = new Vector2(x + 70f, y);
+                act.rectTransform.sizeDelta = new Vector2(150f, 26f);
+            }
+        }
+
+        private void BuildComfortTab(Transform page)
+        {
+            var s = GameSettingsManager.EnsureInstance();
+
+            _reduceFlashValText = CreateToggleRow(page, "Reduce Flash", -16f, () =>
+            {
+                var gm = GameSettingsManager.EnsureInstance();
+                gm.SetReduceFlash(!gm.ReduceFlash);
+                RefreshOptionsUI();
+            }, out _reduceFlashBtnImage);
+
+            var rfSub = CreateTxt("ReduceFlashSub", page, "Softens bright screen transitions.", _fontRegular, 12, DimPlaster, TextAnchor.UpperLeft);
+            rfSub.rectTransform.anchorMin = new Vector2(0f, 1f); rfSub.rectTransform.anchorMax = new Vector2(1f, 1f);
+            rfSub.rectTransform.pivot = new Vector2(0.5f, 1f); rfSub.rectTransform.anchoredPosition = new Vector2(0f, -54f);
+            rfSub.rectTransform.offsetMin = new Vector2(22f, rfSub.rectTransform.offsetMin.y);
+            rfSub.rectTransform.offsetMax = new Vector2(-22f, rfSub.rectTransform.offsetMax.y);
+            rfSub.rectTransform.sizeDelta = new Vector2(rfSub.rectTransform.sizeDelta.x, 18f);
+
+            _fovValText = CreateSliderRow(page, "Field of View", -90f, 55f, 80f, s.FieldOfView, val =>
+            {
+                float rounded = Mathf.Round(val);
+                GameSettingsManager.EnsureInstance().SetFieldOfView(rounded);
+                if (_fovValText != null) _fovValText.text = $"{rounded:0}°";
+            }, out _fovSlider);
+
+            _headBobValText = CreateToggleRow(page, "Head Bob", -168f, () =>
+            {
+                var gm = GameSettingsManager.EnsureInstance();
+                gm.SetHeadBob(!gm.HeadBobEnabled);
+                RefreshOptionsUI();
+            }, out _headBobBtnImage);
+        }
+
+        private Text CreateToggleRow(Transform parent, string label, float yTop, UnityEngine.Events.UnityAction onToggle, out Image btnImg)
+        {
+            var lbl = CreateTxt(label + "_Lbl", parent, label, _fontRegular, 14, WarmPlaster, TextAnchor.MiddleLeft);
+            lbl.rectTransform.anchorMin = new Vector2(0f, 1f); lbl.rectTransform.anchorMax = new Vector2(1f, 1f);
+            lbl.rectTransform.pivot = new Vector2(0.5f, 1f); lbl.rectTransform.anchoredPosition = new Vector2(0f, yTop);
+            lbl.rectTransform.offsetMin = new Vector2(22f, lbl.rectTransform.offsetMin.y);
+            lbl.rectTransform.offsetMax = new Vector2(-150f, lbl.rectTransform.offsetMax.y);
+            lbl.rectTransform.sizeDelta = new Vector2(lbl.rectTransform.sizeDelta.x, 34f);
+
+            btnImg = CreateImg(label + "_Toggle", parent, AeroUiSprites.PillIdle, true);
+            btnImg.rectTransform.anchorMin = new Vector2(1f, 1f); btnImg.rectTransform.anchorMax = new Vector2(1f, 1f);
+            btnImg.rectTransform.pivot = new Vector2(1f, 1f);
+            btnImg.rectTransform.anchoredPosition = new Vector2(-22f, yTop);
+            btnImg.rectTransform.sizeDelta = new Vector2(114f, 34f);
+            btnImg.raycastTarget = true;
+
+            var btn = btnImg.gameObject.AddComponent<Button>();
+            btn.targetGraphic = btnImg;
+            btn.onClick.AddListener(onToggle);
+
+            var valTxt = CreateTxt("Val", btnImg.transform, "Off", _fontMedium, 13, WarmPlaster, TextAnchor.MiddleCenter);
+            StretchFull(valTxt.rectTransform);
+            return valTxt;
+        }
+
+        private Text CreateStepperRow(Transform parent, string label, float yTop, UnityEngine.Events.UnityAction onPrev, UnityEngine.Events.UnityAction onNext)
+        {
+            var lbl = CreateTxt(label + "_Lbl", parent, label, _fontRegular, 14, WarmPlaster, TextAnchor.MiddleLeft);
+            lbl.rectTransform.anchorMin = new Vector2(0f, 1f); lbl.rectTransform.anchorMax = new Vector2(1f, 1f);
+            lbl.rectTransform.pivot = new Vector2(0.5f, 1f); lbl.rectTransform.anchoredPosition = new Vector2(0f, yTop);
+            lbl.rectTransform.offsetMin = new Vector2(22f, lbl.rectTransform.offsetMin.y);
+            lbl.rectTransform.offsetMax = new Vector2(-240f, lbl.rectTransform.offsetMax.y);
+            lbl.rectTransform.sizeDelta = new Vector2(lbl.rectTransform.sizeDelta.x, 34f);
+
+            var prevImg = CreateImg(label + "_Prev", parent, AeroUiSprites.PillIdle, true);
+            prevImg.rectTransform.anchorMin = new Vector2(1f, 1f); prevImg.rectTransform.anchorMax = new Vector2(1f, 1f);
+            prevImg.rectTransform.pivot = new Vector2(1f, 1f);
+            prevImg.rectTransform.anchoredPosition = new Vector2(-202f, yTop);
+            prevImg.rectTransform.sizeDelta = new Vector2(32f, 34f);
+            prevImg.raycastTarget = true;
+            var pb = prevImg.gameObject.AddComponent<Button>(); pb.targetGraphic = prevImg; pb.onClick.AddListener(onPrev);
+            var pt = CreateTxt("L", prevImg.transform, "<", _fontSemiBold, 14, WarmPlaster, TextAnchor.MiddleCenter);
+            StretchFull(pt.rectTransform);
+
+            var valBox = CreateImg(label + "_ValBox", parent, AeroUiSprites.CapsuleFrost, true);
+            valBox.rectTransform.anchorMin = new Vector2(1f, 1f); valBox.rectTransform.anchorMax = new Vector2(1f, 1f);
+            valBox.rectTransform.pivot = new Vector2(1f, 1f);
+            valBox.rectTransform.anchoredPosition = new Vector2(-58f, yTop);
+            valBox.rectTransform.sizeDelta = new Vector2(138f, 34f);
+            var valTxt = CreateTxt("Val", valBox.transform, "", _fontMedium, 13, AquaLight, TextAnchor.MiddleCenter);
+            StretchFull(valTxt.rectTransform);
+
+            var nextImg = CreateImg(label + "_Next", parent, AeroUiSprites.PillIdle, true);
+            nextImg.rectTransform.anchorMin = new Vector2(1f, 1f); nextImg.rectTransform.anchorMax = new Vector2(1f, 1f);
+            nextImg.rectTransform.pivot = new Vector2(1f, 1f);
+            nextImg.rectTransform.anchoredPosition = new Vector2(-22f, yTop);
+            nextImg.rectTransform.sizeDelta = new Vector2(32f, 34f);
+            nextImg.raycastTarget = true;
+            var nb = nextImg.gameObject.AddComponent<Button>(); nb.targetGraphic = nextImg; nb.onClick.AddListener(onNext);
+            var nt = CreateTxt("R", nextImg.transform, ">", _fontSemiBold, 14, WarmPlaster, TextAnchor.MiddleCenter);
+            StretchFull(nt.rectTransform);
+
+            return valTxt;
+        }
+
+        private void RefreshOptionsUI()
+        {
+            var s = GameSettingsManager.EnsureInstance();
+
+            if (_qualityTierImages != null)
+            {
+                for (int i = 0; i < _qualityTierImages.Length; i++)
+                {
+                    bool sel = (int)s.QualityTier == i;
+                    _qualityTierImages[i].sprite = sel ? AeroUiSprites.PlayPillActive : AeroUiSprites.PillIdle;
+                    _qualityTierLabels[i].color = sel ? WarmPlaster : MutedPlaster;
+                }
+            }
+            if (_qualityDescText != null) _qualityDescText.text = GameSettingsManager.GetTierDescription(s.QualityTier);
+            if (_displayModeValText != null) _displayModeValText.text = GameSettingsManager.GetDisplayModeLabel(s.DisplayModeIndex);
+            if (_resolutionValText != null && s.AvailableResolutions.Count > 0)
+            {
+                var r = s.AvailableResolutions[Mathf.Clamp(s.ResolutionIndex, 0, s.AvailableResolutions.Count - 1)];
+                _resolutionValText.text = $"{r.width} × {r.height}";
+            }
+            SetToggleVisual(_vsyncBtnImage, _vsyncValText, s.VSyncEnabled);
+            if (_fpsLimitValText != null) _fpsLimitValText.text = GameSettingsManager.GetFpsLabel(s.FpsLimitIndex);
+            if (_brightnessSlider != null) _brightnessSlider.SetValueWithoutNotify(s.Brightness);
+            if (_brightnessValText != null) _brightnessValText.text = $"{Mathf.RoundToInt(s.Brightness * 100f):+0;-0;0}%";
+
+            if (_volumeSlider != null) _volumeSlider.SetValueWithoutNotify(s.MasterVolume);
+            if (_volValueText != null) _volValueText.text = $"{Mathf.RoundToInt(s.MasterVolume * 100f)}%";
+            if (_sfxSlider != null) _sfxSlider.SetValueWithoutNotify(s.SfxVolume);
+            if (_sfxValueText != null) _sfxValueText.text = $"{Mathf.RoundToInt(s.SfxVolume * 100f)}%";
+            if (_ambSlider != null) _ambSlider.SetValueWithoutNotify(s.AmbienceVolume);
+            if (_ambValueText != null) _ambValueText.text = $"{Mathf.RoundToInt(s.AmbienceVolume * 100f)}%";
+
+            if (_sensSlider != null) _sensSlider.SetValueWithoutNotify(s.MouseSensitivity);
+            if (_sensValueText != null) _sensValueText.text = $"{s.MouseSensitivity:F1}x";
+            SetToggleVisual(_invertYBtnImage, _invertYValText, s.InvertYAxis);
+
+            SetToggleVisual(_reduceFlashBtnImage, _reduceFlashValText, s.ReduceFlash);
+            if (_fovSlider != null) _fovSlider.SetValueWithoutNotify(s.FieldOfView);
+            if (_fovValText != null) _fovValText.text = $"{s.FieldOfView:0}°";
+            SetToggleVisual(_headBobBtnImage, _headBobValText, s.HeadBobEnabled);
+        }
+
+        private void SetToggleVisual(Image img, Text txt, bool isOn)
+        {
+            if (img != null) img.sprite = isOn ? AeroUiSprites.PlayPillActive : AeroUiSprites.PillIdle;
+            if (txt != null)
+            {
+                txt.text = isOn ? "On" : "Off";
+                txt.color = isOn ? WarmPlaster : MutedPlaster;
+            }
         }
 
         private Text CreateSliderRow(Transform parent, string label, float yTop, float min, float max, float startVal, UnityEngine.Events.UnityAction<float> onChanged, out Slider slider)
@@ -908,36 +1484,55 @@ namespace AllOfTheLights
             valTxt.rectTransform.pivot = new Vector2(1f, 1f); valTxt.rectTransform.anchoredPosition = new Vector2(-22f, yTop);
             valTxt.rectTransform.sizeDelta = new Vector2(64f, 22f);
 
-            var sGo = new GameObject(label + "_Slider", typeof(RectTransform), typeof(Slider));
+            var sGo = new GameObject(label + "_Slider", typeof(RectTransform), typeof(Image), typeof(Slider));
             sGo.transform.SetParent(parent, false);
+            var hitArea = sGo.GetComponent<Image>();
+            hitArea.color = new Color(1f, 1f, 1f, 0f);
+            hitArea.raycastTarget = true; // Full-row invisible hitbox so clicking/dragging anywhere on the slider works!
+
             var srt = sGo.GetComponent<RectTransform>();
             srt.anchorMin = new Vector2(0f, 1f); srt.anchorMax = new Vector2(1f, 1f);
-            srt.pivot = new Vector2(0.5f, 1f); srt.anchoredPosition = new Vector2(0f, yTop - 26f);
+            srt.pivot = new Vector2(0.5f, 1f); srt.anchoredPosition = new Vector2(0f, yTop - 22f);
             srt.offsetMin = new Vector2(22f, srt.offsetMin.y); srt.offsetMax = new Vector2(-22f, srt.offsetMax.y);
-            srt.sizeDelta = new Vector2(srt.sizeDelta.x, 20f);
+            srt.sizeDelta = new Vector2(srt.sizeDelta.x, 28f);
 
             var bg = CreateImg("Bg", sGo.transform, AeroUiSprites.CapsuleFrost, true);
-            StretchFull(bg.rectTransform); bg.rectTransform.offsetMin = new Vector2(0f, 6f); bg.rectTransform.offsetMax = new Vector2(0f, -6f);
+            StretchFull(bg.rectTransform);
+            bg.rectTransform.offsetMin = new Vector2(0f, 9f);
+            bg.rectTransform.offsetMax = new Vector2(0f, -9f);
+            bg.raycastTarget = true;
 
             var fillArea = new GameObject("Fill Area", typeof(RectTransform));
             fillArea.transform.SetParent(sGo.transform, false);
             StretchFull(fillArea.GetComponent<RectTransform>());
-            fillArea.GetComponent<RectTransform>().offsetMin = new Vector2(0f, 6f);
-            fillArea.GetComponent<RectTransform>().offsetMax = new Vector2(0f, -6f);
+            fillArea.GetComponent<RectTransform>().offsetMin = new Vector2(0f, 9f);
+            fillArea.GetComponent<RectTransform>().offsetMax = new Vector2(0f, -9f);
             var fill = CreateImg("Fill", fillArea.transform, AeroUiSprites.CapsuleAero, true);
             StretchFull(fill.rectTransform);
+            fill.raycastTarget = false;
 
             var handleArea = new GameObject("Handle Area", typeof(RectTransform));
             handleArea.transform.SetParent(sGo.transform, false);
-            StretchFull(handleArea.GetComponent<RectTransform>());
+            var hart = handleArea.GetComponent<RectTransform>();
+            StretchFull(hart);
+            // Exactly 18px tall (28 - 5 - 5 = 18) so Unity Slider's vertical stretch keeps the 18x18 orb perfectly circular!
+            hart.offsetMin = new Vector2(9f, 5f);
+            hart.offsetMax = new Vector2(-9f, -5f);
             var handle = CreateImg("Handle", handleArea.transform, AeroUiSprites.OrbAqua, false);
-            handle.rectTransform.sizeDelta = new Vector2(18f, 18f);
+            handle.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+            handle.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            handle.rectTransform.sizeDelta = new Vector2(18f, 0f);
+            handle.raycastTarget = true;
 
             slider = sGo.GetComponent<Slider>();
-            slider.minValue = min; slider.maxValue = max; slider.value = startVal;
+            slider.interactable = true;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.transition = Selectable.Transition.ColorTint;
+            slider.minValue = min; slider.maxValue = max;
             slider.fillRect = fill.rectTransform;
             slider.handleRect = handle.rectTransform;
             slider.targetGraphic = handle;
+            slider.SetValueWithoutNotify(startVal);
             slider.onValueChanged.AddListener(onChanged);
             return valTxt;
         }

@@ -395,7 +395,7 @@ namespace AllOfTheLights
             var go = new GameObject("SFX_IntercomChime");
             var src = go.AddComponent<AudioSource>();
             src.clip = _intercomChimeClip;
-            src.volume = 0.45f;
+            src.volume = 0.45f * GameSettingsManager.SfxVolumeScale;
             src.spatialBlend = 0f;
             src.Play();
             Object.Destroy(go, _intercomChimeClip.length + 0.1f);
@@ -410,7 +410,7 @@ namespace AllOfTheLights
             go.transform.position = pos;
             var src = go.AddComponent<AudioSource>();
             src.clip = clip;
-            src.volume = volume;
+            src.volume = volume * GameSettingsManager.SfxVolumeScale;
             src.pitch = pitch;
             src.spatialBlend = 0.85f;
             src.minDistance = 1.5f;

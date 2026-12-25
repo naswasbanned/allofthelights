@@ -76,6 +76,15 @@ namespace AllOfTheLights
         }
 
         public static float MouseSensitivityScale { get; set; } = 1.0f;
+        public static bool InvertYAxis { get; set; } = false;
+        public static bool HeadBobEnabled { get; set; } = true;
+
+        public void SetBaseFov(float fov)
+        {
+            _defaultFov = Mathf.Clamp(fov, 50f, 95f);
+            if (_playerCam != null && !_cutsceneOverride && !_isKickAnimating)
+                _playerCam.fieldOfView = _defaultFov;
+        }
 
         public bool IsCrouching => _isCrouching;
         public bool IsSprinting { get; private set; }
@@ -411,6 +420,13 @@ namespace AllOfTheLights
             SetupInputActions();
         }
 
+        private void Start()
+        {
+            var gm = GameSettingsManager.EnsureInstance();
+            if (gm != null)
+                SetBaseFov(gm.FieldOfView);
+        }
+
         private void OnEnable()
         {
             _moveAction?.Enable();
@@ -548,16 +564,14 @@ namespace AllOfTheLights
 
         private void HandleCursorToggle()
         {
+            if (GameSettingsManager.IsGamePaused)
+                return;
+
             if (!_inputEnabled && !_lookOnlyMode)
                 return;
 
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                bool shouldLock = Cursor.lockState != CursorLockMode.Locked;
-                LockCursor(shouldLock);
-            }
-            else if (Cursor.lockState != CursorLockMode.Locked &&
-                     Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            if (Cursor.lockState != CursorLockMode.Locked &&
+                Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
                 LockCursor(true);
             }
@@ -565,14 +579,15 @@ namespace AllOfTheLights
 
         private void HandleLook()
         {
-            if (Cursor.lockState != CursorLockMode.Locked || cameraPivot == null)
+            if (GameSettingsManager.IsGamePaused || Cursor.lockState != CursorLockMode.Locked || cameraPivot == null)
                 return;
 
             Vector2 delta = _lookAction.ReadValue<Vector2>();
             float sens = (config != null ? config.mouseSensitivity : mouseSensitivity) * Mathf.Clamp(MouseSensitivityScale, 0.25f, 3.0f);
+            float ySign = InvertYAxis ? 1f : -1f;
 
             transform.Rotate(Vector3.up, delta.x * sens);
-            _pitch = Mathf.Clamp(_pitch - delta.y * sens, -82f, 82f);
+            _pitch = Mathf.Clamp(_pitch + delta.y * sens * ySign, -82f, 82f);
             cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
 
@@ -666,8 +681,16 @@ namespace AllOfTheLights
                     PlayFootstep(1f);
                 _lastSin = sinVal;
 
-                localPos.y = _currentCameraY + sinVal * amp;
-                localPos.x = Mathf.Cos(_bobTimer * 0.5f) * amp * 0.45f;
+                if (HeadBobEnabled)
+                {
+                    localPos.y = _currentCameraY + sinVal * amp;
+                    localPos.x = Mathf.Cos(_bobTimer * 0.5f) * amp * 0.45f;
+                }
+                else
+                {
+                    localPos.y = Mathf.Lerp(localPos.y, _currentCameraY, Time.deltaTime * 10f);
+                    localPos.x = Mathf.Lerp(localPos.x, 0f, Time.deltaTime * 10f);
+                }
             }
             else
             {

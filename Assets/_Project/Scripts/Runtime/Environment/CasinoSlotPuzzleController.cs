@@ -405,18 +405,31 @@ namespace AllOfTheLights
             _ambienceSource.loop = true;
             _ambienceSource.playOnAwake = false;
             _ambienceSource.spatialBlend = 0f;
-            _ambienceSource.volume = ambienceVolume;
 
             _sfxSource = gameObject.AddComponent<AudioSource>();
             _sfxSource.playOnAwake = false;
             _sfxSource.spatialBlend = 0f;
-            _sfxSource.volume = 0.85f;
 
             _spinSource = gameObject.AddComponent<AudioSource>();
             _spinSource.playOnAwake = false;
             _spinSource.loop = true;
             _spinSource.spatialBlend = 0f;
-            _spinSource.volume = 0.68f;
+
+            RefreshAudioVolumes();
+            GameSettingsManager.OnSettingsApplied -= RefreshAudioVolumes;
+            GameSettingsManager.OnSettingsApplied += RefreshAudioVolumes;
+        }
+
+        private void OnDestroy()
+        {
+            GameSettingsManager.OnSettingsApplied -= RefreshAudioVolumes;
+        }
+
+        private void RefreshAudioVolumes()
+        {
+            if (_ambienceSource != null) _ambienceSource.volume = ambienceVolume * GameSettingsManager.AmbienceVolumeScale;
+            if (_sfxSource != null) _sfxSource.volume = 0.85f * GameSettingsManager.SfxVolumeScale;
+            if (_spinSource != null) _spinSource.volume = 0.68f * GameSettingsManager.SfxVolumeScale;
         }
 
         private void BuildProceduralSlotAudio()
