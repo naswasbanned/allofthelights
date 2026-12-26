@@ -80,6 +80,15 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip poolDropletsClip;
         [SerializeField] private AudioClip caveWaterDripClip;
 
+        [Header("Core Interaction & Horror CC0 Replacements")]
+        [SerializeField] private AudioClip jumpscareStingClip;
+        [SerializeField] private AudioClip lockedDoorRattleClip;
+        [SerializeField] private AudioClip elevButtonClickClip;
+        [SerializeField] private AudioClip elevLockedBuzzClip;
+        [SerializeField] private AudioClip panelExpandMechClip;
+        [SerializeField] private AudioClip elevAlarmClip;
+        [SerializeField] private AudioClip watcherSwarmClip;
+
         [Header("Flow")]
         [SerializeField] private bool showMainMenuOnStart = true;
 
@@ -252,6 +261,9 @@ namespace AllOfTheLights
                 stepCarpetClip, stepConcreteClip, stepGrassClip,
                 stepWoodClip, stepWaterClip, stepMetalClip);
             ProceduralAudioBank.RegisterExtraAudio(stepDeepWaterClip, disturbingVoicesClip, watcherBreathClip, distantKnockClip);
+            ProceduralAudioBank.RegisterMoreSfx(
+                jumpscareStingClip, lockedDoorRattleClip, elevButtonClickClip,
+                elevLockedBuzzClip, panelExpandMechClip, elevAlarmClip, watcherSwarmClip);
 
             _floorAmbienceSource = gameObject.AddComponent<AudioSource>();
             _floorAmbienceSource.loop = true;

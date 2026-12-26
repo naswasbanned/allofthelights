@@ -78,6 +78,13 @@ namespace AllOfTheLights
         private static AudioClip _customDisturbingVoicesClip;
         private static AudioClip _customWatcherBreathClip;
         private static AudioClip _customDistantKnockClip;
+        private static AudioClip _customJumpscareStingClip;
+        private static AudioClip _customLockedRattleClip;
+        private static AudioClip _customElevButtonClickClip;
+        private static AudioClip _customElevLockedBuzzClip;
+        private static AudioClip _customPanelExpandMechClip;
+        private static AudioClip _customElevAlarmClip;
+        private static AudioClip _customWatcherSwarmClip;
         private static AudioClip _doorOpenSlice;
         private static AudioClip _doorCloseSlice;
 
@@ -154,6 +161,53 @@ namespace AllOfTheLights
         {
             if (_customDisturbingVoicesClip != null)
                 Play3D(_customDisturbingVoicesClip, pos, Mathf.Clamp01(volume), Random.Range(0.95f, 1.05f), 22f);
+        }
+
+        public static void RegisterMoreSfx(
+            AudioClip jumpscareSting,
+            AudioClip lockedDoorRattle,
+            AudioClip elevButtonClick,
+            AudioClip elevLockedBuzz,
+            AudioClip panelExpandMech,
+            AudioClip elevAlarm,
+            AudioClip watcherSwarm)
+        {
+            _customJumpscareStingClip  = TrimClipOnset(jumpscareSting,   "JumpscareStingTrim",   maxDurSec: 5.5f, onsetFrac: 0.14f, targetPeak: 0.92f);
+            _customLockedRattleClip    = TrimClipOnset(lockedDoorRattle, "LockedRattleTrim",     maxDurSec: 1.35f, onsetFrac: 0.16f, targetPeak: 0.85f);
+            _customElevButtonClickClip = TrimClipOnset(elevButtonClick,  "ElevButtonClickTrim",  maxDurSec: 0.45f, onsetFrac: 0.18f, targetPeak: 0.85f);
+            _customElevLockedBuzzClip  = TrimClipOnset(elevLockedBuzz,   "ElevLockedBuzzTrim",   maxDurSec: 0.50f, onsetFrac: 0.15f, targetPeak: 0.82f);
+            _customPanelExpandMechClip = TrimClipOnset(panelExpandMech,  "PanelExpandMechTrim",  maxDurSec: 1.90f, onsetFrac: 0.14f, targetPeak: 0.88f);
+            _customElevAlarmClip       = TrimClipOnset(elevAlarm,        "ElevAlarmBurstTrim",   maxDurSec: 4.20f, onsetFrac: 0.15f, targetPeak: 0.80f);
+            _customWatcherSwarmClip    = watcherSwarm;
+        }
+
+        private static AudioClip TrimClipOnset(AudioClip src, string clipName, float maxDurSec, float onsetFrac, float targetPeak)
+        {
+            if (src == null || src.loadState == AudioDataLoadState.Failed) return src;
+            try
+            {
+                int ch = Mathf.Max(1, src.channels);
+                int sr = src.frequency;
+                int total = src.samples;
+                int readFrames = Mathf.Min(total, Mathf.RoundToInt(sr * (maxDurSec + 2.0f)));
+                float[] raw = new float[readFrames * ch];
+                if (!src.GetData(raw, 0)) return src;
+                int endFrame = Mathf.Min(readFrames, Mathf.RoundToInt(sr * maxDurSec) + sr / 2);
+                var trimmed = ExtractMonoTrimmed(raw, ch, sr, 0, endFrame, clipName, onsetFrac, targetPeak);
+                return trimmed != null ? trimmed : src;
+            }
+            catch (System.Exception)
+            {
+                return src;
+            }
+        }
+
+        public static void PlayJumpscareSting(Vector3 pos, float volume = 0.95f)
+        {
+            if (_customJumpscareStingClip != null)
+                Play3D(_customJumpscareStingClip, pos, Mathf.Clamp01(volume), Random.Range(0.97f, 1.03f), 32f);
+            else
+                PlayPowerDown(pos, volume);
         }
 
         public static void PlayDistantKnock(Vector3 pos, float volume = 0.55f)
@@ -336,8 +390,8 @@ namespace AllOfTheLights
         public static AudioClip ElevatorDingClip { get { EnsureInit(); return _customElevatorDingClip != null ? _customElevatorDingClip : _elevatorDingClip; } }
         public static AudioClip QuietOfficeLoopClip { get { EnsureInit(); return _customQuietOfficeLoopClip; } }
         public static AudioClip WatcherBreathClip { get { EnsureInit(); return _customWatcherBreathClip != null ? _customWatcherBreathClip : _watcherBreathClip; } }
-        public static AudioClip WatcherSpiralCueClip { get { EnsureInit(); return _watcherSpiralCueClip; } }
-        public static AudioClip WatcherIntroSwarmClip { get { EnsureInit(); return _watcherIntroSwarmClip; } }
+        public static AudioClip WatcherSpiralCueClip { get { EnsureInit(); return _customWatcherSwarmClip != null ? _customWatcherSwarmClip : _watcherSpiralCueClip; } }
+        public static AudioClip WatcherIntroSwarmClip { get { EnsureInit(); return _customWatcherSwarmClip != null ? _customWatcherSwarmClip : _watcherIntroSwarmClip; } }
         public static AudioClip WatcherBoltUnlockClip { get { EnsureInit(); return _watcherBoltUnlockClip; } }
         public static AudioClip ElevatorSlamCrackClip { get { EnsureInit(); return _customElevatorSlamCrackClip != null ? _customElevatorSlamCrackClip : _elevatorSlamCrackClip; } }
         public static AudioClip CableCreakLoopClip { get { EnsureInit(); return _customCableCreakLoopClip != null ? _customCableCreakLoopClip : _cableCreakLoopClip; } }
@@ -418,7 +472,13 @@ namespace AllOfTheLights
                 Play3D(opening ? _doorOpenClip : _doorCloseClip, pos, 0.65f, Random.Range(0.94f, 1.06f), 16f);
             }
         }
-        public static void PlayLockedRattle(Vector3 pos) => Play3D(_lockedRattleClip, pos, 0.6f, Random.Range(0.96f, 1.04f), 12f);
+        public static void PlayLockedRattle(Vector3 pos)
+        {
+            if (_customLockedRattleClip != null)
+                Play3D(_customLockedRattleClip, pos, 0.78f, Random.Range(0.95f, 1.05f), 16f);
+            else
+                Play3D(_lockedRattleClip, pos, 0.6f, Random.Range(0.96f, 1.04f), 12f);
+        }
         public static void PlayFootstep(Vector3 pos, float volume, float pitch)
             => PlayFootstepOnSurface(pos, volume, pitch, FootstepSurface.Tile);
 
@@ -468,7 +528,13 @@ namespace AllOfTheLights
             else
                 Play3D(_elevatorDingClip, pos, 0.85f, 1f, 38f);
         }
-        public static void PlayElevatorLocked(Vector3 pos) => Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
+        public static void PlayElevatorLocked(Vector3 pos)
+        {
+            if (_customElevLockedBuzzClip != null)
+                Play3D(_customElevLockedBuzzClip, pos, 0.68f, Random.Range(0.97f, 1.03f), 14f);
+            else
+                Play3D(_elevatorLockedClip, pos, 0.6f, 1f, 12f);
+        }
         public static void PlayElevatorDoors(Vector3 pos)
         {
             if (_customElevatorDoorsClip != null)
@@ -477,9 +543,27 @@ namespace AllOfTheLights
                 Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
         }
         public static void PlayDoorSeep(Vector3 pos) => Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);
-        public static void PlayElevatorButtonClick(Vector3 pos, bool heavy = false) => Play3D(_elevatorButtonClickClip, pos, heavy ? 0.85f : 0.65f, heavy ? 0.80f : Random.Range(0.97f, 1.04f), 10f);
-        public static void PlayElevatorPanelExpand(Vector3 pos) => Play3D(_elevatorPanelExpandClip, pos, 0.88f, 1f, 16f);
-        public static void PlayElevatorAlarm(Vector3 pos) => Play3D(_elevatorAlarmClip, pos, 0.45f, 1f, 12f);
+        public static void PlayElevatorButtonClick(Vector3 pos, bool heavy = false)
+        {
+            if (_customElevButtonClickClip != null)
+                Play3D(_customElevButtonClickClip, pos, heavy ? 0.85f : 0.70f, heavy ? 0.86f : Random.Range(0.97f, 1.04f), 10f);
+            else
+                Play3D(_elevatorButtonClickClip, pos, heavy ? 0.85f : 0.65f, heavy ? 0.80f : Random.Range(0.97f, 1.04f), 10f);
+        }
+        public static void PlayElevatorPanelExpand(Vector3 pos)
+        {
+            if (_customPanelExpandMechClip != null)
+                Play3D(_customPanelExpandMechClip, pos, 0.86f, Random.Range(0.95f, 1.03f), 18f);
+            else
+                Play3D(_elevatorPanelExpandClip, pos, 0.88f, 1f, 16f);
+        }
+        public static void PlayElevatorAlarm(Vector3 pos)
+        {
+            if (_customElevAlarmClip != null)
+                Play3D(_customElevAlarmClip, pos, 0.58f, 1f, 20f);
+            else
+                Play3D(_elevatorAlarmClip, pos, 0.45f, 1f, 12f);
+        }
 
         public static void PlayIntercomChime()
         {

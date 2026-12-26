@@ -329,10 +329,8 @@ namespace AllOfTheLights
                 }
 
                 glm.Player.PlayJumpscareJolt();
-                ProceduralAudioBank.PlayElevatorPanelExpand(pPos + Vector3.right * 1.3f);
-                ProceduralAudioBank.PlayPowerDown(pPos + Vector3.right * 1.3f, 0.95f);
-                ProceduralAudioBank.PlayLockedRattle(new Vector3(5.8f, 1.5f, pPos.z));
-                ProceduralAudioBank.PlayVentRelease(pPos + Vector3.right * 1.5f);
+                ProceduralAudioBank.PlayJumpscareSting(pPos + Vector3.right * 1.2f, 0.95f);
+                ProceduralAudioBank.PlayPowerDown(pPos + Vector3.right * 1.3f, 0.55f);
             }
 
             if (_jumpscareLungeT < 1f && lateStageHorrorObjects != null && lateStageHorrorObjects.Count > 0 && lateStageHorrorObjects[0] != null)

@@ -5627,6 +5627,13 @@ MonoBehaviour:
   act4WindMetalClip: {fileID: 8300000, guid: ef3890be93dd12b479ef74e85afed572, type: 3}
   poolDropletsClip: {fileID: 8300000, guid: 53cc3b22be000d343b53eb84c3c10262, type: 3}
   caveWaterDripClip: {fileID: 8300000, guid: 35f70335ebc873540b499a66f0ba121f, type: 3}
+  jumpscareStingClip: {fileID: 8300000, guid: d4a00f533f3bf3343b5877d4b191e8bf, type: 3}
+  lockedDoorRattleClip: {fileID: 8300000, guid: 612e8ac03a65a044eace5e637b44dee7, type: 3}
+  elevButtonClickClip: {fileID: 8300000, guid: 1a328a49f0862b8459d2227acb91a62b, type: 3}
+  elevLockedBuzzClip: {fileID: 8300000, guid: 8e924be31ed4fea4db5b3fea0b0cf4d6, type: 3}
+  panelExpandMechClip: {fileID: 8300000, guid: 0e65e698101db7248acaf574e65f7470, type: 3}
+  elevAlarmClip: {fileID: 8300000, guid: 2d4b27829746e0c4093a36a61d99ac6c, type: 3}
+  watcherSwarmClip: {fileID: 8300000, guid: fccf304f92d169b4e8bb8974b1b60116, type: 3}
   showMainMenuOnStart: 1
 --- !u!114 &531575790
 MonoBehaviour:

@@ -37,6 +37,13 @@ All entries mirrored from [Assets/_Project/Audio/CREDITS.txt](Assets/_Project/Au
 | `SFX_Act4_WindMetalCreak_460505.mp3` | `wind, strong, metal squeaks and creaks, old building, winter.wav` | be_a_hero_not_a_patriot | https://freesound.org/people/be_a_hero_not_a_patriot/sounds/460505/ | CC0 |
 | `SFX_DistantKnock_800534.mp3` | `6. Dave Knock on Door` | AlixTwix6 | https://freesound.org/people/AlixTwix6/sounds/800534/ | CC0 |
 | `SFX_Tinnitus_210533.mp3` | `tinnitus.wav` | Sclolex | https://freesound.org/people/Sclolex/sounds/210533/ | CC0 |
+| `SFX_JumpscareSting_846789.mp3` | `Sting/jumpscare` | hotpin7 | https://freesound.org/people/hotpin7/sounds/846789/ | CC0 |
+| `SFX_LockedDoorRattle_829092.mp3` | `locked door` | -+Fugu+- | https://freesound.org/people/-+Fugu+-/sounds/829092/ | CC0 |
+| `SFX_ElevButtonClick_188388.mp3` | `Mid-High Tone Button Click` | wubitog | https://freesound.org/people/wubitog/sounds/188388/ | CC0 |
+| `SFX_ElevLockedBuzz_419023.mp3` | `acess denied buzz` | Jacco18 | https://freesound.org/people/Jacco18/sounds/419023/ | CC0 |
+| `SFX_PanelExpandMech_14088.mp3` | `1.wav` | adcbicycle | https://freesound.org/people/adcbicycle/sounds/14088/ | CC0 |
+| `SFX_ElevAlarm_699248.mp3` | `Emergency Alarm.wav` | Mozfoo | https://freesound.org/people/Mozfoo/sounds/699248/ | CC0 |
+| `SFX_WatcherSwarm_193818.mp3` | `Four_Voices_Whispering_6_wEcho.wav` | geoneo0 | https://freesound.org/people/geoneo0/sounds/193818/ | CC0 |
 | `SFX_GasRelease_555745_raw.mp3` (`SFX_GasRelease.wav`) | `Gas Pressure Release.wav` | MGA95 | https://freesound.org/people/MGA95/sounds/555745/ | CC BY 4.0 |
 | `SFX_PowerDown.wav` | `PowerDown2.wav` | duckduckpony | https://freesound.org/people/duckduckpony/sounds/187326/ | CC BY 4.0 |
 | `SFX_ElevatorDing.wav` | `Elevator_DingDong.wav` | uniuniversal | https://freesound.org/people/uniuniversal/sounds/634327/ | CC0 |

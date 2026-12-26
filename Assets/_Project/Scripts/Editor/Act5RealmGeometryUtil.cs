@@ -707,11 +707,13 @@ namespace AllOfTheLights.Editor
             var uvs = new List<Vector2>();
             var tris = new List<int>();
 
-            int rings = Mathf.Max(2, ribCount * 2);
+            int rings = Mathf.Max(4, ribCount * 2 + 2);
             for (int r = 0; r <= rings; r++)
             {
                 float z = (r / (float)rings) * length;
-                float bulge = (r % 2 == 1) ? 0.045f : 0f;
+                // Keep entry & exit ends strictly cylindrical (bulge = 0) so tube meets bulkhead collars with zero Z-fighting!
+                bool isEnd = (r <= 1 || r >= rings - 1);
+                float bulge = (!isEnd && r % 2 == 1) ? 0.042f : 0f;
                 for (int s = 0; s <= segs; s++)
                 {
                     float a = (s / (float)segs) * Mathf.PI * 2f;
@@ -756,7 +758,7 @@ namespace AllOfTheLights.Editor
         /// </summary>
         public static GameObject CreateCircularTunnelBulkhead(string name, Transform parent, float zCenter,
             float tubeInnerRadius, float wallHalfW, float wallTopH, float thickness,
-            Material rockMat, Material collarMat, int segs = 24)
+            Material rockMat, Material collarMat, int segs = 24, int collarSideSign = 0)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -764,9 +766,14 @@ namespace AllOfTheLights.Editor
 
             float floorCutY = -tubeInnerRadius * 0.78f;
             float centerOffsetY = tubeInnerRadius * 0.82f;
-            float holeR = tubeInnerRadius + 0.025f;
+            // +0.065m radial clearance keeps basalt rock strictly outside the plastic tube ribs (zero rock poking inside!)
+            float holeR = tubeInnerRadius + 0.065f;
             float hz = thickness * 0.5f;
-            float wallBotY = -0.30f;
+            // Extend bottom well below FloorSlab (-4.8m) so lower-left/right radial projections hit ±wallHalfW
+            // below Y=0 with ZERO sliced-off triangular floor corner gaps!
+            float outerHalfW = wallHalfW + 0.40f;
+            float wallBotY = -4.80f;
+            float outerTopH = wallTopH + 0.40f;
 
             // Inner hole loop matching exact tube cross-section (CCW in XY looking toward +Z)
             var inner = new Vector2[segs];
@@ -778,9 +785,9 @@ namespace AllOfTheLights.Editor
                 float dy = Mathf.Sin(a);
                 inner[i] = new Vector2(dx * holeR, Mathf.Max(floorCutY, dy * holeR) + centerOffsetY);
 
-                // Project ray from hole center (0, centerOffsetY) outward onto outer rectangle [-wallHalfW..wallHalfW, wallBotY..wallTopH]
-                float tx = Mathf.Abs(dx) > 1e-4f ? ((dx > 0f ? wallHalfW : -wallHalfW) / dx) : 1e6f;
-                float ty = Mathf.Abs(dy) > 1e-4f ? ((dy > 0f ? (wallTopH - centerOffsetY) : (wallBotY - centerOffsetY)) / dy) : 1e6f;
+                // Project ray from hole center (0, centerOffsetY) outward onto oversized airtight rectangle
+                float tx = Mathf.Abs(dx) > 1e-4f ? ((dx > 0f ? outerHalfW : -outerHalfW) / dx) : 1e6f;
+                float ty = Mathf.Abs(dy) > 1e-4f ? ((dy > 0f ? (outerTopH - centerOffsetY) : (wallBotY - centerOffsetY)) / dy) : 1e6f;
                 float t = Mathf.Min(tx, ty);
                 outer[i] = new Vector2(dx * t, centerOffsetY + dy * t);
             }
@@ -870,11 +877,12 @@ namespace AllOfTheLights.Editor
                     AddCQ(new Vector3(in0.x, in0.y, 0f), new Vector3(in0.x, in0.y, cDepth), new Vector3(in1.x, in1.y, cDepth), new Vector3(in1.x, in1.y, 0f));
                 }
                 var cMesh = SaveMeshAsset($"{MeshDir}/Mesh_Collar_{name}.asset", $"Mesh_Collar_{name}", cv, cu, ct);
-                foreach (float sideSign in new[] { -1f, 1f })
+                float[] sides = collarSideSign < 0 ? new[] { -1f } : (collarSideSign > 0 ? new[] { 1f } : new[] { -1f, 1f });
+                foreach (float sideSign in sides)
                 {
                     var cg = new GameObject($"{name}_Collar_{(sideSign < 0f ? "S" : "N")}");
                     cg.transform.SetParent(root.transform, false);
-                    cg.transform.localPosition = new Vector3(0f, 0f, sideSign * (hz + 0.002f));
+                    cg.transform.localPosition = new Vector3(0f, 0f, sideSign * (hz + 0.004f));
                     cg.transform.localRotation = sideSign < 0f ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
                     cg.AddComponent<MeshFilter>().sharedMesh = cMesh;
                     var cmr = cg.AddComponent<MeshRenderer>();
