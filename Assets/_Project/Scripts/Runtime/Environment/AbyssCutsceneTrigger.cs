@@ -43,6 +43,7 @@ namespace AllOfTheLights
         private bool _armed;
         private bool _played;
         private bool _playing;
+        private Coroutine _doorPoundingRoutine;
 
         public bool IsArmed => _armed;
         public bool HasPlayed => _played;
@@ -322,6 +323,8 @@ namespace AllOfTheLights
                             ProceduralAudioBank.PlayDoorImpactCrash(doorWorldPos + Vector3.right * 0.35f, 0.90f);
                             ProceduralAudioBank.PlayDoor(doorWorldPos, opening: false);
                             ProceduralAudioBank.PlayLockedRattle(doorWorldPos);
+                            if (_doorPoundingRoutine == null)
+                                _doorPoundingRoutine = StartCoroutine(SealedDoorPoundingRoutine(kickDoor, doorWorldPos));
                         }
                         float k = (u - 0.62f) / 0.20f;
                         float decay = 1f - k;
@@ -444,6 +447,61 @@ namespace AllOfTheLights
             glm?.FogSystem?.SetCutscenePaused(false);
             kickDoor?.MarkCutsceneFinished();
             _playing = false;
+        }
+
+        /// <summary>
+        /// After the Floor 13 Exit Stairs fire door slams shut on the Weeping Angel, she pounds
+        /// heavily on the sealed steel door several times at unsettling random 2-4 second intervals!
+        /// </summary>
+        private IEnumerator SealedDoorPoundingRoutine(ExitStairsKickOpen kickDoor, Vector3 doorWorldPos)
+        {
+            int poundCount = Random.Range(5, 8); // 5 to 7 heavy bangs
+            Vector3 sfxPos = doorWorldPos + Vector3.right * 0.30f;
+
+            for (int i = 0; i < poundCount; i++)
+            {
+                yield return new WaitForSeconds(Random.Range(2.0f, 4.0f));
+
+                var glm = GameLoopManager.Instance;
+                if (glm == null || glm.IsInMainMenu || glm.CurrentFloor == null || glm.CurrentFloor.floorId != "floor_13")
+                    yield break;
+                if (kickDoor == null || !kickDoor.IsSealedShut)
+                    yield break;
+
+                // Heavy pounding audio (Freesound #244421 + metallic slam + latch rattle)
+                float vol = Random.Range(0.72f, 0.90f);
+                ProceduralAudioBank.PlayDoorImpactCrash(sfxPos, vol);
+                ProceduralAudioBank.PlayDoor(doorWorldPos, opening: false);
+                ProceduralAudioBank.PlayLockedRattle(doorWorldPos);
+
+                // Subtle distance-attenuated camera jolt if player is standing near the stairwell landing
+                if (glm.Player != null && !glm.Player.IsInCutscene)
+                {
+                    float dist = Vector3.Distance(glm.Player.transform.position, doorWorldPos);
+                    if (dist < 7.5f)
+                    {
+                        float jolt = Mathf.Lerp(0.022f, 0.006f, Mathf.Clamp01(dist / 7.5f));
+                        glm.Player.TriggerCameraImpactShake(jolt, 0.18f);
+                    }
+                }
+
+                // Quick physical shudder on the sealed steel door leaf (stays 100% locked/sealed!)
+                float[] angles = { 0f, -2.6f, 0.4f, -1.1f, 0f };
+                float[] segDurs = { 0.035f, 0.045f, 0.040f, 0.040f };
+                for (int s = 0; s < segDurs.Length; s++)
+                {
+                    float t = 0f;
+                    while (t < segDurs[s])
+                    {
+                        t += Time.deltaTime;
+                        kickDoor.SetDoorAngleImmediate(Mathf.Lerp(angles[s], angles[s + 1], Mathf.Clamp01(t / segDurs[s])));
+                        yield return null;
+                    }
+                }
+                kickDoor.SetDoorAngleImmediate(0f);
+            }
+
+            _doorPoundingRoutine = null;
         }
     }
 }
