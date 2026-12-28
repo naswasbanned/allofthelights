@@ -339,6 +339,9 @@ namespace AllOfTheLights
 
         private void SetupVolumeResources()
         {
+            if (_densityTexture != null && _volumeGo != null)
+                return;
+
             int texW = gridWidth * SubRes;
             int texH = gridDepth * SubRes;
 
@@ -422,6 +425,7 @@ namespace AllOfTheLights
 
         public void BakeGrid()
         {
+            Physics.SyncTransforms();
             _cells = new Cell[gridWidth * gridDepth];
             Bounds safeBounds = elevator != null ? elevator.GetSafeZoneWorldBounds() : new Bounds(Vector3.one * 9999f, Vector3.zero);
 

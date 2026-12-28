@@ -216,7 +216,7 @@ namespace AllOfTheLights
             if (_state == GroupState.Watching)
             {
                 if (_breathSource != null)
-                    _breathSource.volume = Mathf.MoveTowards(_breathSource.volume, _breathTargetVolume, dt * 0.25f);
+                    _breathSource.volume = Mathf.MoveTowards(_breathSource.volume, _breathTargetVolume * GameSettingsManager.AmbienceVolumeScale, dt * 0.25f);
             }
             else if (_state == GroupState.ClosingOneByOne)
             {

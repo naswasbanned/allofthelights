@@ -42,8 +42,10 @@ namespace AllOfTheLights
         [Range(0.2f, 1.0f)] [SerializeField] private float reducedShakeMultiplier = 0.38f;
         [Range(0.2f, 1.0f)] [SerializeField] private float reducedContrastClamp = 0.62f;
         [Range(1.0f, 1.8f)] [SerializeField] private float reducedFadeMultiplier = 1.35f;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         [SerializeField] private bool allowDebugHotkey = true;
         [SerializeField] private Key debugStartKey = Key.F8;
+#endif
 
         [Header("Floor Indices & Dual HD Strip Resources")]
         [SerializeField] private int act4EndFloorIndex = 20;
@@ -214,11 +216,13 @@ namespace AllOfTheLights
                 return;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (allowDebugHotkey && kb[debugStartKey].wasPressedThisFrame)
             {
                 var glm = GameLoopManager.Instance;
                 if (glm != null && !glm.IsInMainMenu) DebugStartFromBeginning();
             }
+#endif
         }
 
         public bool TryBeginFromElevator(ElevatorController elev)
@@ -532,10 +536,11 @@ namespace AllOfTheLights
                         float sway = Mathf.Sin(t * 2.1f) * 6.5f * u;
                         cabLight.transform.localRotation = _origCabinLightRot * Quaternion.Euler(sway, 0f, sway * 0.6f);
                     }
-                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(0.08f, creakMaxVolume * 0.85f, u);
-                    if (_railSource != null) _railSource.volume = Mathf.Lerp(0.10f, elevRailMaxVolume * 0.72f, u);
-                    if (_windSource != null) _windSource.volume = Mathf.Lerp(0f, windMaxVolume * 0.34f, u);
-                    if (_whooshSource != null) _whooshSource.volume = Mathf.Lerp(0f, fallWhooshMaxVolume * 0.28f, u);
+                    float ambScale = GameSettingsManager.AmbienceVolumeScale;
+                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(0.08f, creakMaxVolume * 0.85f, u) * ambScale;
+                    if (_railSource != null) _railSource.volume = Mathf.Lerp(0.10f, elevRailMaxVolume * 0.72f, u) * ambScale;
+                    if (_windSource != null) _windSource.volume = Mathf.Lerp(0f, windMaxVolume * 0.34f, u) * ambScale;
+                    if (_whooshSource != null) _whooshSource.volume = Mathf.Lerp(0f, fallWhooshMaxVolume * 0.28f, u) * ambScale;
 
                     float sh = Mathf.Lerp(0.004f, 0.015f, u) * shakeMul;
                     ApplyLockedCabinCam(
@@ -594,10 +599,11 @@ namespace AllOfTheLights
                         cabLight.intensity = Mathf.Lerp(_origCabinLightIntensity * 0.48f, _origCabinLightIntensity * 0.24f, u);
                         cabLight.transform.localRotation = _origCabinLightRot * Quaternion.Euler(sway, 0f, sway * 0.8f);
                     }
-                    if (_windSource != null) { _windSource.volume = Mathf.Lerp(windMaxVolume * 0.34f, windMaxVolume, u); _windSource.pitch = Mathf.Lerp(0.92f, 1.24f, u); }
-                    if (_whooshSource != null) { _whooshSource.volume = Mathf.Lerp(fallWhooshMaxVolume * 0.28f, fallWhooshMaxVolume, u); _whooshSource.pitch = Mathf.Lerp(0.88f, 1.18f, u); }
-                    if (_railSource != null) { _railSource.volume = Mathf.Lerp(elevRailMaxVolume * 0.72f, elevRailMaxVolume, u); _railSource.pitch = Mathf.Lerp(0.95f, 1.38f, u); }
-                    if (_creakSource != null) { _creakSource.volume = Mathf.Lerp(creakMaxVolume * 0.85f, creakMaxVolume, u); _creakSource.pitch = Mathf.Lerp(0.92f, 1.12f, u); }
+                    float ambScale = GameSettingsManager.AmbienceVolumeScale;
+                    if (_windSource != null) { _windSource.volume = Mathf.Lerp(windMaxVolume * 0.34f, windMaxVolume, u) * ambScale; _windSource.pitch = Mathf.Lerp(0.92f, 1.24f, u); }
+                    if (_whooshSource != null) { _whooshSource.volume = Mathf.Lerp(fallWhooshMaxVolume * 0.28f, fallWhooshMaxVolume, u) * ambScale; _whooshSource.pitch = Mathf.Lerp(0.88f, 1.18f, u); }
+                    if (_railSource != null) { _railSource.volume = Mathf.Lerp(elevRailMaxVolume * 0.72f, elevRailMaxVolume, u) * ambScale; _railSource.pitch = Mathf.Lerp(0.95f, 1.38f, u); }
+                    if (_creakSource != null) { _creakSource.volume = Mathf.Lerp(creakMaxVolume * 0.85f, creakMaxVolume, u) * ambScale; _creakSource.pitch = Mathf.Lerp(0.92f, 1.12f, u); }
                     if (!scrape1 && u >= 0.28f)
                     {
                         scrape1 = true;
@@ -655,10 +661,11 @@ namespace AllOfTheLights
                     // Sudden hushed weightless silence (like hitting zero-G at a coaster crest)
                     if (_lowPass != null)
                         _lowPass.cutoffFrequency = Mathf.Lerp(22000f, freefallLowPassHz, Mathf.Pow(u, 0.35f));
-                    if (_windSource != null) _windSource.volume = Mathf.Lerp(windMaxVolume, windMaxVolume * 0.14f, Mathf.SmoothStep(0f, 0.55f, u));
-                    if (_whooshSource != null) _whooshSource.volume = Mathf.Lerp(fallWhooshMaxVolume, fallWhooshMaxVolume * 0.10f, Mathf.SmoothStep(0f, 0.50f, u));
-                    if (_railSource != null) _railSource.volume = Mathf.Lerp(elevRailMaxVolume, elevRailMaxVolume * 0.08f, Mathf.SmoothStep(0f, 0.45f, u));
-                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(creakMaxVolume, creakMaxVolume * 0.12f, u);
+                    float ambScale = GameSettingsManager.AmbienceVolumeScale;
+                    if (_windSource != null) _windSource.volume = Mathf.Lerp(windMaxVolume, windMaxVolume * 0.14f, Mathf.SmoothStep(0f, 0.55f, u)) * ambScale;
+                    if (_whooshSource != null) _whooshSource.volume = Mathf.Lerp(fallWhooshMaxVolume, fallWhooshMaxVolume * 0.10f, Mathf.SmoothStep(0f, 0.50f, u)) * ambScale;
+                    if (_railSource != null) _railSource.volume = Mathf.Lerp(elevRailMaxVolume, elevRailMaxVolume * 0.08f, Mathf.SmoothStep(0f, 0.45f, u)) * ambScale;
+                    if (_creakSource != null) _creakSource.volume = Mathf.Lerp(creakMaxVolume, creakMaxVolume * 0.12f, u) * ambScale;
 
                     // Smooth controlled zero-G weightless float (strictly capped at +0.20m — NEVER hits ceiling!)
                     float lift = Mathf.Sin(u * Mathf.PI * 0.65f) * 0.20f;
@@ -677,10 +684,11 @@ namespace AllOfTheLights
                 float dur = Mathf.Max(0.50f, rollerCoasterPlungeDuration);
 
                 // Brief violent drop surge right into the floor — still fully conscious until the exact frame of impact!
+                float ambScale = GameSettingsManager.AmbienceVolumeScale;
                 if (_lowPass != null) _lowPass.cutoffFrequency = 2600f;
-                if (_windSource != null) { _windSource.volume = windMaxVolume; _windSource.pitch = 1.32f; }
-                if (_whooshSource != null) { _whooshSource.volume = fallWhooshMaxVolume; _whooshSource.pitch = 1.28f; }
-                if (_railSource != null) { _railSource.volume = elevRailMaxVolume; _railSource.pitch = 1.48f; }
+                if (_windSource != null) { _windSource.volume = windMaxVolume * ambScale; _windSource.pitch = 1.32f; }
+                if (_whooshSource != null) { _whooshSource.volume = fallWhooshMaxVolume * ambScale; _whooshSource.pitch = 1.28f; }
+                if (_railSource != null) { _railSource.volume = elevRailMaxVolume * ambScale; _railSource.pitch = 1.48f; }
 
                 while (t < dur)
                 {
@@ -810,7 +818,7 @@ namespace AllOfTheLights
                 ApplyWakePostEffects(1f - blurClear, Mathf.Lerp(wakePeakBlurRadius, 0f, blurClear), Mathf.Lerp(0.42f, 0f, blurClear));
 
                 if (_lowPass != null) _lowPass.cutoffFrequency = Mathf.Lerp(impactLowPassHz, 22000f, Mathf.Pow(u, 0.9f));
-                if (_ringSource != null) _ringSource.volume = Mathf.Lerp(earRingVolume * 0.7f, 0f, Mathf.Clamp01(u / 0.80f));
+                if (_ringSource != null) _ringSource.volume = Mathf.Lerp(earRingVolume * 0.7f, 0f, Mathf.Clamp01(u / 0.80f)) * GameSettingsManager.SfxVolumeScale;
 
                 float riseU = Mathf.Clamp01((u - 0.14f) / 0.86f);
                 float riseEase = riseU * riseU * (3f - 2f * riseU);
@@ -1232,13 +1240,14 @@ namespace AllOfTheLights
         private static void PlayOneShot(AudioSource src, AudioClip clip, float vol)
         {
             if (src == null || clip == null) return;
-            src.clip = clip; src.volume = vol; src.loop = false; src.Play();
+            src.clip = clip; src.volume = vol * GameSettingsManager.SfxVolumeScale; src.loop = false; src.Play();
         }
 
         private static void StartLoop(AudioSource src, AudioClip clip, float vol, bool loop = true)
         {
             if (src == null || clip == null) return;
-            src.clip = clip; src.volume = vol; src.loop = loop; src.Play();
+            float scale = loop ? GameSettingsManager.AmbienceVolumeScale : GameSettingsManager.SfxVolumeScale;
+            src.clip = clip; src.volume = vol * scale; src.loop = loop; src.Play();
         }
 
         private static AudioClip BuildEarRingClip()

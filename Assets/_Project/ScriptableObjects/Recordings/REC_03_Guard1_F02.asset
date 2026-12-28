@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_03_Guard1_F02
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-03
+  displayTitle: "Log 04 \xB7 Vent Smell"
+  unlockAfterFloorId: floor_2
+  playOnFloorStart: 0
+  speaker: 2
+  filterPreset: 2
+  extraStaticIntensity: 0.08
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: Security Log 04. Floor 2 atrium. Night cleaners complained the vents
+    smell like burnt ozone. Maintenance swore the ducts are empty. Logging it anyway.
+  fallbackDurationSeconds: 0

@@ -56,8 +56,10 @@ namespace AllOfTheLights
         [Range(0f, 1f)] [SerializeField] private float ambientBreathVolume = 0.11f;
 
         [Header("Debug Tools")]
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         [SerializeField] private bool showDebugOverlay = false;
         [SerializeField] private Key toggleDebugOverlayKey = Key.F10;
+#endif
         [SerializeField] private bool drawDebugGizmos = true;
 
         public struct SpotEvaluation
@@ -178,9 +180,11 @@ namespace AllOfTheLights
 
         private void Update()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             var kb = Keyboard.current;
             if (kb != null && kb[toggleDebugOverlayKey].wasPressedThisFrame)
                 showDebugOverlay = !showDebugOverlay;
+#endif
 
             if (_activeMode != WatcherMode.Roaming || _group == null || _floorRoot == null) return;
 
@@ -232,6 +236,7 @@ namespace AllOfTheLights
                         _gazeHoldTimer = Mathf.Max(0f, _gazeHoldTimer - dt * 1.5f);
                     }
                 }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (showDebugOverlay)
                 {
                     Vector3 camP = _mainCam.transform.position;
@@ -246,6 +251,7 @@ namespace AllOfTheLights
                         _spotEvals[i] = ev;
                     }
                 }
+#endif
                 return;
             }
 
@@ -536,6 +542,7 @@ namespace AllOfTheLights
             if (_introRoom != null) _introRoom.DebugJumpToStage(WatcherIntroRoom.IntroStage.HoldAllOpen);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void OnGUI()
         {
             if (!showDebugOverlay || _activeMode == WatcherMode.None) return;
@@ -561,6 +568,7 @@ namespace AllOfTheLights
             var style = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 11 };
             GUI.Label(new Rect(22, 20, 524, 298), sb.ToString(), style);
         }
+#endif
 
         private void OnDrawGizmos()
         {

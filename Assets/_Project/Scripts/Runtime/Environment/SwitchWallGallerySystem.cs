@@ -504,7 +504,7 @@ namespace AllOfTheLights
                 src.minDistance = 0.65f;
                 src.maxDistance = masterHumMaxDistance;
                 src.dopplerLevel = 0f;
-                src.volume = ms.IsSwitchedOff ? 0f : masterHumVolume;
+                src.volume = ms.IsSwitchedOff ? 0f : masterHumVolume * GameSettingsManager.AmbienceVolumeScale;
                 src.pitch = 0.96f + i * 0.04f; // slight eerie beat between the 3 relay coils
                 src.time = (i * 0.67f) % _humClip.length;
                 if (!ms.IsSwitchedOff) src.Play();
@@ -590,6 +590,11 @@ namespace AllOfTheLights
                         _masterHumSources[i].Stop();
                         ms.SetSubtlePulse(Vector3.zero, 1f);
                     }
+                }
+
+                if (_masterHumSources != null && _masterHumSources[i] != null && !isOff)
+                {
+                    _masterHumSources[i].volume = masterHumVolume * GameSettingsManager.AmbienceVolumeScale;
                 }
 
                 // Subtle close-range micro-vibration & LED breathe ONLY on active real master switches

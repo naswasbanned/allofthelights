@@ -30,6 +30,12 @@ namespace AllOfTheLights
         private float _currentAngleX;
 
         /// <summary>
+        /// Optional pre-interact interceptor (e.g. Act 3 Floor 12 & 13 PulledLightSwitch).
+        /// Return true to intercept/consume the interact press without turning the switch off yet.
+        /// </summary>
+        public event System.Func<LightSwitch, bool> OnBeforeInteract;
+
+        /// <summary>
         /// Optional puzzle override (e.g. Floor 777 Casino 4-switch sequence puzzle).
         /// When subscribed, Interact() flips visuals/SFX and notifies this event instead of
         /// immediately incrementing GameLoopManager's global switch counter.
@@ -122,9 +128,32 @@ namespace AllOfTheLights
             UpdateSwitchVisuals();
         }
 
+        /// <summary>
+        /// Act 2 Floor 6 & 7 Re-Ignite Twist: clicks an already-OFF switch back ON with spatial SFX & room relight!
+        /// </summary>
+        public void ReigniteFromDarkness()
+        {
+            if (!_isSwitchedOff) return;
+            _isSwitchedOff = false;
+            ProceduralAudioBank.PlaySwitchOff(transform.position, switchToggleClip);
+            UpdateSwitchVisuals();
+            if (targetZone != null)
+                targetZone.TurnOnWithFlicker();
+        }
+
         public void Interact(GameObject interactor)
         {
             if (_isSwitchedOff || _interactLocked) return;
+
+            if (OnBeforeInteract != null)
+            {
+                foreach (System.Func<LightSwitch, bool> handler in OnBeforeInteract.GetInvocationList())
+                {
+                    if (handler != null && handler(this))
+                        return;
+                }
+            }
+
             _isSwitchedOff = true;
 
             ProceduralAudioBank.PlaySwitchOff(transform.position, switchToggleClip);

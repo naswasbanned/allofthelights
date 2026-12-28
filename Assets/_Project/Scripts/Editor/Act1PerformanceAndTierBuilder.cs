@@ -61,7 +61,7 @@ namespace AllOfTheLights.Editor
                 probeBg        = new Color(0.25f, 0.25f, 0.27f),
                 probeIntensity = 0.62f,
             },
-            // Floor_01 — Clean T-Spine Corporate Offices (X=-14.2..14.2, Z=-10.3..12.3, Y=-0.2..3.4)
+            // Floor_01 — Linear 5-Switch Guided Corporate Tutorial (X=-14.12..18.80, Z=-9.20..-1.80, Y=-0.2..3.4)
             new Act1Recipe
             {
                 floorTag = "Floor_01",
@@ -70,9 +70,9 @@ namespace AllOfTheLights.Editor
                 recSky  = new Color(0.38f, 0.43f, 0.49f), recEq  = new Color(0.28f, 0.31f, 0.36f), recGnd  = new Color(0.16f, 0.18f, 0.21f),
                 smoothBoost = 1.22f, minReflectiveSmooth = 0.42f,
                 postExposure = 0.26f, postContrast = 7f, postSaturation = 0f, postBloom = 0.28f, postVignette = 0.15f, postTemp = -2f,
-                probeOrigin    = new Vector3(-4.0f, 1.8f, 1.0f), // Open Main Hall spine air
-                probeBoxCenter = new Vector3(0.0f, 1.6f, 1.0f),
-                probeSize      = new Vector3(29.4f, 4.0f, 23.4f),
+                probeOrigin    = new Vector3(1.5f, 1.8f, -6.0f), // Open linear tutorial corridor center air
+                probeBoxCenter = new Vector3(2.34f, 1.6f, -5.50f),
+                probeSize      = new Vector3(34.2f, 4.0f, 8.6f),
                 probeBg        = new Color(0.22f, 0.25f, 0.28f),
                 probeIntensity = 0.62f,
             },

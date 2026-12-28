@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_20_Eng2_F27
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-20
+  displayTitle: "Act 5 \xB7 Red Room Final"
+  unlockAfterFloorId: floor_27
+  playOnFloorStart: 0
+  speaker: 4
+  filterPreset: 4
+  extraStaticIntensity: 0.45
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "I'm sitting in the red room. The clock's running backwards. I can't
+    walk through one more door... I'm turning the flashlight off. Whoever finds this\u2014don't
+    keep playing their game."
+  fallbackDurationSeconds: 0

@@ -85,6 +85,9 @@ namespace AllOfTheLights
         private static AudioClip _customPanelExpandMechClip;
         private static AudioClip _customElevAlarmClip;
         private static AudioClip _customWatcherSwarmClip;
+        private static AudioClip _customDoorSeepClip;
+        private static AudioClip _customBoltUnlockClip;
+        private static AudioClip _customSwitchPullDragClip;
         private static AudioClip _doorOpenSlice;
         private static AudioClip _doorCloseSlice;
 
@@ -179,6 +182,16 @@ namespace AllOfTheLights
             _customPanelExpandMechClip = TrimClipOnset(panelExpandMech,  "PanelExpandMechTrim",  maxDurSec: 1.90f, onsetFrac: 0.14f, targetPeak: 0.88f);
             _customElevAlarmClip       = TrimClipOnset(elevAlarm,        "ElevAlarmBurstTrim",   maxDurSec: 4.20f, onsetFrac: 0.15f, targetPeak: 0.80f);
             _customWatcherSwarmClip    = watcherSwarm;
+        }
+
+        public static void RegisterMicroSfx(
+            AudioClip doorSeep,
+            AudioClip boltUnlock,
+            AudioClip switchPullDrag)
+        {
+            _customDoorSeepClip       = TrimClipOnset(doorSeep,       "DoorSeepTrim",       maxDurSec: 1.40f, onsetFrac: 0.12f, targetPeak: 0.72f);
+            _customBoltUnlockClip     = TrimClipOnset(boltUnlock,     "BoltUnlockTrim",     maxDurSec: 1.10f, onsetFrac: 0.14f, targetPeak: 0.86f);
+            _customSwitchPullDragClip = TrimClipOnset(switchPullDrag, "SwitchPullDragTrim", maxDurSec: 0.65f, onsetFrac: 0.14f, targetPeak: 0.84f);
         }
 
         private static AudioClip TrimClipOnset(AudioClip src, string clipName, float maxDurSec, float onsetFrac, float targetPeak)
@@ -542,7 +555,13 @@ namespace AllOfTheLights
             else
                 Play3D(_elevatorDoorsClip, pos, 0.7f, 1f, 20f);
         }
-        public static void PlayDoorSeep(Vector3 pos) => Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);
+        public static void PlayDoorSeep(Vector3 pos)
+        {
+            if (_customDoorSeepClip != null)
+                Play3D(_customDoorSeepClip, pos, 0.56f, Random.Range(0.92f, 1.08f), 18f);
+            else
+                Play3D(_doorSeepClip, pos, 0.45f, Random.Range(0.92f, 1.08f), 18f);
+        }
         public static void PlayElevatorButtonClick(Vector3 pos, bool heavy = false)
         {
             if (_customElevButtonClickClip != null)
@@ -865,7 +884,38 @@ namespace AllOfTheLights
         public static void PlayBoltUnlock(Vector3 pos, float volume = 0.75f)
         {
             EnsureInit();
-            Play3D(_watcherBoltUnlockClip, pos, volume, 1.0f, 14f);
+            var clip = _customBoltUnlockClip != null ? _customBoltUnlockClip : _watcherBoltUnlockClip;
+            Play3D(clip, pos, volume, Random.Range(0.96f, 1.03f), 16f);
+        }
+
+        private static AudioClip _switchPullDragClip;
+
+        /// <summary>
+        /// Act 3 Floor 12 & 13 PulledLightSwitch: gritty plaster/metal scrape as an unseen force yanks the switch along the wall.
+        /// </summary>
+        public static void PlaySwitchPullDrag(Vector3 pos, float volume = 0.62f)
+        {
+            EnsureInit();
+            if (_customSwitchPullDragClip != null)
+            {
+                Play3D(_customSwitchPullDragClip, pos, Mathf.Clamp01(volume * 1.18f), Random.Range(0.93f, 1.08f), 15f);
+                return;
+            }
+            if (_switchPullDragClip == null)
+            {
+                float lp = 0f;
+                _switchPullDragClip = CreateClip("SwitchPullDrag", 0.32f, (t, u) =>
+                {
+                    float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)) * (0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * 19f * t));
+                    float n = Noise((int)(t * SampleRate) + 409);
+                    lp += (n - lp) * 0.24f;
+                    float rasp = (n - lp) * 0.55f + lp * 0.25f;
+                    float squeak = Mathf.Sin(2f * Mathf.PI * (420f + 190f * u) * t) * 0.14f;
+                    float jerk = t < 0.045f ? Mathf.Exp(-t * 65f) * Mathf.Sin(2f * Mathf.PI * 165f * t) * 0.50f : 0f;
+                    return (rasp + squeak) * env + jerk;
+                });
+            }
+            Play3D(_switchPullDragClip, pos, volume, Random.Range(0.94f, 1.08f), 14f);
         }
 
         private static AudioClip BuildElevatorSlamCrackClip()

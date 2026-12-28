@@ -42,8 +42,10 @@ namespace AllOfTheLights
         [SerializeField] private float reducedFlashFadeMultiplier = 1.45f;
         [SerializeField] private float reducedPeakExposure = 1.8f;
         [SerializeField] private float reducedPeakBloom = 3.0f;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         [SerializeField] private bool allowDebugTrigger = true;
         [SerializeField] private Key debugTriggerKey = Key.F9;
+#endif
 
         [Header("Floor Indices")]
         [SerializeField] private int act3EndFloorIndex = 14;
@@ -226,7 +228,8 @@ namespace AllOfTheLights
             if (_isPlaying)
             {
                 _elapsed += _isPaused ? 0f : Time.unscaledDeltaTime;
-                if (kb.escapeKey.wasPressedThisFrame)
+                bool padStart = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
+                if ((kb != null && kb.escapeKey.wasPressedThisFrame) || padStart)
                 {
                     TogglePause();
                 }
@@ -416,8 +419,8 @@ namespace AllOfTheLights
                 float roomMul = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 1.4f));
                 glm?.SetRoomToneVolumeMultiplier(roomMul);
                 fogSystem?.SetAudioVolumeMultiplier(roomMul);
-                if (_windSource != null) _windSource.volume = Mathf.Lerp(0f, windMaxVolume * 0.75f, u);
-                if (_outsideSource != null) _outsideSource.volume = Mathf.Lerp(0f, outsideMaxVolume * 0.65f, u);
+                if (_windSource != null) _windSource.volume = Mathf.Lerp(0f, windMaxVolume * 0.75f, u) * GameSettingsManager.AmbienceVolumeScale;
+                if (_outsideSource != null) _outsideSource.volume = Mathf.Lerp(0f, outsideMaxVolume * 0.65f, u) * GameSettingsManager.AmbienceVolumeScale;
 
                 // Subtle forward creep toward the widening floor sliver & sunlit doorway
                 float creepE = creepForwardCurve.Evaluate(Mathf.Clamp01((u - 0.14f) / 0.86f));
@@ -481,11 +484,11 @@ namespace AllOfTheLights
                 if (_lowPassFilter != null)
                     _lowPassFilter.cutoffFrequency = Mathf.Lerp(22000f, muffledCutoffHz, Mathf.Pow(u, 0.75f));
                 if (_ringSource != null)
-                    _ringSource.volume = Mathf.Lerp(0f, earRingVolume, Mathf.SmoothStep(0f, 1f, u));
+                    _ringSource.volume = Mathf.Lerp(0f, earRingVolume, Mathf.SmoothStep(0f, 1f, u)) * GameSettingsManager.SfxVolumeScale;
                 if (_windSource != null)
-                    _windSource.volume = Mathf.Lerp(windMaxVolume * 0.75f, windMaxVolume, u);
+                    _windSource.volume = Mathf.Lerp(windMaxVolume * 0.75f, windMaxVolume, u) * GameSettingsManager.AmbienceVolumeScale;
                 if (_outsideSource != null)
-                    _outsideSource.volume = Mathf.Lerp(outsideMaxVolume * 0.65f, outsideMaxVolume, u);
+                    _outsideSource.volume = Mathf.Lerp(outsideMaxVolume * 0.65f, outsideMaxVolume, u) * GameSettingsManager.AmbienceVolumeScale;
 
                 yield return null;
             }
@@ -604,11 +607,11 @@ namespace AllOfTheLights
                 if (_lowPassFilter != null)
                     _lowPassFilter.cutoffFrequency = Mathf.Lerp(muffledCutoffHz, 22000f, Mathf.Pow(recE, 1.15f));
                 if (_ringSource != null)
-                    _ringSource.volume = Mathf.Lerp(earRingVolume, 0f, Mathf.Clamp01(u / 0.72f));
+                    _ringSource.volume = Mathf.Lerp(earRingVolume, 0f, Mathf.Clamp01(u / 0.72f)) * GameSettingsManager.SfxVolumeScale;
                 if (_windSource != null)
-                    _windSource.volume = Mathf.Lerp(windMaxVolume, 0f, Mathf.SmoothStep(0f, 1f, u));
+                    _windSource.volume = Mathf.Lerp(windMaxVolume, 0f, Mathf.SmoothStep(0f, 1f, u)) * GameSettingsManager.AmbienceVolumeScale;
                 if (_outsideSource != null)
-                    _outsideSource.volume = Mathf.Lerp(outsideMaxVolume, 0f, Mathf.SmoothStep(0f, 1f, u));
+                    _outsideSource.volume = Mathf.Lerp(outsideMaxVolume, 0f, Mathf.SmoothStep(0f, 1f, u)) * GameSettingsManager.AmbienceVolumeScale;
 
                 // Slowly return hand to idle lowered-off grip as glare clears (flashlight stays OFF!)
                 float handBack = 1f - handShieldCurve.Evaluate(Mathf.Clamp01((u - 0.18f) / 0.55f));
@@ -983,7 +986,7 @@ namespace AllOfTheLights
         {
             if (_creakSource == null) return;
             _creakSource.clip = doorCreakClip != null ? doorCreakClip : _procCreakClip;
-            _creakSource.volume = 0.72f;
+            _creakSource.volume = 0.72f * GameSettingsManager.SfxVolumeScale;
             _creakSource.Play();
         }
 

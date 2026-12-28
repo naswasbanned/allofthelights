@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_21_Eng1_Act6_F3
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-21
+  displayTitle: "Act 6 \xB7 Pure White"
+  unlockAfterFloorId: act6_f3
+  playOnFloorStart: 0
+  speaker: 1
+  filterPreset: 5
+  extraStaticIntensity: 0
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "Hey! If you're hearing this, I made it! It's pure white up here\u2014clean,
+    quiet, no fog, no monsters. Everything's in its place. Maybe... maybe this side
+    really is safe."
+  fallbackDurationSeconds: 0

@@ -587,7 +587,7 @@ namespace AllOfTheLights
                     if (_swarmAudio != null)
                     {
                         float p = Mathf.Clamp01(_waveClock / Mathf.Max(1f, waveTotalDuration));
-                        _swarmAudio.volume = Mathf.Lerp(0.02f, swarmAudioMaxVolume, p * p);
+                        _swarmAudio.volume = Mathf.Lerp(0.02f, swarmAudioMaxVolume, p * p) * GameSettingsManager.AmbienceVolumeScale;
                     }
                     if (_stageTimer >= waveTotalDuration)
                     {
@@ -600,7 +600,7 @@ namespace AllOfTheLights
                 case IntroStage.HoldAllOpen:
                     _waveClock += dt;
                     if (_swarmAudio != null)
-                        _swarmAudio.volume = swarmAudioMaxVolume;
+                        _swarmAudio.volume = swarmAudioMaxVolume * GameSettingsManager.AmbienceVolumeScale;
                     if (_stageTimer >= holdAllOpenDuration)
                     {
                         // SIMULTANEOUS abrupt slam-shut (~0.1s) + TOTAL AUDIO CUT!

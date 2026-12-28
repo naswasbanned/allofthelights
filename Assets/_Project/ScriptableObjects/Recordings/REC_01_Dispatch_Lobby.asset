@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_01_Dispatch_Lobby
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-01
+  displayTitle: Lobby Check-In (TTS)
+  unlockAfterFloorId: lobby
+  playOnFloorStart: 1
+  speaker: 0
+  filterPreset: 0
+  extraStaticIntensity: 0.05
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "Night engineer, check-in confirmed. Main breaker in the lobby is
+    dead\u2014building's still lit from the outside. Head up floor by floor and kill
+    every switch manually. Simple job. Keep your radio on."
+  fallbackDurationSeconds: 0

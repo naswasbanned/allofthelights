@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_13_Guard2_F12
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-13
+  displayTitle: "Floor 12 \xB7 Guard #2 Warning"
+  unlockAfterFloorId: floor_12
+  playOnFloorStart: 0
+  speaker: 3
+  filterPreset: 3
+  extraStaticIntensity: 0.28
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "I found the first guard's tape. Listen to me\u2014ignore the eyes
+    if you have to, never take your eyes off the mannequins. I barely made it past
+    Floor 12. The switches are fighting back now."
+  fallbackDurationSeconds: 0

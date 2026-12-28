@@ -17,10 +17,34 @@ namespace AllOfTheLights
         private bool _goingUp = true;
         private float _blinkTimer;
 
+        private static Material s_fogUiMat;
+
+        private void Awake()
+        {
+            ApplyFogAwareMaterial();
+        }
+
+        private void ApplyFogAwareMaterial()
+        {
+            if (s_fogUiMat == null)
+            {
+                Shader sh = Shader.Find("AllOfTheLights/WorldSpaceUIFog");
+                if (sh != null)
+                {
+                    s_fogUiMat = new Material(sh) { name = "Runtime_WorldSpaceUIFog" };
+                }
+            }
+            if (s_fogUiMat == null) return;
+
+            if (bgPanel != null) bgPanel.material = s_fogUiMat;
+            if (labelText != null) labelText.material = s_fogUiMat;
+        }
+
         public void Configure(Text text, Image bg)
         {
             labelText = text;
             bgPanel = bg;
+            ApplyFogAwareMaterial();
             ApplyText(_currentCode, ArtPalette.LightElevatorCabin);
         }
 

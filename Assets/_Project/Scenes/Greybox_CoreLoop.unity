@@ -5508,6 +5508,7 @@ GameObject:
   - component: {fileID: 531575794}
   - component: {fileID: 531575795}
   - component: {fileID: 531575796}
+  - component: {fileID: 531575797}
   m_Layer: 0
   m_Name: CoreLoopSystems
   m_TagString: Untagged
@@ -5590,6 +5591,7 @@ MonoBehaviour:
   narrator: {fileID: 531575791}
   outdoorFog: {fileID: 531575790}
   watcherDirector: {fileID: 531575794}
+  recordingManager: {fileID: 531575797}
   footstepClips:
   - {fileID: 8300000, guid: 17086de767b4b234f933765d89af80b9, type: 3}
   - {fileID: 8300000, guid: 7ab5afd2479c9f049af3d9a315434d97, type: 3}
@@ -5634,6 +5636,9 @@ MonoBehaviour:
   panelExpandMechClip: {fileID: 8300000, guid: 0e65e698101db7248acaf574e65f7470, type: 3}
   elevAlarmClip: {fileID: 8300000, guid: 2d4b27829746e0c4093a36a61d99ac6c, type: 3}
   watcherSwarmClip: {fileID: 8300000, guid: fccf304f92d169b4e8bb8974b1b60116, type: 3}
+  doorSeepClip: {fileID: 8300000, guid: 3a0ad47f20723594b8c5e8049c883fcf, type: 3}
+  boltUnlockClip: {fileID: 8300000, guid: b7f6b74ecc625f54ab286f3782ca8d69, type: 3}
+  switchPullDragClip: {fileID: 8300000, guid: 7e7dd524cad1d8948a8647d0927e7baf, type: 3}
   showMainMenuOnStart: 1
 --- !u!114 &531575790
 MonoBehaviour:
@@ -6189,6 +6194,46 @@ MonoBehaviour:
   earRingVolume: 0.085
   windMaxVolume: 0.58
   outsideMaxVolume: 0.34
+--- !u!114 &531575797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531575786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cca5e14fb4ef9b54fa89729289f29748, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingManager
+  recordings:
+  - {fileID: 11400000, guid: 920efb68bf9848e46883056c90bc4bda, type: 2}
+  - {fileID: 11400000, guid: 02640ff3de99761408e158f175d70913, type: 2}
+  - {fileID: 11400000, guid: 016b1f6539e855f45a84b7ecc3a9265d, type: 2}
+  - {fileID: 11400000, guid: a20410378718c0f47a8630c69a28c926, type: 2}
+  - {fileID: 11400000, guid: ad6914608a14c834a9a8204a69855732, type: 2}
+  - {fileID: 11400000, guid: 43a0f3e16015dc24995dfffbc0d9e74a, type: 2}
+  - {fileID: 11400000, guid: 5fae9c73ae1fbc74e9791ce6e48cc429, type: 2}
+  - {fileID: 11400000, guid: a1750a4ca3575eb4fbe677cccaca8d65, type: 2}
+  - {fileID: 11400000, guid: 1edd922d6ce84d5418b437313f19f4cb, type: 2}
+  - {fileID: 11400000, guid: fc030b99c19ae124ab89011d24fdf747, type: 2}
+  - {fileID: 11400000, guid: d1a86d4c17611044dbb2c0c0f791d873, type: 2}
+  - {fileID: 11400000, guid: fafec5b6104d1eb4891a6e8c28303f1a, type: 2}
+  - {fileID: 11400000, guid: 85eee494b17afd94fab6a1085421829f, type: 2}
+  - {fileID: 11400000, guid: 35ba7f23eb9250e4b842e52055004fc1, type: 2}
+  - {fileID: 11400000, guid: f6f437321286ea94aa70c178ac55293e, type: 2}
+  - {fileID: 11400000, guid: 1f9f2d4fd94c27d48971494315f19d22, type: 2}
+  - {fileID: 11400000, guid: 279a57259e55bb14bbbddaed2aa4f420, type: 2}
+  - {fileID: 11400000, guid: ec2e8428520a6d04094d15ef9df15ae6, type: 2}
+  - {fileID: 11400000, guid: d1b2c166ac1fb2344a016194710acec2, type: 2}
+  - {fileID: 11400000, guid: f9b48be858396a4449d27f34defa255c, type: 2}
+  - {fileID: 11400000, guid: 58168f4ff08b30b44a6e7d4eb67f31a4, type: 2}
+  - {fileID: 11400000, guid: fa919d1ba0c8f1e4bb688a4fe51e33f6, type: 2}
+  - {fileID: 11400000, guid: 116cc36083eaa34409dd0575f41abc21, type: 2}
+  elevatorRideStartDelay: 0.65
+  floorStartDelay: 1.45
+  masterVoiceGain: 0.92
+  baseHissVolume: 0.045
 --- !u!1 &548331219
 GameObject:
   m_ObjectHideFlags: 0
@@ -16191,7 +16236,10 @@ MonoBehaviour:
   toggleClip: {fileID: 8300000, guid: aeb879bd50b09234e9aaf0ce70b63098, type: 3}
   viewmodel: {fileID: 1343762060}
   rotationSmoothSpeed: 16
-  localOffset: {x: 0.18, y: -0.14, z: 0.12}
+  localOffset: {x: 0, y: 0, z: 0}
+  closeAttenStartDist: 2.35
+  closeAttenMinDist: 0.45
+  closeAttenMinFactor: 0.16
 --- !u!4 &1564587873
 Transform:
   m_ObjectHideFlags: 0

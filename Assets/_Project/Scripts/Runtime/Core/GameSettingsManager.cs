@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -10,6 +11,16 @@ namespace AllOfTheLights
     {
         Low = 0,          // Matte finish, lightweight shadows/textures
         Recommended = 1   // Real-time enhanced PBR, reflections, SSAO
+    }
+
+    public enum ControlAction
+    {
+        Move,
+        Interact,
+        Flashlight,
+        Sprint,
+        Crouch,
+        Pause
     }
 
     /// <summary>
@@ -22,9 +33,14 @@ namespace AllOfTheLights
         public static bool IsGamePaused { get; set; }
         public static float SfxVolumeScale => Instance != null ? Instance.SfxVolume : 1f;
         public static float AmbienceVolumeScale => Instance != null ? Instance.AmbienceVolume : 1f;
+        public static bool CrouchToggleEnabled => Instance != null && Instance.CrouchToggle;
+        public static bool SprintToggleEnabled => Instance != null && Instance.SprintToggle;
+        public static bool IsUsingGamepad { get; private set; }
 
         public static event Action<GraphicsQualityTier> OnGraphicsTierChanged;
         public static event Action OnSettingsApplied;
+        public static event Action OnBindingsChanged;
+        public static event Action<bool> OnInputDeviceChanged;
 
         // Keys
         private const string K_Quality     = "AOTL_Gfx_Quality";
@@ -34,14 +50,27 @@ namespace AllOfTheLights
         private const string K_VSync       = "AOTL_Gfx_VSync";
         private const string K_FpsLimit    = "AOTL_Gfx_FpsLimit";
         private const string K_Brightness  = "AOTL_Gfx_Brightness";
+        private const string K_GraphicsApi = "AOTL_Gfx_Api";
         private const string K_MasterVol   = "AOTL_Aud_Master";
         private const string K_SfxVol      = "AOTL_Aud_Sfx";
         private const string K_AmbVol      = "AOTL_Aud_Ambience";
         private const string K_Sens        = "AOTL_Ctl_Sensitivity";
         private const string K_InvertY     = "AOTL_Ctl_InvertY";
+        private const string K_CrouchTgl   = "AOTL_Ctl_CrouchToggle";
+        private const string K_SprintTgl   = "AOTL_Ctl_SprintToggle";
+        private const string K_BindInteract   = "AOTL_Bind_Interact";
+        private const string K_BindFlashlight = "AOTL_Bind_Flashlight";
+        private const string K_BindSprint     = "AOTL_Bind_Sprint";
+        private const string K_BindCrouch     = "AOTL_Bind_Crouch";
         private const string K_ReduceFlash = "AOTL_Acc_ReduceFlash";
         private const string K_Fov         = "AOTL_Acc_Fov";
         private const string K_HeadBob     = "AOTL_Acc_HeadBob";
+
+        private const string DefaultBindInteract   = "<Keyboard>/e";
+        private const string DefaultBindFlashlight = "<Keyboard>/f";
+        private const string DefaultBindSprint     = "<Keyboard>/leftShift";
+        private const string DefaultBindCrouch     = "<Keyboard>/leftCtrl";
+        private const string RelaunchGuardArg      = "-aotl-api-relaunch";
 
         public static readonly int[] FpsOptions = { 30, 60, 120, 144, -1 };
 
@@ -50,8 +79,18 @@ namespace AllOfTheLights
         public int DisplayModeIndex { get; private set; } = 0; // 0=Borderless, 1=Fullscreen, 2=Windowed
         public int ResolutionIndex { get; private set; } = 0;
         public bool VSyncEnabled { get; private set; } = true;
-        public int FpsLimitIndex { get; private set; } = 1; // 60 FPS default (index 1)
+        public int FpsLimitIndex { get; private set; } = 4; // Unlimited default (index 4)
         public float Brightness { get; private set; } = 0f; // -0.5 .. +0.5 EV
+        public int GraphicsApiIndex { get; private set; } = 0; // 0 = DirectX 11 (Default), 1 = DirectX 12
+
+        public bool IsGraphicsApiRestartPending
+        {
+            get
+            {
+                int activeIdx = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D12 ? 1 : 0;
+                return GraphicsApiIndex != activeIdx;
+            }
+        }
 
         public float MasterVolume { get; private set; } = 1f;
         public float SfxVolume { get; private set; } = 1f;
@@ -59,6 +98,13 @@ namespace AllOfTheLights
 
         public float MouseSensitivity { get; private set; } = 1f;
         public bool InvertYAxis { get; private set; } = false;
+        public bool CrouchToggle { get; private set; } = false;
+        public bool SprintToggle { get; private set; } = false;
+
+        public string InteractBindingPath { get; private set; } = DefaultBindInteract;
+        public string FlashlightBindingPath { get; private set; } = DefaultBindFlashlight;
+        public string SprintBindingPath { get; private set; } = DefaultBindSprint;
+        public string CrouchBindingPath { get; private set; } = DefaultBindCrouch;
 
         public bool ReduceFlash { get; private set; } = false;
         public float FieldOfView { get; private set; } = 62f;
@@ -95,7 +141,95 @@ namespace AllOfTheLights
             BuildResolutionList();
             SetupBrightnessVolume();
             LoadFromPrefs();
+            if (EnsurePreferredGraphicsApiOnBoot())
+                return;
             ApplyAll(applyDisplay: false);
+        }
+
+        private void Update()
+        {
+            PollActiveInputDevice();
+        }
+
+        private static void PollActiveInputDevice()
+        {
+            bool switchToPad = false;
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                if (pad.leftStick.ReadValue().sqrMagnitude > 0.08f ||
+                    pad.rightStick.ReadValue().sqrMagnitude > 0.08f ||
+                    pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame ||
+                    pad.buttonWest.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame ||
+                    pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame ||
+                    pad.leftTrigger.ReadValue() > 0.35f || pad.rightTrigger.ReadValue() > 0.35f ||
+                    pad.startButton.wasPressedThisFrame || pad.dpad.ReadValue().sqrMagnitude > 0.1f)
+                {
+                    switchToPad = true;
+                }
+            }
+
+            bool switchToKb = false;
+            var kb = Keyboard.current;
+            if (kb != null && kb.anyKey.wasPressedThisFrame)
+                switchToKb = true;
+            var mouse = Mouse.current;
+            if (!switchToKb && mouse != null)
+            {
+                if (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame ||
+                    mouse.delta.ReadValue().sqrMagnitude > 9f)
+                {
+                    switchToKb = true;
+                }
+            }
+
+            if (switchToPad && !IsUsingGamepad)
+            {
+                IsUsingGamepad = true;
+                OnInputDeviceChanged?.Invoke(true);
+            }
+            else if (switchToKb && IsUsingGamepad)
+            {
+                IsUsingGamepad = false;
+                OnInputDeviceChanged?.Invoke(false);
+            }
+        }
+
+        private bool EnsurePreferredGraphicsApiOnBoot()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            int activeIdx = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D12 ? 1 : 0;
+            if (GraphicsApiIndex == activeIdx) return false;
+
+            bool hasForceFlag = false;
+            bool hasGuard = false;
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 1; i < args.Length; i++)
+            {
+                string a = args[i] ?? string.Empty;
+                if (a.Equals("-force-d3d11", StringComparison.OrdinalIgnoreCase) ||
+                    a.Equals("-force-d3d12", StringComparison.OrdinalIgnoreCase))
+                    hasForceFlag = true;
+                else if (a.Equals(RelaunchGuardArg, StringComparison.OrdinalIgnoreCase))
+                    hasGuard = true;
+            }
+
+            // If we already relaunched once and Unity still fell back (e.g., GPU lacks D3D12), sync cleanly without looping.
+            if (hasGuard || hasForceFlag)
+            {
+                if (hasGuard)
+                {
+                    Debug.LogWarning($"[GameSettings] Preferred Graphics API ({GetGraphicsApiLabel(GraphicsApiIndex)}) was unavailable; staying on {GetGraphicsApiLabel(activeIdx)}.");
+                    GraphicsApiIndex = activeIdx;
+                    SaveToPrefs();
+                }
+                return false;
+            }
+
+            if (RelaunchWithApi(GraphicsApiIndex))
+                return true;
+#endif
+            return false;
         }
 
         private void BuildResolutionList()
@@ -137,6 +271,8 @@ namespace AllOfTheLights
             VSyncEnabled     = PlayerPrefs.GetInt(K_VSync, 1) != 0;
             FpsLimitIndex    = Mathf.Clamp(PlayerPrefs.GetInt(K_FpsLimit, 4), 0, FpsOptions.Length - 1);
             Brightness       = Mathf.Clamp(PlayerPrefs.GetFloat(K_Brightness, 0f), -0.5f, 0.5f);
+            int defaultApi   = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D12 ? 1 : 0;
+            GraphicsApiIndex = Mathf.Clamp(PlayerPrefs.GetInt(K_GraphicsApi, defaultApi), 0, 1);
 
             MasterVolume     = Mathf.Clamp01(PlayerPrefs.GetFloat(K_MasterVol, 1f));
             SfxVolume        = Mathf.Clamp01(PlayerPrefs.GetFloat(K_SfxVol, 1f));
@@ -144,6 +280,13 @@ namespace AllOfTheLights
 
             MouseSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(K_Sens, 1f), 0.4f, 2.0f);
             InvertYAxis      = PlayerPrefs.GetInt(K_InvertY, 0) != 0;
+            CrouchToggle     = PlayerPrefs.GetInt(K_CrouchTgl, 0) != 0;
+            SprintToggle     = PlayerPrefs.GetInt(K_SprintTgl, 0) != 0;
+
+            InteractBindingPath   = SanitizeBindingPath(PlayerPrefs.GetString(K_BindInteract, DefaultBindInteract), DefaultBindInteract);
+            FlashlightBindingPath = SanitizeBindingPath(PlayerPrefs.GetString(K_BindFlashlight, DefaultBindFlashlight), DefaultBindFlashlight);
+            SprintBindingPath     = SanitizeBindingPath(PlayerPrefs.GetString(K_BindSprint, DefaultBindSprint), DefaultBindSprint);
+            CrouchBindingPath     = SanitizeBindingPath(PlayerPrefs.GetString(K_BindCrouch, DefaultBindCrouch), DefaultBindCrouch);
 
             ReduceFlash      = PlayerPrefs.GetInt(K_ReduceFlash, 0) != 0;
             FieldOfView      = Mathf.Clamp(PlayerPrefs.GetFloat(K_Fov, 62f), 55f, 80f);
@@ -174,6 +317,7 @@ namespace AllOfTheLights
             PlayerPrefs.SetInt(K_VSync, VSyncEnabled ? 1 : 0);
             PlayerPrefs.SetInt(K_FpsLimit, FpsLimitIndex);
             PlayerPrefs.SetFloat(K_Brightness, Brightness);
+            PlayerPrefs.SetInt(K_GraphicsApi, GraphicsApiIndex);
 
             PlayerPrefs.SetFloat(K_MasterVol, MasterVolume);
             PlayerPrefs.SetFloat(K_SfxVol, SfxVolume);
@@ -181,6 +325,12 @@ namespace AllOfTheLights
 
             PlayerPrefs.SetFloat(K_Sens, MouseSensitivity);
             PlayerPrefs.SetInt(K_InvertY, InvertYAxis ? 1 : 0);
+            PlayerPrefs.SetInt(K_CrouchTgl, CrouchToggle ? 1 : 0);
+            PlayerPrefs.SetInt(K_SprintTgl, SprintToggle ? 1 : 0);
+            PlayerPrefs.SetString(K_BindInteract, InteractBindingPath);
+            PlayerPrefs.SetString(K_BindFlashlight, FlashlightBindingPath);
+            PlayerPrefs.SetString(K_BindSprint, SprintBindingPath);
+            PlayerPrefs.SetString(K_BindCrouch, CrouchBindingPath);
 
             PlayerPrefs.SetInt(K_ReduceFlash, ReduceFlash ? 1 : 0);
             PlayerPrefs.SetFloat(K_Fov, FieldOfView);
@@ -196,6 +346,7 @@ namespace AllOfTheLights
             VSyncEnabled     = true;
             FpsLimitIndex    = 4; // Unlimited
             Brightness       = 0f;
+            GraphicsApiIndex = 0; // DirectX 11 (Recommended)
 
             MasterVolume     = 1f;
             SfxVolume        = 1f;
@@ -203,6 +354,12 @@ namespace AllOfTheLights
 
             MouseSensitivity = 1f;
             InvertYAxis      = false;
+            CrouchToggle     = false;
+            SprintToggle     = false;
+            InteractBindingPath   = DefaultBindInteract;
+            FlashlightBindingPath = DefaultBindFlashlight;
+            SprintBindingPath     = DefaultBindSprint;
+            CrouchBindingPath     = DefaultBindCrouch;
 
             ReduceFlash      = false;
             FieldOfView      = 62f;
@@ -210,6 +367,7 @@ namespace AllOfTheLights
 
             ApplyAll(applyDisplay: false);
             SaveToPrefs();
+            OnBindingsChanged?.Invoke();
         }
 
         // --- Setters ---
@@ -264,6 +422,55 @@ namespace AllOfTheLights
             OnSettingsApplied?.Invoke();
         }
 
+        public void SetGraphicsApi(int apiIndex)
+        {
+            GraphicsApiIndex = Mathf.Clamp(apiIndex, 0, 1);
+            SaveToPrefs();
+            OnSettingsApplied?.Invoke();
+        }
+
+        public void RestartWithPreferredGraphicsApi()
+        {
+            GameLoopManager.Instance?.SaveCheckpointForCurrentFloor();
+            SaveToPrefs();
+
+            string apiFlag = GraphicsApiIndex == 1 ? "-force-d3d12" : "-force-d3d11";
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            RelaunchWithApi(GraphicsApiIndex);
+#else
+            Debug.Log($"[GameSettings] Preferred Graphics API saved ({GetGraphicsApiLabel(GraphicsApiIndex)}, flag={apiFlag}). Auto-restart applies in standalone Windows builds.");
+#endif
+        }
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        private static bool RelaunchWithApi(int apiIndex)
+        {
+            string apiFlag = apiIndex == 1 ? "-force-d3d12" : "-force-d3d11";
+            try
+            {
+                string exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+                if (!string.IsNullOrEmpty(exePath) && System.IO.File.Exists(exePath))
+                {
+                    var psi = new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = exePath,
+                        Arguments = $"{apiFlag} {RelaunchGuardArg}",
+                        WorkingDirectory = System.IO.Path.GetDirectoryName(exePath) ?? string.Empty,
+                        UseShellExecute = true
+                    };
+                    System.Diagnostics.Process.Start(psi);
+                    Application.Quit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[GameSettings] Failed to relaunch with {apiFlag}: {ex.Message}");
+            }
+            return false;
+        }
+#endif
+
         public void SetMasterVolume(float v)
         {
             MasterVolume = Mathf.Clamp01(v);
@@ -301,6 +508,147 @@ namespace AllOfTheLights
             PlayerController.InvertYAxis = InvertYAxis;
             SaveToPrefs();
             OnSettingsApplied?.Invoke();
+        }
+
+        public void SetCrouchToggle(bool toggle)
+        {
+            CrouchToggle = toggle;
+            SaveToPrefs();
+            OnSettingsApplied?.Invoke();
+        }
+
+        public void SetSprintToggle(bool toggle)
+        {
+            SprintToggle = toggle;
+            SaveToPrefs();
+            OnSettingsApplied?.Invoke();
+        }
+
+        public string GetBindingPath(ControlAction action) => action switch
+        {
+            ControlAction.Interact   => InteractBindingPath,
+            ControlAction.Flashlight => FlashlightBindingPath,
+            ControlAction.Sprint     => SprintBindingPath,
+            ControlAction.Crouch     => CrouchBindingPath,
+            _                        => string.Empty
+        };
+
+        public static bool IsKeyAllowedForRebind(Key key)
+        {
+            if (key == Key.None || key == Key.Escape || key == Key.PrintScreen || key == Key.Pause ||
+                key == Key.LeftMeta || key == Key.RightMeta || key == Key.ContextMenu ||
+                key == Key.CapsLock || key == Key.NumLock || key == Key.ScrollLock)
+                return false;
+            if (key >= Key.F1 && key <= Key.F12)
+                return false;
+            // Reserve WASD for movement so the player cannot accidentally lock movement keys
+            if (key == Key.W || key == Key.A || key == Key.S || key == Key.D)
+                return false;
+            return true;
+        }
+
+        public bool TrySetBindingKey(ControlAction action, Key key)
+        {
+            if (!IsKeyAllowedForRebind(key)) return false;
+            var kb = Keyboard.current;
+            if (kb == null) return false;
+            var ctrl = kb[key];
+            if (ctrl == null || string.IsNullOrEmpty(ctrl.name)) return false;
+
+            string newPath = "<Keyboard>/" + ctrl.name;
+            string oldPath = GetBindingPath(action);
+            if (string.Equals(newPath, oldPath, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // Swap cleanly if another rebindable action already owns this key
+            if (action != ControlAction.Interact && string.Equals(InteractBindingPath, newPath, StringComparison.OrdinalIgnoreCase))
+                InteractBindingPath = oldPath;
+            else if (action != ControlAction.Flashlight && string.Equals(FlashlightBindingPath, newPath, StringComparison.OrdinalIgnoreCase))
+                FlashlightBindingPath = oldPath;
+            else if (action != ControlAction.Sprint && string.Equals(SprintBindingPath, newPath, StringComparison.OrdinalIgnoreCase))
+                SprintBindingPath = oldPath;
+            else if (action != ControlAction.Crouch && string.Equals(CrouchBindingPath, newPath, StringComparison.OrdinalIgnoreCase))
+                CrouchBindingPath = oldPath;
+
+            switch (action)
+            {
+                case ControlAction.Interact:   InteractBindingPath = newPath; break;
+                case ControlAction.Flashlight: FlashlightBindingPath = newPath; break;
+                case ControlAction.Sprint:     SprintBindingPath = newPath; break;
+                case ControlAction.Crouch:     CrouchBindingPath = newPath; break;
+                default: return false;
+            }
+
+            SaveToPrefs();
+            OnBindingsChanged?.Invoke();
+            OnSettingsApplied?.Invoke();
+            return true;
+        }
+
+        private static string SanitizeBindingPath(string raw, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(raw) || !raw.StartsWith("<Keyboard>/", StringComparison.Ordinal))
+                return fallback;
+            return raw;
+        }
+
+        public static string FormatKeyLabelFromPath(string bindingPath)
+        {
+            if (string.IsNullOrEmpty(bindingPath)) return "?";
+            const string prefix = "<Keyboard>/";
+            string k = bindingPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                ? bindingPath.Substring(prefix.Length)
+                : bindingPath;
+            string low = k.ToLowerInvariant();
+            return low switch
+            {
+                "leftshift"  => "Shift",
+                "rightshift" => "R-Shift",
+                "leftctrl"   => "Ctrl",
+                "rightctrl"  => "R-Ctrl",
+                "leftalt"    => "Alt",
+                "rightalt"   => "R-Alt",
+                "space"      => "Space",
+                "tab"        => "Tab",
+                "enter"      => "Enter",
+                "backspace"  => "Bksp",
+                "uparrow"    => "Up",
+                "downarrow"  => "Down",
+                "leftarrow"  => "Left",
+                "rightarrow" => "Right",
+                _ when low.StartsWith("digit") && low.Length == 6 => low.Substring(5),
+                _ when low.StartsWith("numpad") => "Num" + k.Substring(6),
+                _ => k.Length == 1 ? k.ToUpperInvariant() : char.ToUpperInvariant(k[0]) + k.Substring(1)
+            };
+        }
+
+        public static string GetActionPromptLabel(ControlAction action)
+        {
+            if (IsUsingGamepad)
+            {
+                return action switch
+                {
+                    ControlAction.Move       => "LS",
+                    ControlAction.Interact   => "A",
+                    ControlAction.Flashlight => "RB",
+                    ControlAction.Sprint     => "LT",
+                    ControlAction.Crouch     => "B",
+                    ControlAction.Pause      => "Menu",
+                    _                        => "A"
+                };
+            }
+
+            var gm = Instance;
+            return action switch
+            {
+                ControlAction.Move       => "WASD",
+                ControlAction.Pause      => "Esc",
+                ControlAction.Interact   => FormatKeyLabelFromPath(gm != null ? gm.InteractBindingPath : DefaultBindInteract),
+                ControlAction.Flashlight => FormatKeyLabelFromPath(gm != null ? gm.FlashlightBindingPath : DefaultBindFlashlight),
+                ControlAction.Sprint     => FormatKeyLabelFromPath(gm != null ? gm.SprintBindingPath : DefaultBindSprint),
+                ControlAction.Crouch     => FormatKeyLabelFromPath(gm != null ? gm.CrouchBindingPath : DefaultBindCrouch),
+                _                        => "E"
+            };
         }
 
         public void SetReduceFlash(bool reduce)
@@ -499,6 +847,8 @@ namespace AllOfTheLights
             int v = FpsOptions[Mathf.Clamp(idx, 0, FpsOptions.Length - 1)];
             return v < 0 ? "Unlimited" : $"{v} FPS";
         }
+
+        public static string GetGraphicsApiLabel(int idx) => idx == 1 ? "DirectX 12" : "DirectX 11";
 
         public static string GetTierDescription(GraphicsQualityTier tier) => tier switch
         {

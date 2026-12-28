@@ -294,11 +294,10 @@ namespace AllOfTheLights
             LeftArm(swing);
             RightArm();
 
-            Beam(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 45f, player.CurrentPitch)), dt);
-
-            // ---- what is drawn
-            // The beam starts inside the chest when pointed at the feet: do not let the body block it.
-            if (shadow != null) shadow.enabled = !(flashlight != null && flashlight.IsOn && player.CurrentPitch > 32f);
+            // Flashlight optics (eye-center origin, Layer 2 PlayerBody exclusion, and close-range auto-attenuation)
+            // are now owned exclusively by FlashlightController so looking down never skews the beam up-left!
+            // Keep body shadow enabled cleanly (PlayerBody_Shadow is already excluded from the player's own flashlight cullingMask).
+            if (shadow != null) shadow.enabled = true;
         }
 
         private float FeetTwist()

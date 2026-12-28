@@ -59,7 +59,7 @@ namespace AllOfTheLights
             if (clip != null)
             {
                 _audio.pitch = 0.72f;
-                _audio.volume = 0.55f;
+                _audio.volume = 0.55f * GameSettingsManager.SfxVolumeScale;
                 _audio.PlayOneShot(clip);
             }
 

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_04_Dispatch_F03
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-04
+  displayTitle: "Floor 3 \xB7 Coolant Notice (TTS)"
+  unlockAfterFloorId: floor_3
+  playOnFloorStart: 0
+  speaker: 0
+  filterPreset: 0
+  extraStaticIntensity: 0.08
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "Floor 3 confirmed dark. Ignore the ventilation haze\u2014old coolant
+    line leak, harmless if you don't linger. Continue upward."
+  fallbackDurationSeconds: 0

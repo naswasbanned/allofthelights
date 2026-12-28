@@ -42,7 +42,7 @@ namespace AllOfTheLights
             if (dist <= triggerDistance)
             {
                 _relocated = true;
-                ProceduralAudioBank.PlaySwitchOff(transform.position);
+                ProceduralAudioBank.PlaySwitchOff(transform.position, _sw.SwitchToggleClip);
                 transform.localPosition = relocatedLocalPosition;
                 transform.localRotation = Quaternion.Euler(relocatedLocalEuler);
                 glm.Narrator?.Trigger(NarratorTrigger.SwitchMoved);

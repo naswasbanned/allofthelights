@@ -40,6 +40,7 @@ namespace AllOfTheLights
         [SerializeField] private NarratorController narrator;
         [SerializeField] private OutdoorDistanceFogController outdoorFog;
         [SerializeField] private WatcherDirector watcherDirector;
+        [SerializeField] private BackupRecordingManager recordingManager;
 
         [Header("Custom Recorded SFX Clips")]
         [SerializeField] private AudioClip[] footstepClips;
@@ -88,6 +89,9 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip panelExpandMechClip;
         [SerializeField] private AudioClip elevAlarmClip;
         [SerializeField] private AudioClip watcherSwarmClip;
+        [SerializeField] private AudioClip doorSeepClip;
+        [SerializeField] private AudioClip boltUnlockClip;
+        [SerializeField] private AudioClip switchPullDragClip;
 
         [Header("Flow")]
         [SerializeField] private bool showMainMenuOnStart = true;
@@ -100,6 +104,11 @@ namespace AllOfTheLights
         private AudioSource _floorAmbienceSource;
         private float _floorAmbienceBaseVolume;
         private float _roomToneVolumeMultiplier = 1f;
+        private float _silenceEscalationMultiplier = 1f;
+        private float _targetSilenceMultiplier = 1f;
+        private readonly HashSet<int> _firedReigniteThresholds = new HashSet<int>();
+        private Coroutine _reigniteRoutine;
+        private bool _armedLastPulledSwitch;
         private int _knocksPlayedOnFloor;
         private Coroutine _distantKnockRoutine;
         private bool _isInMainMenu;
@@ -152,13 +161,45 @@ namespace AllOfTheLights
         public FlashlightController Flashlight => flashlight;
         public PlayerInteractor Interactor => interactor;
         public NarratorController Narrator => narrator;
+        public BackupRecordingManager Recordings => recordingManager;
         public FloorInstanceRoot ActiveFloorRoot => _activeFloorRoot;
 
         public void SetRoomToneVolumeMultiplier(float multiplier)
         {
             _roomToneVolumeMultiplier = Mathf.Clamp01(multiplier);
+            ApplySilenceScaledAmbienceVolumes();
+        }
+
+        private void ApplySilenceScaledAmbienceVolumes()
+        {
+            float ambSetting = GameSettingsManager.AmbienceVolumeScale;
             if (_roomToneSource != null)
-                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier * GameSettingsManager.AmbienceVolumeScale;
+                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier * _silenceEscalationMultiplier * ambSetting;
+            if (_floorAmbienceSource != null && _floorAmbienceSource.isPlaying)
+                _floorAmbienceSource.volume = _floorAmbienceBaseVolume * _silenceEscalationMultiplier * ambSetting;
+            AmbientHumSource.SetGlobalDarknessVolumeScale(_silenceEscalationMultiplier);
+        }
+
+        private void UpdateTargetSilenceEscalation()
+        {
+            if (_isInMainMenu || _currentFloorDef == null || _currentFloorDef.isSafeLobby || TotalSwitches <= 0)
+            {
+                _targetSilenceMultiplier = 1f;
+                return;
+            }
+
+            float ratio = Mathf.Clamp01((float)_switchedOffCount / TotalSwitches);
+            if (ratio < 0.50f)
+            {
+                // Subtle gradual hush before halfway (1.0 -> 0.85)
+                _targetSilenceMultiplier = Mathf.Lerp(1.0f, 0.85f, ratio / 0.50f);
+            }
+            else
+            {
+                // Noticeably deeper silence starting at >= 50% switches OFF (0.42 at 50% -> 0.14 near 100%)
+                float u = Mathf.InverseLerp(0.50f, 1.0f, ratio);
+                _targetSilenceMultiplier = Mathf.Lerp(0.42f, 0.14f, u);
+            }
         }
 
         public bool IsInMainMenu => _isInMainMenu;
@@ -190,6 +231,7 @@ namespace AllOfTheLights
             PlayerPrefs.DeleteKey(SaveKeyRunTime);
             PlayerPrefs.Save();
             WatcherIntroRoom.ResetIntroSaveFlag();
+            recordingManager?.ClearUnlockedRecordings();
         }
 
         public event Action<FloorDefinitionSO> OnFloorArrived;
@@ -264,6 +306,8 @@ namespace AllOfTheLights
             ProceduralAudioBank.RegisterMoreSfx(
                 jumpscareStingClip, lockedDoorRattleClip, elevButtonClickClip,
                 elevLockedBuzzClip, panelExpandMechClip, elevAlarmClip, watcherSwarmClip);
+            ProceduralAudioBank.RegisterMicroSfx(
+                doorSeepClip, boltUnlockClip, switchPullDragClip);
 
             _floorAmbienceSource = gameObject.AddComponent<AudioSource>();
             _floorAmbienceSource.loop = true;
@@ -315,6 +359,8 @@ namespace AllOfTheLights
                 gameObject.AddComponent<Act4to5TransitionCutscene>();
             if (watcherDirector == null)
                 watcherDirector = GetComponent<WatcherDirector>();
+            if (recordingManager == null)
+                recordingManager = GetComponent<BackupRecordingManager>();
 
             GameSettingsManager.EnsureInstance();
             GameSettingsManager.OnGraphicsTierChanged -= HandleGraphicsTierChanged;
@@ -325,10 +371,7 @@ namespace AllOfTheLights
 
         private void HandleSettingsApplied()
         {
-            if (_roomToneSource != null)
-                _roomToneSource.volume = BaseRoomToneVolume * _roomToneVolumeMultiplier * GameSettingsManager.AmbienceVolumeScale;
-            if (_floorAmbienceSource != null && _floorAmbienceSource.isPlaying)
-                _floorAmbienceSource.volume = _floorAmbienceBaseVolume * GameSettingsManager.AmbienceVolumeScale;
+            ApplySilenceScaledAmbienceVolumes();
         }
 
         private void UpdateFloorMicroAmbience()
@@ -434,6 +477,7 @@ namespace AllOfTheLights
             _isInMainMenu = true;
             _menuCamTime = 0f;
             watcherDirector?.ClearAndStop();
+            recordingManager?.StopRecording();
             LoadFloor(0, spawnInsideElevator: false);
             elevator?.SetDoorsOpenInstant();
             flashlight?.SetState(false, silent: true);
@@ -615,6 +659,12 @@ namespace AllOfTheLights
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, _targetSkyAmbient, t);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, _targetEquatorAmbient, t);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, _targetGroundAmbient, t);
+
+                if (Mathf.Abs(_silenceEscalationMultiplier - _targetSilenceMultiplier) > 0.002f)
+                {
+                    _silenceEscalationMultiplier = Mathf.Lerp(_silenceEscalationMultiplier, _targetSilenceMultiplier, Time.deltaTime * 2.2f);
+                    ApplySilenceScaledAmbienceVolumes();
+                }
             }
 
             HandleRestartInput();
@@ -622,11 +672,11 @@ namespace AllOfTheLights
 
         private void HandleRestartInput()
         {
+            if (_isInMainMenu || _isMenuTransitioning || _isRetryingFloor) return;
             var kb = Keyboard.current;
-            if (kb == null || _isInMainMenu || _isMenuTransitioning || _isRetryingFloor) return;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (kb.rKey.wasPressedThisFrame && kb.leftShiftKey.isPressed)
+            if (kb != null && kb.rKey.wasPressedThisFrame && kb.leftShiftKey.isPressed)
             {
                 // Dev shortcut: Shift+R reloads full prototype from Hotel Lobby
                 RestartFullRun();
@@ -634,7 +684,9 @@ namespace AllOfTheLights
             }
 #endif
 
-            if (!kb.rKey.wasPressedThisFrame) return;
+            bool retryPressed = (kb != null && kb.rKey.wasPressedThisFrame)
+                || (Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame);
+            if (!retryPressed) return;
 
             if (_phase == FloorPhase.Dead)
             {
@@ -668,7 +720,12 @@ namespace AllOfTheLights
             _floorElapsedTime = 0f;
             _escapeStartTime = 0f;
             _knocksPlayedOnFloor = 0;
+            _firedReigniteThresholds.Clear();
+            _armedLastPulledSwitch = false;
+            _silenceEscalationMultiplier = 1f;
+            _targetSilenceMultiplier = 1f;
             if (_distantKnockRoutine != null) { StopCoroutine(_distantKnockRoutine); _distantKnockRoutine = null; }
+            if (_reigniteRoutine != null) { StopCoroutine(_reigniteRoutine); _reigniteRoutine = null; }
 
             var curTier = GameSettingsManager.EnsureInstance().QualityTier;
             if (_currentFloorDef.layoutPrefab != null)
@@ -687,6 +744,9 @@ namespace AllOfTheLights
 
             ApplyFloorConfig();
             UpdateFloorMicroAmbience();
+            UpdateTargetSilenceEscalation();
+            ApplySilenceScaledAmbienceVolumes();
+            SetupAct3PulledSwitchesForFloor();
 
             // Apply FloorGraphicsTierProfile AFTER ApplyFloorConfig so tier ambient & PBR overrides take precedence!
             if (_activeFloorRoot != null)
@@ -826,6 +886,8 @@ namespace AllOfTheLights
             // Pause simulation/drain so player doesn't lose health in the closing doorway.
             fogSystem?.SetCutscenePaused(true);
             narrator?.Trigger(NarratorTrigger.ElevatorRideStart);
+            if (_currentFloorDef != null)
+                recordingManager?.NotifyFloorCompletedInElevator(_currentFloorDef.floorId);
             OnPhaseChanged?.Invoke(_phase);
         }
 
@@ -868,6 +930,8 @@ namespace AllOfTheLights
             OnFloorArrived?.Invoke(_currentFloorDef);
             OnPhaseChanged?.Invoke(_phase);
             narrator?.NotifyFloorEntered(_currentFloorDef.floorId);
+            if (!_isInMainMenu)
+                recordingManager?.NotifyFloorEntered(_currentFloorDef.floorId);
         }
 
         private void ApplyFloorConfig()
@@ -900,6 +964,13 @@ namespace AllOfTheLights
                 RenderSettings.fogMode = FogMode.ExponentialSquared;
                 RenderSettings.fogColor = _currentFloorDef.indoorFogColor;
                 RenderSettings.fogDensity = _currentFloorDef.indoorFogDensity;
+                if (_activeFloorRoot != null && _currentFloorDef.indoorFogDensity >= 0.03f)
+                {
+                    var culler = _activeFloorRoot.GetComponent<FogDistanceLightCuller>();
+                    if (culler == null) culler = _activeFloorRoot.gameObject.AddComponent<FogDistanceLightCuller>();
+                    Transform viewerTr = player != null && player.PlayerCamera != null ? player.PlayerCamera.transform : (player != null ? player.transform : null);
+                    culler.Initialize(viewerTr, _currentFloorDef.indoorFogDensity);
+                }
                 var cam = player != null ? player.PlayerCamera : null;
                 if (cam != null)
                 {
@@ -936,6 +1007,7 @@ namespace AllOfTheLights
 
             _switchedOffCount++;
             UpdateTargetAmbient();
+            UpdateTargetSilenceEscalation();
             OnSwitchFlipped?.Invoke(_switchedOffCount, TotalSwitches);
             narrator?.NotifySwitchProgress(_switchedOffCount, TotalSwitches);
 
@@ -945,7 +1017,105 @@ namespace AllOfTheLights
             }
             else
             {
+                TryTriggerAct2ReigniteTwist(lightSwitch);
+                TryArmAct3LastPulledSwitch();
                 TryScheduleAct23DistantKnock();
+            }
+        }
+
+        private bool IsAct3PulledFloor()
+        {
+            return _currentFloorDef != null &&
+                   (_currentFloorDef.floorId == "floor_12" || _currentFloorDef.floorId == "floor_13");
+        }
+
+        private void SetupAct3PulledSwitchesForFloor()
+        {
+            if (!IsAct3PulledFloor() || _switches == null || _switches.Count < 2) return;
+            // Pick 1 random switch on Floor 12 / 13 to physically pull away 2-3x when player tries to flip it!
+            // The 2nd pulled switch is guaranteed to arm on the very last remaining switch via TryArmAct3LastPulledSwitch().
+            int idx = UnityEngine.Random.Range(0, _switches.Count);
+            var sw = _switches[idx];
+            if (sw != null && sw.GetComponent<PulledLightSwitch>() == null)
+            {
+                var pulled = sw.gameObject.AddComponent<PulledLightSwitch>();
+                pulled.Configure(UnityEngine.Random.Range(2, 4)); // 2 or 3 pulls
+            }
+        }
+
+        private void TryArmAct3LastPulledSwitch()
+        {
+            if (_armedLastPulledSwitch || !IsAct3PulledFloor() || RemainingSwitches != 1) return;
+            for (int i = 0; i < _switches.Count; i++)
+            {
+                var sw = _switches[i];
+                if (sw == null || sw.IsSwitchedOff) continue;
+                _armedLastPulledSwitch = true;
+                var existing = sw.GetComponent<PulledLightSwitch>();
+                if (existing == null)
+                {
+                    existing = sw.gameObject.AddComponent<PulledLightSwitch>();
+                    existing.Configure(UnityEngine.Random.Range(2, 4)); // 2 or 3 pulls
+                }
+                else if (!existing.HasPullsRemaining)
+                {
+                    existing.Configure(UnityEngine.Random.Range(2, 4));
+                }
+                break;
+            }
+        }
+
+        private void TryTriggerAct2ReigniteTwist(LightSwitch justTurnedOff)
+        {
+            if (_currentFloorDef == null || _reigniteRoutine != null) return;
+            string fid = _currentFloorDef.floorId;
+            bool shouldFire = false;
+            if (fid == "floor_6" && (_switchedOffCount == 3 || _switchedOffCount == 6))
+                shouldFire = true;
+            else if (fid == "floor_7" && (_switchedOffCount == 5 || _switchedOffCount == 7))
+                shouldFire = true;
+
+            if (!shouldFire || _firedReigniteThresholds.Contains(_switchedOffCount)) return;
+            _firedReigniteThresholds.Add(_switchedOffCount);
+            _reigniteRoutine = StartCoroutine(ReigniteAlreadyOffSwitchRoutine(justTurnedOff));
+        }
+
+        private IEnumerator ReigniteAlreadyOffSwitchRoutine(LightSwitch justTurnedOff)
+        {
+            // Short tense pause right as the player turns away from the switch they just flipped
+            yield return new WaitForSeconds(UnityEngine.Random.Range(0.75f, 1.30f));
+            _reigniteRoutine = null;
+            if (_isInMainMenu || _phase != FloorPhase.Patrol || _switches == null) yield break;
+
+            // Prefer an already-OFF switch that is distant and behind the player's gaze
+            LightSwitch best = null;
+            float bestScore = float.NegativeInfinity;
+            Vector3 pPos = player != null ? player.transform.position : Vector3.zero;
+            Vector3 pFwd = player != null ? player.transform.forward : Vector3.forward;
+
+            for (int i = 0; i < _switches.Count; i++)
+            {
+                var sw = _switches[i];
+                if (sw == null || sw == justTurnedOff || !sw.IsSwitchedOff) continue;
+                Vector3 toSw = sw.transform.position - pPos;
+                float dist = toSw.magnitude;
+                float dot = dist > 0.01f ? Vector3.Dot(pFwd.normalized, toSw / dist) : 1f;
+                // Reward distance and being behind player (dot < 0)
+                float score = dist * 0.5f - dot * 6.0f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = sw;
+                }
+            }
+
+            if (best != null)
+            {
+                best.ReigniteFromDarkness();
+                _switchedOffCount = Mathf.Max(0, _switchedOffCount - 1);
+                UpdateTargetAmbient();
+                UpdateTargetSilenceEscalation();
+                OnSwitchFlipped?.Invoke(_switchedOffCount, TotalSwitches);
             }
         }
 
@@ -1118,6 +1288,8 @@ namespace AllOfTheLights
         public void ProceedToNextFloorOnFoot()
         {
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
+            if (_currentFloorDef != null)
+                recordingManager?.NotifyFloorCompletedInElevator(_currentFloorDef.floorId);
             if (!HasNextFloor)
             {
                 TriggerAct3Complete();

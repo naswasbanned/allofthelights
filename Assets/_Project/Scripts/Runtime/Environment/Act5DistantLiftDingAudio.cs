@@ -55,7 +55,7 @@ namespace AllOfTheLights
 
             transform.localPosition = bayLocalPositions[idx];
             _source.pitch = Random.Range(0.94f, 1.05f);
-            _source.PlayOneShot(dingClip, volume);
+            _source.PlayOneShot(dingClip, volume * GameSettingsManager.AmbienceVolumeScale);
             _timer = Random.Range(minInterval, maxInterval);
         }
     }

@@ -46,7 +46,19 @@ namespace AllOfTheLights
         {
             if (!IsLit) return;
             IsLit = false;
+            StopAllCoroutines();
             StartCoroutine(FlickerOffRoutine());
+        }
+
+        /// <summary>
+        /// Act 2 Floor 6 & 7 Re-Ignite Twist: switches an already-dark room back ON with an eerie fluorescent strike!
+        /// </summary>
+        public void TurnOnWithFlicker()
+        {
+            if (IsLit) return;
+            IsLit = true;
+            StopAllCoroutines();
+            StartCoroutine(FlickerOnRoutine());
         }
 
         private IEnumerator FlickerOffRoutine()
@@ -57,6 +69,15 @@ namespace AllOfTheLights
             ApplyVisualState(true, 0.28f);
             yield return new WaitForSeconds(0.022f);
             ApplyVisualState(false, 0f);
+        }
+
+        private IEnumerator FlickerOnRoutine()
+        {
+            ApplyVisualState(true, 0.35f);
+            yield return new WaitForSeconds(0.055f);
+            ApplyVisualState(false, 0f);
+            yield return new WaitForSeconds(0.045f);
+            ApplyVisualState(true, 1.0f);
         }
 
         private void ApplyVisualState(bool lit, float intensityScale)

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_16_Guard2_F17
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-16
+  displayTitle: "Act 4 \xB7 Bridge Fall"
+  unlockAfterFloorId: floor_17
+  playOnFloorStart: 0
+  speaker: 3
+  filterPreset: 3
+  extraStaticIntensity: 0.6
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "Oh god\u2014I see it\u2014it's not a structure, it just turned straight
+    toward the bridge! Back up, back up\u2014no, the railing\u2014[violent wind rush,
+    abrupt static]."
+  fallbackDurationSeconds: 0

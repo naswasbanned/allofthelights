@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_12_Guard1_F11
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-12
+  displayTitle: "Log 27 \xB7 Eyes & Mannequin"
+  unlockAfterFloorId: floor_11
+  playOnFloorStart: 0
+  speaker: 2
+  filterPreset: 2
+  extraStaticIntensity: 0.35
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "Log 27. Eyes in the dark corners\u2014they close when you stare,
+    they just watch. Wait\u2014something moved behind me when I looked at the eyes\u2014the
+    mannequin\u2014don't blink, keep looking at it\u2014the eyes are opening again\u2014[static
+    cut]."
+  fallbackDurationSeconds: 0

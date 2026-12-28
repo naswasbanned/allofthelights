@@ -40,6 +40,7 @@ namespace AllOfTheLights
         private Camera _playerCam;
         private InputAction _moveAction;
         private InputAction _lookAction;
+        private InputAction _gamepadLookAction;
         private InputAction _sprintAction;
         private InputAction _crouchAction;
 
@@ -157,6 +158,8 @@ namespace AllOfTheLights
             {
                 IsSprinting = false;
                 IsMoving = false;
+                _sprintToggled = false;
+                _crouchToggled = false;
             }
         }
 
@@ -172,6 +175,8 @@ namespace AllOfTheLights
                 _inputEnabled = false;
                 IsSprinting = false;
                 IsMoving = false;
+                _sprintToggled = false;
+                _crouchToggled = false;
             }
         }
 
@@ -468,17 +473,25 @@ namespace AllOfTheLights
             SetupInputActions();
         }
 
+        private bool _crouchToggled;
+        private bool _sprintToggled;
+
         private void Start()
         {
             var gm = GameSettingsManager.EnsureInstance();
             if (gm != null)
+            {
                 SetBaseFov(gm.FieldOfView);
+                RebuildActionBindings();
+            }
+            GameSettingsManager.OnBindingsChanged += RebuildActionBindings;
         }
 
         private void OnEnable()
         {
             _moveAction?.Enable();
             _lookAction?.Enable();
+            _gamepadLookAction?.Enable();
             _sprintAction?.Enable();
             _crouchAction?.Enable();
             LockCursor(true);
@@ -488,14 +501,17 @@ namespace AllOfTheLights
         {
             _moveAction?.Disable();
             _lookAction?.Disable();
+            _gamepadLookAction?.Disable();
             _sprintAction?.Disable();
             _crouchAction?.Disable();
         }
 
         private void OnDestroy()
         {
+            GameSettingsManager.OnBindingsChanged -= RebuildActionBindings;
             _moveAction?.Dispose();
             _lookAction?.Dispose();
+            _gamepadLookAction?.Dispose();
             _sprintAction?.Dispose();
             _crouchAction?.Dispose();
         }
@@ -508,13 +524,49 @@ namespace AllOfTheLights
                 .With("Down", "<Keyboard>/s")
                 .With("Left", "<Keyboard>/a")
                 .With("Right", "<Keyboard>/d");
+            _moveAction.AddBinding("<Gamepad>/leftStick");
 
             _lookAction = new InputAction("Look", InputActionType.Value, "<Mouse>/delta");
-            _sprintAction = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
+            _gamepadLookAction = new InputAction("GamepadLook", InputActionType.Value, "<Gamepad>/rightStick");
+
+            RebuildActionBindings();
+        }
+
+        private void RebuildActionBindings()
+        {
+            bool sprintWasOn = _sprintAction != null && _sprintAction.enabled;
+            bool crouchWasOn = _crouchAction != null && _crouchAction.enabled;
+            _sprintAction?.Disable();
+            _sprintAction?.Dispose();
+            _crouchAction?.Disable();
+            _crouchAction?.Dispose();
+
+            var gm = GameSettingsManager.Instance;
+            string sprintKb = gm != null ? gm.GetBindingPath(ControlAction.Sprint) : "<Keyboard>/leftShift";
+            string crouchKb = gm != null ? gm.GetBindingPath(ControlAction.Crouch) : "<Keyboard>/leftCtrl";
+            if (string.IsNullOrEmpty(sprintKb)) sprintKb = "<Keyboard>/leftShift";
+            if (string.IsNullOrEmpty(crouchKb)) crouchKb = "<Keyboard>/leftCtrl";
+
+            _sprintAction = new InputAction("Sprint", InputActionType.Button);
+            _sprintAction.AddBinding(sprintKb);
+            _sprintAction.AddBinding("<Gamepad>/leftStickPress");
+            _sprintAction.AddBinding("<Gamepad>/leftTrigger");
 
             _crouchAction = new InputAction("Crouch", InputActionType.Button);
-            _crouchAction.AddBinding("<Keyboard>/leftCtrl");
-            _crouchAction.AddBinding("<Keyboard>/c");
+            _crouchAction.AddBinding(crouchKb);
+            // Keep secondary C crouch only when no other action has been rebound to C
+            bool cInUse = gm != null && (
+                string.Equals(gm.InteractBindingPath, "<Keyboard>/c", System.StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(gm.FlashlightBindingPath, "<Keyboard>/c", System.StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(gm.SprintBindingPath, "<Keyboard>/c", System.StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(gm.CrouchBindingPath, "<Keyboard>/c", System.StringComparison.OrdinalIgnoreCase));
+            if (!cInUse)
+                _crouchAction.AddBinding("<Keyboard>/c");
+            _crouchAction.AddBinding("<Gamepad>/buttonEast");
+            _crouchAction.AddBinding("<Gamepad>/rightStickPress");
+
+            if (sprintWasOn || isActiveAndEnabled) _sprintAction.Enable();
+            if (crouchWasOn || isActiveAndEnabled) _crouchAction.Enable();
         }
 
         public static void LockCursor(bool locked)
@@ -620,21 +672,62 @@ namespace AllOfTheLights
 
         private void HandleLook()
         {
-            if (GameSettingsManager.IsGamePaused || Cursor.lockState != CursorLockMode.Locked || cameraPivot == null)
+            if (GameSettingsManager.IsGamePaused || cameraPivot == null)
                 return;
 
-            Vector2 delta = _lookAction.ReadValue<Vector2>();
-            float sens = (config != null ? config.mouseSensitivity : mouseSensitivity) * Mathf.Clamp(MouseSensitivityScale, 0.25f, 3.0f);
+            float sensScale = Mathf.Clamp(MouseSensitivityScale, 0.25f, 3.0f);
             float ySign = InvertYAxis ? 1f : -1f;
+            float yawDelta = 0f;
+            float pitchDelta = 0f;
 
-            transform.Rotate(Vector3.up, delta.x * sens);
-            _pitch = Mathf.Clamp(_pitch + delta.y * sens * ySign, -82f, 82f);
-            cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            if (Cursor.lockState == CursorLockMode.Locked)
+            {
+                Vector2 mouseDelta = _lookAction.ReadValue<Vector2>();
+                float sens = (config != null ? config.mouseSensitivity : mouseSensitivity) * sensScale;
+                yawDelta += mouseDelta.x * sens;
+                pitchDelta += mouseDelta.y * sens * ySign;
+            }
+
+            if (_gamepadLookAction != null)
+            {
+                Vector2 stick = _gamepadLookAction.ReadValue<Vector2>();
+                float mag = stick.magnitude;
+                if (mag > 0.14f)
+                {
+                    float norm = Mathf.InverseLerp(0.14f, 1.0f, mag);
+                    Vector2 curved = (stick / mag) * (norm * norm);
+                    float padSpeed = 140f * sensScale * Time.unscaledDeltaTime;
+                    yawDelta += curved.x * padSpeed;
+                    pitchDelta += curved.y * padSpeed * ySign;
+                }
+            }
+
+            if (Mathf.Abs(yawDelta) > 1e-5f || Mathf.Abs(pitchDelta) > 1e-5f)
+            {
+                transform.Rotate(Vector3.up, yawDelta);
+                _pitch = Mathf.Clamp(_pitch + pitchDelta, -82f, 82f);
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
         }
 
         private void HandleCrouch()
         {
-            bool wantsCrouch = _crouchAction.IsPressed();
+            bool wantsCrouch;
+            if (GameSettingsManager.CrouchToggleEnabled)
+            {
+                if (_crouchAction != null && _crouchAction.WasPressedThisFrame())
+                    _crouchToggled = !_crouchToggled;
+                // Pressing sprint while crouched naturally cancels toggle crouch when headroom allows
+                if (_crouchToggled && _sprintAction != null && _sprintAction.WasPressedThisFrame() && CanStandUp())
+                    _crouchToggled = false;
+                wantsCrouch = _crouchToggled;
+            }
+            else
+            {
+                _crouchToggled = false;
+                wantsCrouch = _crouchAction != null && _crouchAction.IsPressed();
+            }
+
             if (!wantsCrouch && _isCrouching)
             {
                 if (!CanStandUp())
@@ -674,7 +767,19 @@ namespace AllOfTheLights
             if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
 
             IsMoving = moveDir.sqrMagnitude > 0.01f;
-            IsSprinting = IsMoving && !_isCrouching && _sprintAction.IsPressed() && moveInput.y > -0.1f;
+            if (GameSettingsManager.SprintToggleEnabled)
+            {
+                if (_sprintAction != null && _sprintAction.WasPressedThisFrame() && !_isCrouching)
+                    _sprintToggled = !_sprintToggled;
+                if (!IsMoving || _isCrouching || moveInput.y <= -0.1f)
+                    _sprintToggled = false;
+                IsSprinting = IsMoving && !_isCrouching && _sprintToggled && moveInput.y > -0.1f;
+            }
+            else
+            {
+                _sprintToggled = false;
+                IsSprinting = IsMoving && !_isCrouching && _sprintAction != null && _sprintAction.IsPressed() && moveInput.y > -0.1f;
+            }
 
             float speed = (_isCrouching
                 ? (config != null ? config.crouchSpeed : crouchSpeed)

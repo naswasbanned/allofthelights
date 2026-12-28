@@ -29,10 +29,10 @@ namespace AllOfTheLights.Editor
             if (File.Exists($"{OutDir}/PC_Renderer_Best.asset")) AssetDatabase.DeleteAsset($"{OutDir}/PC_Renderer_Best.asset");
 
             BuildTier("Low",         null, addLights: 4, shadowAtlas: 2048, mainShadow: 2048, shadowDist: 65f,  cascades: 2, softQ: 1, ssaoActive: false, ssaoInt: 0.0f,  ssaoRad: 0.25f, ssaoDir: 0.0f, ssaoSamp: 0, ssaoBlur: 0);
-            BuildTier("Recommended", null, addLights: 8, shadowAtlas: 4096, mainShadow: 4096, shadowDist: 135f, cascades: 4, softQ: 2, ssaoActive: true,  ssaoInt: 0.42f, ssaoRad: 0.30f, ssaoDir: 0.0f, ssaoSamp: 2, ssaoBlur: 2);
+            BuildTier("Recommended", null, addLights: 8, shadowAtlas: 4096, mainShadow: 4096, shadowDist: 135f, cascades: 4, softQ: 3, ssaoActive: true,  ssaoInt: 0.42f, ssaoRad: 0.30f, ssaoDir: 0.0f, ssaoSamp: 2, ssaoBlur: 2);
 
-            // Keep base PC_RPAsset synced to Recommended (8 lights/obj, 4096 atlas)
-            ConfigureRp(BaseRpPath, null, null, 8, 4096, 4096, 135f, 4, 2);
+            // Keep base PC_RPAsset synced to Recommended (8 lights/obj, 4096 atlas, SoftShadowQuality High)
+            ConfigureRp(BaseRpPath, null, null, 8, 4096, 4096, 135f, 4, 3);
 
             // Safety guard: ensure active QualitySettings & GraphicsSettings NEVER point to a deleted/null pipeline!
             var baseRp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(BaseRpPath);

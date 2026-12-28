@@ -34,6 +34,22 @@ GraphicsSettings:
   - {fileID: 10753, guid: 0000000000000000f000000000000000, type: 0}
   - {fileID: 10770, guid: 0000000000000000f000000000000000, type: 0}
   - {fileID: 10783, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 4800000, guid: 1b861fb743bc2554485b1b235974e148, type: 3}
+  - {fileID: 4800000, guid: b02dc05334eca054a9cfda3807139148, type: 3}
+  - {fileID: 4800000, guid: 66012f266a96c4549ac0c78aff0d8c00, type: 3}
+  - {fileID: 4800000, guid: 6fa284a45e0793e4599a2062281b420f, type: 3}
+  - {fileID: 4800000, guid: 01d0cec225c14e44fa98007291de2cf8, type: 3}
+  - {fileID: 4800000, guid: c50867dfd60233e4b9646681bcc97941, type: 3}
+  - {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  - {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+  - {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+  - {fileID: 4800000, guid: eadbf765449e8434eb16ef3aa5b72a9d, type: 3}
+  - {fileID: 4800000, guid: e466b366ff19e974eaf7e3b971643e90, type: 3}
+  - {fileID: 4800000, guid: 692fe381bf9e6774888c0b139e267ee3, type: 3}
+  - {fileID: 4800000, guid: 982113bdd006e4249a85139aae10c8f3, type: 3}
+  - {fileID: 4800000, guid: ddcd2f13a9193d042aebcee1cd3c46d1, type: 3}
+  - {fileID: 4800000, guid: c70e30e904062d549a158f8bdc1198bb, type: 3}
+  - {fileID: 4800000, guid: e8909ed20553559449d9d5eedf3a971f, type: 3}
   m_PreloadedShaders: []
   m_PreloadShadersBatchTimeLimit: -1
   m_SpritesDefaultMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
@@ -44,7 +60,7 @@ GraphicsSettings:
   m_DefaultMobileRenderingPath: 1
   m_TierSettings: []
   m_LightmapStripping: 0
-  m_FogStripping: 0
+  m_FogStripping: 1
   m_InstancingStripping: 0
   m_BrgStripping: 0
   m_LightmapKeepPlain: 1

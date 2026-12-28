@@ -302,7 +302,7 @@ namespace AllOfTheLights
             {
                 _signKilled = true;
                 if (hotelSignObject != null) hotelSignObject.SetActive(false);
-                ProceduralAudioBank.PlayFlashlightClick(new Vector3(-7.2f, 2.35f, 0.8f), false);
+                ProceduralAudioBank.PlayFlashlightClick(new Vector3(-7.2f, 2.35f, 0.8f), false, glm.Flashlight != null ? glm.Flashlight.ToggleClip : null);
             }
 
             // FINAL JUMPSCARE mannequin right as the player gets close to the brick-morphing East exit!

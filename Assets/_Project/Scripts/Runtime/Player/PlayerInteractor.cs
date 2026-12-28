@@ -46,8 +46,27 @@ namespace AllOfTheLights
             if (viewmodel == null)
                 viewmodel = transform.root.GetComponentInChildren<PlayerViewmodelController>(true);
 
-            _interactAction = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            RebuildInteractBindings();
+            GameSettingsManager.OnBindingsChanged += RebuildInteractBindings;
             _clickAction = new InputAction("InteractClick", InputActionType.Button, "<Mouse>/leftButton");
+        }
+
+        private void RebuildInteractBindings()
+        {
+            bool wasEnabled = _interactAction != null && _interactAction.enabled;
+            _interactAction?.Disable();
+            _interactAction?.Dispose();
+
+            string kbPath = GameSettingsManager.Instance != null
+                ? GameSettingsManager.Instance.GetBindingPath(ControlAction.Interact)
+                : "<Keyboard>/e";
+            if (string.IsNullOrEmpty(kbPath)) kbPath = "<Keyboard>/e";
+
+            _interactAction = new InputAction("Interact", InputActionType.Button);
+            _interactAction.AddBinding(kbPath);
+            _interactAction.AddBinding("<Gamepad>/buttonSouth");
+            _interactAction.AddBinding("<Gamepad>/buttonWest");
+            if (wasEnabled || isActiveAndEnabled) _interactAction.Enable();
         }
 
         private void OnEnable()
@@ -64,6 +83,7 @@ namespace AllOfTheLights
 
         private void OnDestroy()
         {
+            GameSettingsManager.OnBindingsChanged -= RebuildInteractBindings;
             _interactAction?.Dispose();
             _clickAction?.Dispose();
         }

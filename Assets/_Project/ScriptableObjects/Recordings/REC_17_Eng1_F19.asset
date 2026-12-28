@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990642d1877793242b2e2c4112e14e7c, type: 3}
+  m_Name: REC_17_Eng1_F19
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.BackupRecordingSO
+  recordingId: REC-17
+  displayTitle: "Act 4 \xB7 Tired of the Dark"
+  unlockAfterFloorId: floor_19
+  playOnFloorStart: 0
+  speaker: 1
+  filterPreset: 1
+  extraStaticIntensity: 0.22
+  audioClip: {fileID: 0}
+  volumeScale: 1
+  subtitleText: "I've been killing lights for hours... maybe days. I'm so tired of
+    the dark, man. If there's anywhere clean left in this place\u2014anywhere bright\u2014I
+    think I'm going to take my chances there."
+  fallbackDurationSeconds: 0
