@@ -94,6 +94,7 @@ namespace AllOfTheLights
         private static AudioClip _customSwitchPullDragClip;
         private static AudioClip _customWeepingStepClip;
         private static AudioClip _customDoorCrashClip;
+        private static AudioClip _customWeepingNeckSnapClip;
         private static AudioClip _doorOpenSlice;
         private static AudioClip _doorCloseSlice;
 
@@ -195,13 +196,15 @@ namespace AllOfTheLights
             AudioClip boltUnlock,
             AudioClip switchPullDrag,
             AudioClip weepingStep = null,
-            AudioClip doorCrash = null)
+            AudioClip doorCrash = null,
+            AudioClip weepingNeckSnap = null)
         {
-            _customDoorSeepClip       = TrimClipOnset(doorSeep,       "DoorSeepTrim",       maxDurSec: 1.40f, onsetFrac: 0.12f, targetPeak: 0.72f);
-            _customBoltUnlockClip     = TrimClipOnset(boltUnlock,     "BoltUnlockTrim",     maxDurSec: 1.10f, onsetFrac: 0.14f, targetPeak: 0.86f);
-            _customSwitchPullDragClip = TrimClipOnset(switchPullDrag, "SwitchPullDragTrim", maxDurSec: 0.65f, onsetFrac: 0.14f, targetPeak: 0.84f);
-            _customWeepingStepClip    = TrimClipOnset(weepingStep,    "WeepingStepTrim",    maxDurSec: 6.00f, onsetFrac: 0.08f, targetPeak: 0.90f);
-            _customDoorCrashClip      = TrimClipOnset(doorCrash,      "DoorCrashTrim",      maxDurSec: 3.50f, onsetFrac: 0.10f, targetPeak: 0.95f);
+            _customDoorSeepClip        = TrimClipOnset(doorSeep,        "DoorSeepTrim",        maxDurSec: 1.40f, onsetFrac: 0.12f, targetPeak: 0.72f);
+            _customBoltUnlockClip      = TrimClipOnset(boltUnlock,      "BoltUnlockTrim",      maxDurSec: 1.10f, onsetFrac: 0.14f, targetPeak: 0.86f);
+            _customSwitchPullDragClip  = TrimClipOnset(switchPullDrag,  "SwitchPullDragTrim",  maxDurSec: 0.65f, onsetFrac: 0.14f, targetPeak: 0.84f);
+            _customWeepingStepClip     = TrimClipOnset(weepingStep,     "WeepingStepTrim",     maxDurSec: 6.00f, onsetFrac: 0.08f, targetPeak: 0.90f);
+            _customDoorCrashClip       = TrimClipOnset(doorCrash,       "DoorCrashTrim",       maxDurSec: 3.50f, onsetFrac: 0.10f, targetPeak: 0.95f);
+            _customWeepingNeckSnapClip = TrimClipOnset(weepingNeckSnap, "WeepingNeckSnapTrim", maxDurSec: 2.50f, onsetFrac: 0.10f, targetPeak: 0.96f);
         }
 
         private static AudioClip TrimClipOnset(AudioClip src, string clipName, float maxDurSec, float onsetFrac, float targetPeak)
@@ -408,6 +411,11 @@ namespace AllOfTheLights
 
         public static void PlayNeckSnapCrack(Vector3 pos, float volume = 1.0f)
         {
+            if (_customWeepingNeckSnapClip != null)
+            {
+                Play3D(_customWeepingNeckSnapClip, pos, Mathf.Clamp01(volume), Random.Range(0.96f, 1.04f), 22f);
+                return;
+            }
             if (_neckSnapCrackClip == null)
                 _neckSnapCrackClip = GenerateNeckSnapCrackClip();
             Play3D(_neckSnapCrackClip, pos, Mathf.Clamp01(volume), Random.Range(0.96f, 1.04f), 20f);

@@ -94,6 +94,7 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip switchPullDragClip;
         [SerializeField] private AudioClip weepingStepClip;
         [SerializeField] private AudioClip doorCrashClip;
+        [SerializeField] private AudioClip weepingNeckSnapClip;
 
         [Header("Flow")]
         [SerializeField] private bool showMainMenuOnStart = true;
@@ -311,7 +312,7 @@ namespace AllOfTheLights
                 jumpscareStingClip, lockedDoorRattleClip, elevButtonClickClip,
                 elevLockedBuzzClip, panelExpandMechClip, elevAlarmClip, watcherSwarmClip);
             ProceduralAudioBank.RegisterMicroSfx(
-                doorSeepClip, boltUnlockClip, switchPullDragClip, weepingStepClip, doorCrashClip);
+                doorSeepClip, boltUnlockClip, switchPullDragClip, weepingStepClip, doorCrashClip, weepingNeckSnapClip);
 
             _floorAmbienceSource = gameObject.AddComponent<AudioSource>();
             _floorAmbienceSource.loop = true;

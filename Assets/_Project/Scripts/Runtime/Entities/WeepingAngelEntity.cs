@@ -307,7 +307,7 @@ namespace AllOfTheLights
             if (!_wasMoving)
             {
                 _wasMoving = true;
-                ProceduralAudioBank.PlayWeepingGlideScrape(transform.position, 0.30f);
+                // C0: Pure #383458 steps only (no separate start-scrape layer)
                 EmitFootDust(4);
             }
 
@@ -318,8 +318,10 @@ namespace AllOfTheLights
                     _moveAudioSource.clip = desiredClip;
                 float sfxScale = GameSettingsManager.SfxVolumeScale;
                 float proxBoost = distToPlayer < 4.5f ? 1.18f : 1.0f;
-                _moveAudioSource.volume = Mathf.Clamp01(0.68f * proxBoost * sfxScale);
-                _moveAudioSource.pitch = (isEscape ? 1.12f : 1.0f) * (distToPlayer < 4.5f ? 1.06f : 1.0f);
+                _moveAudioSource.volume = Mathf.Clamp01(0.72f * proxBoost * sfxScale);
+                // Subtle organic pitch drift so short step loop feels alive instead of robotic
+                float organicDrift = 1f + Mathf.Sin(Time.time * 4.7f) * 0.045f;
+                _moveAudioSource.pitch = (isEscape ? 1.12f : 1.0f) * (distToPlayer < 4.5f ? 1.06f : 1.0f) * organicDrift;
                 if (!_moveAudioSource.isPlaying && _moveAudioSource.clip != null)
                 {
                     _moveAudioSource.time = Random.Range(0f, Mathf.Max(0.05f, _moveAudioSource.clip.length - 0.1f));
@@ -336,15 +338,12 @@ namespace AllOfTheLights
         }
 
         /// <summary>
-        /// Cue #2 + #3E: Instant 0ms hard-cut of movement audio + crisp porcelain/brass lock click + settling foot dust!
+        /// Cue A0 + #3E: Pure instant 0ms hard-cut silence on movement audio (zero lock click) + settling foot dust!
         /// </summary>
         private void StopMovementAudioHardCut(bool playLockClick, bool emitStopDust)
         {
             if (_moveAudioSource != null && _moveAudioSource.isPlaying)
                 _moveAudioSource.Stop();
-
-            if (playLockClick)
-                ProceduralAudioBank.PlayWeepingFreezeLock(transform.position + Vector3.up * 1.1f, 0.66f);
 
             if (emitStopDust)
                 EmitFootDust(7);

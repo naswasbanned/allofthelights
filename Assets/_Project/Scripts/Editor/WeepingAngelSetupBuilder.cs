@@ -83,6 +83,7 @@ namespace AllOfTheLights.Editor
         {
             const string stepPath = "Assets/_Project/Audio/SFX/SFX_WeepingStep_383458.mp3";
             const string crashPath = "Assets/_Project/Audio/SFX/SFX_DoorCrash_244421.mp3";
+            const string snapPath = "Assets/_Project/Audio/SFX/SFX_WeepingNeckSnap_144159.mp3";
             const string scenePath = "Assets/_Project/Scenes/Greybox_CoreLoop.unity";
 
             AudioClip ImportDecompressed(string p)
@@ -101,6 +102,7 @@ namespace AllOfTheLights.Editor
 
             var stepClip = ImportDecompressed(stepPath);
             var crashClip = ImportDecompressed(crashPath);
+            var snapClip = ImportDecompressed(snapPath);
 
             // Also patch Floor_13.prefab Abyss parapet Z-fighting cleanly!
             PatchFloor13ParapetZFighting();
@@ -112,10 +114,11 @@ namespace AllOfTheLights.Editor
                 var so = new SerializedObject(glm);
                 if (stepClip != null) { var p = so.FindProperty("weepingStepClip"); if (p != null) p.objectReferenceValue = stepClip; }
                 if (crashClip != null) { var p = so.FindProperty("doorCrashClip"); if (p != null) p.objectReferenceValue = crashClip; }
+                if (snapClip != null) { var p = so.FindProperty("weepingNeckSnapClip"); if (p != null) p.objectReferenceValue = snapClip; }
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(glm);
                 UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
-                Debug.Log($"[WeepingAngelSetupBuilder] Wired step={(stepClip != null ? stepClip.name : "null")} & crash={(crashClip != null ? crashClip.name : "null")} on {scenePath} + fixed Floor_13 parapet Z-fighting!");
+                Debug.Log($"[WeepingAngelSetupBuilder] Wired step={(stepClip != null ? stepClip.name : "null")}, crash={(crashClip != null ? crashClip.name : "null")}, snap={(snapClip != null ? snapClip.name : "null")} on {scenePath}!");
             }
         }
 
