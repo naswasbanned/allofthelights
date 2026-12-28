@@ -1157,7 +1157,7 @@ namespace AllOfTheLights
                 _endOrbImage.sprite = AeroUiSprites.OrbRust;
                 _endOrbGlyph.sprite = AeroUiSprites.ExclamGlyph;
                 _endTitleText.text = "Signal Lost";
-                _endSubtitleText.text = "The fog reached you first.";
+                _endSubtitleText.text = glm != null ? glm.LastDeathReason : "The fog reached you first.";
                 _endStatsText.text = $"{glm?.SwitchedOffCount ?? 0} / {glm?.TotalSwitches ?? 0} Switches   ·   {mins:00}:{secs:00}";
                 _endPrimaryBtnLabel.text = "Retry";
             }

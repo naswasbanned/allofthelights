@@ -288,6 +288,10 @@ namespace AllOfTheLights.Editor
             SpawnMannequin("F11_Mannequin_2", propsRoot, new Vector3(9.2f, 0f, 4.2f), -90f, 0);
             SpawnWorkstation("F11_Desk_EastN", propsRoot, new Vector3(11.8f, 0f, 9.2f), -90f, withChair: true, includeTower: false);
 
+            var f11Entities = new GameObject("Entities").transform; f11Entities.SetParent(root.transform, false);
+            var f11Wa = WeepingAngelSetupBuilder.SpawnWeepingAngel(f11Entities, "F11_WeepingAngel_Intro", new Vector3(-9.8f, 0f, -7.4f), 0f);
+            if (f11Wa != null) f11Wa.ConfigureIntroGlide(new Vector3(-9.8f, 0f, -7.4f), new Vector3(-9.8f, 0f, -4.0f), 0.92f);
+
             // 10 unobstructed switches mounted on solid concrete walls & pier!
             allSwitches.Add(BuildZoneAndSwitch("West Entry", zonesRoot, switchesRoot, new[] { new Vector3(-11.5f, 3.08f, -6.0f), new Vector3(-11.5f, 3.08f, 4.0f) }, new Vector3(-13.82f, 1.45f, 8.2f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14f));
             allSwitches.Add(BuildZoneAndSwitch("Cage SW", zonesRoot, switchesRoot, new[] { new Vector3(-5.8f, 3.08f, -6.0f), new Vector3(-5.8f, 3.08f, -0.5f) }, new Vector3(-6.0f, 1.45f, -9.82f), Quaternion.identity, ArtPalette.LightUncannyDim, 14f));
@@ -367,6 +371,10 @@ namespace AllOfTheLights.Editor
             // Eerie minimal cell props inside Core Vault
             BuildOfficeChair("F12_CoreChair", propsRoot, new Vector3(0.5f, 0f, 1.0f), Quaternion.Euler(0f, -90f, 0f), _matDarkMetalAct2);
             BuildBloodDecal("F12_CoreStain", propsRoot, new Vector3(0.5f, 0.008f, 1.0f), Quaternion.Euler(90f, 0f, 0f), new Vector3(1.4f, 1.4f, 1f));
+
+            var f12Entities = new GameObject("Entities").transform; f12Entities.SetParent(root.transform, false);
+            WeepingAngelSetupBuilder.SpawnWeepingAngel(f12Entities, "F12_WeepingAngel_OuterEast", new Vector3(12.5f, 0f, -2.0f), 0f);
+            WeepingAngelSetupBuilder.SpawnWeepingAngel(f12Entities, "F12_WeepingAngel_MidNorth", new Vector3(2.0f, 0f, 7.0f), -90f);
 
             // 9 unobstructed switches winding progressively deeper into the spiral
             allSwitches.Add(BuildZoneAndSwitch("Outer West", zonesRoot, switchesRoot, new[] { new Vector3(-12.5f, 3.08f, 2.5f), new Vector3(-12.5f, 3.08f, 8.5f) }, new Vector3(-11.18f, 1.45f, 3.0f), Quaternion.Euler(0f, -90f, 0f), ArtPalette.LightUncannyDim, 13.5f));
@@ -455,6 +463,9 @@ namespace AllOfTheLights.Editor
             SpawnMannequin("F13_Mannequin_Watch2", propsRoot, new Vector3(-9.5f, 0f, 4.5f), -110f, 1);
             BuildOfficeChair("F13_Chair_S", propsRoot, new Vector3(1.0f, 0f, -7.8f), Quaternion.identity, _matDarkMetalAct2);
             BuildOfficeChair("F13_Chair_N", propsRoot, new Vector3(1.0f, 0f, 9.2f), Quaternion.Euler(0f, 180f, 0f), _matDarkMetalAct2);
+
+            var f13Entities = new GameObject("Entities").transform; f13Entities.SetParent(root.transform, false);
+            WeepingAngelSetupBuilder.SpawnWeepingAngel(f13Entities, "F13_WeepingAngel_SouthHall", new Vector3(7.5f, 0f, -2.5f), -90f);
 
             // 8 unobstructed switches
             allSwitches.Add(BuildZoneAndSwitch("West Foyer", zonesRoot, switchesRoot, new[] { new Vector3(-11.2f, 3.08f, -5.5f), new Vector3(-11.2f, 3.08f, 3.5f) }, new Vector3(-13.82f, 1.45f, 7.5f), Quaternion.Euler(0f, 90f, 0f), ArtPalette.LightUncannyDim, 14f));
@@ -553,13 +564,13 @@ namespace AllOfTheLights.Editor
             // Entry landing right inside the kicked-open door
             CreateBox("FloorSlab_Landing", chamber, new Vector3(-1.13f, -0.10f, 0.35f), new Vector3(2.04f, 0.20f, 2.64f), _matFloorAct2);
 
-            // 1) THICK CREAM CONCRETE PARAPET LEDGE (lower-left foreground frame matching user reference photo!)
-            // Solid South cheek seals X=-2.26, Z=-0.95..+0.35 so the outer South face of the atrium shaft is never exposed!
-            CreateBox("Abyss_SouthCheek", chamber, new Vector3(-2.26f, 2.50f, -0.35f), new Vector3(0.28f, 5.20f, 1.38f), _matBrutalistWall);
-            CreateBox("Abyss_ParapetBody", chamber, new Vector3(-2.26f, 0.48f, 1.00f), new Vector3(0.28f, 0.98f, 1.38f), matParapetCream);
-            CreateBox("Abyss_ParapetCap", chamber, new Vector3(-2.26f, 1.01f, 1.00f), new Vector3(0.34f, 0.10f, 1.42f), matParapetCream);
-            // Low balustrade along West edge of the ascending stairs so player sees the endless drop beside them while climbing!
-            CreateBox("Abyss_StairParapet", chamber, new Vector3(-2.22f, 1.65f, 4.00f), new Vector3(0.26f, 3.50f, 4.82f), matParapetCream);
+            // 1) THICK CREAM CONCRETE PARAPET LEDGE (zero Z-fighting: exact non-overlapping Z bounds + 6mm X inset!)
+            // Solid South cheek seals X=-2.26, Z=[-1.02, +0.34] so the outer South face of the atrium shaft is never exposed!
+            CreateBox("Abyss_SouthCheek", chamber, new Vector3(-2.26f, 2.50f, -0.34f), new Vector3(0.28f, 5.20f, 1.36f), _matBrutalistWall);
+            CreateBox("Abyss_ParapetBody", chamber, new Vector3(-2.26f, 0.48f, 1.015f), new Vector3(0.274f, 0.98f, 1.35f), matParapetCream);
+            CreateBox("Abyss_ParapetCap", chamber, new Vector3(-2.26f, 1.01f, 1.015f), new Vector3(0.34f, 0.10f, 1.35f), matParapetCream);
+            // Low balustrade along West edge of the ascending stairs (exact Z=[+1.69, +6.35], zero overlap with parapet or NorthEnd!)
+            CreateBox("Abyss_StairParapet", chamber, new Vector3(-2.22f, 1.65f, 4.02f), new Vector3(0.26f, 3.50f, 4.66f), matParapetCream);
             // Invisible safety collider keeping player cleanly behind the parapet edge
             var safetyBarrier = new GameObject("Abyss_SafetyBarrier");
             safetyBarrier.transform.SetParent(chamber, false);

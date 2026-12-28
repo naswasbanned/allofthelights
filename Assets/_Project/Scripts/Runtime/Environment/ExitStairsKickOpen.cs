@@ -83,10 +83,22 @@ namespace AllOfTheLights
 
         public string GetPromptText()
         {
+            EnsureUnlockedIfEscapeActive();
             if (_sealedShut) return "Sealed — Hold Back the Fog";
             if (_kickedOpen || _isKicking) return string.Empty;
             if (!_unlocked) return "Exit Stairs — Locked";
             return _kicksRemaining >= 2 ? "[E] Break Open Exit Stairs" : "[E] Hit Harder";
+        }
+
+        private void EnsureUnlockedIfEscapeActive()
+        {
+            if (_unlocked || _kickedOpen || _sealedShut) return;
+            var glm = GameLoopManager.Instance;
+            if (glm != null && glm.CurrentPhase == FloorPhase.Escape &&
+                glm.CurrentFloor != null && glm.CurrentFloor.unlockExitStairsOnEscape)
+            {
+                UnlockForClimax();
+            }
         }
 
         public bool CanInteract() => !_kickedOpen && !_sealedShut && !_isKicking;
@@ -101,6 +113,7 @@ namespace AllOfTheLights
         public void Interact(GameObject interactor)
         {
             if (_kickedOpen || _isKicking) return;
+            EnsureUnlockedIfEscapeActive();
 
             if (!_unlocked)
             {

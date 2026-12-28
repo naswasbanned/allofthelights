@@ -92,6 +92,8 @@ namespace AllOfTheLights
         [SerializeField] private AudioClip doorSeepClip;
         [SerializeField] private AudioClip boltUnlockClip;
         [SerializeField] private AudioClip switchPullDragClip;
+        [SerializeField] private AudioClip weepingStepClip;
+        [SerializeField] private AudioClip doorCrashClip;
 
         [Header("Flow")]
         [SerializeField] private bool showMainMenuOnStart = true;
@@ -133,6 +135,7 @@ namespace AllOfTheLights
         private float _floorElapsedTime;
         private float _escapeStartTime;
         private bool _skipNextPostFilterUpdate;
+        private string _lastDeathReason;
         private Color _targetSkyAmbient;
         private Color _targetEquatorAmbient;
         private Color _targetGroundAmbient;
@@ -146,6 +149,7 @@ namespace AllOfTheLights
         public string NextFloorDisplayCode => HasNextFloor ? floorSequence[_currentFloorIndex + 1].floorDisplayCode : string.Empty;
 
         public FloorPhase CurrentPhase => _phase;
+        public string LastDeathReason => string.IsNullOrEmpty(_lastDeathReason) ? "The fog reached you first." : _lastDeathReason;
         public int TotalSwitches => _switches.Count;
         public int SwitchedOffCount => _switchedOffCount;
         public int RemainingSwitches => Mathf.Max(0, _switches.Count - _switchedOffCount);
@@ -307,7 +311,7 @@ namespace AllOfTheLights
                 jumpscareStingClip, lockedDoorRattleClip, elevButtonClickClip,
                 elevLockedBuzzClip, panelExpandMechClip, elevAlarmClip, watcherSwarmClip);
             ProceduralAudioBank.RegisterMicroSfx(
-                doorSeepClip, boltUnlockClip, switchPullDragClip);
+                doorSeepClip, boltUnlockClip, switchPullDragClip, weepingStepClip, doorCrashClip);
 
             _floorAmbienceSource = gameObject.AddComponent<AudioSource>();
             _floorAmbienceSource.loop = true;
@@ -1299,9 +1303,10 @@ namespace AllOfTheLights
             NotifyFloorDoorsOpened();
         }
 
-        public void TriggerPlayerDeath()
+        public void TriggerPlayerDeath(string deathReason = null)
         {
             if (_phase == FloorPhase.Dead || _phase == FloorPhase.Escaped) return;
+            _lastDeathReason = string.IsNullOrEmpty(deathReason) ? "The fog reached you first." : deathReason;
             _phase = FloorPhase.Dead;
             player?.SetFogDrainShake(0f);
             player?.TriggerCameraImpactShake(0.032f, 0.30f);
@@ -1335,6 +1340,8 @@ namespace AllOfTheLights
 
             bool spawnInElev = _currentFloorDef != null && !_currentFloorDef.overrideSpawnPoint && !_currentFloorDef.isSafeLobby
                 && (!_currentFloorDef.hidePersistentElevator || _currentFloorDef.useRelocatingElevator);
+            if (player != null && player.IsInCutscene)
+                player.ReleaseCutsceneCamera(player.transform.position, player.transform.eulerAngles.y, 0f, player.DefaultFov);
             LoadFloor(_currentFloorIndex, spawnInsideElevator: spawnInElev);
 
             if (CoreLoopHUD.Instance != null)
@@ -1381,7 +1388,11 @@ namespace AllOfTheLights
             for (int i = 0; i < _switches.Count; i++)
             {
                 var sw = _switches[i];
-                if (sw != null && sw.CanInteract())
+                if (sw == null || sw.IsSwitchedOff) continue;
+                var pulled = sw.GetComponent<PulledLightSwitch>();
+                if (pulled != null) pulled.ForceClearPulls();
+                sw.SetInteractLocked(false);
+                if (sw.CanInteract())
                     sw.Interact(null);
             }
         }

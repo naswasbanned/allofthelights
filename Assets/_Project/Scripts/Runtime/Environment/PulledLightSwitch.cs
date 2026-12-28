@@ -30,6 +30,15 @@ namespace AllOfTheLights
             _lastDirSign = Random.value > 0.5f ? 1 : -1;
         }
 
+        public void ForceClearPulls()
+        {
+            pullsRemaining = 0;
+            StopAllCoroutines();
+            _isSliding = false;
+            if (_sw == null) _sw = GetComponent<LightSwitch>();
+            _sw?.SetInteractLocked(false);
+        }
+
         private void Awake()
         {
             _sw = GetComponent<LightSwitch>();

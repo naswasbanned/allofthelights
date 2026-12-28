@@ -5639,6 +5639,8 @@ MonoBehaviour:
   doorSeepClip: {fileID: 8300000, guid: 3a0ad47f20723594b8c5e8049c883fcf, type: 3}
   boltUnlockClip: {fileID: 8300000, guid: b7f6b74ecc625f54ab286f3782ca8d69, type: 3}
   switchPullDragClip: {fileID: 8300000, guid: 7e7dd524cad1d8948a8647d0927e7baf, type: 3}
+  weepingStepClip: {fileID: 8300000, guid: 6bf284ca3262eb348ba9ac023611dea9, type: 3}
+  doorCrashClip: {fileID: 8300000, guid: 5dbb7b8f0cd1bee43adc11ad560074f6, type: 3}
   showMainMenuOnStart: 1
 --- !u!114 &531575790
 MonoBehaviour:

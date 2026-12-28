@@ -210,6 +210,23 @@ namespace AllOfTheLights
             Quaternion downRot = GetAbyssWorldRot();
             Quaternion upRot = GetUpperAbyssWorldRot();
 
+            // Option A — The Door-Slam Cameo: stage Floor 13's Weeping Angel in Pose 2 (Predatory Lunge)
+            // just inside the fog-filled dark corridor straight through the open Exit Stairs doorway!
+            WeepingAngelEntity cameoAngel = glm?.ActiveFloorRoot != null
+                ? glm.ActiveFloorRoot.GetComponentInChildren<WeepingAngelEntity>(true)
+                : null;
+            Vector3 cameoStartPos = vantageRoot != null
+                ? vantageRoot.TransformPoint(new Vector3(4.15f, 0f, -0.32f))
+                : doorWorldPos + new Vector3(4.15f, 0f, -0.32f);
+            // Stop at X=+0.92m so her outstretched Pose 2 hands (reach ~0.54m) stay 100% clear behind the closed steel door!
+            Vector3 cameoEndPos = vantageRoot != null
+                ? vantageRoot.TransformPoint(new Vector3(0.92f, 0f, -0.08f))
+                : doorWorldPos + new Vector3(0.92f, 0f, -0.08f);
+            if (cameoAngel != null)
+            {
+                cameoAngel.BeginCutsceneCameo(cameoStartPos, landingPos);
+            }
+
             // 2. [FAST] Urgent stumble/rush onto landing glancing briefly toward the chasm
             float t = 0f;
             while (t < burstOutDuration)
@@ -222,15 +239,19 @@ namespace AllOfTheLights
                     Vector3.Lerp(startPos, landingPos, e) + bob,
                     Quaternion.Slerp(startRot, landingGlimpseRot, e),
                     Mathf.Lerp(baseFov + 6f, baseFov + 10f, u));
+                glm?.Flashlight?.SnapToFollowTargetNow();
+                if (cameoAngel != null)
+                    cameoAngel.UpdateCutsceneCameo(Vector3.Lerp(cameoStartPos, cameoEndPos, u * 0.16f), landingPos, playStepAudio: true);
                 yield return null;
             }
 
-            // 3. [FAST] Whip back seeing boiling fog in the open doorway -> violently SLAM Exit Door shut!
+            // 3. [FAST] Whip back seeing boiling fog + Weeping Angel lunging straight for the open doorway -> SLAM Door shut!
             if (kickDoor != null)
             {
                 glm?.FogSystem?.SurgeFogTowardDoorwayForClimax(doorWorldPos);
                 bool slamAnimPlayed = false;
                 bool slammedShut = false;
+                bool angelHitDoorSfxPlayed = false;
                 t = 0f;
                 while (t < whipAndSlamDuration)
                 {
@@ -246,9 +267,17 @@ namespace AllOfTheLights
                         vm?.PlayDoorSlam();
                     }
 
+                    // Advance Weeping Angel aggressively through the boiling fog right up to the slamming steel door!
+                    if (cameoAngel != null && !slammedShut)
+                    {
+                        float chargeU = Mathf.Clamp01(0.16f + (u / 0.62f) * 0.84f);
+                        float chargeEase = 1f - Mathf.Pow(1f - chargeU, 1.65f);
+                        cameoAngel.UpdateCutsceneCameo(Vector3.Lerp(cameoStartPos, cameoEndPos, chargeEase), landingPos, playStepAudio: true);
+                    }
+
                     if (u < 0.20f)
                     {
-                        // Snappy panic whip-pan back toward the boiling fog in the open doorway
+                        // Snappy panic whip-pan back toward the boiling fog & charging Weeping Angel in the doorway
                         float k = u / 0.20f;
                         float e = 1f - Mathf.Pow(1f - k, 3f);
                         p = landingPos + Vector3.right * Mathf.Lerp(0f, 0.08f, e);
@@ -257,7 +286,7 @@ namespace AllOfTheLights
                     }
                     else if (u < 0.40f)
                     {
-                        // Brief terrifying glimpse of thick fog surging right into the threshold
+                        // Brief terrifying glimpse of thick fog + Weeping Angel (Pose 2 Lunge) surging straight into the threshold!
                         float k = (u - 0.20f) / 0.20f;
                         p = landingPos + new Vector3(0.08f + Mathf.Sin(k * 28f) * 0.015f, Mathf.Cos(k * 34f) * 0.015f, 0f);
                         r = doorBackRot * Quaternion.Euler(Mathf.Sin(k * 18f) * 0.8f, Mathf.Cos(k * 22f) * 1.1f, 1.5f);
@@ -265,7 +294,7 @@ namespace AllOfTheLights
                     }
                     else if (u < 0.62f)
                     {
-                        // Fast accelerating SLAM shutting the steel fire door against the fog!
+                        // Fast accelerating SLAM shutting the steel fire door right in front of her outstretched hands!
                         float k = (u - 0.40f) / 0.22f;
                         float swingE = k * k * k;
                         float ang = Mathf.Lerp(targetAngleY, 0f, swingE);
@@ -281,18 +310,28 @@ namespace AllOfTheLights
                             slammedShut = true;
                             kickDoor.MarkSealedShut();
                             glm?.FogSystem?.ForceRefreshDensity();
+                            cameoAngel?.EndCutsceneCameo(playFreezeLock: false, stayLockedOut: true);
                             ProceduralAudioBank.PlayDoor(kickDoor.transform.position, opening: false);
                             ProceduralAudioBank.PlayLockedRattle(kickDoor.transform.position);
                             ProceduralAudioBank.PlayElevatorPanelExpand(kickDoor.transform.position);
                         }
+                        // 0.10s after door seals shut -> Freesound #244421 + heavy door slam layer as she hits the steel door!
+                        if (!angelHitDoorSfxPlayed && cameoAngel != null && u >= 0.72f)
+                        {
+                            angelHitDoorSfxPlayed = true;
+                            ProceduralAudioBank.PlayDoorImpactCrash(doorWorldPos + Vector3.right * 0.35f, 0.90f);
+                            ProceduralAudioBank.PlayDoor(doorWorldPos, opening: false);
+                            ProceduralAudioBank.PlayLockedRattle(doorWorldPos);
+                        }
                         float k = (u - 0.62f) / 0.20f;
                         float decay = 1f - k;
+                        float thudPulse = (angelHitDoorSfxPlayed && u < 0.80f) ? 1.45f : 1.0f;
                         Vector3 shake = new Vector3(
-                            Mathf.Sin(k * 72f) * 0.085f * decay,
-                            Mathf.Cos(k * 80f) * 0.068f * decay,
-                            Mathf.Sin(k * 65f) * 0.055f * decay);
+                            Mathf.Sin(k * 72f) * 0.085f * decay * thudPulse,
+                            Mathf.Cos(k * 80f) * 0.068f * decay * thudPulse,
+                            Mathf.Sin(k * 65f) * 0.055f * decay * thudPulse);
                         p = Vector3.Lerp(landingPos + new Vector3(0.28f, -0.04f, -0.08f), landingPos, k) + shake;
-                        r = doorBackRot * Quaternion.Euler(Mathf.Lerp(6f, 0f, k), Mathf.Lerp(-6f, 0f, k), Mathf.Lerp(-5.5f, 0f, k) + Mathf.Sin(k * 60f) * 3.8f * decay);
+                        r = doorBackRot * Quaternion.Euler(Mathf.Lerp(6f, 0f, k), Mathf.Lerp(-6f, 0f, k), Mathf.Lerp(-5.5f, 0f, k) + Mathf.Sin(k * 60f) * 3.8f * decay * thudPulse);
                         f = Mathf.Lerp(baseFov - 4f, baseFov + 2f, k);
                     }
                     else
@@ -306,18 +345,21 @@ namespace AllOfTheLights
                     }
 
                     player.SetCutsceneCameraOverride(p, r, f);
+                    glm?.Flashlight?.SnapToFollowTargetNow();
                     yield return null;
                 }
                 if (!slammedShut)
                 {
                     kickDoor.MarkSealedShut();
                     glm?.FogSystem?.ForceRefreshDensity();
+                    cameoAngel?.EndCutsceneCameo(playFreezeLock: false, stayLockedOut: true);
                 }
                 startPos = landingPos;
                 startRot = landingGlimpseRot;
             }
             else
             {
+                cameoAngel?.EndCutsceneCameo(playFreezeLock: false, stayLockedOut: true);
                 startPos = landingPos;
                 startRot = landingGlimpseRot;
             }

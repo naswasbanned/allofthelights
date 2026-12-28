@@ -52,6 +52,10 @@ namespace AllOfTheLights
         private static AudioClip _fallImpactThudClip;
         private static AudioClip _wakeUpBreathClip;
         private static AudioClip _fluorescentHumLoopClip;
+        private static AudioClip _neckSnapCrackClip;
+        private static AudioClip _weepingMoveLoopClip;
+        private static AudioClip _weepingFreezeLockClip;
+        private static AudioClip _weepingStartScrapeClip;
 
         // Optional real recorded SFX overrides (registered by GameLoopManager at Awake)
         private static AudioClip[] _customFootsteps;
@@ -88,6 +92,8 @@ namespace AllOfTheLights
         private static AudioClip _customDoorSeepClip;
         private static AudioClip _customBoltUnlockClip;
         private static AudioClip _customSwitchPullDragClip;
+        private static AudioClip _customWeepingStepClip;
+        private static AudioClip _customDoorCrashClip;
         private static AudioClip _doorOpenSlice;
         private static AudioClip _doorCloseSlice;
 
@@ -187,11 +193,15 @@ namespace AllOfTheLights
         public static void RegisterMicroSfx(
             AudioClip doorSeep,
             AudioClip boltUnlock,
-            AudioClip switchPullDrag)
+            AudioClip switchPullDrag,
+            AudioClip weepingStep = null,
+            AudioClip doorCrash = null)
         {
             _customDoorSeepClip       = TrimClipOnset(doorSeep,       "DoorSeepTrim",       maxDurSec: 1.40f, onsetFrac: 0.12f, targetPeak: 0.72f);
             _customBoltUnlockClip     = TrimClipOnset(boltUnlock,     "BoltUnlockTrim",     maxDurSec: 1.10f, onsetFrac: 0.14f, targetPeak: 0.86f);
             _customSwitchPullDragClip = TrimClipOnset(switchPullDrag, "SwitchPullDragTrim", maxDurSec: 0.65f, onsetFrac: 0.14f, targetPeak: 0.84f);
+            _customWeepingStepClip    = TrimClipOnset(weepingStep,    "WeepingStepTrim",    maxDurSec: 6.00f, onsetFrac: 0.08f, targetPeak: 0.90f);
+            _customDoorCrashClip      = TrimClipOnset(doorCrash,      "DoorCrashTrim",      maxDurSec: 3.50f, onsetFrac: 0.10f, targetPeak: 0.95f);
         }
 
         private static AudioClip TrimClipOnset(AudioClip src, string clipName, float maxDurSec, float onsetFrac, float targetPeak)
@@ -227,6 +237,219 @@ namespace AllOfTheLights
         {
             if (_customDistantKnockClip != null)
                 Play3D(_customDistantKnockClip, pos, Mathf.Clamp01(volume), Random.Range(0.86f, 0.98f), 26f);
+        }
+
+        public static void PlayWeepingGlideScrape(Vector3 pos, float volume = 0.28f)
+        {
+            if (_customSwitchPullDragClip != null)
+                Play3D(_customSwitchPullDragClip, pos, Mathf.Clamp01(volume), Random.Range(0.76f, 0.92f), 18f);
+            else
+            {
+                if (_weepingStartScrapeClip == null) _weepingStartScrapeClip = GenerateWeepingStartScrapeClip();
+                Play3D(_weepingStartScrapeClip, pos, Mathf.Clamp01(volume), Random.Range(0.92f, 1.08f), 18f);
+            }
+        }
+
+        public static AudioClip GetWeepingMoveLoopClip()
+        {
+            if (_customWeepingStepClip != null)
+                return _customWeepingStepClip;
+            if (_weepingMoveLoopClip == null)
+                _weepingMoveLoopClip = GenerateWeepingMoveLoopClip();
+            return _weepingMoveLoopClip;
+        }
+
+        public static void PlayWeepingFreezeLock(Vector3 pos, float volume = 0.68f)
+        {
+            if (_weepingFreezeLockClip == null)
+                _weepingFreezeLockClip = GenerateWeepingFreezeLockClip();
+            Play3D(_weepingFreezeLockClip, pos, Mathf.Clamp01(volume), Random.Range(0.94f, 1.06f), 22f);
+        }
+
+        public static void PlayDoorImpactCrash(Vector3 pos, float volume = 0.85f)
+        {
+            if (_customDoorCrashClip != null)
+            {
+                Play3D(_customDoorCrashClip, pos, Mathf.Clamp01(volume), Random.Range(0.95f, 1.03f), 26f);
+                // Layer subtle heavy steel-door slam punch underneath Freesound #244421!
+                var crack = ElevatorSlamCrackClip;
+                if (crack != null) Play3D(crack, pos, Mathf.Clamp01(volume * 0.42f), 0.88f, 22f);
+                return;
+            }
+            var thud = FallImpactThudClip;
+            if (thud != null) Play3D(thud, pos, Mathf.Clamp01(volume), 0.92f, 22f);
+            var fallbackCrack = ElevatorSlamCrackClip;
+            if (fallbackCrack != null) Play3D(fallbackCrack, pos, Mathf.Clamp01(volume * 0.65f), 0.88f, 22f);
+        }
+
+        /// <summary>
+        /// Cue #1 (Hybrid Agile Tap + Dry Brass Hinge Creak + Ceramic Whisper):
+        /// Loopable spatial audio while Weeping Angel stalks in the dark — designed for 0ms hard-cut on freeze!
+        /// </summary>
+        private static AudioClip GenerateWeepingMoveLoopClip()
+        {
+            int sr = SampleRate;
+            float dur = 1.60f; // 8 brisk porcelain-tip strides over 1.6s (agile ~5 steps/sec!)
+            int len = Mathf.RoundToInt(sr * dur);
+            float[] data = new float[len];
+            var rng = new System.Random(7331);
+
+            float[] tapTimes = { 0.04f, 0.23f, 0.43f, 0.62f, 0.84f, 1.03f, 1.24f, 1.43f };
+            float[] tapFreqs = { 2150f, 1890f, 2280f, 1940f, 2080f, 1850f, 2310f, 1980f };
+            float[] tapAmps  = { 0.82f, 0.68f, 0.88f, 0.72f, 0.85f, 0.70f, 0.90f, 0.74f };
+
+            float lp = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float t = i / (float)sr;
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.78f + white * 0.22f;
+                float hp = white - lp;
+
+                // 1. Continuous faint dry ceramic-on-concrete whisper bed
+                float bed = hp * 0.075f * (0.75f + 0.25f * Mathf.Sin(t * 2f * Mathf.PI * 2.5f));
+
+                // 2. Crisp agile porcelain/slate pointed-foot hard taps
+                float taps = 0f;
+                for (int k = 0; k < tapTimes.Length; k++)
+                {
+                    float dt = t - tapTimes[k];
+                    if (dt < 0f) dt += dur;
+                    if (dt < 0.09f)
+                    {
+                        float env = Mathf.Exp(-dt * 68f);
+                        float click = (Mathf.Sin(dt * 2f * Mathf.PI * tapFreqs[k]) * 0.48f
+                                     + Mathf.Sin(dt * 2f * Mathf.PI * (tapFreqs[k] * 1.63f)) * 0.26f
+                                     + hp * 0.55f) * env * tapAmps[k];
+                        float heel = Mathf.Sin(dt * 2f * Mathf.PI * 290f) * Mathf.Exp(-dt * 45f) * 0.24f * tapAmps[k];
+                        taps += click + heel;
+                    }
+                }
+
+                // 3. Subtle dry metallic brass-hinge creak bursts twice per loop
+                float creak = 0f;
+                float[] creakStarts = { 0.16f, 0.96f };
+                for (int c = 0; c < creakStarts.Length; c++)
+                {
+                    float dt = t - creakStarts[c];
+                    if (dt >= 0f && dt < 0.22f)
+                    {
+                        float env = Mathf.Sin((dt / 0.22f) * Mathf.PI);
+                        float f = Mathf.Lerp(920f, 1340f, dt / 0.22f) + Mathf.Sin(dt * 95f) * 55f;
+                        creak += (Mathf.Sin(dt * 2f * Mathf.PI * f) * 0.16f + Mathf.Sin(dt * 2f * Mathf.PI * f * 2.12f) * 0.09f) * env;
+                    }
+                }
+
+                data[i] = Mathf.Clamp((bed + taps * 0.72f + creak) * 0.85f, -0.96f, 0.96f);
+            }
+
+            var clip = AudioClip.Create("SFX_WeepingMoveLoop", len, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>
+        /// Cue #2 (0ms Hard-Cut Mechanical Lock Click):
+        /// Crisp porcelain-and-brass latch "KLAK!" when flashlight/light freezes her mid-stride.
+        /// </summary>
+        private static AudioClip GenerateWeepingFreezeLockClip()
+        {
+            int sr = SampleRate;
+            int len = Mathf.RoundToInt(sr * 0.26f);
+            float[] data = new float[len];
+            var rng = new System.Random(9091);
+
+            float lp = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float t = i / (float)sr;
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.58f + white * 0.42f;
+                float hp = white - lp;
+
+                // Dual sharp mechanical ceramic/brass detent lock transients (0ms + 24ms)
+                float e1 = Mathf.Exp(-t * 95f);
+                float e2 = t >= 0.024f ? Mathf.Exp(-(t - 0.024f) * 72f) * 0.65f : 0f;
+
+                float ceramicClack = (hp * 0.62f + Mathf.Sin(t * 2f * Mathf.PI * 1680f) * 0.38f) * (e1 + e2);
+                // Short tarnished-brass harmonic ping tail
+                float brassPing = (Mathf.Sin(t * 2f * Mathf.PI * 2620f) * 0.22f + Mathf.Sin(t * 2f * Mathf.PI * 3890f) * 0.12f) * Mathf.Exp(-t * 26f);
+                float bodyStop = Mathf.Sin(t * 2f * Mathf.PI * 185f) * Mathf.Exp(-t * 36f) * 0.32f;
+
+                data[i] = Mathf.Clamp((ceramicClack + brassPing + bodyStop) * 0.88f, -0.96f, 0.96f);
+            }
+
+            var clip = AudioClip.Create("SFX_WeepingFreezeLock", len, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private static AudioClip GenerateWeepingStartScrapeClip()
+        {
+            int sr = SampleRate;
+            int len = Mathf.RoundToInt(sr * 0.34f);
+            float[] data = new float[len];
+            var rng = new System.Random(4242);
+            float lp = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float t = i / (float)sr;
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.72f + white * 0.28f;
+                float bp = lp * 0.65f + (white - lp) * 0.35f;
+                float env = Mathf.Sin(Mathf.Clamp01(t / 0.34f) * Mathf.PI);
+                float grit = Mathf.Sin(t * 2f * Mathf.PI * Mathf.Lerp(540f, 380f, t / 0.34f)) * 0.25f;
+                data[i] = Mathf.Clamp((bp * 0.75f + grit) * env * 0.80f, -0.95f, 0.95f);
+            }
+            var clip = AudioClip.Create("SFX_WeepingStartScrape", len, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        public static void PlayNeckSnapCrack(Vector3 pos, float volume = 1.0f)
+        {
+            if (_neckSnapCrackClip == null)
+                _neckSnapCrackClip = GenerateNeckSnapCrackClip();
+            Play3D(_neckSnapCrackClip, pos, Mathf.Clamp01(volume), Random.Range(0.96f, 1.04f), 20f);
+        }
+
+        private static AudioClip GenerateNeckSnapCrackClip()
+        {
+            int sr = SampleRate;
+            int len = Mathf.RoundToInt(sr * 0.42f);
+            float[] data = new float[len];
+            var rng = new System.Random(1337);
+
+            // Multi-transient dry bone/ceramic "kretek-CRACK!" snap + sub-bass impact thud
+            float[] burstTimes = { 0.008f, 0.042f, 0.068f, 0.115f };
+            float[] burstAmps  = { 0.55f,  1.00f,  0.82f,  0.40f  };
+            float[] burstDec   = { 95f,    52f,    68f,    80f    };
+
+            float lp = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float t = i / (float)sr;
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.62f + white * 0.38f;
+                float hp = white - lp;
+
+                float env = 0f;
+                for (int b = 0; b < burstTimes.Length; b++)
+                {
+                    float dt = t - burstTimes[b];
+                    if (dt >= 0f)
+                        env += burstAmps[b] * Mathf.Exp(-dt * burstDec[b]);
+                }
+
+                // Dry brittle snap (mid-high crunch + sharp resonant pop) + visceral low thump
+                float crunch = (hp * 0.72f + Mathf.Sin(t * 2f * Mathf.PI * 1450f) * 0.28f) * env;
+                float thud = Mathf.Sin(t * 2f * Mathf.PI * Mathf.Lerp(140f, 48f, Mathf.Clamp01(t / 0.18f))) * Mathf.Exp(-t * 18f) * 0.65f;
+                data[i] = Mathf.Clamp((crunch + thud) * 0.92f, -0.98f, 0.98f);
+            }
+
+            var clip = AudioClip.Create("SFX_WeepingNeckSnap", len, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static void TrySplitDoorClip(AudioClip src)
