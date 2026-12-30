@@ -25,7 +25,7 @@ namespace AllOfTheLights
         [Header("Framing")]
         [Tooltip("How far the body sits behind the camera when looking straight ahead / straight down.")]
         public float backLevel = 0.13f;
-        public float backDown = 0.23f;
+        public float backDown = 0.20f;
         public float standCameraY = 1.62f;
         public float crouchCameraY = 0.90f;
 
@@ -56,8 +56,8 @@ namespace AllOfTheLights
         public Vector3 handAxisR = Vector3.right;
 
         [Header("Looking down")]
-        [Tooltip("The chest is tucked behind the camera so only the belt, legs and shoes are seen.")]
-        [Range(0f, 60f)] public float tuckChest = 46f;
+        [Tooltip("How far the upper body leans back so the chest stays out of the camera. Keep it small: the body and its shadow must look upright.")]
+        [Range(0f, 60f)] public float tuckChest = 14f;
         [Tooltip("Where the lens of the first-person flashlight is, in camera space. Looking down, the beam starts here instead of next to the eye.")]
         public Vector3 lensInView = new Vector3(0.22f, -0.16f, 0.45f);
         [Tooltip("Looking down, the lit spot is never brighter than it would be from this far away.")]
@@ -136,6 +136,7 @@ namespace AllOfTheLights
             _lastPos = transform.position; _lastYaw = transform.eulerAngles.y;
             if (flashlight != null) _torch = flashlight.GetComponentInChildren<Light>(true);
             Snap(_left); Snap(_right);
+            if (Application.isPlaying && !TryGetComponent(out PlayerShadowFocus _)) gameObject.AddComponent<PlayerShadowFocus>();
             _ready = true;
         }
 
@@ -281,9 +282,11 @@ namespace AllOfTheLights
             Turn(_hips, transform.right, lean * 0.35f);
             Turn(_spine, transform.up, (stride - _yawSmooth) * 0.5f); Turn(_chest, transform.up, (stride - _yawSmooth) * 0.5f);
             Turn(_spine, transform.right, lean * 0.35f); Turn(_chest, transform.right, lean * 0.30f);
-            // tuck the upper body behind the camera while looking down (its shadow is a soft blob, the bend does not show)
-            float tuck = tuckChest * Mathf.SmoothStep(0f, 1f, down);
+            // looking down: the chest gives way a little, the head bows. The shadow uses the same bones, so it shows a person standing upright and looking down
+            float tuck = Mathf.Lerp(tuckChest, 40f, _crouch) * Mathf.SmoothStep(0f, 1f, down);   // crouched, the chest leans over the knees: it has to go further back
             Turn(_spine, transform.right, -tuck * 0.5f); Turn(_chest, transform.right, -tuck * 0.5f);
+            float nod = Mathf.Clamp(player.CurrentPitch, -40f, 70f);
+            Turn(_neck, transform.right, nod * 0.35f); Turn(_head, transform.right, nod * 0.40f);
             float breathe = Mathf.Sin(Time.time * 1.6f) * 0.6f; Turn(_upperChest, transform.right, -breathe);
 
             UpdateLeg(_left, Mathf.Repeat(_phase + 0.5f, 1f), duty, reach, dir, dt, _right);
@@ -357,6 +360,7 @@ namespace AllOfTheLights
             if (_bothDown < (_moving ? Mathf.Lerp(0.05f, 0f, Mathf.InverseLerp(0.6f, 1.6f, _pace)) : spin > 60f ? 0f : 0.03f)) return;
 
             float l = Need(_left, go), r = Need(_right, go);
+            if (!go && Mathf.Max(l, r) <= 0f) return;                 // both feet are fine: stand still
             if (Mathf.Abs(l - r) < 0.015f) { if (_lastSide < 0f) r += 0.02f; else l += 0.02f; }
             Leg next = l > r ? _left : _right;
             if (Mathf.Max(l, r) <= 0f) return;
@@ -369,8 +373,10 @@ namespace AllOfTheLights
             Vector3 off = Vector3.ProjectOnPlane(leg.plantPos - Home(leg), Vector3.up);
             float twist = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, leg.plantYaw));
             if (go) return Mathf.Max(0f, off.magnitude - 0.24f) * _crouch + 0.03f - Vector3.Dot(off, _gaitDir) + 0.06f * leg.side * Vector3.Dot(_gaitDir, transform.right) + Mathf.Max(0f, twist - 20f) * 0.004f;
-            float loose = _moving ? 0.10f : 0.045f;
-            return Mathf.Max(off.magnitude - loose, (twist - Mathf.Lerp(22f, 16f, _crouch)) * 0.005f);
+            float loose = _moving ? 0.10f : 0.045f, turnRoom = Mathf.Lerp(22f, 16f, _crouch);
+            // standing still for a moment: the feet are put straight under the body, so nobody stays twisted at the hips
+            if (!_moving && _bothDown > 0.35f && Mathf.Abs(_yawRate) < 12f) { loose = 0.015f; turnRoom = 4f; }
+            return Mathf.Max(off.magnitude - loose, (twist - turnRoom) * 0.005f);
         }
 
         // how far in front of their rest place the feet stand, body space
@@ -422,7 +428,7 @@ namespace AllOfTheLights
                 if (leg.step >= 1f)
                 {
                     leg.plantPos = leg.pos; leg.plantYaw = leg.yaw; leg.drop = false;
-                    Landed(Mathf.Lerp(0.4f, 1f, _pace / 3f));
+                    if (_moving || Vector3.ProjectOnPlane(leg.pos - leg.fromPos, Vector3.up).magnitude > 0.08f) Landed(Mathf.Lerp(0.4f, 1f, _pace / 3f));   // putting the feet straight makes no sound
                     bool ready = _want.magnitude > 0.3f && _velocity.magnitude > 2.75f && Vector3.Dot(_velocity, _want.normalized) > 0.3f * _velocity.magnitude;
                     if (ready && !_run) EnterRun(leg);
                 }
@@ -585,11 +591,12 @@ namespace AllOfTheLights
             _dimmed = _torch.intensity = _brightness * Mathf.Lerp(1f, near * near, down);
         }
 
-        /// <summary>Never drawn: raised behind the beam so the body's shadow holds a flashlight too.</summary>
+        /// <summary>Never drawn, only its shadow is seen: elbow bent, the flashlight held in front of the waist, a little higher or lower with the view.
+        /// The target belongs to the body, not to the camera, so the arm can never be pulled long.</summary>
         private void RightArm()
         {
-            Transform view = player.CameraPivot != null ? player.CameraPivot : transform;
-            Vector3 shoulder = _armR.position, target = view.TransformPoint(new Vector3(0.18f, -0.17f, -0.05f));
+            float tilt = Mathf.Clamp(player.CurrentPitch, -35f, 35f) / 35f;
+            Vector3 shoulder = _armR.position, target = shoulder + transform.TransformDirection(new Vector3(0.02f, -0.30f - 0.09f * tilt, 0.31f - 0.04f * Mathf.Abs(tilt)));
             Vector3 pole = transform.TransformDirection(new Vector3(0.5f, -1f, -0.35f));
             float ab = Vector3.Distance(_armR.position, _foreR.position), bc = Vector3.Distance(_foreR.position, _handR.position);
             Vector3 to = target - shoulder;

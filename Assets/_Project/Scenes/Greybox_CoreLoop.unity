@@ -604,7 +604,7 @@ MonoBehaviour:
   torso: {fileID: 1946782956}
   shadow: {fileID: 1946782958}
   backLevel: 0.13
-  backDown: 0.23
+  backDown: 0.2
   standCameraY: 1.62
   crouchCameraY: 0.9
   crouchLean: 28
@@ -625,7 +625,7 @@ MonoBehaviour:
   armAxisR: {x: 0.99883467, y: 0.04198983, z: -0.02379618}
   foreAxisR: {x: 0.9518708, y: -0.054339718, z: 0.30164412}
   handAxisR: {x: 0.9199228, y: -0.0334699, z: 0.39066833}
-  tuckChest: 46
+  tuckChest: 14
   lensInView: {x: 0.22, y: -0.16, z: 0.45}
   beamDistance: 4.5
   walkCycle: 0.74

@@ -1002,7 +1002,7 @@ namespace AllOfTheLights
             for (int i = 0; i < _moonlightLights.Count; i++)
             {
                 if (_moonlightLights[i] != null)
-                    _moonlightLights[i].intensity = _activeConfig.moonlightIntensity;
+                    _moonlightLights[i].intensity = _activeConfig.moonlightIntensity * (_moonlightLights[i].TryGetComponent(out WindowMoonlight window) ? window.gain : 1f);
             }
         }
 

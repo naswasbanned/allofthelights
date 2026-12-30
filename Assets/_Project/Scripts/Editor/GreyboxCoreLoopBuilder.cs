@@ -2230,6 +2230,8 @@ namespace AllOfTheLights.Editor
                 42f,
                 LightShadows.Soft,
                 UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
+            // one moon for the whole building + night sky behind the glass
+            AllOfTheLights.EditorTools.WindowMoonSync.Apply(l, centerBase + new Vector3(0f, 1.75f, 0f), width, inwardDir, envParent, name);
             moonLights.Add(l);
         }
 
