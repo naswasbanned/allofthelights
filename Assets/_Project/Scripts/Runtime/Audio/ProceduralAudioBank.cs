@@ -684,8 +684,54 @@ namespace AllOfTheLights
             _fluorescentHumLoopClip = BuildFluorescentHumLoopClip();
         }
 
+        private static readonly System.Collections.Generic.Dictionary<AudioClip, AudioClip> _singleClicks = new System.Collections.Generic.Dictionary<AudioClip, AudioClip>();
+
+        /// <summary>
+        /// SFX_SwitchToggle_371372 holds two clicks 0.7 s apart (on, then off), which sounded like a cheap echo. Keeps only the first click of any switch recording.
+        /// </summary>
+        private static AudioClip SingleClick(AudioClip src)
+        {
+            if (src == null) return null;
+            if (_singleClicks.TryGetValue(src, out AudioClip known) && known != null) return known;
+            AudioClip result = src;
+            if (src.length > 0.45f && src.loadState != AudioDataLoadState.Loaded && src.loadState != AudioDataLoadState.Failed)
+            {
+                src.LoadAudioData();
+                return null;                 // not in memory yet: the built-in click plays this once
+            }
+            if (src.length > 0.45f && src.length < 6f && src.loadState == AudioDataLoadState.Loaded)
+            {
+                int ch = Mathf.Max(1, src.channels), sr = src.frequency, frames = src.samples, hop = Mathf.Max(1, sr / 250);
+                var raw = new float[frames * ch];
+                if (src.GetData(raw, 0))
+                {
+                    var level = new float[frames / hop];
+                    float peak = 0.0001f;
+                    for (int w = 0; w < level.Length; w++)
+                    {
+                        for (int k = w * hop * ch; k < (w + 1) * hop * ch; k++) level[w] = Mathf.Max(level[w], Mathf.Abs(raw[k]));
+                        peak = Mathf.Max(peak, level[w]);
+                    }
+                    int first = System.Array.FindIndex(level, v => v > peak * 0.22f), second = level.Length;
+                    for (int w = first + 45; w < level.Length; w++) if (level[w] > peak * 0.22f) { second = w; break; }      // at least 0.18 s later: another click
+                    int start = Mathf.Max(0, first * hop - sr / 120), end = Mathf.Min(frames, Mathf.Min((second - 8) * hop, start + sr / 2)), length = end - start;
+                    if (first >= 0 && length > sr / 50)
+                    {
+                        var one = new float[length * ch];
+                        int fade = Mathf.Min(length, sr / 20);
+                        for (int k = 0; k < one.Length; k++) one[k] = raw[start * ch + k] * Mathf.Clamp01((length - k / ch) / (float)fade);
+                        result = AudioClip.Create(src.name + "_Single", length, ch, sr, false);
+                        result.SetData(one, 0);
+                    }
+                }
+            }
+            _singleClicks[src] = result;
+            return result;
+        }
+
         public static void PlaySwitchOff(Vector3 pos, AudioClip overrideClip = null)
         {
+            overrideClip = SingleClick(overrideClip);
             if (overrideClip != null)
                 Play3D(overrideClip, pos, 0.90f, Random.Range(0.96f, 1.04f), 16f);
             else
@@ -845,6 +891,7 @@ namespace AllOfTheLights
             src.rolloffMode = AudioRolloffMode.Logarithmic;
             src.Play();
             Object.Destroy(go, clip.length / Mathf.Max(0.1f, pitch) + 0.1f);
+            if (maxDist >= 10f) RoomAcoustics.Echo(clip, pos, src.volume, pitch);
         }
 
         private static AudioClip CreateClip(string name, float duration, System.Func<float, float, float> sampleFn)
