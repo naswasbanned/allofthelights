@@ -725,6 +725,36 @@ namespace AllOfTheLights.Editor
         // Headless mannequins appear, side windows seal into brick/concrete, HOTEL sign dies,
         // and the East main exit slams into SOLID BRICKS forcing the player back to "?"!
         // =========================================================================
+        /// <summary>The lunging mannequin of Act 3 as a plain model: no AI, no dust, hidden. LobbyTurnScare moves it.</summary>
+        internal static GameObject BuildLobbyScareFigure(Transform parent)
+        {
+            var source = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(WeepingAngelSetupBuilder.WeepingAngelPrefabPath);
+            var lunge = source != null ? source.transform.Find("Visual_Lunge") : null;
+            if (lunge == null) { Debug.LogWarning("[Act2FloorBuilder] Visual_Lunge missing, Lobby? jumpscare has no figure."); return null; }
+
+            var figure = new GameObject("LobbyQ_ScareFigure");
+            figure.transform.SetParent(parent, false);
+            figure.transform.localScale = Vector3.one * 1.08f;
+            var visual = Object.Instantiate(lunge.gameObject, figure.transform, false);
+            visual.name = "Visual_Lunge";
+            visual.SetActive(true);
+            foreach (var r in visual.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var capsule = figure.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, 0.81f, 0f); capsule.radius = 0.16f; capsule.height = 1.62f;
+            figure.SetActive(false);
+            return figure;
+        }
+
+        internal static void AddLobbyScare(GameObject root)
+        {
+            var scare = root.GetComponent<LobbyTurnScare>();
+            if (scare == null) scare = root.AddComponent<LobbyTurnScare>();
+            var so = new UnityEditor.SerializedObject(scare);
+            so.FindProperty("scareClip").objectReferenceValue = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_LobbyTurnScare.wav");
+            so.FindProperty("breathClip").objectReferenceValue = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_LobbyBreath.wav");
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static GameObject BuildAndSaveFloor9BFakeLobbyPrefab()
         {
             UseAct1Theme();
@@ -807,7 +837,7 @@ namespace AllOfTheLights.Editor
 
             // Staged headless mannequins:
             // - midGroup (Cols + Desk) ONLY appear AFTER player walks past them (x >= 0.4f) so turning back surprises them!
-            // - lateGroup (EastExit) is the FINAL JUMPSCARE leaping right in front of the player at the brick-morphing door!
+            // - lateGroup is the figure of the FINAL JUMPSCARE: hidden until the player turns away from the bricks (LobbyTurnScare)
             var midGroup = new GameObject("MidStage_Mannequins");
             midGroup.transform.SetParent(horror, false);
             SpawnMannequin("LobbyQ_Mannequin_ColS", midGroup.transform, new Vector3(-1.3f, 0f, -8.8f), -78f, 0);
@@ -815,8 +845,7 @@ namespace AllOfTheLights.Editor
             SpawnMannequin("LobbyQ_Mannequin_Desk", midGroup.transform, new Vector3(-6.2f, 0f, 0.1f), 180f, 2);
             midHorrorList.Add(midGroup);
 
-            var jumpscareMannequin = SpawnMannequin("LobbyQ_Mannequin_EastExit", horror, new Vector3(4.5f, 0f, -6.0f), -90f, 1);
-            lateHorrorList.Add(jumpscareMannequin);
+            lateHorrorList.Add(BuildLobbyScareFigure(horror));
 
             var hotelPlate = GameObject.CreatePrimitive(PrimitiveType.Quad);
             hotelPlate.name = "HotelSignPlate";
@@ -863,6 +892,7 @@ namespace AllOfTheLights.Editor
             var twist = root.AddComponent<Floor9BrickLobbyTwist>();
             twist.Configure(glassSwapList, brickSwapList, twistLights);
             twist.ConfigureExtended(sideGlassList, sideShutterList, midHorrorList, lateHorrorList, moonList, fixRenderers, hotelPlate);
+            AddLobbyScare(root);
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(null, null, null, null, moonList);

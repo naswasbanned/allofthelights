@@ -51,5 +51,6 @@ All entries mirrored from [Assets/_Project/Audio/CREDITS.txt](Assets/_Project/Au
 | `SFX_FogHiss_Loop.wav` | `Deep_Space_Hiss_14` | SignatureSoundsOrg | https://freesound.org/people/SignatureSoundsOrg/sounds/869194/ | CC0 |
 | `SFX_QuietOffice_Loop.wav` | `Quiet office` | richwise | https://freesound.org/people/richwise/sounds/474861/ | CC0 |
 | `SFX_Heartbeat_Loop.wav` | `heartbeat-80bpm.wav` | loudernoises | https://freesound.org/people/loudernoises/sounds/332820/ | CC0 |
+| `SFX_LobbyTurnScare.wav`, `SFX_LobbyBreath.wav` | Internal mix | Project team + the authors of 840289, 673424, 846789, 332820, 368615 | See the rows of those clips | CC0 sources + original |
 
 > **Commercial audio status:** All core door, watcher, cutscene, and atmospheric SFX are now **CC0 1.0** or **CC BY 4.0** (previous `CC BY-NC 4.0` door sound replaced with Ryding CC0 #125958).

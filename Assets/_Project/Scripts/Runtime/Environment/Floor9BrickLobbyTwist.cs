@@ -61,14 +61,10 @@ namespace AllOfTheLights
         private bool _sideGlassHidden;
 
         private bool _midHorrorShown;
-        private bool _jumpscareShown;
         private bool _signKilled;
         private bool _bricksTriggered;
         private bool _previewOverride;
-        private float _jumpscareFlashTimer;
-        private Vector3 _jumpscareStartPos;
-        private Vector3 _jumpscareTargetPos;
-        private float _jumpscareLungeT = 1f;
+        private LobbyTurnScare _scare;
 
         public bool BricksTriggered => _bricksTriggered;
         public bool HasEnteredLobby => _hasEnteredLobby;
@@ -113,6 +109,9 @@ namespace AllOfTheLights
 
         private void Awake()
         {
+            _scare = GetComponent<LobbyTurnScare>();
+            if (_scare == null) _scare = gameObject.AddComponent<LobbyTurnScare>();
+
             _baseIntensities.Clear();
             _baseColors.Clear();
             foreach (var l in lobbyLights)
@@ -265,7 +264,7 @@ namespace AllOfTheLights
                     SetActiveList(glassFacadeObjects, false);
                 }
 
-                if (!_bricksTriggered && _eastBrickRadius >= 5.0f)
+                if (!_bricksTriggered && _scare.Released)
                 {
                     _bricksTriggered = true;
                     ProceduralAudioBank.PlayElevatorPanelExpand(new Vector3(5.8f, 1.6f, -6f));
@@ -305,42 +304,9 @@ namespace AllOfTheLights
                 ProceduralAudioBank.PlayFlashlightClick(new Vector3(-7.2f, 2.35f, 0.8f), false, glm.Flashlight != null ? glm.Flashlight.ToggleClip : null);
             }
 
-            // FINAL JUMPSCARE mannequin right as the player gets close to the brick-morphing East exit!
-            if (!_jumpscareShown && pPos.x >= 2.9f)
-            {
-                _jumpscareShown = true;
-                _jumpscareFlashTimer = 0.65f;
-                _jumpscareLungeT = 0f;
-
-                if (lateStageHorrorObjects != null && lateStageHorrorObjects.Count > 0 && lateStageHorrorObjects[0] != null)
-                {
-                    var mGo = lateStageHorrorObjects[0];
-                    float spawnX = Mathf.Min(5.25f, pPos.x + 1.95f);
-                    float targetX = Mathf.Min(5.05f, pPos.x + 1.25f);
-                    _jumpscareStartPos = new Vector3(spawnX, 0f, pPos.z);
-                    _jumpscareTargetPos = new Vector3(targetX, 0f, pPos.z);
-                    mGo.transform.position = _jumpscareStartPos;
-                    mGo.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
-                    mGo.SetActive(true);
-                }
-                else
-                {
-                    SetActiveList(lateStageHorrorObjects, true);
-                }
-
-                glm.Player.PlayJumpscareJolt();
-                ProceduralAudioBank.PlayJumpscareSting(pPos + Vector3.right * 1.2f, 0.95f);
-                ProceduralAudioBank.PlayPowerDown(pPos + Vector3.right * 1.3f, 0.55f);
-            }
-
-            if (_jumpscareLungeT < 1f && lateStageHorrorObjects != null && lateStageHorrorObjects.Count > 0 && lateStageHorrorObjects[0] != null)
-            {
-                _jumpscareLungeT = Mathf.Min(1f, _jumpscareLungeT + Time.deltaTime / 0.11f);
-                float e = 1f - Mathf.Pow(1f - _jumpscareLungeT, 3f);
-                lateStageHorrorObjects[0].transform.position = Vector3.Lerp(_jumpscareStartPos, _jumpscareTargetPos, e);
-            }
-            if (_jumpscareFlashTimer > 0f)
-                _jumpscareFlashTimer = Mathf.Max(0f, _jumpscareFlashTimer - Time.deltaTime);
+            // FINAL JUMPSCARE: once the exit is walled up the power fails, and the figure waits behind the player (see LobbyTurnScare)
+            if (!_scare.Started && _eastBrickRadius >= 8.0f)
+                _scare.Begin(lateStageHorrorObjects != null && lateStageHorrorObjects.Count > 0 ? lateStageHorrorObjects[0] : null);
         }
 
         private void AddTouchStamp(float x, float z, float startRadius)
@@ -371,6 +337,7 @@ namespace AllOfTheLights
 
         private void ApplyLightingAndAmbient(float timeNow, float sprintBoost)
         {
+            float power = _scare != null ? _scare.Power : 1f;
             Color midGreen = new Color(0.68f, 0.79f, 0.71f);
             Color act3Dread = Color.Lerp(new Color(0.76f, 0.80f, 0.79f), ArtPalette.SignalDanger, 0.24f);
 
@@ -389,20 +356,14 @@ namespace AllOfTheLights
                     ? Mathf.Lerp(1f, 0.74f + 0.26f * Mathf.Pow(nRaw, 1.4f), Mathf.Clamp01((_twistFactor - 0.22f) / 0.55f))
                     : 1f;
                 float dimCurve = Mathf.Lerp(1f, 0.92f, _twistFactor);
-                float strobe = (_jumpscareFlashTimer > 0f && i == 3)
-                    ? (1f + 0.85f * Mathf.Abs(Mathf.Sin(_jumpscareFlashTimer * 42f)))
-                    : 1f;
-                if (_jumpscareFlashTimer > 0f && i == 3)
-                    targetCol = Color.Lerp(targetCol, ArtPalette.SignalDanger, 0.65f);
-                l.color = targetCol;
-                l.intensity = _baseIntensities[i] * dimCurve * flicker * strobe;
+                l.intensity = _baseIntensities[i] * dimCurve * flicker * power;
 
                 if (i < fixtureRenderers.Count && fixtureRenderers[i] != null)
                 {
                     var mpb = new MaterialPropertyBlock();
                     fixtureRenderers[i].GetPropertyBlock(mpb);
-                    mpb.SetColor("_BaseColor", targetCol);
-                    mpb.SetColor("_EmissionColor", targetCol * Mathf.Lerp(2.0f, 1.35f, _twistFactor) * flicker);
+                    mpb.SetColor("_BaseColor", targetCol * Mathf.Lerp(0.06f, 1f, power));
+                    mpb.SetColor("_EmissionColor", targetCol * Mathf.Lerp(2.0f, 1.35f, _twistFactor) * flicker * power);
                     fixtureRenderers[i].SetPropertyBlock(mpb);
                 }
             }
@@ -410,15 +371,16 @@ namespace AllOfTheLights
             for (int m = 0; m < moonLights.Count; m++)
             {
                 if (moonLights[m] != null)
-                    moonLights[m].intensity = _baseMoonIntensities[m] * Mathf.Lerp(1f, 0.0f, Mathf.Clamp01((_twistFactor - 0.35f) / 0.45f));
+                    moonLights[m].intensity = _baseMoonIntensities[m] * Mathf.Lerp(1f, 0.0f, Mathf.Clamp01((_twistFactor - 0.35f) / 0.45f)) * power;
             }
 
             Color endSky = new Color(0.24f, 0.27f, 0.29f, 1f);
             Color endEq  = new Color(0.16f, 0.17f, 0.19f, 1f);
             Color endGnd = new Color(0.08f, 0.08f, 0.09f, 1f);
-            RenderSettings.ambientSkyColor = Color.Lerp(ArtPalette.AmbientLitSky, endSky, _twistFactor);
-            RenderSettings.ambientEquatorColor = Color.Lerp(ArtPalette.AmbientLitEquator, endEq, _twistFactor);
-            RenderSettings.ambientGroundColor = Color.Lerp(ArtPalette.AmbientLitGround, endGnd, _twistFactor);
+            float amb = Mathf.Lerp(0.10f, 1f, power);
+            RenderSettings.ambientSkyColor = Color.Lerp(ArtPalette.AmbientLitSky, endSky, _twistFactor) * amb;
+            RenderSettings.ambientEquatorColor = Color.Lerp(ArtPalette.AmbientLitEquator, endEq, _twistFactor) * amb;
+            RenderSettings.ambientGroundColor = Color.Lerp(ArtPalette.AmbientLitGround, endGnd, _twistFactor) * amb;
         }
 
         private static void SetActiveList(List<GameObject> list, bool active)
