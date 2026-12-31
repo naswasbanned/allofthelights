@@ -6,10 +6,11 @@ using UnityEngine.InputSystem;
 namespace AllOfTheLights.Demos
 {
     /// <summary>
-    /// Interactive 360-degree Inspector for Limbus_Trio (Idle + One-Handed Spell Animations).
+    /// Interactive 360-degree Inspector for the Trio: Limbus, Lux, and Nox (Idle + One-Handed Spell Animations).
     /// Uses Unity's New Input System (activeInputHandler = 1).
     /// Controls:
-    /// - Left-Click Drag / A-D / Arrow Keys: Orbit 360° around Limbus
+    /// - C or HUD buttons: Switch Character (Limbus / Lux / Nox / All 3 Trio Lineup)
+    /// - Left-Click Drag / A-D / Arrow Keys: Orbit 360° around character(s)
     /// - Mouse Scroll / W-S: Zoom in/out (full body -> close-up inspection)
     /// - Right-Click Drag / Q-E: Raise/Lower focus height (feet -> hips -> chest -> head)
     /// - 1: Idle (Armature|Idle_Loop)
@@ -36,9 +37,22 @@ namespace AllOfTheLights.Demos
             FullSequence
         }
 
+        private enum TrioView
+        {
+            Limbus,
+            Lux,
+            Nox,
+            AllThree
+        }
+
         [Header("Target")]
         public Transform target;
         public Animator targetAnimator;
+
+        [Header("Trio Characters")]
+        public GameObject limbusCharacter;
+        public GameObject luxCharacter;
+        public GameObject noxCharacter;
 
         [Header("Orbit Defaults")]
         public float yaw = 18f;
@@ -57,39 +71,111 @@ namespace AllOfTheLights.Demos
         private bool _paused = false;
         private int _layerMode = 0; // 0=Full Suit, 1=Clothes Hidden (Porcelain Body)
         private InspectMode _mode = InspectMode.Idle;
-        private string _animLabel = "Idle";
+        private TrioView _trioView = TrioView.Limbus;
+        private string _animLabel = "1: Idle (Loop)";
         private float _oneShotHoldTimer = 0f;
         private float _seqTimer = 0f;
         private int _seqPhase = 0;
 
+        private readonly List<Animator> _activeAnimators = new List<Animator>();
         private readonly List<GameObject> _suitMeshes = new List<GameObject>();
 
         private void Start()
         {
-            if (target == null)
-            {
-                var go = GameObject.Find("Limbus_Trio") ?? GameObject.Find("Limbus_SuitMannequin");
-                if (go != null) target = go.transform;
-            }
-            if (target != null && targetAnimator == null)
-                targetAnimator = target.GetComponent<Animator>();
+            if (limbusCharacter == null) limbusCharacter = GameObject.Find("Limbus_Trio");
+            if (luxCharacter == null)    luxCharacter    = FindInactiveOrActive("Lux_Trio");
+            if (noxCharacter == null)    noxCharacter    = FindInactiveOrActive("Nox_Trio");
 
-            CacheLayerMeshes();
+            SelectCharacter(TrioView.Limbus);
             SelectMode(InspectMode.Idle);
             ApplyCameraTransform();
         }
 
-        private void CacheLayerMeshes()
+        private static GameObject FindInactiveOrActive(string name)
         {
-            _suitMeshes.Clear();
-            if (target == null) return;
+            foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                if (root.name == name) return root;
+            return GameObject.Find(name);
+        }
 
-            foreach (var r in target.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        public void SelectCharacterByName(string who)
+        {
+            switch (who)
             {
-                string n = r.name;
-                if (n.Contains("TailoredSuit") || n.Contains("ShirtCollarFill") || n.Contains("LapelPin") || n.Contains("Layer4"))
-                    _suitMeshes.Add(r.gameObject);
+                case "Limbus":   SelectCharacter(TrioView.Limbus); break;
+                case "Lux":      SelectCharacter(TrioView.Lux); break;
+                case "Nox":      SelectCharacter(TrioView.Nox); break;
+                case "AllThree":
+                case "Trio":     SelectCharacter(TrioView.AllThree); break;
+                default:         SelectCharacter(TrioView.Limbus); break;
             }
+        }
+
+        private void SelectCharacter(TrioView view)
+        {
+            _trioView = view;
+            _activeAnimators.Clear();
+            _suitMeshes.Clear();
+
+            void ConfigureChar(GameObject go, bool active, Vector3 pos)
+            {
+                if (go == null) return;
+                go.SetActive(active);
+                if (!active) return;
+                go.transform.position = pos;
+                go.transform.rotation = Quaternion.identity;
+                var a = go.GetComponent<Animator>();
+                if (a != null) _activeAnimators.Add(a);
+                foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    string n = r.name;
+                    if (n.Contains("TailoredSuit") || n.Contains("ShirtCollarFill") || n.Contains("LapelPin") || n.Contains("Layer4"))
+                    {
+                        _suitMeshes.Add(r.gameObject);
+                        r.gameObject.SetActive(_layerMode == 0);
+                    }
+                }
+            }
+
+            if (view == TrioView.Limbus)
+            {
+                ConfigureChar(limbusCharacter, true,  Vector3.zero);
+                ConfigureChar(luxCharacter,    false, Vector3.zero);
+                ConfigureChar(noxCharacter,    false, Vector3.zero);
+                if (limbusCharacter != null) target = limbusCharacter.transform;
+            }
+            else if (view == TrioView.Lux)
+            {
+                ConfigureChar(limbusCharacter, false, Vector3.zero);
+                ConfigureChar(luxCharacter,    true,  Vector3.zero);
+                ConfigureChar(noxCharacter,    false, Vector3.zero);
+                if (luxCharacter != null) target = luxCharacter.transform;
+            }
+            else if (view == TrioView.Nox)
+            {
+                ConfigureChar(limbusCharacter, false, Vector3.zero);
+                ConfigureChar(luxCharacter,    false, Vector3.zero);
+                ConfigureChar(noxCharacter,    true,  Vector3.zero);
+                if (noxCharacter != null) target = noxCharacter.transform;
+            }
+            else // AllThree lineup!
+            {
+                ConfigureChar(luxCharacter,    true, new Vector3(-1.35f, 0f, 0f));
+                ConfigureChar(limbusCharacter, true, new Vector3( 0.00f, 0f, 0f));
+                ConfigureChar(noxCharacter,    true, new Vector3( 1.35f, 0f, 0f));
+                if (limbusCharacter != null) target = limbusCharacter.transform;
+                if (distance < 4.5f) distance = 5.10f;
+            }
+
+            targetAnimator = _activeAnimators.Count > 0 ? _activeAnimators[0] : null;
+            SelectMode(_mode);
+            ApplyCameraTransform();
+        }
+
+        private void CycleCharacter()
+        {
+            int next = ((int)_trioView + 1) % 4;
+            SelectCharacter((TrioView)next);
         }
 
         private void Update()
@@ -114,7 +200,7 @@ namespace AllOfTheLights.Demos
                 float scroll = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(scroll) > 0.01f)
                 {
-                    distance = Mathf.Clamp(distance - scroll * 0.0022f, 0.85f, 6.5f);
+                    distance = Mathf.Clamp(distance - scroll * 0.0022f, 0.85f, 8.0f);
                 }
             }
 
@@ -122,11 +208,12 @@ namespace AllOfTheLights.Demos
             {
                 if (kb.aKey.isPressed || kb.leftArrowKey.isPressed)  { autoSpin = false; yaw -= 85f * dt; }
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) { autoSpin = false; yaw += 85f * dt; }
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed)    distance = Mathf.Clamp(distance - 2.2f * dt, 0.85f, 6.5f);
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed)  distance = Mathf.Clamp(distance + 2.2f * dt, 0.85f, 6.5f);
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed)    distance = Mathf.Clamp(distance - 2.2f * dt, 0.85f, 8.0f);
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed)  distance = Mathf.Clamp(distance + 2.2f * dt, 0.85f, 8.0f);
                 if (kb.qKey.isPressed) targetHeight = Mathf.Clamp(targetHeight - 0.9f * dt, 0.15f, 2.05f);
                 if (kb.eKey.isPressed) targetHeight = Mathf.Clamp(targetHeight + 0.9f * dt, 0.15f, 2.05f);
 
+                if (kb.cKey.wasPressedThisFrame) CycleCharacter();
                 if (kb.rKey.wasPressedThisFrame) autoSpin = !autoSpin;
                 if (kb.spaceKey.wasPressedThisFrame) TogglePause();
                 if (kb.tKey.wasPressedThisFrame) ReplayCurrent();
@@ -149,20 +236,19 @@ namespace AllOfTheLights.Demos
 
         private void UpdateAnimationPlayback(float dt)
         {
-            if (targetAnimator == null || _paused) return;
+            if (_activeAnimators.Count == 0 || _paused) return;
 
             if (_mode == InspectMode.FullSequence)
             {
                 _seqTimer += dt * playbackSpeed;
-                // Enter (0.53s) -> Spell Idle (2.10s) -> Shoot (0.50s) -> Spell Idle (0.70s) -> Exit (0.43s) -> Idle (1.40s) -> repeat
                 if (_seqPhase == 0 && _seqTimer >= 2.65f)
                 {
-                    targetAnimator.SetTrigger("CastShoot");
+                    foreach (var a in _activeAnimators) if (a != null) a.SetTrigger("CastShoot");
                     _seqPhase = 1;
                 }
                 else if (_seqPhase == 1 && _seqTimer >= 3.85f)
                 {
-                    targetAnimator.SetBool("IsCasting", false);
+                    foreach (var a in _activeAnimators) if (a != null) a.SetBool("IsCasting", false);
                     _seqPhase = 2;
                 }
                 else if (_seqPhase == 2 && _seqTimer >= 5.70f)
@@ -174,8 +260,10 @@ namespace AllOfTheLights.Demos
 
             if (repeatOneShots && (_mode == InspectMode.SpellEnter || _mode == InspectMode.SpellShoot || _mode == InspectMode.SpellExit))
             {
-                var st = targetAnimator.GetCurrentAnimatorStateInfo(0);
-                if (!targetAnimator.IsInTransition(0) && st.normalizedTime >= 0.99f)
+                var lead = _activeAnimators[0];
+                if (lead == null) return;
+                var st = lead.GetCurrentAnimatorStateInfo(0);
+                if (!lead.IsInTransition(0) && st.normalizedTime >= 0.99f)
                 {
                     _oneShotHoldTimer += dt;
                     if (_oneShotHoldTimer >= 0.35f)
@@ -218,10 +306,14 @@ namespace AllOfTheLights.Demos
         {
             _mode = mode;
             _oneShotHoldTimer = 0f;
-            if (targetAnimator == null) return;
+            if (_activeAnimators.Count == 0) return;
 
-            targetAnimator.ResetTrigger("CastShoot");
-            targetAnimator.speed = _paused ? 0f : playbackSpeed;
+            foreach (var a in _activeAnimators)
+            {
+                if (a == null) continue;
+                a.ResetTrigger("CastShoot");
+                a.speed = _paused ? 0f : playbackSpeed;
+            }
 
             if (mode == InspectMode.FullSequence)
             {
@@ -239,9 +331,12 @@ namespace AllOfTheLights.Demos
                 case InspectMode.SpellExit:  _animLabel = "5: Spell 1H — Exit"; break;
             }
 
-            // Hold controller in clean state without unwanted auto-transitions when inspecting individual clips!
-            targetAnimator.SetBool("InspectHold", true);
-            targetAnimator.SetBool("IsCasting", false);
+            foreach (var a in _activeAnimators)
+            {
+                if (a == null) continue;
+                a.SetBool("InspectHold", true);
+                a.SetBool("IsCasting", false);
+            }
             PlayStateDirectly(GetStateName(mode));
         }
 
@@ -249,30 +344,33 @@ namespace AllOfTheLights.Demos
         {
             _seqTimer = 0f;
             _seqPhase = 0;
-            if (targetAnimator == null) return;
-            targetAnimator.SetBool("InspectHold", false);
-            targetAnimator.ResetTrigger("CastShoot");
-            targetAnimator.Play("Idle", 0, 0f);
-            targetAnimator.SetBool("IsCasting", true);
+            foreach (var a in _activeAnimators)
+            {
+                if (a == null) continue;
+                a.SetBool("InspectHold", false);
+                a.ResetTrigger("CastShoot");
+                a.Play("Idle", 0, 0f);
+                a.SetBool("IsCasting", true);
+            }
         }
 
         private void PlayStateDirectly(string stateName)
         {
-            if (targetAnimator == null) return;
-            targetAnimator.Play(stateName, 0, 0f);
-            targetAnimator.Update(0f);
+            foreach (var a in _activeAnimators)
+            {
+                if (a == null) continue;
+                a.Play(stateName, 0, 0f);
+                a.Update(0f);
+            }
         }
 
-        private void ReplayCurrent()
-        {
-            SelectMode(_mode);
-        }
+        private void ReplayCurrent() => SelectMode(_mode);
 
         private void SetSpeed(float spd)
         {
             playbackSpeed = spd;
-            if (targetAnimator != null && !_paused)
-                targetAnimator.speed = playbackSpeed;
+            if (!_paused)
+                foreach (var a in _activeAnimators) if (a != null) a.speed = playbackSpeed;
         }
 
         public void SetYawPitchDistanceHeight(float newYaw, float newPitch, float newDistance, float newHeight)
@@ -296,8 +394,7 @@ namespace AllOfTheLights.Demos
         private void TogglePause()
         {
             _paused = !_paused;
-            if (targetAnimator != null)
-                targetAnimator.speed = _paused ? 0f : playbackSpeed;
+            foreach (var a in _activeAnimators) if (a != null) a.speed = _paused ? 0f : playbackSpeed;
         }
 
         private void CycleLayers()
@@ -313,7 +410,7 @@ namespace AllOfTheLights.Demos
             autoSpin = false;
             yaw = 18f;
             pitch = 6f;
-            distance = 3.85f;
+            distance = _trioView == TrioView.AllThree ? 5.10f : 3.85f;
             targetHeight = 1.06f;
         }
 
@@ -321,14 +418,23 @@ namespace AllOfTheLights.Demos
         {
             var boxStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 13 };
             string layerName = _layerMode == 0 ? "Full Tailored Suit" : "Porcelain Body";
+            string whoLabel = _trioView == TrioView.AllThree ? "All 3 Trio" : _trioView.ToString();
 
-            GUILayout.BeginArea(new Rect(14, 14, 415, 295), boxStyle);
-            GUILayout.Label($"<b>Limbus 360° Inspector</b>  [{_animLabel}{(_paused ? " — PAUSED" : "")}]");
-            GUILayout.Label("• <b>Left-Drag / A,D</b>: Orbit 360°   • <b>Scroll / W,S</b>: Zoom");
+            GUILayout.BeginArea(new Rect(14, 14, 425, 330), boxStyle);
+            GUILayout.Label($"<b>Trio 360° Inspector</b>  [{whoLabel} · {_animLabel}{(_paused ? " — PAUSED" : "")}]");
+            GUILayout.Label("• <b>Left-Drag / A,D</b>: Orbit   • <b>Scroll / W,S</b>: Zoom   • <b>C</b>: Switch Trio");
             GUILayout.Label("• <b>Right-Drag / Q,E</b>: Height   • <b>Space</b>: Pause   • <b>T</b>: Replay");
             GUILayout.Label($"• <b>Layer:</b> {layerName}   • <b>Speed:</b> {playbackSpeed:0.##}x");
             GUILayout.Space(5);
 
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Limbus"))      { SelectCharacter(TrioView.Limbus); distance = 3.85f; }
+            if (GUILayout.Button("Lux"))         { SelectCharacter(TrioView.Lux);    distance = 3.85f; }
+            if (GUILayout.Button("Nox"))         { SelectCharacter(TrioView.Nox);    distance = 3.85f; }
+            if (GUILayout.Button("All 3 Trio"))  { SelectCharacter(TrioView.AllThree); distance = 5.10f; }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(4);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("1: Idle"))        SelectMode(InspectMode.Idle);
             if (GUILayout.Button("2: Spell Enter")) SelectMode(InspectMode.SpellEnter);
@@ -336,8 +442,8 @@ namespace AllOfTheLights.Demos
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("4: Spell Shoot")) SelectMode(InspectMode.SpellShoot);
-            if (GUILayout.Button("5: Spell Exit"))  SelectMode(InspectMode.SpellExit);
+            if (GUILayout.Button("4: Spell Shoot"))   SelectMode(InspectMode.SpellShoot);
+            if (GUILayout.Button("5: Spell Exit"))    SelectMode(InspectMode.SpellExit);
             if (GUILayout.Button("6: Full Sequence")) SelectMode(InspectMode.FullSequence);
             GUILayout.EndHorizontal();
 

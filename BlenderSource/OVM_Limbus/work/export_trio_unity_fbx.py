@@ -23,29 +23,32 @@ from mathutils.bvhtree import BVHTree
 argv = sys.argv
 out_fbx = argv[argv.index("--out") + 1]
 target_height = float(argv[argv.index("--height") + 1]) if "--height" in argv else 2.10
-decimate_ratio = float(argv[argv.index("--ratio") + 1]) if "--ratio" in argv else 0.25
+decimate_ratio = float(argv[argv.index("--ratio") + 1]) if "--ratio" in argv else 1.0
+prefix = argv[argv.index("--prefix") + 1] if "--prefix" in argv else "Limbus"
 
 os.makedirs(os.path.dirname(out_fbx), exist_ok=True)
 
-arm = bpy.data.objects["Armature"]
+arm = bpy.data.objects.get(f"{prefix}_Armature") or bpy.data.objects.get("Armature")
+if arm is None:
+    raise RuntimeError(f"Could not find Armature for prefix '{prefix}'")
 arm.data.pose_position = 'REST'
 bpy.context.view_layer.update()
 
 keep_names = {
-    "Armature",
-    "Limbus_TailoredSuit",
-    "Limbus_BodyPorcelain",
-    "Limbus_Dot_Glow",
-    "Limbus_Dot_Recess",
-    "Limbus_FaceSlit_Glow",
-    "Limbus_FaceSlit_Recess",
+    arm.name,
+    f"{prefix}_TailoredSuit",
+    f"{prefix}_BodyPorcelain",
+    f"{prefix}_Dot_Glow",
+    f"{prefix}_Dot_Recess",
+    f"{prefix}_FaceSlit_Glow",
+    f"{prefix}_FaceSlit_Recess",
 }
 
 for o in list(bpy.data.objects):
     if o.name not in keep_names:
         bpy.data.objects.remove(o, do_unlink=True)
 
-mesh_objs = [bpy.data.objects[n] for n in keep_names if n != "Armature" and n in bpy.data.objects]
+mesh_objs = [bpy.data.objects[n] for n in keep_names if n != arm.name and n in bpy.data.objects]
 
 # 1. Convert BONE-parented emissive meshes cleanly to OBJECT-parented Armature-skinned meshes
 #    while preserving exact REST world transforms!
@@ -105,16 +108,44 @@ for eb in ebones:
 bpy.ops.object.mode_set(mode='OBJECT')
 print(f"[TRIO EXPORT] Cleaned Armature: kept {len(arm.data.bones)} Mixamo deform bones (removed {removed_bones}).")
 
-# 3. Surgical Cloth & Tie Refinements on Limbus_TailoredSuit (preserving 100% of Trio's sculpted details!):
-suit = bpy.data.objects.get("Limbus_TailoredSuit")
-body_obj = bpy.data.objects.get("Limbus_BodyPorcelain")
+# 3. Surgical Cloth & Tie Refinements on {prefix}_TailoredSuit (preserving 100% of Trio's sculpted details!):
+suit = bpy.data.objects.get(f"{prefix}_TailoredSuit")
+body_obj = bpy.data.objects.get(f"{prefix}_BodyPorcelain")
 if suit is not None:
     mw_s = suit.matrix_world
     inv_s = mw_s.inverted()
 
-    # 3a) Seat Trio's floating cravat/tie knot snugly back toward the neck collar (+Y inward, smooth Gaussian)
-    #     so there is ZERO hollow floating gap between the tie and throat!
-    tie_mat_indices = {i for i, m in enumerate(suit.data.materials) if m and m.name in ("FabricForShirt", "FabricForVest")}
+    # 3a) Reassign ALL cravat/tie/collar faces mis-tagged as MetalForBoot above the knees (Z>0.60)
+    #     back to FabricForShirt AND orient every neck/tie/collar normal strictly OUTWARD from the neck/chest
+    #     axis (0, 0.02, Z) so zero inward-facing dark patches ever appear on Lux, Limbus, or Nox!
+    shirt_mat_idx = next((i for i, m in enumerate(suit.data.materials) if m and m.name.endswith("FabricForShirt")), None)
+    metal_mat_idx = next((i for i, m in enumerate(suit.data.materials) if m and m.name.endswith("MetalForBoot")), None)
+    if shirt_mat_idx is not None:
+        retagged_knot = 0
+        flipped_outward = 0
+        bm_fix = bmesh.new()
+        bm_fix.from_mesh(suit.data)
+        mw3 = mw_s.to_3x3()
+        for f in bm_fix.faces:
+            c = mw_s @ f.calc_center_median()
+            if c.z > 0.60 and metal_mat_idx is not None and f.material_index == metal_mat_idx:
+                f.material_index = shirt_mat_idx
+                retagged_knot += 1
+            if 1.24 < c.z < 1.58 and abs(c.x) < 0.16 and f.material_index == shirt_mat_idx:
+                out_dir = Vector((c.x, c.y - 0.025, 0.0))
+                if out_dir.length > 1e-4:
+                    wn = (mw3 @ f.normal).normalized()
+                    if wn.dot(out_dir.normalized()) < -0.05:
+                        f.normal_flip()
+                        flipped_outward += 1
+        bm_fix.to_mesh(suit.data)
+        bm_fix.free()
+        suit.data.update()
+        print(f"[TRIO EXPORT] Fixed cravat/tie: retagged {retagged_knot} MetalForBoot->FabricForShirt, oriented {flipped_outward} inward tie faces outward.")
+
+    # 3a0) Seat Trio's floating cravat/tie knot snugly back toward the neck collar (+Y inward, smooth Gaussian)
+    #      so there is ZERO hollow floating gap between the tie and throat!
+    tie_mat_indices = {i for i, m in enumerate(suit.data.materials) if m and (m.name.endswith("FabricForShirt") or m.name.endswith("FabricForVest"))}
     tie_v_set = set()
     for p in suit.data.polygons:
         if p.material_index in tie_mat_indices:
@@ -173,8 +204,8 @@ if suit is not None:
     # 3a1b) Tailor BOTH sleeves & cuffs along LeftForeArm / RightForeArm axes so looking down the raised
     #       casting hand's sleeve shows a crisp, tailored white coat cuff + snug black dress-shirt cuff
     #       with ZERO gaping hollow barrel and ZERO forearm skin poking through!
-    coat_mat_indices = {i for i, m in enumerate(suit.data.materials) if m and m.name == "FabricForCoat"}
-    shirt_only_indices = {i for i, m in enumerate(suit.data.materials) if m and m.name == "FabricForShirt"}
+    coat_mat_indices = {i for i, m in enumerate(suit.data.materials) if m and m.name.endswith("FabricForCoat")}
+    shirt_only_indices = {i for i, m in enumerate(suit.data.materials) if m and m.name.endswith("FabricForShirt")}
     coat_v_set = set()
     shirt_v_set = set()
     for p in suit.data.polygons:
@@ -228,8 +259,11 @@ if suit is not None:
                     v.co = inv_s @ wp_new
                     tailored_coat_cuff += 1
 
-        # 2) Cleanly shape inner black shirt sleeve/cuff: keep strictly OUTSIDE wrist (r>=0.032) and
-        #    strictly INSIDE tailored white coat cuff (r<=0.039) so zero skin pokes out & zero flare!
+        # 2) Cleanly shape inner black shirt sleeve/cuff ALL THE WAY to the tip (s_off up to +0.08):
+        #    - Pulls the over-long s_off=+0.03..+0.055 flared black cuff tips back cleanly to s_off <= +0.022
+        #      (a crisp ~1.0cm tailored French cuff reveal past the white coat cuff!)
+        #    - Clamps radius strictly to [0.0305, 0.0345] so it stays 100% concentric INSIDE the white coat cuff
+        #      with ZERO black corner/wing poking outside the white sleeve!
         for vi in shirt_v_set:
             v = suit.data.vertices[vi]
             wp = mw_s @ v.co
@@ -238,16 +272,48 @@ if suit is not None:
             rel = wp - p_elb
             s = rel.dot(ax)
             s_off = s - fa_len
-            if -0.10 <= s_off <= 0.045:
+            if -0.10 <= s_off <= 0.085:
                 rad_vec = rel - ax * s
                 r = rad_vec.length
-                if 0.005 < r < 0.085:
-                    f = _smooth01(-0.10, -0.01, s_off)
-                    r_tgt = min(max(r, 0.0335), 0.0390)
+                if 0.005 < r < 0.095:
+                    f = _smooth01(-0.10, -0.015, s_off)
+                    r_tgt = min(max(r, 0.0305), 0.0345)
                     r_new = r * (1.0 - f) + r_tgt * f
-                    wp_new = p_elb + ax * s + rad_vec * (r_new / r)
+                    # Smoothly compress over-long flared shirt cuff tips (> +0.018) so they end neatly at +0.022
+                    s_new = s
+                    if s_off > 0.016:
+                        s_off_new = 0.016 + 0.006 * math.tanh((s_off - 0.016) / 0.016)
+                        s_new = fa_len + s_off_new
+                    wp_new = p_elb + ax * s_new + rad_vec * (r_new / r)
                     v.co = inv_s @ wp_new
                     tailored_shirt_cuff += 1
+
+        # 2b) Anchor BOTH white coat cuff AND black shirt cuff primarily to ForeArm (not 90-100% Hand!)
+        #     so cocking the wrist upward during Spell casts never twists/flares the cuffs sideways!
+        vg_fa = suit.vertex_groups.get(f"mixamorig1:{side}ForeArm")
+        vg_ha = suit.vertex_groups.get(f"mixamorig1:{side}Hand")
+        if vg_fa is not None and vg_ha is not None:
+            for vi in (coat_v_set | shirt_v_set):
+                v = suit.data.vertices[vi]
+                wp = mw_s @ v.co
+                if (side == "Left" and wp.x < 0.34) or (side == "Right" and wp.x > -0.34):
+                    continue
+                rel = wp - p_elb
+                s_off = rel.dot(ax) - fa_len
+                if -0.04 <= s_off <= 0.085:
+                    # Keep coat cuff 96% ForeArm (4% subtle wrist follow), shirt cuff 88% ForeArm (12% subtle follow)
+                    is_coat = vi in coat_v_set
+                    max_hand = 0.04 if is_coat else 0.12
+                    w_ha = max_hand * _smooth01(-0.010, 0.020, s_off)
+                    w_fa = 1.0 - w_ha
+                    for g in list(v.groups):
+                        if g.group != vg_fa.index and g.group != vg_ha.index:
+                            suit.vertex_groups[g.group].remove([vi])
+                    vg_fa.add([vi], w_fa, 'REPLACE')
+                    if w_ha > 0.005:
+                        vg_ha.add([vi], w_ha, 'REPLACE')
+                    else:
+                        vg_ha.remove([vi])
 
         # 3) Gently recess hidden porcelain forearm skin strictly inside the sleeve (s_off < -0.004),
         #    leaving the actual wrist joint & hand (s_off >= +0.002) 100% untouched!
@@ -351,7 +417,7 @@ if suit is not None:
     # 3b) Build airtight Dark Charcoal Dress-Shirt Collar + Upper Chest Dickey & Vest-V Lower Shirt Fill
     #     (completely closes the hollow bare-porcelain neck/collarbone gap behind the tie AND fills the
     #      exposed stark-white triangle right between the bottom pointed tips of the black vest!)
-    shirt_mat = bpy.data.materials.get("FabricForShirt")
+    shirt_mat = next((m for m in suit.data.materials if m and m.name.endswith("FabricForShirt")), None)
     if shirt_mat is not None:
         bm_fill = bmesh.new()
 
@@ -388,38 +454,62 @@ if suit is not None:
             c_rings.append(ring)
         loft_rings(bm_fill, c_rings)
 
-        # Part B: BVH-snapped Dark Charcoal Dress-Shirt Tuck Patch cleanly closing the small V-gap
-        #         between the bottom pointed tips of the black vest & top of trouser waistband (Z = 1.052..1.148)!
-        bm_tmp = bmesh.new()
-        bm_tmp.from_mesh(suit.data)
-        for v in bm_tmp.verts:
+        # Part B: BVH-snapped Dress-Shirt Tuck Patch cleanly closing the small V-gap between the bottom
+        #         pointed tips of the vest & top of trouser waistband (Z = 1.050..1.145)!
+        #         CRITICAL: Raycast ONLY against FabricForPants (NOT FabricForVest!) so the shirt tuck sits
+        #         1.8mm in front of the trousers AND strictly BEHIND the vest flaps (zero collision on vest!).
+        pants_mat_indices = {i for i, m in enumerate(suit.data.materials) if m and m.name.endswith("FabricForPants")}
+        bm_pants = bmesh.new()
+        bm_pants.from_mesh(suit.data)
+        to_del = [f for f in bm_pants.faces if f.material_index not in pants_mat_indices]
+        if to_del:
+            bmesh.ops.delete(bm_pants, geom=to_del, context='FACES')
+        for v in bm_pants.verts:
             v.co = mw_s @ v.co
-        bvh_suit = BVHTree.FromBMesh(bm_tmp)
-        bm_tmp.free()
+        bvh_pants = BVHTree.FromBMesh(bm_pants)
+        bm_pants.free()
+
+        # Also build BVH of vest only so we guarantee >= 2.5mm clearance strictly BEHIND vest front!
+        vest_mat_indices = {i for i, m in enumerate(suit.data.materials) if m and m.name.endswith("FabricForVest")}
+        bm_vest = bmesh.new()
+        bm_vest.from_mesh(suit.data)
+        to_del_v = [f for f in bm_vest.faces if f.material_index not in vest_mat_indices]
+        if to_del_v:
+            bmesh.ops.delete(bm_vest, geom=to_del_v, context='FACES')
+        for v in bm_vest.verts:
+            v.co = mw_s @ v.co
+        bvh_vest = BVHTree.FromBMesh(bm_vest)
+        bm_vest.free()
 
         vest_v_rings = []
         for z, hw in [
-            (1.052, 0.044),
-            (1.072, 0.042),
-            (1.095, 0.036),
-            (1.122, 0.028),
-            (1.148, 0.018),
+            (1.048, 0.048),
+            (1.070, 0.046),
+            (1.094, 0.040),
+            (1.120, 0.032),
+            (1.146, 0.022),
         ]:
             ring = []
-            for i in range(12):
-                u = (i / 11.0) * 2.0 - 1.0
+            for i in range(14):
+                u = (i / 13.0) * 2.0 - 1.0
                 px = hw * u
-                loc, norm, _, _ = bvh_suit.ray_cast(Vector((px, -0.35, z)), Vector((0.0, 1.0, 0.0)), 0.45)
-                py = (loc.y - 0.0022) if loc is not None else (-0.102 + 0.012 * u * u)
+                loc_p, _, _, _ = bvh_pants.ray_cast(Vector((px, -0.35, z)), Vector((0.0, 1.0, 0.0)), 0.45)
+                loc_v, _, _, _ = bvh_vest.ray_cast(Vector((px, -0.35, z)), Vector((0.0, 1.0, 0.0)), 0.45)
+                # Sit cleanly 1.8mm in front of trousers (hiding the white triangle)
+                py = (loc_p.y - 0.0018) if (loc_p is not None and loc_p.y < 0.0) else (-0.100 + 0.012 * u * u)
+                # Whenever a FRONT vest flap exists at (px, z) (ignore back-of-vest hits at y > 0!),
+                # tuck strictly >= 3.2mm BEHIND the front vest flap!
+                if loc_v is not None and loc_v.y < 0.0:
+                    py = max(py, loc_v.y + 0.0032)
                 ring.append(Vector((px, py, z)))
             vest_v_rings.append(ring)
         vr_f = [[bm_fill.verts.new(p) for p in r] for r in vest_v_rings]
-        vr_b = [[bm_fill.verts.new(p + Vector((0, 0.005, 0))) for p in r] for r in vest_v_rings]
+        vr_b = [[bm_fill.verts.new(p + Vector((0, 0.004, 0))) for p in r] for r in vest_v_rings]
         for r in range(len(vest_v_rings) - 1):
-            for i in range(11):
+            for i in range(13):
                 bm_fill.faces.new((vr_f[r][i], vr_f[r][i+1], vr_f[r+1][i+1], vr_f[r+1][i]))
                 bm_fill.faces.new((vr_b[r][i], vr_b[r+1][i], vr_b[r+1][i+1], vr_b[r][i+1]))
-        for i in range(11):
+        for i in range(13):
             bm_fill.faces.new((vr_f[0][i], vr_b[0][i], vr_b[0][i+1], vr_f[0][i+1]))
             bm_fill.faces.new((vr_f[-1][i], vr_f[-1][i+1], vr_b[-1][i+1], vr_b[-1][i]))
 
@@ -447,13 +537,13 @@ if suit is not None:
             loft_rings(bm_fill, sl_rings)
 
         bmesh.ops.recalc_face_normals(bm_fill, faces=bm_fill.faces)
-        me_fill = bpy.data.meshes.new("Limbus_Trio_ShirtCollarFill")
+        me_fill = bpy.data.meshes.new(f"{prefix}_Trio_ShirtCollarFill")
         bm_fill.to_mesh(me_fill)
         bm_fill.free()
         if len(me_fill.polygons) > 0:
             me_fill.polygons.foreach_set("use_smooth", [True] * len(me_fill.polygons))
         me_fill.materials.append(shirt_mat)
-        fill_obj = bpy.data.objects.new("Limbus_Trio_ShirtCollarFill", me_fill)
+        fill_obj = bpy.data.objects.new(f"{prefix}_Trio_ShirtCollarFill", me_fill)
         bpy.context.scene.collection.objects.link(fill_obj)
 
         # Transfer exact Mixamo skinning weights from Limbus_TailoredSuit onto Limbus_Trio_ShirtCollarFill!
