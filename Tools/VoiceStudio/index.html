@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All of the Lights — VA Voice Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-led" id="globalLed"></div>
+      <div>
+        <div class="brand-title">ALL OF THE LIGHTS <span class="brand-sub">· VA VOICE STUDIO</span></div>
+        <div class="brand-meta" id="progressSummary">0 / 23 lines recorded · Real CC0 Cues + AI Voice Changer</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mic-group">
+        <label for="micSelect" class="sr-only">Microphone</label>
+        <select id="micSelect" class="select-compact" title="Select Microphone Input">
+          <option value="">Default Microphone</option>
+        </select>
+        <button id="btnEnableMic" class="btn btn-outline btn-sm" title="Initialize microphone & live meter">Enable Mic</button>
+      </div>
+
+      <label class="pill-toggle" title="Hear your own voice through the character's FX & Voice Changer while speaking (USE HEADPHONES to prevent echo!)">
+        <input type="checkbox" id="chkLiveMonitor" />
+        <span class="pill-dot"></span>
+        <span>Live FX Monitor <small>(Headphones)</small></span>
+      </label>
+
+      <div class="export-group">
+        <button id="btnExportZipRaw" class="btn btn-emerald btn-sm" title="Export all starred takes as clean 16-bit WAVs ready for Unity BackupRecordingManager">Export ZIP (RAW)</button>
+        <button id="btnExportZipFx" class="btn btn-amber btn-sm" title="Offline-render all starred takes with Voice Changer + Character DSP + real CC0 radio cues baked in">Export ZIP (FX)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-grid">
+    <!-- LEFT: CAST & CUE SHEET -->
+    <aside class="panel sidebar">
+      <div class="panel-header">
+        <h2>CAST &amp; CUE SHEET</h2>
+        <button id="btnAddCustomLine" class="btn btn-ghost btn-xs" title="Add custom / freestyle recording line">+ Freestyle</button>
+      </div>
+
+      <div class="speaker-tabs" id="speakerTabs"></div>
+
+      <div class="search-row">
+        <input type="search" id="searchLines" class="input-search" placeholder="Search REC-ID, floor, or line..." />
+      </div>
+
+      <div class="line-list" id="lineList"></div>
+    </aside>
+
+    <!-- CENTER: TELEPROMPTER, RECORDER & TAKES -->
+    <section class="panel stage">
+      <div class="stage-head">
+        <div class="stage-head-left">
+          <div class="line-badges">
+            <span class="badge badge-id" id="activeLineId">REC-01</span>
+            <span class="badge badge-speaker" id="activeSpeakerBadge">ENGINEER #1</span>
+            <span class="badge badge-act" id="activeActBadge">Act 1 · floor_1</span>
+            <span class="badge badge-filter" id="activeFilterBadge">Walkie Tape</span>
+            <span class="badge badge-ai hidden" id="activeVoiceBadge">GLaDOS AI</span>
+          </div>
+          <h1 id="activeLineTitle">Floor 1 · Shift Welcome</h1>
+        </div>
+        <div class="stage-head-right">
+          <button id="btnPrevLine" class="btn btn-ghost btn-xs" title="Previous line (Alt+Up)">← Prev</button>
+          <button id="btnNextLine" class="btn btn-ghost btn-xs" title="Next line (Alt+Down)">Next →</button>
+        </div>
+      </div>
+
+      <!-- ACTING DIRECTION + TELEPROMPTER -->
+      <div class="script-card">
+        <div class="script-meta-row">
+          <div class="direction-pill" id="activeDirection">Direction note...</div>
+          <div class="script-actions">
+            <button id="btnTtsPreview" class="btn btn-ghost btn-xs" title="Preview line timing using browser speech synthesis (handy for Dispatch TTS)">TTS Preview</button>
+            <button id="btnEditScript" class="btn btn-ghost btn-xs" title="Edit script text">Edit Script</button>
+          </div>
+        </div>
+
+        <div class="teleprompter" id="teleprompterView"></div>
+        <textarea id="teleprompterEdit" class="teleprompter-edit hidden" rows="4"></textarea>
+        <div class="script-footer">
+          <span class="filename-hint">Target Unity Clip: <code id="targetFilename">REC_02_Eng1_F01.wav</code></span>
+          <span class="character-note" id="characterArcNote"></span>
+        </div>
+      </div>
+
+      <!-- LIVE RECORDER DECK -->
+      <div class="recorder-deck" id="recorderDeck">
+        <div class="meter-row">
+          <canvas id="scopeCanvas" class="scope-canvas" width="640" height="78"></canvas>
+          <div class="vu-panel">
+            <div class="vu-labels">
+              <span>INPUT LEVEL</span>
+              <span id="dbReadout">-∞ dB</span>
+            </div>
+            <div class="vu-track">
+              <div class="vu-fill" id="vuFill"></div>
+              <div class="vu-peak" id="vuPeak"></div>
+            </div>
+            <div class="vu-footer">
+              <span id="micStatusText">Mic idle · click Record or Enable Mic</span>
+              <span class="clip-badge" id="clipBadge">CLIP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport-row">
+          <div class="transport-left">
+            <button id="btnRecord" class="btn-record" title="Start / Stop Recording (Shortcut: R)">
+              <span class="rec-dot"></span>
+              <span id="recordBtnLabel">RECORD</span>
+            </button>
+            <div class="rec-timer" id="recTimer">00:00.0</div>
+          </div>
+
+          <div class="transport-options">
+            <label class="mini-check" title="3-2-1 visual countdown before mic rolls">
+              <input type="checkbox" id="chkCountdown" />
+              <span>3-2-1 Countdown</span>
+            </label>
+            <label class="mini-check" title="Enable browser noise suppression (helpful for noisy laptop mics; leave OFF for studio condenser mics)">
+              <input type="checkbox" id="chkNoiseSuppression" />
+              <span>Room Noise Filter</span>
+            </label>
+            <label class="btn btn-outline btn-sm upload-btn" title="Import an existing WAV/MP3/OGG take to audition & process with this character's FX">
+              Import Audio
+              <input type="file" id="fileImportInput" accept="audio/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="countdown-overlay hidden" id="countdownOverlay">
+          <span id="countdownNumber">3</span>
+        </div>
+      </div>
+
+      <!-- RECORDED TAKES -->
+      <div class="takes-section">
+        <div class="takes-header">
+          <h3>TAKES FOR THIS LINE <span id="takesCount" class="count-pill">0</span></h3>
+          <div class="takes-hint">
+            Tip: Export <strong>RAW</strong> for Unity's live DSP, or <strong>FX</strong> to bake GLaDOS / SCP-079 / real radio cues straight into the WAV.
+          </div>
+        </div>
+        <div id="takesList" class="takes-list">
+          <div class="empty-takes">No takes recorded yet. Press <strong>RECORD</strong> (or key <code>R</code>) or drop a WAV/MP3 file here.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: CHARACTER FX RACK -->
+    <aside class="panel fx-rack">
+      <div class="panel-header">
+        <h2>CHARACTER FX RACK</h2>
+        <span class="badge badge-unity">CC0 + AI DSP</span>
+      </div>
+
+      <div class="fx-body">
+        <!-- CHARACTER PRESET -->
+        <div class="fx-group">
+          <label class="fx-label" for="presetSelect">Character / Channel Preset</label>
+          <select id="presetSelect" class="select-full"></select>
+          <p class="fx-desc" id="presetDesc"></p>
+        </div>
+
+        <!-- HEAVY VOICE CHANGER / ENHANCER MODULE -->
+        <div class="fx-card fx-card-ai">
+          <div class="fx-card-title">
+            <span>HEAVY VOICE CHANGER / ENHANCER</span>
+          </div>
+
+          <div class="quick-ai-pills" id="quickAiPills">
+            <button class="ai-pill" data-vc="off">Off</button>
+            <button class="ai-pill" data-vc="enhancer">Enhance</button>
+            <button class="ai-pill" data-vc="glados">GLaDOS</button>
+            <button class="ai-pill" data-vc="scp079">SCP-079</button>
+          </div>
+
+          <select id="voiceModeSelect" class="select-full"></select>
+          <p class="fx-desc" id="voiceModeDesc"></p>
+
+          <div class="fx-slider-row">
+            <div class="fx-slider-head">
+              <label for="slPitchSt">Voice Pitch Shift</label>
+              <span class="fx-val" id="valPitchSt">0.0 st</span>
+            </div>
+            <input type="range" id="slPitchSt" min="-12" max="12" step="0.5" />
+          </div>
+
+          <div class="fx-slider-row">
+            <div class="fx-slider-head">
+              <label for="slRobotMix">Robotic Comb / GLaDOS Sheen</label>
+              <span class="fx-val" id="valRobotMix">0%</span>
+            </div>
+            <input type="range" id="slRobotMix" min="0" max="1" step="0.02" />
+          </div>
+
+          <div class="fx-slider-row">
+            <div class="fx-slider-head">
+              <label for="slRobotFreq">Robot Pitch Base</label>
+              <span class="fx-val" id="valRobotFreq">145 Hz</span>
+            </div>
+            <input type="range" id="slRobotFreq" min="55" max="280" step="1" />
+          </div>
+
+          <div class="fx-slider-row">
+            <div class="fx-slider-head">
+              <label for="slBitcrush">8-Bit CRT Crush (SCP-079)</label>
+              <span class="fx-val" id="valBitcrush">0%</span>
+            </div>
+            <input type="range" id="slBitcrush" min="0" max="1" step="0.02" />
+          </div>
+
+          <div class="fx-slider-row">
+            <div class="fx-slider-head">
+              <label for="slRingMix">Ring Mod / Metallic Grit</label>
+              <span class="fx-val" id="valRingMix">0%</span>
+            </div>
+            <input type="range" id="slRingMix" min="0" max="1" step="0.02" />
+          </div>
+
+          <div class="fx-slider-row">
+            <div class="fx-slider-head">
+              <label for="slFormantDb">Formant / Presence EQ</label>
+              <span class="fx-val" id="valFormantDb">0.0 dB</span>
+            </div>
+            <input type="range" id="slFormantDb" min="-6" max="12" step="0.5" />
+          </div>
+        </div>
+
+        <!-- REAL CC0 INTRO / OUTRO RADIO CUES -->
+        <div class="fx-card">
+          <div class="fx-card-title">
+            <span>REAL RADIO / TAPE / PA CUES (CC0)</span>
+            <label class="mini-check">
+              <input type="checkbox" id="chkClicksEnabled" checked />
+              <span>On</span>
+            </label>
+          </div>
+
+          <div class="cue-picker-row">
+            <label class="fx-label" for="introSfxSelect">Intro Cue (Key-In / Chime)</label>
+            <div class="cue-select-wrap">
+              <select id="introSfxSelect" class="select-full"></select>
+              <button id="btnPreviewIntro" class="btn btn-outline btn-xs" title="Audition Intro Cue">▶</button>
+            </div>
+          </div>
+
+          <div class="cue-picker-row">
+            <label class="fx-label" for="outroSfxSelect">Outro Cue (Squelch / Cut)</label>
+            <div class="cue-select-wrap">
+              <select id="outroSfxSelect" class="select-full"></select>
+              <button id="btnPreviewOutro" class="btn btn-outline btn-xs" title="Audition Outro Cue">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RADIO / TAPE FILTER & SPACE -->
+        <div class="fx-divider"></div>
+
+        <div class="fx-slider-row">
+          <div class="fx-slider-head">
+            <label for="slHpHz">High-Pass Cutoff</label>
+            <span class="fx-val" id="valHpHz">280 Hz</span>
+          </div>
+          <input type="range" id="slHpHz" min="20" max="1500" step="10" />
+        </div>
+
+        <div class="fx-slider-row">
+          <div class="fx-slider-head">
+            <label for="slLpHz">Low-Pass Cutoff</label>
+            <span class="fx-val" id="valLpHz">4200 Hz</span>
+          </div>
+          <input type="range" id="slLpHz" min="1200" max="16000" step="50" />
+        </div>
+
+        <div class="fx-slider-row">
+          <div class="fx-slider-head">
+            <label for="slDistortion">Radio / Tape Distortion</label>
+            <span class="fx-val" id="valDistortion">0.11</span>
+          </div>
+          <input type="range" id="slDistortion" min="0" max="0.75" step="0.01" />
+        </div>
+
+        <div class="fx-slider-row">
+          <div class="fx-slider-head">
+            <label for="slExtraStatic">Extra Signal Static</label>
+            <span class="fx-val" id="valExtraStatic">0.04</span>
+          </div>
+          <input type="range" id="slExtraStatic" min="0" max="1.0" step="0.01" />
+        </div>
+
+        <div class="fx-slider-row">
+          <div class="fx-slider-head">
+            <label for="slHissLevel">Base Tape Hiss Bed</label>
+            <span class="fx-val" id="valHissLevel">0.045</span>
+          </div>
+          <input type="range" id="slHissLevel" min="0" max="0.18" step="0.005" />
+        </div>
+
+        <div class="fx-divider"></div>
+
+        <div class="fx-group">
+          <label class="fx-label" for="reverbTypeSelect">Space Reverb</label>
+          <select id="reverbTypeSelect" class="select-full">
+            <option value="off">Off (Dry)</option>
+            <option value="room">Room (Dictaphone / Tape)</option>
+            <option value="hallway">Hallway (PA Intercom / Chamber)</option>
+            <option value="bathroom">Sterile Tile (The Light Comms)</option>
+          </select>
+        </div>
+
+        <div class="fx-slider-row">
+          <div class="fx-slider-head">
+            <label for="slReverbMix">Reverb Wet Mix</label>
+            <span class="fx-val" id="valReverbMix">0%</span>
+          </div>
+          <input type="range" id="slReverbMix" min="0" max="0.7" step="0.02" />
+        </div>
+
+        <div class="fx-toggle-row">
+          <label class="mini-check">
+            <input type="checkbox" id="chkWowEnabled" />
+            <span>Analog Tape Wow / Flutter</span>
+          </label>
+        </div>
+
+        <div class="fx-slider-row" id="wowDepthRow">
+          <div class="fx-slider-head">
+            <label for="slWowDepth">Wow Depth</label>
+            <span class="fx-val" id="valWowDepth">1.0x</span>
+          </div>
+          <input type="range" id="slWowDepth" min="0" max="2.0" step="0.05" />
+        </div>
+
+        <div class="fx-divider"></div>
+
+        <div class="fx-toggle-row">
+          <label class="mini-check">
+            <input type="checkbox" id="chkAutoNormalize" checked />
+            <span>Auto-Normalize Export (-1.5 dB)</span>
+          </label>
+        </div>
+
+        <div class="fx-slider-row">
+          <div class="fx-slider-head">
+            <label for="slVoiceGain">Voice Output Gain</label>
+            <span class="fx-val" id="valVoiceGain">1.00x</span>
+          </div>
+          <input type="range" id="slVoiceGain" min="0.3" max="2.0" step="0.05" />
+        </div>
+
+        <div class="fx-actions">
+          <button id="btnResetPreset" class="btn btn-ghost btn-sm">Reset to Line Default</button>
+          <button id="btnCopyUnitySpec" class="btn btn-ghost btn-sm">Copy Unity C# Preset</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ADD CUSTOM LINE MODAL -->
+  <div id="customModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Add Custom / Freestyle Line</h3>
+        <button id="btnCloseModal" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="fx-label" for="customSpeaker">Character</label>
+        <select id="customSpeaker" class="select-full"></select>
+
+        <label class="fx-label" for="customTitle">Line Title</label>
+        <input type="text" id="customTitle" class="input-text" placeholder="e.g., AI Mainframe Warning / Extra Reaction" />
+
+        <label class="fx-label" for="customScript">Script Text</label>
+        <textarea id="customScript" class="teleprompter-edit" rows="4" placeholder="Write dialogue or leave blank for freestyle voice testing..."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelCustom" class="btn btn-ghost btn-sm">Cancel</button>
+        <button id="btnCreateCustom" class="btn btn-emerald btn-sm">Add Line</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
