@@ -7,7 +7,9 @@ namespace AllOfTheLights
         None,
         Day,
         Dusk,
-        Night
+        Night,
+        Golden,
+        PureWhite
     }
 
     public enum WatcherMode

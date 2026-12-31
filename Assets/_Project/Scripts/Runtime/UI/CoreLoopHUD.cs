@@ -713,6 +713,21 @@ namespace AllOfTheLights
             _subtitleFadeRoutine = StartCoroutine(FadeCanvasGroup(_subtitleGroup, _subtitleGroup.alpha, 0f, 0.45f));
         }
 
+        public void ShowCutsceneSubtitle(string speakerLabel, string text, Color dotColor)
+        {
+            if (_subtitleText == null || _subtitleGroup == null) return;
+            if (_subtitleSpeakerText != null) _subtitleSpeakerText.text = speakerLabel;
+            if (_subtitleSpeakerDot != null) _subtitleSpeakerDot.color = dotColor;
+            _subtitleText.text = text;
+            if (_subtitleFadeRoutine != null) StopCoroutine(_subtitleFadeRoutine);
+            _subtitleFadeRoutine = StartCoroutine(FadeCanvasGroup(_subtitleGroup, _subtitleGroup.alpha, 1f, 0.22f));
+        }
+
+        public void HideCutsceneSubtitle()
+        {
+            HandleSubtitleHide();
+        }
+
         private void HandleBackupRecordingStarted(BackupRecordingSO rec)
         {
             if (rec == null) return;

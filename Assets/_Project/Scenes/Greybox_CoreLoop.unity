@@ -5582,6 +5582,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6946cf093e565924f9451d1a8f8c57bc, type: 2}
   - {fileID: 11400000, guid: 97e38ee3d987d1248a7f51dcb5065cd7, type: 2}
   - {fileID: 11400000, guid: 35e9c4fbff028224c9714bcbe2370200, type: 2}
+  - {fileID: 11400000, guid: a82b4eaf8d402f74185101221f80b259, type: 2}
   floorContainer: {fileID: 687994232}
   player: {fileID: 814445498}
   interactor: {fileID: 814445497}
@@ -5682,6 +5683,20 @@ MonoBehaviour:
     ambientEquator: {r: 0.0941, g: 0.1451, b: 0.2196, a: 1}
     ambientGround: {r: 0.0471, g: 0.0745, b: 0.1176, a: 1}
     reflectionIntensity: 0.35
+  goldenPreset:
+    fogColor: {r: 0.8431, g: 0.7255, b: 0.5255, a: 1}
+    fogDensity: 0.012
+    ambientSky: {r: 0.949, g: 0.8235, b: 0.6431, a: 1}
+    ambientEquator: {r: 0.7882, g: 0.651, b: 0.5098, a: 1}
+    ambientGround: {r: 0.5569, g: 0.4588, b: 0.3765, a: 1}
+    reflectionIntensity: 0.85
+  pureWhitePreset:
+    fogColor: {r: 0.9608, g: 0.9686, b: 0.9804, a: 1}
+    fogDensity: 0.01
+    ambientSky: {r: 0.949, g: 0.9608, b: 0.9804, a: 1}
+    ambientEquator: {r: 0.8784, g: 0.898, b: 0.9255, a: 1}
+    ambientGround: {r: 0.7961, g: 0.8235, b: 0.8588, a: 1}
+    reflectionIntensity: 0.85
 --- !u!114 &531575791
 MonoBehaviour:
   m_ObjectHideFlags: 0

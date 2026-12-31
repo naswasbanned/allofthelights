@@ -78,6 +78,26 @@ namespace AllOfTheLights
             reflectionIntensity = 0.35f
         };
 
+        [SerializeField] private FogMoodPreset goldenPreset = new FogMoodPreset
+        {
+            fogColor = new Color(0.8431f, 0.7255f, 0.5255f, 1f),       // #D7B986 warm golden-dawn horizon mist (Floor 18 Outer Lobby)
+            fogDensity = 0.012f,
+            ambientSky = new Color(0.9490f, 0.8235f, 0.6431f, 1f),     // Matches FloorConfig_Act4_F18 ambientLitSky
+            ambientEquator = new Color(0.7882f, 0.6510f, 0.5098f, 1f),
+            ambientGround = new Color(0.5569f, 0.4588f, 0.3765f, 1f),
+            reflectionIntensity = 0.85f
+        };
+
+        [SerializeField] private FogMoodPreset pureWhitePreset = new FogMoodPreset
+        {
+            fogColor = new Color(0.9608f, 0.9686f, 0.9804f, 1f),       // #F5F7FA limitless pure-white clinical expanse (Act 6 / Act 7)
+            fogDensity = 0.010f,
+            ambientSky = new Color(0.9490f, 0.9608f, 0.9804f, 1f),
+            ambientEquator = new Color(0.8784f, 0.8980f, 0.9255f, 1f),
+            ambientGround = new Color(0.7961f, 0.8235f, 0.8588f, 1f),
+            reflectionIntensity = 0.85f
+        };
+
         private OutdoorFogMood _floorMood = OutdoorFogMood.None;
         private OutdoorFogMood _appliedMood = OutdoorFogMood.None;
         private bool _floorClearPlayerArea;
@@ -157,10 +177,12 @@ namespace AllOfTheLights
         {
             switch (mood)
             {
-                case OutdoorFogMood.Day:   return dayPreset;
-                case OutdoorFogMood.Dusk:  return duskPreset;
-                case OutdoorFogMood.Night: return nightPreset;
-                default:                   return dayPreset;
+                case OutdoorFogMood.Day:       return dayPreset;
+                case OutdoorFogMood.Dusk:      return duskPreset;
+                case OutdoorFogMood.Night:     return nightPreset;
+                case OutdoorFogMood.Golden:    return goldenPreset;
+                case OutdoorFogMood.PureWhite: return pureWhitePreset;
+                default:                       return dayPreset;
             }
         }
 
@@ -246,7 +268,7 @@ namespace AllOfTheLights
 
                 if (cam != null)
                 {
-                    cam.farClipPlane = outdoorFarClipPlane;
+                    cam.farClipPlane = useClearNear ? Mathf.Max(outdoorFarClipPlane, _floorFogEndDist + 45f) : outdoorFarClipPlane;
                     cam.clearFlags = CameraClearFlags.SolidColor;
                     cam.backgroundColor = preset.fogColor;
                 }

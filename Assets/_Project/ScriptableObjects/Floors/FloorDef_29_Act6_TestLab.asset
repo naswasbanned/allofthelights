@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cd63bbf55db8549abf940dd68d4138, type: 3}
+  m_Name: FloorDef_29_Act6_TestLab
+  m_EditorClassIdentifier: AllOfTheLights.Runtime::AllOfTheLights.FloorDefinitionSO
+  floorId: act6_test_lab
+  floorDisplayCode: 000?
+  floorTitle: "Act 6 \xB7 Limitless White Test Lab"
+  description: Limitless pure-white Act 6 plotting ground + live Wave 1 Shader (SHD-03/04),
+    Texture (TEX-20/21) & 3D Prop sandbox.
+  isSafeLobby: 1
+  enableFog: 0
+  preserveDaylightOnEscape: 1
+  useFloorFogMode: 0
+  outdoorFogMood: 5
+  clearPlayerAreaOutdoorFog: 1
+  outdoorFogStartDistance: 28
+  outdoorFogEndDistance: 128
+  useIndoorDistanceFog: 0
+  indoorFogColor: {r: 0.6, g: 0.56, b: 0.28, a: 1}
+  indoorFogDensity: 0.042
+  postFilterPreset: 8
+  hidePersistentElevator: 1
+  useRelocatingElevator: 0
+  elevatorHasEntryAnchor: 0
+  elevatorEntryWorldPos: {x: 0, y: 0, z: -1.5}
+  elevatorEntryWorldYaw: -90
+  elevatorExitWorldPos: {x: 0, y: 0, z: -1.5}
+  elevatorExitWorldYaw: -90
+  floorConfig: {fileID: 11400000, guid: fbed281f6b4e0b741a9c4176b4c3050d, type: 2}
+  layoutPrefab: {fileID: 4665252607350556726, guid: 9d45bcedeb3ae624684a1421a1baa776, type: 3}
+  fogGridOrigin: {x: -18, y: 0, z: -11}
+  fogGridWidth: 33
+  fogGridDepth: 24
+  fogCellSize: 1
+  fogCeilingHeight: 3.2
+  panelButtonLabel: 000?
+  hiddenUntilUnlocked: 1
+  autoSelectNextFloor: 0
+  autoSelectDelay: 0.75
+  overrideTargetFloorIndex: -1
+  panelAnomalyPulse: 0
+  lockOutLobbyButton: 0
+  useWildcardQuestionPanel: 0
+  jamElevatorOnEscape: 0
+  unlockExitStairsOnEscape: 0
+  freeFallClimaxOnCloses: 0
+  overrideSpawnPoint: 1
+  spawnWorldPosition: {x: 0, y: 0.05, z: 0}
+  spawnYaw: 180
+  watcherMode: 0
+  fakeSwitchTotalOverride: 0

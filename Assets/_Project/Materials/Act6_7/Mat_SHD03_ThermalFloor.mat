@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mat_SHD03_ThermalFloor
+  m_Shader: {fileID: 4800000, guid: 41ddb5f45ef2f9c4f92e457b5ddbfeca, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 1424e2419ee17de4ab6688561d000d6c, type: 3}
+        m_Scale: {x: 3.5, y: 3.5}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: f2a6ccd82e2d52445b60b5406909bd3b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 0.65
+    - _EdgeGlowIntensity: 1.55
+    - _Metallic: 0.05
+    - _ShadowlessStrength: 0.92
+    - _Smoothness: 0.28
+    - _WaveBandWidth: 2
+    - _WaveMaxRadius: 14.5
+    - _WhiteningProgress: 0
+    m_Colors:
+    - _BaseColor: {r: 0.2, g: 0.21, b: 0.23, a: 1}
+    - _EdgeGlowColor: {r: 0.84, g: 0.95, b: 1, a: 1}
+    - _WaveOrigin: {r: 0, g: 1.2, b: 0, a: 0}
+    - _WhiteTargetColor: {r: 0.965, g: 0.975, b: 0.99, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

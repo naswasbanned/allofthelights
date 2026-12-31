@@ -117,6 +117,8 @@ namespace AllOfTheLights.Editor
         {
             if (string.IsNullOrEmpty(name)) return false;
             return IsAct5Name(name) ||
+                   name.Contains("Act6") || name.Contains("Act7") ||
+                   name.StartsWith("Floor_28") || name.StartsWith("Floor_29") ||
                    name.StartsWith("Floor_14") || name.StartsWith("Floor_15") ||
                    name.StartsWith("Floor_16") || name.StartsWith("Floor_19");
         }
