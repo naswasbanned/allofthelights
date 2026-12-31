@@ -5583,6 +5583,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 97e38ee3d987d1248a7f51dcb5065cd7, type: 2}
   - {fileID: 11400000, guid: 35e9c4fbff028224c9714bcbe2370200, type: 2}
   - {fileID: 11400000, guid: a82b4eaf8d402f74185101221f80b259, type: 2}
+  - {fileID: 11400000, guid: d16d53d3a7663574599efab726eaf31b, type: 2}
   floorContainer: {fileID: 687994232}
   player: {fileID: 814445498}
   interactor: {fileID: 814445497}

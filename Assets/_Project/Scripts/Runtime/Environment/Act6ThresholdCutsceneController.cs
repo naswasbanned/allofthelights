@@ -49,6 +49,7 @@ namespace AllOfTheLights
         [SerializeField] private float approachTriggerHalfWidth = 2.40f;
         [SerializeField] private float approachTriggerMinZ = 4.95f;
         [SerializeField] private float approachTriggerMaxZ = 8.40f;
+        [SerializeField] private string nextCleansingFloorId = "act6_cleansing";
 
         private const float DoorOpenZ = 1.26f;
         private const float DoorClosedZ = 0.505f;
@@ -56,6 +57,7 @@ namespace AllOfTheLights
         public bool HasTriggered { get; private set; }
         public bool IsPlaying { get; private set; }
         public bool IsCompleted { get; private set; }
+        public bool IsBoardingLightLift { get; private set; }
         public bool IsDarkLiftOpen { get; private set; }
         public bool IsLightLiftOpen { get; private set; }
         public bool IsLimbusVisible => limbusRoot != null && limbusRoot.activeInHierarchy;
@@ -150,17 +152,84 @@ namespace AllOfTheLights
 
         private void Update()
         {
-            if (HasTriggered || IsPlaying) return;
-
             var glm = GameLoopManager.Instance;
             var player = glm != null ? glm.Player : null;
             if (player == null || player.IsInCutscene) return;
 
             Vector3 localPos = transform.InverseTransformPoint(player.transform.position);
-            if (localPos.z >= approachTriggerMinZ && localPos.z <= approachTriggerMaxZ &&
-                Mathf.Abs(localPos.x - darkLiftApproachCenter.x) <= approachTriggerHalfWidth)
+
+            // 1. Before cutscene: trigger Limbus intercept when player approaches Dark Lift (NOX)
+            if (!HasTriggered && !IsPlaying)
             {
-                TriggerCutscene(player);
+                if (localPos.z >= approachTriggerMinZ && localPos.z <= approachTriggerMaxZ &&
+                    Mathf.Abs(localPos.x - darkLiftApproachCenter.x) <= approachTriggerHalfWidth)
+                {
+                    TriggerCutscene(player);
+                }
+                return;
+            }
+
+            // 2. After cutscene: when player steps inside the unlocked Light Lift (LUX) cabin, ride to Act 6 F2 Cleansing!
+            if (IsCompleted && IsLightLiftOpen && !IsBoardingLightLift)
+            {
+                if (localPos.z <= -7.60f && localPos.z >= -10.50f && Mathf.Abs(localPos.x) <= 1.45f)
+                {
+                    IsBoardingLightLift = true;
+                    _activePlayer = player;
+                    _cutsceneRoutine = StartCoroutine(BoardLightLiftToCleansingRoutine(player));
+                }
+            }
+        }
+
+        private IEnumerator BoardLightLiftToCleansingRoutine(PlayerController player)
+        {
+            player.SetInputEnabled(false);
+
+            Vector3 liftPos = transform.TransformPoint(new Vector3(0f, 1.8f, -8.5f));
+            PlayOneShotAt(liftDingClip, liftPos, 0.72f, 1.0f);
+            PlayOneShotAt(doorSlideClip, liftPos, 0.60f, 0.96f);
+
+            // Close Light Lift doors behind the player as the ride begins
+            yield return AnimateDoors(lightDoorLeft, lightDoorRight, DoorOpenZ, DoorClosedZ, 0.95f, () =>
+            {
+                SetDoorColliders(lightDoorLeftCollider, lightDoorRightCollider, true);
+                IsLightLiftOpen = false;
+            });
+
+            if (CoreLoopHUD.Instance != null)
+            {
+                CoreLoopHUD.Instance.ShowCutsceneSubtitle(
+                    "LIMBUS",
+                    "A broken breaker. So they sent one guy at midnight to flip every switch by hand. You really didn't question that?",
+                    new Color(0.92f, 0.96f, 1.0f, 1f));
+            }
+
+            player.SetRideShake(0.008f);
+            yield return new WaitForSeconds(1.85f);
+            player.SetRideShake(0f);
+
+            var glm = GameLoopManager.Instance;
+            int targetIdx = -1;
+            if (glm != null && glm.FloorSequence != null)
+            {
+                for (int i = 0; i < glm.FloorSequence.Count; i++)
+                {
+                    var d = glm.FloorSequence[i];
+                    if (d != null && d.floorId == nextCleansingFloorId)
+                    {
+                        targetIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            _activePlayer = null;
+            _cutsceneRoutine = null;
+            player.SetInputEnabled(true);
+
+            if (targetIdx >= 0 && glm != null)
+            {
+                glm.JumpToFloorPreview(targetIdx, keepCursorUnlocked: false);
             }
         }
 
