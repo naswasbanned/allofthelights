@@ -34,6 +34,9 @@ namespace AllOfTheLights
         private bool _torchWasOn, _cracked, _breathed;
         private Transform _figure;
         private Light[] _torchLamps;
+        private LobbyChase _chase;
+        private bool _again;
+        private System.Action _vanished;
         private readonly List<AudioSource> _muted = new List<AudioSource>();
 
         /// <summary>0 = power cut, 1 = lamps as usual.</summary>
@@ -58,6 +61,14 @@ namespace AllOfTheLights
             _lastYaw = game.Player.PlayerCamera.transform.eulerAngles.y;
             _nextLure = 3.2f;
             Go(Step.Dark);
+        }
+
+        /// <summary>The same face once more, when the chase has caught the player. "vanished" is called when it disappears, in the dark.</summary>
+        public void FaceAgain(System.Action vanished)
+        {
+            var game = GameLoopManager.Instance;
+            _again = true; _vanished = vanished; _torchWasOn = false; _cracked = false;
+            Appear(game, game.Player.PlayerCamera.transform);
         }
 
         private void Go(Step next) { _step = next; _t = 0f; }
@@ -102,11 +113,14 @@ namespace AllOfTheLights
                         _figure.gameObject.SetActive(false);
                         game.Flashlight?.SetState(false, silent: true);
                         Go(Step.Black);
+                        if (_again) { var done = _vanished; _vanished = null; done?.Invoke(); }
+                        else { _chase = GetComponent<LobbyChase>(); if (_chase != null) _chase.Stretch(this, _figure); }     // nobody sees the hall grow
                     }
                     break;
 
                 case Step.Black:
                     if (_t < 0.45f) break;
+                    if (_again) { Unmute(); Power = 1f; Go(Step.Done); break; }
                     if (_torchWasOn && game.Flashlight != null && !game.Flashlight.IsOn) game.Flashlight.SetState(true, silent: true);
                     Unmute();
                     if (Released) FindFirstObjectByType<ElevatorController>()?.SetThroughWallHighlight(true);
@@ -115,7 +129,7 @@ namespace AllOfTheLights
                     break;
 
                 case Step.Return:                                            // the lamps struggle back
-                    float u = Mathf.Clamp01(_t / 1.6f);
+                    float u = Mathf.Clamp01(_t / (_chase != null && _chase.Running ? 0.75f : 1.6f));     // quicker when the long hall has to be seen
                     Power = u >= 1f ? 1f : u * Mathf.Lerp(0.35f + 0.65f * Mathf.PerlinNoise(_t * 7f, 3.1f), 1f, u);
                     if (u >= 1f) Finish();
                     break;
@@ -214,7 +228,7 @@ namespace AllOfTheLights
         private void Finish()
         {
             Unmute();
-            if (_figure != null) _figure.gameObject.SetActive(false);
+            if (_figure != null && _step != Step.Return) _figure.gameObject.SetActive(false);      // by now it may already be running
             Power = 1f; Released = true;
             Go(Step.Done);
         }

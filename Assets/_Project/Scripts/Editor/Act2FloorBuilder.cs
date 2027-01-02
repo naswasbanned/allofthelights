@@ -893,6 +893,7 @@ namespace AllOfTheLights.Editor
             twist.Configure(glassSwapList, brickSwapList, twistLights);
             twist.ConfigureExtended(sideGlassList, sideShutterList, midHorrorList, lateHorrorList, moonList, fixRenderers, hotelPlate);
             AddLobbyScare(root);
+            AddLobbyChase(root);
 
             var floorRoot = root.AddComponent<FloorInstanceRoot>();
             floorRoot.SetReferences(null, null, null, null, moonList);

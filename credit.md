@@ -52,5 +52,9 @@ All entries mirrored from [Assets/_Project/Audio/CREDITS.txt](Assets/_Project/Au
 | `SFX_QuietOffice_Loop.wav` | `Quiet office` | richwise | https://freesound.org/people/richwise/sounds/474861/ | CC0 |
 | `SFX_Heartbeat_Loop.wav` | `heartbeat-80bpm.wav` | loudernoises | https://freesound.org/people/loudernoises/sounds/332820/ | CC0 |
 | `SFX_LobbyTurnScare.wav`, `SFX_LobbyBreath.wav` | Internal mix | Project team + the authors of 840289, 673424, 846789, 332820, 368615 | See the rows of those clips | CC0 sources + original |
+| `SFX_LobbyChase_Loop.wav`, `SFX_LiftDoorShut.wav`, `SFX_LampPop.wav` | Internal mix | Project team + the author of 673424 | See the row of that clip | CC0 source + original |
+| `SFX_BrickSlam.wav`, `SFX_LampCrash.wav`, `SFX_LiftDoorBang.wav` | Original synthesis | Project team | - | Original |
+| `SFX_FurnitureCrash.wav`, `SFX_FingerTap.wav`, `SFX_LiftTug_Loop.wav`, `SFX_LiftDoorStall.wav`, `SFX_ArmSnap.wav`, `SFX_ArmFall.wav` | Original synthesis | Project team | - | Original |
+| `SFX_FurnitureScrape.wav`, `SFX_FurnitureRattle.wav`, `SFX_FurnitureGroan.wav` | Internal mix | Project team + the authors of 385939, 536770, 742598 | See the rows of those clips | CC0 sources |
 
 > **Commercial audio status:** All core door, watcher, cutscene, and atmospheric SFX are now **CC0 1.0** or **CC BY 4.0** (previous `CC BY-NC 4.0` door sound replaced with Ryding CC0 #125958).

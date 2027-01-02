@@ -298,6 +298,7 @@ namespace AllOfTheLights
             _isJammed = false;
             _escapeUnlocked = unlockedAtStart;
             if (currentFloorIndex >= 0) _currentFloorIndex = currentFloorIndex;
+            LiftArm.KeepFor(this, _currentFloorIndex);            // what is left in the cabin after the end of Act 2
 
             buttonPanel?.ResetDynamicButtons();
             SetThroughWallHighlight(false);
@@ -783,13 +784,18 @@ namespace AllOfTheLights
                 ? glm.FloorSequence[targetFloorIndex]
                 : null;
             string nextCode = targetDef != null ? targetDef.floorDisplayCode : glm.NextFloorDisplayCode;
+            // Acts 3-4: the lift never says where it is going. Without this the number showed for a moment before the doors opened
+            if (targetDef != null && targetDef.useWildcardQuestionPanel && !targetDef.isSafeLobby && !targetDef.useRelocatingElevator) nextCode = "?";
             bool goingUp = targetFloorIndex >= _currentFloorIndex && targetFloorIndex != 10;
 
             glm.NotifyElevatorRideStarted();
-            ProceduralAudioBank.PlayElevatorDing(transform.position);
-            ProceduralAudioBank.PlayElevatorDoors(transform.position);
-
-            yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.3f);
+            // after the end of Act 2 (LobbyChase) the doors are shut already and the lift is moving
+            if (leftDoor == null || Vector3.Distance(leftDoor.localPosition, leftDoorClosedPos) > 0.01f)
+            {
+                ProceduralAudioBank.PlayElevatorDing(transform.position);
+                ProceduralAudioBank.PlayElevatorDoors(transform.position);
+                yield return AnimateDoors(open: false, config != null ? config.elevatorDoorCloseDuration : 1.3f);
+            }
             glm.NotifyElevatorDoorsClosedForRide();
 
             for (int i = 0; i < floorIndicators.Count; i++)

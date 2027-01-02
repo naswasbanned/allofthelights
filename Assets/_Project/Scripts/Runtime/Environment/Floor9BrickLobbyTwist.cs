@@ -65,6 +65,7 @@ namespace AllOfTheLights
         private bool _bricksTriggered;
         private bool _previewOverride;
         private LobbyTurnScare _scare;
+        private LobbyChase _chase;
 
         public bool BricksTriggered => _bricksTriggered;
         public bool HasEnteredLobby => _hasEnteredLobby;
@@ -111,6 +112,7 @@ namespace AllOfTheLights
         {
             _scare = GetComponent<LobbyTurnScare>();
             if (_scare == null) _scare = gameObject.AddComponent<LobbyTurnScare>();
+            _chase = GetComponent<LobbyChase>();
 
             _baseIntensities.Clear();
             _baseColors.Clear();
@@ -356,14 +358,16 @@ namespace AllOfTheLights
                     ? Mathf.Lerp(1f, 0.74f + 0.26f * Mathf.Pow(nRaw, 1.4f), Mathf.Clamp01((_twistFactor - 0.22f) / 0.55f))
                     : 1f;
                 float dimCurve = Mathf.Lerp(1f, 0.92f, _twistFactor);
-                l.intensity = _baseIntensities[i] * dimCurve * flicker * power;
+                float lamp = _chase != null ? power * _chase.LampPower(l.transform.position.x) : power;      // during the chase they die one by one
+                l.enabled = lamp > 0.01f;
+                l.intensity = _baseIntensities[i] * dimCurve * flicker * lamp;
 
                 if (i < fixtureRenderers.Count && fixtureRenderers[i] != null)
                 {
                     var mpb = new MaterialPropertyBlock();
                     fixtureRenderers[i].GetPropertyBlock(mpb);
-                    mpb.SetColor("_BaseColor", targetCol * Mathf.Lerp(0.06f, 1f, power));
-                    mpb.SetColor("_EmissionColor", targetCol * Mathf.Lerp(2.0f, 1.35f, _twistFactor) * flicker * power);
+                    mpb.SetColor("_BaseColor", targetCol * Mathf.Lerp(0.06f, 1f, lamp));
+                    mpb.SetColor("_EmissionColor", targetCol * Mathf.Lerp(2.0f, 1.35f, _twistFactor) * flicker * lamp);
                     fixtureRenderers[i].SetPropertyBlock(mpb);
                 }
             }
@@ -377,7 +381,7 @@ namespace AllOfTheLights
             Color endSky = new Color(0.24f, 0.27f, 0.29f, 1f);
             Color endEq  = new Color(0.16f, 0.17f, 0.19f, 1f);
             Color endGnd = new Color(0.08f, 0.08f, 0.09f, 1f);
-            float amb = Mathf.Lerp(0.10f, 1f, power);
+            float amb = Mathf.Lerp(0.10f, 1f, power) * (_chase != null ? _chase.Ambient : 1f);
             RenderSettings.ambientSkyColor = Color.Lerp(ArtPalette.AmbientLitSky, endSky, _twistFactor) * amb;
             RenderSettings.ambientEquatorColor = Color.Lerp(ArtPalette.AmbientLitEquator, endEq, _twistFactor) * amb;
             RenderSettings.ambientGroundColor = Color.Lerp(ArtPalette.AmbientLitGround, endGnd, _twistFactor) * amb;
