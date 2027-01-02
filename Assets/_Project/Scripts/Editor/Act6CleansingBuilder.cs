@@ -900,20 +900,103 @@ namespace AllOfTheLights.Editor
             U.CreateBox("A4_F19_PortalT",   pAct4, new Vector3( 0.00f, 3.00f, 170.85f), new Vector3(2.48f, 0.20f, 0.26f), m.realA4Brass, false, true);
             U.CreateBox("A4_F19_Shimmer",   pAct4, new Vector3( 0.00f, 1.45f, 170.88f), new Vector3(2.08f, 2.86f, 0.03f), m.act4GoldGlow, false, false);
 
-            // Surrounding Golden-Dawn Act 4 Textured Skyscraper Skyline (plunging deep into the Cloud Sea below!)
-            Vector4[] towers = {
-                new Vector4(-18, -22, 122, 92), new Vector4( 18, -24, 125, 96),
-                new Vector4(-22, -20, 142, 98), new Vector4( 21, -22, 145, 94),
-                new Vector4(-17, -22, 162, 92), new Vector4( 19, -20, 165, 96),
-                new Vector4(-12, -24,  92, 96), new Vector4( 13, -22,  88, 92),
-                new Vector4(-13, -24, 198, 98), new Vector4( 15, -22, 202, 96),
+            // Surrounding Real Act 4 3D Tall Kenney Skyscraper Skyline (same meshes & golden PBR facades as Floor 14-19!)
+            // Placed in near + far multi-layer rings plunging deep into the golden abyss fog below (zero floating bottoms!)
+            const string kenneyMeshDir = "Assets/_Project/ThirdParty/Tier1_Skyline/Kenney_Retextured/Meshes";
+            const string kenneyMatDir  = "Assets/_Project/ThirdParty/Tier1_Skyline/Kenney_Retextured/Materials";
+            string[] kenneyMeshNames =
+            {
+                "Baked_building-skyscraper-a",
+                "Baked_building-skyscraper-b",
+                "Baked_building-skyscraper-c",
+                "Baked_building-skyscraper-d",
+                "Baked_building-skyscraper-e",
+                "Baked_building-j",
+                "Baked_building-k",
+                "Baked_building-l",
+                "Baked_building-n",
             };
-            for (int i = 0; i < towers.Length; i++)
-                U.CreateBox($"A4_Skyscraper_{i:00}", pAct4, new Vector3(towers[i].x, towers[i].y, towers[i].z), new Vector3(8.2f, towers[i].w, 8.2f), (i % 2 == 0) ? m.realA4SkylineGolden : m.realA4SkylineNear, false, true);
+            var kenneyMeshes = new List<Mesh>();
+            foreach (string mn in kenneyMeshNames)
+            {
+                var km = AssetDatabase.LoadAssetAtPath<Mesh>($"{kenneyMeshDir}/{mn}.asset");
+                if (km != null) kenneyMeshes.Add(km);
+            }
+            var kenneyGoldenMats = new List<Material>();
+            foreach (string matName in new[] { "Mat_Skyline_Facade001_Golden", "Mat_Skyline_Facade006_Golden", "Mat_Skyline_Facade015_Day_Golden" })
+            {
+                var km = AssetDatabase.LoadAssetAtPath<Material>($"{kenneyMatDir}/{matName}.mat");
+                if (km != null) kenneyGoldenMats.Add(km);
+            }
 
-            // Billowing Golden Cloud Sea far below (hides abyss void completely when peering over edges!)
-            AddDecalQuad(pAct4, "A4_CloudSea_Upper", new Vector3(0f, -24f, 144f), Quaternion.Euler(90f, 0f, 0f), new Vector2(220f, 220f), m.realA4CloudSea);
-            AddDecalQuad(pAct4, "A4_CloudSea_Lower", new Vector3(0f, -34f, 144f), Quaternion.Euler(90f, 25f, 0f), new Vector2(260f, 260f), m.realA4CloudSea);
+            if (kenneyMeshes.Count > 0 && kenneyGoldenMats.Count > 0)
+            {
+                var skyRoot = U.MakeChild(pAct4, "A4_KenneySkyline_Real");
+                // (x, z, yBase, widthScale, heightScale, meshIdx, matIdx, yawDeg)
+                // Each Baked_building mesh is 88m tall natively -> heightScale 1.20..1.65 = 106m..145m tall,
+                // plunging deep past Y = -75m into golden fog below and soaring +35..+65m above the player!
+                (float x, float z, float y, float ws, float hs, int mi, int mati, float yaw)[] towerSpecs =
+                {
+                    // Near flanking downtown canyon (crisp architectural silhouettes framing F14..F19)
+                    (-26f, 122f, -72f, 0.95f, 1.32f, 0, 1,   0f),
+                    ( 27f, 125f, -76f, 1.02f, 1.42f, 2, 2,  90f),
+                    (-29f, 138f, -74f, 1.08f, 1.38f, 4, 0, 180f),
+                    ( 28f, 141f, -70f, 0.96f, 1.28f, 1, 1, 270f),
+                    (-27f, 155f, -78f, 1.05f, 1.48f, 3, 2,  90f),
+                    ( 26f, 158f, -72f, 0.98f, 1.34f, 0, 0, 180f),
+                    (-25f, 172f, -74f, 1.02f, 1.36f, 2, 1,   0f),
+                    ( 27f, 174f, -76f, 1.10f, 1.44f, 4, 2, 270f),
+
+                    // Mid/Far hazy perimeter towers (dissolving atmospherically into golden ExponentialSquared fog!)
+                    (-54f, 118f, -80f, 1.22f, 1.54f, 5, 1,  90f),
+                    ( 56f, 122f, -82f, 1.18f, 1.58f, 6, 2,   0f),
+                    (-58f, 144f, -78f, 1.25f, 1.52f, 7, 0, 180f),
+                    ( 55f, 148f, -84f, 1.20f, 1.62f, 8, 1, 270f),
+                    (-52f, 168f, -80f, 1.15f, 1.50f, 1, 2,  90f),
+                    ( 54f, 172f, -82f, 1.24f, 1.56f, 3, 0,   0f),
+
+                    // Deep backdrop towers behind F14 (visible when looking back into the uncanny void!)
+                    (-20f,  88f, -78f, 1.12f, 1.45f, 2, 1,   0f),
+                    ( 22f,  84f, -80f, 1.16f, 1.50f, 4, 2,  90f),
+                    (  0f,  74f, -82f, 1.22f, 1.52f, 0, 0, 180f),
+
+                    // Deep horizon towers ahead of F19 Helipad (silhouetted in golden mist past the brass portal!)
+                    (-22f, 202f, -78f, 1.14f, 1.46f, 3, 2, 270f),
+                    ( 24f, 206f, -80f, 1.18f, 1.52f, 1, 1,  90f),
+                    (-44f, 198f, -84f, 1.26f, 1.60f, 5, 0,   0f),
+                    ( 46f, 200f, -84f, 1.24f, 1.58f, 7, 2, 180f),
+                };
+
+                for (int i = 0; i < towerSpecs.Length; i++)
+                {
+                    var s = towerSpecs[i];
+                    var tGo = new GameObject($"A4_KenneyTower_{i:00}");
+                    tGo.transform.SetParent(skyRoot, false);
+                    tGo.transform.localPosition = new Vector3(s.x, s.y, s.z);
+                    tGo.transform.localRotation = Quaternion.Euler(0f, s.yaw, 0f);
+                    tGo.transform.localScale = new Vector3(s.ws, s.hs, s.ws);
+
+                    var mf = tGo.AddComponent<MeshFilter>();
+                    mf.sharedMesh = kenneyMeshes[s.mi % kenneyMeshes.Count];
+                    var mr = tGo.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial = kenneyGoldenMats[s.mati % kenneyGoldenMats.Count];
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                }
+            }
+
+            // Soft golden atmospheric sun-glow halo high on the horizon behind the skyscrapers (same as Floor 18!)
+            var matSunGlow = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Mat_Act4_SunGlow.mat");
+            if (matSunGlow != null)
+            {
+                AddDecalQuad(pAct4, "A4_HorizonSunGlow", new Vector3(22f, 28f, 224f), Quaternion.Euler(0f, 180f, 0f), new Vector2(54f, 54f), matSunGlow);
+            }
+
+            // Seamless golden abyss haze plane far below (dissolves cleanly into ExponentialSquared golden fog so zero void shows!)
+            var matGoldenMistFloor = MakeLit("Mat_Act6_A4GoldenMistFloor", new Color(0.8431f, 0.7255f, 0.5255f), 0.0f, 0f,
+                emit: new Color(0.8431f, 0.7255f, 0.5255f) * 0.45f);
+            AddDecalQuad(pAct4, "A4_AbyssMist_Upper", new Vector3(0f, -44f, 144f), Quaternion.Euler(90f, 0f, 0f), new Vector2(360f, 360f), matGoldenMistFloor);
+            AddDecalQuad(pAct4, "A4_CloudSea_Layer", new Vector3(0f, -34f, 144f), Quaternion.Euler(90f, 18f, 0f), new Vector2(280f, 280f), m.realA4CloudSea);
 
             // 1 Compliant Golden-Dawn Directional Sun inside GROUP_B_Act4 (auto-toggles with Act 4 dimension!)
             U.AddAct5DirectionalSun(pAct4, "Act6_Cleansing_Act4Sun", Quaternion.Euler(46f, 38f, 0f), new Color(1.00f, 0.84f, 0.60f), 2.35f, 0.65f);
@@ -1182,6 +1265,9 @@ namespace AllOfTheLights.Editor
             var chimeClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_ElevatorDing.wav");
             ctrl.Configure(grpPre.gameObject, grpAct4.gameObject, grpPost.gameObject, shiftClip, chimeClip);
 
+            // Cleansing Beam Cutscene FX (4 Prism Relay Lasers + Core/SHD-04A Beam + 4 Ascending Halo Rings + Zero-Leak Beam Spot)
+            BuildCleansingCutsceneFx(root, pClean, m, shiftClip, chimeClip);
+
             // Default prefab active states (Act 4 & Post-Act 4 start hidden until reached!)
             grpPre.gameObject.SetActive(true);
             grpAct4.gameObject.SetActive(false);
@@ -1413,6 +1499,174 @@ namespace AllOfTheLights.Editor
             var r = q.GetComponent<Renderer>();
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        private static void BuildCleansingCutsceneFx(
+            GameObject root, Transform pClean, Mats m, AudioClip shiftClip, AudioClip chimeClip)
+        {
+            var fxRoot = U.MakeChild(pClean, "FX_CleansingCutscene");
+            Vector3 emitterTarget = new Vector3(0f, 5.60f, 241.5f);
+
+            var matBeamCore = MakeLit("Mat_Act6_CleanBeamCore", new Color(0.92f, 0.995f, 1.0f), 0.1f, 0f,
+                emit: new Color(0.85f, 0.98f, 1.0f) * 6.5f);
+            var matLaser = MakeLit("Mat_Act6_CleanRelayLaser", new Color(0.75f, 0.98f, 1.0f), 0.1f, 0f,
+                emit: new Color(0.55f, 0.96f, 1.0f) * 5.8f);
+            var matPurgeSheath = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Act6_7/Mat_SHD04_PurgeBeam.mat")
+                              ?? matLaser;
+
+            // 1) 4 Relay Prism Laser Beams connecting each prism crystal (Y=0.72) straight into overhead Purge Emitter (Y=5.60)!
+            Vector3[] prismOrigins =
+            {
+                new Vector3(-3.3f * 0.78f, 0.72f, 238.2f),
+                new Vector3( 3.3f * 0.78f, 0.72f, 238.2f),
+                new Vector3(-3.3f * 0.78f, 0.72f, 244.8f),
+                new Vector3( 3.3f * 0.78f, 0.72f, 244.8f),
+            };
+            var lasers = new Transform[prismOrigins.Length];
+            for (int i = 0; i < prismOrigins.Length; i++)
+            {
+                Vector3 a = prismOrigins[i];
+                Vector3 b = emitterTarget;
+                Vector3 delta = b - a;
+                float len = delta.magnitude;
+
+                var cyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                cyl.name = $"Clean_RelayLaser_{i}";
+                cyl.transform.SetParent(fxRoot, false);
+                cyl.transform.localPosition = 0.5f * (a + b);
+                cyl.transform.localRotation = Quaternion.FromToRotation(Vector3.up, delta.normalized);
+                cyl.transform.localScale = new Vector3(0.025f, len * 0.5f, 0.025f);
+                Object.DestroyImmediate(cyl.GetComponent<Collider>());
+                var r = cyl.GetComponent<Renderer>();
+                r.sharedMaterial = matLaser;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                cyl.SetActive(false);
+                lasers[i] = cyl.transform;
+            }
+
+            // 2) Vertical Purge Beam Core + Volumetric SHD-04A Outer Sheath (both Cull Off so player standing dead-center INSIDE the beam sees roaring walls of light!)
+            var core = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            core.name = "Clean_PurgeBeam_Core";
+            core.transform.SetParent(fxRoot, false);
+            core.transform.localPosition = new Vector3(0f, 3.0f, 241.5f);
+            core.transform.localScale = new Vector3(1.15f, 3.05f, 1.15f);
+            Object.DestroyImmediate(core.GetComponent<Collider>());
+            var coreR = core.GetComponent<Renderer>();
+            coreR.sharedMaterial = matPurgeSheath;
+            coreR.shadowCastingMode = ShadowCastingMode.Off;
+            coreR.receiveShadows = false;
+            core.SetActive(false);
+
+            var sheath = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            sheath.name = "Clean_PurgeBeam_Sheath";
+            sheath.transform.SetParent(fxRoot, false);
+            sheath.transform.localPosition = new Vector3(0f, 3.0f, 241.5f);
+            sheath.transform.localScale = new Vector3(1.10f, 3.05f, 1.10f);
+            Object.DestroyImmediate(sheath.GetComponent<Collider>());
+            var sheathR = sheath.GetComponent<Renderer>();
+            sheathR.sharedMaterial = matPurgeSheath;
+            sheathR.shadowCastingMode = ShadowCastingMode.Off;
+            sheathR.receiveShadows = false;
+            sheath.SetActive(false);
+
+            // 3) 4 Hollow Radiant Energy Halo Rings (custom saved mesh asset so rings are open-centered around player!)
+            Mesh ringMesh = BuildOrLoadHollowHaloRingMesh();
+            var rings = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var rGo = new GameObject($"Clean_PurgeRing_{i}");
+                rGo.transform.SetParent(fxRoot, false);
+                rGo.transform.localPosition = new Vector3(0f, 0.6f + i * 1.1f, 241.5f);
+                rGo.transform.localScale = new Vector3(1.4f, 0.065f, 1.4f);
+                var mf = rGo.AddComponent<MeshFilter>();
+                mf.sharedMesh = ringMesh;
+                var mr = rGo.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = matPurgeSheath;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                rGo.SetActive(false);
+                rings[i] = rGo.transform;
+            }
+
+            // 4) Zero-Leak Downward Cleansing Beam Spot (unscaled parent, shadows Soft, usePipelineSettings=false per Patch #1!)
+            var spotGo = new GameObject("L_Clean_BeamSpot");
+            spotGo.transform.SetParent(fxRoot, false);
+            spotGo.transform.localPosition = new Vector3(0f, 5.55f, 241.5f);
+            spotGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var spot = spotGo.AddComponent<Light>();
+            LightingStandards.ApplyZeroLeakSpot(
+                spot, new Color(0.76f, 0.98f, 1.0f), 0f, 16f,
+                148f, 88f,
+                LightShadows.Soft, UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium);
+            spot.enabled = false;
+
+            // 5) Wire Act6CleansingCutsceneController onto Floor Root
+            var cutCtrl = root.AddComponent<Act6CleansingCutsceneController>();
+            var impactClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/SFX_Act4_HeavyStomp_667181.wav")
+                          ?? shiftClip;
+            cutCtrl.Configure(lasers, core.transform, sheath.transform, rings, spot, shiftClip, impactClip, chimeClip);
+        }
+
+        private static Mesh BuildOrLoadHollowHaloRingMesh()
+        {
+            const string meshPath = "Assets/_Project/Models/Act6_7/Mesh_Act6_PurgeHaloRing.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (existing != null) return existing;
+
+            var mesh = new Mesh { name = "Mesh_Act6_PurgeHaloRing" };
+            int segs = 48;
+            float outerR = 1.0f;
+            float innerR = 0.88f;
+            float halfH = 0.5f;
+
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
+
+            // Build outer wall + inner wall (visible from inside & outside around player!)
+            for (int side = 0; side < 2; side++)
+            {
+                float r = side == 0 ? outerR : innerR;
+                int baseIdx = verts.Count;
+                for (int i = 0; i <= segs; i++)
+                {
+                    float u = (float)i / segs;
+                    float ang = u * Mathf.PI * 2f;
+                    float cx = Mathf.Cos(ang) * r;
+                    float cz = Mathf.Sin(ang) * r;
+                    verts.Add(new Vector3(cx, -halfH, cz));
+                    uvs.Add(new Vector2(u, 0f));
+                    verts.Add(new Vector3(cx,  halfH, cz));
+                    uvs.Add(new Vector2(u, 1f));
+                }
+                for (int i = 0; i < segs; i++)
+                {
+                    int i0 = baseIdx + i * 2;
+                    int i1 = i0 + 1;
+                    int i2 = i0 + 2;
+                    int i3 = i0 + 3;
+                    if (side == 0)
+                    {
+                        tris.Add(i0); tris.Add(i1); tris.Add(i2);
+                        tris.Add(i2); tris.Add(i1); tris.Add(i3);
+                    }
+                    else
+                    {
+                        tris.Add(i0); tris.Add(i2); tris.Add(i1);
+                        tris.Add(i2); tris.Add(i3); tris.Add(i1);
+                    }
+                }
+            }
+
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, meshPath);
+            EditorUtility.SetDirty(mesh);
+            return mesh;
         }
 
         private static void AddGuardCollider(Transform parent, string name, Vector3 pos, Vector3 size)

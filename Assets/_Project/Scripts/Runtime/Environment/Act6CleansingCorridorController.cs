@@ -49,6 +49,7 @@ namespace AllOfTheLights
         private bool _inCleansingMood;
         private CameraClearFlags _origClearFlags = CameraClearFlags.Skybox;
         private Color _origBgColor = Color.black;
+        private float _origFarClip = 380f;
         private bool _savedCamState;
 
         private struct LoreBeat
@@ -150,6 +151,14 @@ namespace AllOfTheLights
             {
                 ApplyStage(CleansingDimensionStage.PostAct4Act5AndCleansing, playAudio: true);
             }
+            else if (CurrentStage == CleansingDimensionStage.Act4UncannyDimension && (!RenderSettings.fog || RenderSettings.fogMode != FogMode.ExponentialSquared))
+            {
+                // Keep golden Act 4 distance fog active even across graphics tier switches
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = new Color(0.8431f, 0.7255f, 0.5255f, 1f);
+                RenderSettings.fogDensity = 0.0175f;
+            }
 
             // 2. Smoothly brighten ambient when entering Pure-White Cleansing Sanctuary
             if (CurrentStage == CleansingDimensionStage.PostAct4Act5AndCleansing)
@@ -169,7 +178,8 @@ namespace AllOfTheLights
                 }
             }
 
-            // 3. Linear Nostalgic Lore Dialogue Milestones (LIM-02 -> LIM-05)
+            // 3. Linear Nostalgic Lore Dialogue Milestones (LIM-02 -> LIM-05; skip if Cleansing Cutscene took over!)
+            if (player.IsInCutscene) return;
             int next = _dialogueIndex + 1;
             if (next < LoreBeats.Length && z >= LoreBeats[next].zTrigger)
             {
@@ -212,17 +222,18 @@ namespace AllOfTheLights
             }
             else if (stage == CleansingDimensionStage.Act4UncannyDimension)
             {
-                // Golden-Dawn Nostalgic Open-Sky Pocket Dimension (ZERO black void!)
+                // Authentic Act 4 Golden-Dawn ExponentialSquared Distance Fog (matches OutdoorDistanceFogController.goldenPreset!)
+                // Wraps tall Kenney skyscrapers smoothly in warm golden haze and completely hides the abyss below!
+                Color goldenFog = new Color(0.8431f, 0.7255f, 0.5255f, 1f); // #D7B986 (real Act 4 Golden Horizon Mist)
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor     = new Color(0.76f, 0.80f, 0.88f);
-                RenderSettings.ambientEquatorColor = new Color(0.95f, 0.78f, 0.58f);
-                RenderSettings.ambientGroundColor  = new Color(0.62f, 0.52f, 0.42f);
+                RenderSettings.ambientSkyColor     = new Color(0.9490f, 0.8235f, 0.6431f);
+                RenderSettings.ambientEquatorColor = new Color(0.7882f, 0.6510f, 0.5098f);
+                RenderSettings.ambientGroundColor  = new Color(0.5569f, 0.4588f, 0.3765f);
                 RenderSettings.fog = true;
-                RenderSettings.fogMode = FogMode.Linear;
-                RenderSettings.fogColor = new Color(0.94f, 0.76f, 0.55f);
-                RenderSettings.fogStartDistance = 22f;
-                RenderSettings.fogEndDistance = 120f;
-                SetCameraSkyColor(new Color(0.90f, 0.73f, 0.54f));
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = goldenFog;
+                RenderSettings.fogDensity = 0.0175f;
+                SetCameraSkyColor(goldenFog, farClipOverride: 155f);
             }
             else
             {
@@ -266,7 +277,7 @@ namespace AllOfTheLights
             }
         }
 
-        private void SetCameraSkyColor(Color color)
+        private void SetCameraSkyColor(Color color, float farClipOverride = -1f)
         {
             var glm = GameLoopManager.Instance;
             var cam = glm != null && glm.Player != null ? glm.Player.PlayerCamera : Camera.main;
@@ -275,10 +286,12 @@ namespace AllOfTheLights
             {
                 _origClearFlags = cam.clearFlags;
                 _origBgColor = cam.backgroundColor;
+                _origFarClip = cam.farClipPlane;
                 _savedCamState = true;
             }
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = color;
+            cam.farClipPlane = farClipOverride > 10f ? farClipOverride : _origFarClip;
         }
 
         private void RestoreCameraClear()
@@ -290,6 +303,7 @@ namespace AllOfTheLights
             {
                 cam.clearFlags = _origClearFlags;
                 cam.backgroundColor = _origBgColor;
+                cam.farClipPlane = _origFarClip;
             }
             _savedCamState = false;
         }
