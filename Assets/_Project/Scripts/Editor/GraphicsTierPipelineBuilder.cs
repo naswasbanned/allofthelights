@@ -28,11 +28,17 @@ namespace AllOfTheLights.Editor
             if (File.Exists($"{OutDir}/PC_RPAsset_Best.asset")) AssetDatabase.DeleteAsset($"{OutDir}/PC_RPAsset_Best.asset");
             if (File.Exists($"{OutDir}/PC_Renderer_Best.asset")) AssetDatabase.DeleteAsset($"{OutDir}/PC_Renderer_Best.asset");
 
-            BuildTier("Low",         null, addLights: 4, shadowAtlas: 2048, mainShadow: 2048, shadowDist: 65f,  cascades: 2, softQ: 1, ssaoActive: false, ssaoInt: 0.0f,  ssaoRad: 0.25f, ssaoDir: 0.0f, ssaoSamp: 0, ssaoBlur: 0);
-            BuildTier("Recommended", null, addLights: 8, shadowAtlas: 4096, mainShadow: 4096, shadowDist: 135f, cascades: 4, softQ: 3, ssaoActive: true,  ssaoInt: 0.42f, ssaoRad: 0.30f, ssaoDir: 0.0f, ssaoSamp: 2, ssaoBlur: 2);
+            // IMPORTANT Unity 6 URP Enum Values:
+            //   AOMethodOptions:    BlueNoise=0, InterleavedGradient=1 (1 eliminates blue-noise speckle!)
+            //   AOSampleOption:     High=0, Medium=1, Low=2 (0 = High 12-sample smooth AO!)
+            //   BlurQualityOptions: High=0 (Bilateral), Medium=1 (Gaussian), Low=2 (Kawase)
+            //   NormalQuality:      Low=0, Medium=1, High=2
+            BuildTier("Low",         null, addLights: 4, shadowAtlas: 2048, mainShadow: 2048, shadowDist: 65f,  cascades: 2, softQ: 1, ssaoActive: false, ssaoInt: 0.0f,  ssaoRad: 0.22f, ssaoDir: 0.0f, ssaoSamp: 1, ssaoBlur: 0, ssaoMethod: 1);
+            BuildTier("Recommended", null, addLights: 8, shadowAtlas: 4096, mainShadow: 4096, shadowDist: 135f, cascades: 4, softQ: 3, ssaoActive: true,  ssaoInt: 0.28f, ssaoRad: 0.22f, ssaoDir: 0.0f, ssaoSamp: 0, ssaoBlur: 0, ssaoMethod: 1);
 
-            // Keep base PC_RPAsset synced to Recommended (8 lights/obj, 4096 atlas, SoftShadowQuality High)
+            // Keep base PC_RPAsset & PC_Renderer synced to Recommended (smooth High Bilateral InterleavedGradient SSAO, zero grain!)
             ConfigureRp(BaseRpPath, null, null, 8, 4096, 4096, 135f, 4, 3);
+            ConfigureRendererSsao(BaseRendPath, ssaoActive: true, ssaoInt: 0.28f, ssaoRad: 0.22f, ssaoDir: 0.0f, ssaoSamp: 0, ssaoBlur: 0, ssaoMethod: 1);
 
             // Safety guard: ensure active QualitySettings & GraphicsSettings NEVER point to a deleted/null pipeline!
             var baseRp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(BaseRpPath);
@@ -74,9 +80,38 @@ namespace AllOfTheLights.Editor
             return vmRend;
         }
 
+        private static void ConfigureRendererSsao(
+            string rendPath, bool ssaoActive, float ssaoInt, float ssaoRad, float ssaoDir, int ssaoSamp, int ssaoBlur, int ssaoMethod)
+        {
+            var rend = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(rendPath);
+            if (rend == null) return;
+            foreach (var f in rend.rendererFeatures)
+            {
+                if (f == null || !f.name.Contains("AmbientOcclusion")) continue;
+                var so = new SerializedObject(f);
+                var act = so.FindProperty("m_Active");
+                if (act != null) act.boolValue = ssaoActive;
+                var set = so.FindProperty("m_Settings");
+                if (set != null)
+                {
+                    SetInt(set, "AOMethod", ssaoMethod);
+                    SetInt(set, "Downsample", 0);
+                    SetInt(set, "NormalSamples", 2);
+                    SetFloat(set, "Intensity", ssaoInt);
+                    SetFloat(set, "Radius", ssaoRad);
+                    SetFloat(set, "DirectLightingStrength", ssaoDir);
+                    SetInt(set, "Samples", ssaoSamp);
+                    SetInt(set, "BlurQuality", ssaoBlur);
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(f);
+            }
+            EditorUtility.SetDirty(rend);
+        }
+
         private static void BuildTier(
             string tierName, ScriptableRendererData vmRend, int addLights, int shadowAtlas, int mainShadow, float shadowDist, int cascades, int softQ,
-            bool ssaoActive, float ssaoInt, float ssaoRad, float ssaoDir, int ssaoSamp, int ssaoBlur)
+            bool ssaoActive, float ssaoInt, float ssaoRad, float ssaoDir, int ssaoSamp, int ssaoBlur, int ssaoMethod)
         {
             string rendDst = $"{OutDir}/PC_Renderer_{tierName}.asset";
             string rpDst   = $"{OutDir}/PC_RPAsset_{tierName}.asset";
@@ -99,24 +134,7 @@ namespace AllOfTheLights.Editor
             var rend = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(rendDst);
             if (rend != null)
             {
-                foreach (var f in rend.rendererFeatures)
-                {
-                    if (f == null || !f.name.Contains("AmbientOcclusion")) continue;
-                    var so = new SerializedObject(f);
-                    var act = so.FindProperty("m_Active");
-                    if (act != null) act.boolValue = ssaoActive;
-                    var set = so.FindProperty("m_Settings");
-                    if (set != null)
-                    {
-                        SetFloat(set, "Intensity", ssaoInt);
-                        SetFloat(set, "Radius", ssaoRad);
-                        SetFloat(set, "DirectLightingStrength", ssaoDir);
-                        SetInt(set, "Samples", ssaoSamp);
-                        SetInt(set, "BlurQuality", ssaoBlur);
-                    }
-                    so.ApplyModifiedPropertiesWithoutUndo();
-                    EditorUtility.SetDirty(f);
-                }
+                ConfigureRendererSsao(rendDst, ssaoActive, ssaoInt, ssaoRad, ssaoDir, ssaoSamp, ssaoBlur, ssaoMethod);
 
                 // On tiers with SSAO active, attach ViewmodelSkipSsaoFeature so Overlay ViewmodelCamera (hand & flashlight) stays 100% smooth & grain-free!
                 if (ssaoActive && !rend.rendererFeatures.Exists(f => f is ViewmodelSkipSsaoFeature))

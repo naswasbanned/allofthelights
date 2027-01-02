@@ -1157,6 +1157,38 @@ namespace AllOfTheLights.Editor
 
             AddAct4SkyDomeAndCity(env, "day", rotC, innerR: 60f, outerR: 92f, seed: 1515);
 
+            // Align North skyline towers (04 & 03) outside open Shatter Bay #1 to perch Act4_GiantWatcher!
+            var envNodes = env.GetComponentsInChildren<Transform>(true);
+            var t04 = System.Array.Find(envNodes, t => t.name == "Deco_CityNear_04");
+            if (t04 != null)
+            {
+                Vector3 delta04 = new Vector3(13.5f - t04.position.x, 0f, 63.6f - t04.position.z);
+                foreach (var pn in new[] { "Deco_CityNear_04", "Deco_CityCrown_04", "Deco_CitySpire_04", "Deco_CityBeacon_04" })
+                {
+                    var pt = System.Array.Find(envNodes, t => t.name == pn);
+                    if (pt != null) pt.position += delta04;
+                }
+            }
+            var t03 = System.Array.Find(envNodes, t => t.name == "Deco_CityNear_03");
+            if (t03 != null)
+            {
+                Vector3 delta03 = new Vector3(39.9f - t03.position.x, 0f, 62.7f - t03.position.z);
+                foreach (var pn in new[] { "Deco_CityNear_03", "Deco_CityCrown_03", "Deco_CitySpire_03", "Deco_CityBeacon_03" })
+                {
+                    var pt = System.Array.Find(envNodes, t => t.name == pn);
+                    if (pt != null) pt.position += delta03;
+                }
+            }
+            var gwPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Entities/Act4_GiantWatcher.prefab");
+            if (gwPrefab != null)
+            {
+                var gw = (GameObject)PrefabUtility.InstantiatePrefab(gwPrefab, env);
+                gw.name = "Act4_GiantWatcher";
+                gw.transform.position = new Vector3(20.5f, -3.5f, 58.0f);
+                gw.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                gw.transform.localScale = Vector3.one;
+            }
+
             // ONLY 4 far-flung observatory Standing Switches with guiding beams encircling the giant telescope!
             // Outdoor sunlit floor: ZERO fog vents, daylight persists bright when lamps flip OFF.
             Color cold = ArtPalette.Act4LightColdSky;
@@ -1549,6 +1581,39 @@ namespace AllOfTheLights.Editor
             ctx.allVents.Add(BuildFloorFogVent("FloorVent_F18_Prom", ctx.vents, new Vector3(71.5f, 0f, -3.5f), 4.2f));
 
             CreateAct4DayShaft(env, "GoldenShaft_01", new Vector3(74f, 10.0f, 1f), new Vector3(12f, 0f, 1f), gold, 88f, 96f, 58f);
+
+            // Colossal 8-legged Giant Watcher entering from top to bottom, peeking across the Outer Lobby, and jumping out!
+            var gwLobbyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Entities/Act4_GiantWatcher.prefab");
+            var lobbyAc = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/_Project/Animations/Act4GiantWatcher/AC_Act4_OuterLobbyWatcher.controller");
+            if (gwLobbyPrefab != null)
+            {
+                var gw = (GameObject)PrefabUtility.InstantiatePrefab(gwLobbyPrefab, env);
+                gw.name = "Act4_OuterLobbyWatcher";
+                gw.transform.position = new Vector3(88.0f, 0.0f, 1.0f);
+                gw.transform.rotation = Quaternion.Euler(0f, 270f, 0f);
+                gw.transform.localScale = Vector3.one * 2.15f;
+                var f15Ctrl = gw.GetComponent<AllOfTheLights.Entities.Act4GiantWatcherController>();
+                if (f15Ctrl != null) f15Ctrl.enabled = false;
+                var anim = gw.GetComponent<Animator>() ?? gw.GetComponentInChildren<Animator>();
+                if (anim != null && lobbyAc != null) anim.runtimeAnimatorController = lobbyAc;
+                var peekCtrl = gw.AddComponent<AllOfTheLights.Entities.Act4OuterLobbyWatcherController>();
+                var so = new SerializedObject(peekCtrl);
+                void SetAud(string pName, string pPath)
+                {
+                    var pr = so.FindProperty(pName);
+                    var cl = AssetDatabase.LoadAssetAtPath<AudioClip>(pPath);
+                    if (pr != null && cl != null) pr.objectReferenceValue = cl;
+                }
+                SetAud("breathClip", "Assets/_Project/Audio/SFX/SFX_WatcherBreath_368615.mp3");
+                SetAud("impactSlamClip", "Assets/_Project/Audio/SFX/SFX_Act4to5_FallImpact_673424.mp3");
+                SetAud("heavyCrashClip", "Assets/_Project/Audio/SFX/SFX_DoorCrash_244421.mp3");
+                SetAud("windWhooshClip", "Assets/_Project/Audio/SFX/SFX_Act4to5_FallWhoosh_730959.mp3");
+                SetAud("windSwellClip", "Assets/_Project/Audio/SFX/Act3to4/SFX_Act3to4_WindSwell_390740.mp3");
+                SetAud("structureCreakClip", "Assets/_Project/Audio/SFX/SFX_Act4_WindMetalCreak_460505.mp3");
+                SetAud("clawScrapeClip", "Assets/_Project/Audio/SFX/SFX_Act4to5_CableCreak_861827.mp3");
+                SetAud("metalStressClip", "Assets/_Project/Audio/SFX/SFX_Act4to5_MetalSqueak_742598.mp3");
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             UseAct1Theme();
             return ctx.Finish($"{PrefabDir}/Floor_18.prefab");
