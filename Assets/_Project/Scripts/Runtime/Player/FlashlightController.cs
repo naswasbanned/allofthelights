@@ -35,10 +35,32 @@ namespace AllOfTheLights
         private int _raycastMask = ~0;
 
         public bool IsOn => _isOn;
+        public bool IsUsingLightFlashlight => viewmodel != null && viewmodel.IsUsingLightFlashlight;
         public AudioClip ToggleClip => toggleClip;
         public event Action<bool> OnFlashlightToggled;
 
         public void SetViewmodel(PlayerViewmodelController vm) => viewmodel = vm;
+
+        /// <summary>
+        /// Swaps the held flashlight model between Guard Classic and The Light's Act 7 Designator
+        /// (without altering the hand pose) and updates the spotlight tint accordingly.
+        /// </summary>
+        public void SetLightFlashlightVariant(bool useLight, bool playClickAnim = false)
+        {
+            if (viewmodel == null)
+                viewmodel = transform.root.GetComponentInChildren<PlayerViewmodelController>(true);
+            if (viewmodel != null)
+                viewmodel.SetLightFlashlightVariant(useLight, playClickAnim);
+
+            if (spotLight != null)
+                spotLight.color = IsUsingLightFlashlight ? new Color(0.95f, 0.985f, 1.0f, 1f) : ArtPalette.LightFlashlight;
+        }
+
+        public void ToggleLightFlashlightVariant(bool playClickAnim = true)
+        {
+            SetLightFlashlightVariant(!IsUsingLightFlashlight, playClickAnim);
+            ProceduralAudioBank.PlayFlashlightClick(transform.position, true, toggleClip);
+        }
 
         public void SetConfig(FloorConfigSO floorConfig)
         {
@@ -129,7 +151,9 @@ namespace AllOfTheLights
                 }
             }
 
-            if (_inputEnabled && _toggleAction.WasPressedThisFrame())
+            var kb = Keyboard.current;
+            bool shiftHeld = kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
+            if (_inputEnabled && !shiftHeld && _toggleAction.WasPressedThisFrame())
             {
                 SetState(!_isOn, silent: false);
             }

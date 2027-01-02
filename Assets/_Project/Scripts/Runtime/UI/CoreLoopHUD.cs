@@ -112,6 +112,8 @@ namespace AllOfTheLights
 
         // Smooth full-screen transition fade (Menu -> Continue, Death -> Retry)
         private CanvasGroup _screenFadeGroup;
+        // Full-screen pure-white flash overlay (Act 6 Cleansing Purge Beam whiteout teleport)
+        private CanvasGroup _whiteFlashGroup;
 
         // Capsule Interaction Prompt
         private GameObject _promptCapsule;
@@ -387,6 +389,37 @@ namespace AllOfTheLights
             UpdateFogVignette();
             UpdateFlashlightHint();
             UpdateInteractiveTutorial();
+        }
+
+        public float WhiteFlashAlpha => _whiteFlashGroup != null ? _whiteFlashGroup.alpha : 0f;
+
+        public void SetWhiteFlashAlpha(float alpha)
+        {
+            if (_whiteFlashGroup == null) return;
+            _whiteFlashGroup.alpha = Mathf.Clamp01(alpha);
+            _whiteFlashGroup.blocksRaycasts = _whiteFlashGroup.alpha > 0.02f;
+        }
+
+        public IEnumerator FadeWhiteFlashRoutine(float targetAlpha, float duration)
+        {
+            if (_whiteFlashGroup == null) yield break;
+            float start = _whiteFlashGroup.alpha;
+            targetAlpha = Mathf.Clamp01(targetAlpha);
+            if (duration <= 0.001f)
+            {
+                SetWhiteFlashAlpha(targetAlpha);
+                yield break;
+            }
+            float t = 0f;
+            while (t < duration)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / duration);
+                float eased = u * u * (3f - 2f * u);
+                SetWhiteFlashAlpha(Mathf.Lerp(start, targetAlpha, eased));
+                yield return null;
+            }
+            SetWhiteFlashAlpha(targetAlpha);
         }
 
         public void SetScreenFadeAlpha(float alpha)
@@ -1230,6 +1263,16 @@ namespace AllOfTheLights
             _screenFadeGroup = fadeGo.GetComponent<CanvasGroup>();
             _screenFadeGroup.alpha = 0f;
             _screenFadeGroup.blocksRaycasts = false;
+
+            var whiteGo = new GameObject("WhiteFlashFade", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            whiteGo.transform.SetParent(parent, false);
+            var wImg = whiteGo.GetComponent<Image>();
+            wImg.color = Color.white;
+            wImg.raycastTarget = false;
+            StretchFull(wImg.rectTransform);
+            _whiteFlashGroup = whiteGo.GetComponent<CanvasGroup>();
+            _whiteFlashGroup.alpha = 0f;
+            _whiteFlashGroup.blocksRaycasts = false;
         }
 
         private void BuildMainMenu(Transform parent)

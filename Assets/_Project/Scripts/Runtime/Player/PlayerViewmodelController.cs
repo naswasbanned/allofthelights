@@ -22,6 +22,9 @@ namespace AllOfTheLights
         [SerializeField] private Animator animator;
         [SerializeField] private Renderer flashlightRenderer;
         [SerializeField] private int flashlightLensMatIndex = 3;
+        [SerializeField] private GameObject lightVisualRoot;
+        [SerializeField] private Animator lightAnimator;
+        [SerializeField] private Renderer lightDesignatorRenderer;
         [SerializeField] private Camera baseCamera;
         [SerializeField] private Camera viewmodelCamera;
         [SerializeField] private PlayerController player;
@@ -47,6 +50,9 @@ namespace AllOfTheLights
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         private bool _flashlightOn;
+        private bool _useLightFlashlight;
+        private int[] _lightEmitMatIndices;
+        private int[] _lightHeatMatIndices;
         private bool _abyssLowered;
         private bool _cutsceneHidden;
         private float _onBlend;
@@ -65,6 +71,11 @@ namespace AllOfTheLights
 
         public bool IsBashing => _isBashing;
         public bool IsSunShielded => _sunShieldBlend > 0.01f;
+        public bool IsUsingLightFlashlight => _useLightFlashlight;
+        public bool HasLightFlashlightModel => lightVisualRoot != null;
+
+        private GameObject ActiveVisualRoot => (_useLightFlashlight && lightVisualRoot != null) ? lightVisualRoot : visualRoot;
+        private Animator ActiveAnimator => (_useLightFlashlight && lightAnimator != null) ? lightAnimator : animator;
 
         public void Configure(
             GameObject visual,
@@ -91,30 +102,100 @@ namespace AllOfTheLights
             if (player == null) player = GetComponentInParent<PlayerController>();
             if (baseCamera == null) baseCamera = GetComponentInParent<Camera>();
             CacheRigBones();
+            CacheLightFlashlightRenderers();
             if (baseCamera != null) _lastForward = baseCamera.transform.forward;
+            ApplyFlashlightModelVisibility();
             ApplyLensVisual(false);
         }
 
         private void CacheRigBones()
         {
-            // Rig poses, thumb grip & door-bash punches are authored natively in Blender.
+            // Whole-rig replacement authored natively in Blender (FPS_GuardArms_LightDesignator.fbx).
+            if (lightVisualRoot == null && visualRoot != null && visualRoot.transform.parent != null)
+            {
+                var sib = visualRoot.transform.parent.Find("FPS_GuardArms_LightDesignator");
+                if (sib != null) lightVisualRoot = sib.gameObject;
+            }
+            if (lightVisualRoot != null)
+            {
+                if (lightAnimator == null) lightAnimator = lightVisualRoot.GetComponent<Animator>();
+                if (lightDesignatorRenderer == null)
+                {
+                    var tr = lightVisualRoot.transform.Find("FPS_LightDesignator");
+                    if (tr != null) lightDesignatorRenderer = tr.GetComponent<Renderer>();
+                }
+            }
+        }
+
+        private void CacheLightFlashlightRenderers()
+        {
+            if (lightDesignatorRenderer == null) return;
+            var pureList = new List<int>();
+            var heatList = new List<int>();
+            var mats = lightDesignatorRenderer.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                string mn = mats[i].name;
+                if (mn.Contains("EmissivePure") || mn.Contains("OpticPrism")) pureList.Add(i);
+                else if (mn.Contains("EmissiveHeat")) heatList.Add(i);
+            }
+            _lightEmitMatIndices = pureList.ToArray();
+            _lightHeatMatIndices = heatList.ToArray();
+        }
+
+        /// <summary>
+        /// Swaps the entire Blender-authored Arms+Flashlight viewmodel rig between Guard Classic
+        /// and The Light's Act 7 Light Designator (exact hand pose preserved natively in Blender).
+        /// </summary>
+        public void SetLightFlashlightVariant(bool useLight, bool playClickAnim = false)
+        {
+            if (lightVisualRoot == null) CacheRigBones();
+            _useLightFlashlight = useLight && lightVisualRoot != null;
+            ApplyFlashlightModelVisibility();
+            ApplyLensVisual(_flashlightOn);
+            var activeAnim = ActiveAnimator;
+            var activeRoot = ActiveVisualRoot;
+            if (playClickAnim && activeAnim != null && !_isBashing && activeRoot != null && activeRoot.activeInHierarchy)
+                activeAnim.CrossFadeInFixedTime("FlashClick", 0.02f, 0, 0f);
+        }
+
+        public void ToggleLightFlashlightVariant(bool playClickAnim = true)
+        {
+            SetLightFlashlightVariant(!_useLightFlashlight, playClickAnim);
+        }
+
+        private void ApplyFlashlightModelVisibility()
+        {
+            var glm = GameLoopManager.Instance;
+            bool hideAll = _cutsceneHidden || (glm != null && glm.IsInMainMenu);
+            if (visualRoot != null)
+                visualRoot.SetActive(!hideAll && !_useLightFlashlight);
+            if (lightVisualRoot != null)
+                lightVisualRoot.SetActive(!hideAll && _useLightFlashlight);
+            if (flashlightRenderer != null)
+                flashlightRenderer.enabled = true;
         }
 
         public void SetFlashlightState(bool isOn, bool playClickAnim)
         {
             _flashlightOn = isOn;
             ApplyLensVisual(isOn);
-            if (playClickAnim && animator != null && !_isBashing && visualRoot != null && visualRoot.activeInHierarchy)
+            var activeAnim = ActiveAnimator;
+            var activeRoot = ActiveVisualRoot;
+            if (playClickAnim && activeAnim != null && !_isBashing && activeRoot != null && activeRoot.activeInHierarchy)
             {
-                animator.CrossFadeInFixedTime("FlashClick", 0.02f, 0, 0f);
+                activeAnim.CrossFadeInFixedTime("FlashClick", 0.02f, 0, 0f);
             }
         }
 
         public void PlayInteract()
         {
-            if (animator == null || _isBashing || visualRoot == null || !visualRoot.activeInHierarchy) return;
+            var activeAnim = ActiveAnimator;
+            var activeRoot = ActiveVisualRoot;
+            if (activeAnim == null || _isBashing || activeRoot == null || !activeRoot.activeInHierarchy) return;
             _interactTimer = interactLiftDuration;
-            animator.CrossFadeInFixedTime("Interact", 0.03f, 0, 0f);
+            activeAnim.CrossFadeInFixedTime("Interact", 0.03f, 0, 0f);
         }
 
         public void SetInteractLiftPreview(float blend01)
@@ -135,7 +216,7 @@ namespace AllOfTheLights
         public void SetCutsceneHidden(bool hidden)
         {
             _cutsceneHidden = hidden;
-            if (visualRoot != null) visualRoot.SetActive(!hidden);
+            ApplyFlashlightModelVisibility();
             if (viewmodelCamera != null) viewmodelCamera.enabled = !hidden;
         }
 
@@ -157,9 +238,11 @@ namespace AllOfTheLights
         {
             _isBashing = true;
 
-            if (animator != null && visualRoot != null && visualRoot.activeInHierarchy)
+            var activeAnim = ActiveAnimator;
+            var activeRoot = ActiveVisualRoot;
+            if (activeAnim != null && activeRoot != null && activeRoot.activeInHierarchy)
             {
-                animator.CrossFadeInFixedTime(stateName, 0.03f, 0, 0f);
+                activeAnim.CrossFadeInFixedTime(stateName, 0.03f, 0, 0f);
             }
 
             yield return new WaitForSeconds(lockDur);
@@ -169,38 +252,68 @@ namespace AllOfTheLights
 
         private void ApplyLensVisual(bool isOn)
         {
-            if (flashlightRenderer == null) return;
-            var mats = flashlightRenderer.sharedMaterials;
-            if (flashlightLensMatIndex < 0 || flashlightLensMatIndex >= mats.Length) return;
             if (_lensMpb == null) _lensMpb = new MaterialPropertyBlock();
 
-            flashlightRenderer.GetPropertyBlock(_lensMpb, flashlightLensMatIndex);
-            if (isOn)
+            if (flashlightRenderer != null)
             {
-                _lensMpb.SetColor(BaseColorId, new Color(1.0f, 0.96f, 0.86f, 1f));
-                _lensMpb.SetColor(EmissionColorId, ArtPalette.LightFlashlight * 2.8f);
+                var mats = flashlightRenderer.sharedMaterials;
+                if (flashlightLensMatIndex >= 0 && flashlightLensMatIndex < mats.Length)
+                {
+                    flashlightRenderer.GetPropertyBlock(_lensMpb, flashlightLensMatIndex);
+                    if (isOn)
+                    {
+                        _lensMpb.SetColor(BaseColorId, new Color(1.0f, 0.96f, 0.86f, 1f));
+                        _lensMpb.SetColor(EmissionColorId, ArtPalette.LightFlashlight * 2.8f);
+                    }
+                    else
+                    {
+                        _lensMpb.SetColor(BaseColorId, new Color(0.28f, 0.30f, 0.32f, 1f));
+                        _lensMpb.SetColor(EmissionColorId, Color.black);
+                    }
+                    flashlightRenderer.SetPropertyBlock(_lensMpb, flashlightLensMatIndex);
+                }
             }
-            else
+
+            if (lightDesignatorRenderer != null)
             {
-                _lensMpb.SetColor(BaseColorId, new Color(0.28f, 0.30f, 0.32f, 1f));
-                _lensMpb.SetColor(EmissionColorId, Color.black);
+                if (_lightEmitMatIndices != null)
+                {
+                    foreach (int idx in _lightEmitMatIndices)
+                    {
+                        lightDesignatorRenderer.GetPropertyBlock(_lensMpb, idx);
+                        _lensMpb.SetColor(EmissionColorId, isOn
+                            ? new Color(0.95f, 0.985f, 1.0f, 1f) * 2.6f
+                            : new Color(0.76f, 0.88f, 1.0f, 1f) * 0.30f);
+                        lightDesignatorRenderer.SetPropertyBlock(_lensMpb, idx);
+                    }
+                }
+                if (_lightHeatMatIndices != null)
+                {
+                    foreach (int idx in _lightHeatMatIndices)
+                    {
+                        lightDesignatorRenderer.GetPropertyBlock(_lensMpb, idx);
+                        _lensMpb.SetColor(EmissionColorId, isOn
+                            ? new Color(1.0f, 0.72f, 0.34f, 1f) * 1.45f
+                            : new Color(0.42f, 0.28f, 0.14f, 1f) * 0.25f);
+                        lightDesignatorRenderer.SetPropertyBlock(_lensMpb, idx);
+                    }
+                }
             }
-            flashlightRenderer.SetPropertyBlock(_lensMpb, flashlightLensMatIndex);
         }
 
         private void LateUpdate()
         {
             var glm = GameLoopManager.Instance;
             bool hideForMenu = _cutsceneHidden || (glm != null && glm.IsInMainMenu);
-            if (visualRoot != null && visualRoot.activeSelf == hideForMenu)
-                visualRoot.SetActive(!hideForMenu);
+            ApplyFlashlightModelVisibility();
             if (viewmodelCamera != null && viewmodelCamera.enabled == hideForMenu)
                 viewmodelCamera.enabled = !hideForMenu;
 
             if (viewmodelCamera != null && !hideForMenu)
                 viewmodelCamera.fieldOfView = viewmodelFov;
 
-            if (visualRoot == null || hideForMenu) return;
+            var activeRoot = ActiveVisualRoot;
+            if (activeRoot == null || hideForMenu) return;
 
             float dt = Time.deltaTime;
             _onBlend = Mathf.MoveTowards(_onBlend, _flashlightOn ? 1f : 0f, dt * 6.5f);
@@ -274,8 +387,8 @@ namespace AllOfTheLights
                 + Vector3.Lerp(Vector3.zero, sunShieldEulerOffset, _sunShieldBlend)
                 + Vector3.Lerp(Vector3.zero, interactEulerOffset, _interactBlend);
 
-            visualRoot.transform.localPosition = baseLocalPos + posePos + bobPos + _swayPos;
-            visualRoot.transform.localRotation = Quaternion.Euler(baseLocalEuler + poseRot + bobRot + _swayRot);
+            activeRoot.transform.localPosition = baseLocalPos + posePos + bobPos + _swayPos;
+            activeRoot.transform.localRotation = Quaternion.Euler(baseLocalEuler + poseRot + bobRot + _swayRot);
         }
     }
 }
